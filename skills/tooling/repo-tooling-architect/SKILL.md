@@ -1,6 +1,6 @@
 ---
 name: repo-tooling-architect
-version: 1.6.4
+version: 1.7.0
 description: Repo-root developer tooling - .editorconfig, .gitignore, version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, AGENTS.md. Use when scaffolding or auditing a repo's tooling layer or naming tasks.
 ---
 
@@ -201,7 +201,7 @@ as a sibling Docker container, using a runner image
 closely mirrors GitHub's actual runner - including Docker-in-Docker-style
 builds, since that image ships the Docker CLI against the host daemon.
 
-Config (`.actrc`, `.secrets.example`), the `ci:local` task and the act gotchas (artifact server, secrets, tag events, same-host registry push) are in [RECIPES.md](RECIPES.md#8-act-config-task-wiring-and-gotchas).
+Config (`.actrc`, `.secrets.example`), the `ci:local` task and the act gotchas (artifact server, secrets, tag events, same-host registry push, releasing from a clone of the tag) are in [RECIPES.md](RECIPES.md#8-act-config-task-wiring-and-gotchas).
 - **Trade-off, accept it deliberately:** no automatic gate on push anymore
   if triggers move to `workflow_dispatch`-only. Running the local task
   before pushing is on the developer, not enforced (a pre-push git hook
