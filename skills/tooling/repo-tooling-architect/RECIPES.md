@@ -179,3 +179,40 @@ invocation:
      reports `tail`'s exit status, which is `0` even when the piped
      command failed. Check the real job output (or the exit code without
      piping through a second command) before calling a run green.
+- **A run that publishes builds the working tree, not the tag.** act copies
+  (or, with `--bind`, mounts) the directory it runs in, so a release task
+  run from a checkout with uncommitted files - yours or another agent's -
+  ships them under the tag's name. Have the release task clone the tag
+  into a temp directory, put `.secrets` there and run act from the clone:
+
+  ```yaml
+    ci:local:release:
+      vars:
+        TAG: {sh: git describe --tags --exact-match 2>/dev/null || echo ""}
+        BUILD_DIR: '/tmp/myapp-release-{{.TAG}}'
+      preconditions:
+        - sh: '[ -n "{{.TAG}}" ]'
+          msg: HEAD is not exactly at a tag - git tag -a vX.Y.Z first
+      cmds:
+        - rm -rf '{{.BUILD_DIR}}'
+        - git clone -q --branch '{{.TAG}}' '{{.ROOT_DIR}}' '{{.BUILD_DIR}}'
+        - defer: rm -rf '{{.BUILD_DIR}}'
+        - install -m 600 .secrets '{{.BUILD_DIR}}/.secrets'
+        - 'echo "{\"ref\": \"refs/tags/{{.TAG}}\"}" > "{{.BUILD_DIR}}/.act-event.json"'
+        - cd '{{.BUILD_DIR}}' && act workflow_dispatch -W .github/workflows/ci.yml --bind -e .act-event.json --secret-file .secrets --artifact-server-path '{{.ROOT_DIR}}/.artifacts' {{.CLI_ARGS}}
+  ```
+
+  - Use a **full** clone. A `git worktree` has a `.git` *file* that act's
+    copy step cannot follow (`gitfile does not point to a valid
+    repository`), and a shallow clone breaks Go's VCS stamping (`error
+    obtaining VCS status: exit status 128`).
+  - `defer:` removes the clone, and the secrets in it, whether the run
+    passes or fails; the leading `rm -rf` clears one a killed run left.
+    Artifacts go to the checkout so they outlive the clone.
+  - Pass `-W` with the one workflow that publishes: without it act runs
+    every `workflow_dispatch` workflow together, and a failure in another
+    one makes the publish job's `!failure()` guard skip it.
+  - Task's shell has no `umask`; create a secrets file with `install -m
+    600` before writing to it, not `chmod` after.
+  - `task ci:local:release -- -n` is a dry run (act's `-n` through
+    `CLI_ARGS`); test the task that way on a throwaway tag.
