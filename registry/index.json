@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-11-29T18:03:03Z",
+  "generated_at": "2026-11-29T18:44:08Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -1635,7 +1635,7 @@
     "repo-tooling-architect": {
       "name": "repo-tooling-architect",
       "description": "Repo-root developer tooling - .editorconfig, .gitignore, version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, AGENTS.md. Use when scaffolding or auditing a repo's tooling layer or naming tasks.",
-      "latest": "1.7.0",
+      "latest": "1.8.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1696,6 +1696,11 @@
           "version": "1.7.0",
           "published_at": "2026-11-29T18:03:03Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/repo-tooling-architect@v1.7.0/repo-tooling-architect-v1.7.0.tar.gz"
+        },
+        "1.8.0": {
+          "version": "1.8.0",
+          "published_at": "2026-11-29T18:44:08Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/repo-tooling-architect@v1.8.0/repo-tooling-architect-v1.8.0.tar.gz"
         }
       }
     },
