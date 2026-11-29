@@ -142,7 +142,7 @@ own commit.
 
 5. **Counts and records.** The landing-page gate changes from 67 to 70 skills
    (`site/scripts/gen-data.mjs:8,78`, `site/src/data/facts.ts:177`, and any copy that states
-   the count). The bundle count stays at 15. Run `task registry:generate` and `task tokens`.
+   the count). The bundle count stays at 15. Run `task registry:gen` and `task tokens`.
    Add a `CHANGELOG.md` entry and an index row in `docs/README.md`.
    *Outcome:* `task site:check` passes against the new tree.
 
@@ -187,7 +187,7 @@ and each needs its own go-ahead before it is pushed.
 - [x] `grep -rE '—|–' skills` finds nothing, and `task lint:dashes` runs as part of `task lint`
 - [x] `THIRD_PARTY_NOTICES.md` lists every upstream and every skill that uses it
 - [x] An extracted tarball of each touched skill contains `LICENSE.upstream` (check with
-      `tar tzf` on the `task registry:generate --force` output; the task's `sources` glob is
+      `tar tzf` on the `task registry:gen --force` output; the task's `sources` glob is
       `skills/**/*.md`, so without `--force` it can skip a change that only adds
       `LICENSE.upstream`)
 - [x] `task lint`, `task registry:check`, `task tokens:lint` and `task site:check` pass

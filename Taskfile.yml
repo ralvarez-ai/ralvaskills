@@ -74,7 +74,7 @@ tasks:
 
   # cmd/generate-registry
 
-  registry:generate:
+  registry:gen:
     desc: "Build registry tarballs and updated index.json into dist/ (merges against registry/index.json)"
     sources:
       - skills/**/*.md
@@ -94,9 +94,9 @@ tasks:
       - go run ./cmd/generate-registry --skills-dir skills --existing-index registry/index.json --check
 
   registry:sync-index:
-    desc: "Copy dist/index.json → registry/index.json (run after registry:generate; commit the result to bootstrap or repair the index)"
+    desc: "Copy dist/index.json → registry/index.json (run after registry:gen; commit the result to bootstrap or repair the index)"
     cmds:
-      - task: registry:generate
+      - task: registry:gen
       - platforms: [windows]
         cmd: pwsh -NoProfile -Command "Copy-Item dist/index.json registry/index.json -Force"
       - platforms: [linux, darwin]
@@ -207,7 +207,7 @@ tasks:
     deps:
       - cli:build
 
-  deps:
+  deps:update:
     desc: Update Go dependencies
     cmds:
       - go get -u ./...
@@ -302,3 +302,13 @@ tasks:
       - SITE_URL="${SITE_HOST:+https://$SITE_HOST}" node scripts/verify.mjs
       - node scripts/deploy.mjs
 
+  # Deprecated names, kept one cycle (repo-tooling-architect TASKFILE.md §7).
+  registry:generate:
+    desc: "Deprecated - use registry:gen"
+    cmds:
+      - task: registry:gen
+
+  deps:
+    desc: "Deprecated - use deps:update"
+    cmds:
+      - task: deps:update

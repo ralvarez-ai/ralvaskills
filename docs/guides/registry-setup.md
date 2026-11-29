@@ -129,4 +129,4 @@ To restore: download from R2, re-upload as GitHub Release assets, the `index.jso
 | Tarballs (primary) | GitHub Releases assets |
 | Tarballs (backup) | Private R2 bucket `ralvaskills` |
 | CI workflow | `.github/workflows/publish-registry.yml` |
-| Local task | `task registry:generate` |
+| Local task | `task registry:gen` |
