@@ -158,6 +158,7 @@ ralvaskills/                          # current state — (📋) marks planned a
 │   │   └── event-driven-architect/   # ✅ exists (v1.0.0 — Protobuf schemas, outbox mandatory, broker-agnostic; NATS/Kafka/RabbitMQ)
 │   ├── tooling/
 │   │   ├── cli-tool-architect/       # ✅ exists (v1.0.0 — Go cobra+pflag+viper, Python typer; TOML/XDG config, --output, exit codes, NO_COLOR)
+│   │   ├── jupyter-architect/        # ✅ exists (v1.0.0 — thin notebook over src/<pkg>, joblib fit/search caches, headless nbconvert, ranked results tables)
 │   │   └── repo-tooling-architect/   # ✅ exists (v1.1.0 — .editorconfig/.gitignore, mise|proto, Task|just (module:verb naming), pre-commit, Renovate)
 │   ├── design/
 │   │   ├── ddd-architect/            # ✅ exists (v1.0.0 — strategic-first DDD, bounded contexts, aggregates; event sourcing OOS)
@@ -1233,6 +1234,7 @@ Status legend: ✅ exists · 🔨 in progress · 📋 planned
 | Skill | Status | Notes |
 |---|---|---|
 | `cli-tool-architect` | ✅ | v1.0.0 — cross-language CLI conventions. Root + subcommands, **flag > env > config > default** precedence, TOML config in XDG location, stdout/stderr separation, `--output text\|json\|yaml` mandatory, standard exit codes, `NO_COLOR` respect, shell completions, multi-arch distribution. Recipes for Go (cobra+pflag+viper) and Python (typer+rich) |
+| `jupyter-architect` | ✅ | v1.0.0 — Jupyter ML notebook standards. One thin numbered notebook at the root over a `src/<pkg>` package (constants, `StrEnum` axes, frozen dataclasses, factories); deliverable vs experiment sections, captions, interpretation placeholders; `joblib.Memory` fit cache defined in the package plus name/variant-keyed search cache; split once, fit on train inside `Pipeline`; Restart and Run All acceptance, headless `nbconvert` with safe replace; long-format ranked results tables; English. References `python-architect`, `repo-tooling-architect`, `token-economy`, `docs-architect`. Recipes in `RECIPES.md`; standalone, not bundled |
 | `repo-tooling-architect` | ✅ | v1.1.0 — cross-language repo productivity layer. `.editorconfig` + `.gitignore` always; `mise` (default) / `proto` (alternative) for tool version pinning; `Task` (default) / `just` (alternative) for task running + dotenv, `module:verb` task naming with `includes:` namespacing for larger modules; minimal pre-commit hooks; Renovate for dependency updates; explicit "when to skip" guidance |
 
 #### Design
