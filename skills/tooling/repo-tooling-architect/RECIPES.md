@@ -16,7 +16,7 @@ tasks:
     cmds:
       - task --list
 
-  proto:generate:
+  proto:gen:
     desc: Regenerate Go code from .proto files
     sources:
       - 'proto/**/*.proto'

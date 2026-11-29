@@ -38,7 +38,7 @@ One word per concept. Do not invent a synonym for a concept that already has one
 
 | Concept | Canonical | Rejected |
 |---|---|---|
-| Generate code | `generate` | `gen`, `codegen` |
+| Generate code | `gen` | `generate`, `codegen` |
 | Test coverage | `coverage` | `cover` |
 | `go mod tidy` | `tidy` | `mod:tidy`, `go:tidy`, `dev:tidy` |
 | Format | `fmt` (`fmt:check`, `fmt:fix`) | `format:check`, `format:fix` |
@@ -59,10 +59,10 @@ One word per concept. Do not invent a synonym for a concept that already has one
 | Submodules | `git` | `submodules` |
 | Protobuf | `proto` | - |
 | OpenAPI | `openapi` | `api` (for spec codegen) |
-| sqlc | `sqlc` | `db:sqlc`, `db:generate` |
+| sqlc | `sqlc` | `db:sqlc`, `db:gen` |
 | Goose migrations | `migrate` | `db:migrate` |
 | Database lifecycle | `db` (backup/up/down/status/reset) | - |
-| Web app | `frontend` | `ui`, `web` |
+| Web app | `web` | `frontend`, `ui` |
 | API service | `backend` | `be` |
 | Docs | `docs` | - |
 | Benchmarks | `bench` | - |
@@ -115,7 +115,7 @@ intact and adds the module on top.
 - **Stay flat** until a module earns its own file (5+ tasks, or config distinct
   enough to warrant separation). Splitting a two-task module is ceremony the flat
   `module:verb` key already avoids.
-- **Include keys are full module names** - `backend`/`frontend`, not `be`/`fe`.
+- **Include keys are full module names** - `backend`/`web`, not `be`/`fe`.
 - **Prefer `flatten: true`** for domain files so each key carries its own
   namespace. When flattened, the sub-Taskfile must use fully-qualified keys
   (`hailo:lint`, not `lint`), so include order can never decide a winner.
@@ -150,20 +150,20 @@ intact and adds the module on top.
 | `submodules:update` | `git:update` |
 | `docker:dev:up` (env before verb) | `docker:up:dev` |
 | `docker:up:db` / `docker:db:up` mixed | `docker:up:db` |
-| `proto:gen` next to `proto:generate` | `generate` everywhere |
+| `proto:generate` next to `proto:gen` | `gen` everywhere |
 | `test:cover` next to `test:coverage` | `coverage` everywhere |
 | `lint:oneline` next to `lint:oneliners` | `oneliners` everywhere |
 | `clean:binary` next to `clean:binaries` | `binaries` everywhere |
 | `mod:tidy` / `go:tidy` / `dev:tidy` | `tidy` |
 | `quality` for the pre-commit gate | `check` |
 | `format:fix` next to `fmt:fix` | `fmt:fix` |
-| `ui:*` / `web:*` for the frontend | `frontend:*` |
-| `be`/`fe` include keys | `backend`/`frontend` |
-| `db:sqlc` / `db:generate` | `sqlc:generate` |
+| `ui:*` / `frontend:*` for the web app | `web:*` |
+| `be`/`fe` include keys | `backend`/`web` |
+| `db:sqlc` / `db:gen` | `sqlc:gen` |
 | `check` that omits `scan` | one `check` definition everywhere |
 | bare `deps` | `deps:check` |
 
 ---
 
-_Last reviewed: 2026-10-14_
-_Skill version at last review: 1.4.0_
+_Last reviewed: 2026-11-29_
+_Skill version at last review: 1.8.0_
