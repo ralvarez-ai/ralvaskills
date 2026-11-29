@@ -1,6 +1,6 @@
 ---
 name: repo-tooling-architect
-version: 1.7.0
+version: 1.8.0
 description: Repo-root developer tooling - .editorconfig, .gitignore, version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, AGENTS.md. Use when scaffolding or auditing a repo's tooling layer or naming tasks.
 ---
 
@@ -98,7 +98,7 @@ Sample `Taskfile.yml`: [RECIPES.md](RECIPES.md#4-sample-taskfileyml).
 - **Why Task as default:** built-in `sources:` / `generates:` for incremental builds, `--watch` mode, first-class Windows support (ships its own POSIX-sh interpreter), built-in `dotenv:` loading.
 - **Discoverability:** `task --list` shows every task with its `desc`.
 
-**Naming: `module[:submodule…]:verb[:target|mode]`.** Name tasks after the thing they act on, then the action - `proto:generate`, `git:update:recursive`, `docker:up:dev` - not the reverse (`generate-proto`, `run-tests`). Environment and service are **targets after the verb** (`docker:up:dev`, not `docker:dev:up`). Cross-cutting actions use the inverse family, `verb:target` (`test:backend`, `scan:fs`). Reserve unprefixed names (`default`, `build`, `lint`) for repo-wide entry points that don't belong to a single module.
+**Naming: `module[:submodule…]:verb[:target|mode]`.** Name tasks after the thing they act on, then the action - `proto:gen`, `git:update:recursive`, `docker:up:dev` - not the reverse (`generate-proto`, `run-tests`). Environment and service are **targets after the verb** (`docker:up:dev`, not `docker:dev:up`). Cross-cutting actions use the inverse family, `verb:target` (`test:backend`, `scan:fs`). Reserve unprefixed names (`default`, `build`, `lint`) for repo-wide entry points that don't belong to a single module.
 
 **The full grammar, the canonical verb/module vocabulary, the aggregate/atomic rule, include rules, and the standard Go-library task set are in [TASKFILE.md](TASKFILE.md).** Read it before adding or renaming a task - the audit of the active repos found the same drift (git submodule names, env ordering, `gen`/`generate`, `cover`/`coverage`, `be`/`fe`) everywhere, and TASKFILE.md is the single answer to it.
 
