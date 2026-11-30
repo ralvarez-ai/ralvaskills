@@ -21,6 +21,7 @@ Go 1.27.3: enums, struct layout, interfaces, concurrency, errors, DB access, pac
 - Dead code: `deadcode -test ./...`; confirm each hit before deleting.
 - Packages: short, lowercase, named for what they provide; `shared`/`common`/`types`/`model` are catch-alls. One small top-level vocabulary package for cross-context values and pure rules; `pkg/*` only when an external module imports it, otherwise `internal/`.
 - Per binary: thin `cmd/` main; composition root in `internal/<service>`.
+- Binaries build into `<repo>/bin/` (`-o bin/<name>`); `.gitignore` holds `/bin/`, `*.exe` and one `/<main>` guard per main.
 - No root layer bucket (`internal/app`, `application`, `services`, `core`, `domain`, `shared`); name each package for what it does; `internal/` is a privacy boundary, not a layer.
 - Adapters: `<ctx>/postgres/`, `<ctx>/client/<protocol>/` outbound, `<ctx>/<protocol>/` inbound; no `remote/`, `transport/` or `handler/` folders; servers stay app-level (`internal/api`, `internal/grpcserver`).
 

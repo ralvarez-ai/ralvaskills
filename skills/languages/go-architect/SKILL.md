@@ -1,6 +1,6 @@
 ---
 name: go-architect
-version: 1.21.0
+version: 1.22.0
 description: Go 1.27.3 architectural standards - memory-aligned structs, typed enums, interface design, goroutine safety, iterators, idiomatic errors, package and adapter naming (client/<protocol>, postgres/, inbound <protocol> packages) with the shared cross-context vocabulary package, co-located gen/ layout for generated contract code, sqlx + //go:embed SQL pattern, go.work multi-module layout, and the two app-repo shapes for a Go module with a SPA (module at the root + web/, or backend/ + frontend/, module path, cmd/internal pairing). Use when writing, reviewing, or scaffolding Go code, naming or placing a shared package, or deciding where a Go module, its generated code and its frontend live in a repo.
 ---
 
@@ -149,6 +149,7 @@ Examples (query file, `sqlc.yaml`, repo method, layout): [RECIPES.md](RECIPES.md
 - **Modernization:** Run `go fix` periodically (revamped in Go 1.26 as push-button modernizers). It rewrites legacy patterns toward current stdlib APIs and respects `//go:fix inline` directives for local refactors. Ongoing hygiene, not a one-off.
 - **Format:** `gofmt` (built-in) plus `goimports` (via `golangci-lint`) - no other formatter, no debate.
 - **Build/run:** `go build`, `go test`, `go vet`, `go work` for multi-module repos. Stdlib only - avoid Make/Task wrappers unless multi-language CI demands it.
+- **Build output:** binaries land in `<repo>/bin/<name>` (`go build -o bin/<name> ./cmd/<name>`, or the repo's build task when it has one), never a bare `go build ./cmd/<name>` at the root, which writes the binary there under the package name. `.gitignore` holds `/bin/`, `*.exe` and one `/<name>` line per `main` package as a guard, so a stray root build can never be committed. A Windows build keeps its `.exe` suffix in `bin/`.
 
 ## 15. Documentation
 
