@@ -90,3 +90,11 @@ func TestRunFailsOnAMissingAliasTable(t *testing.T) {
 		t.Error("Run succeeded without an alias table")
 	}
 }
+
+func TestGitHubRepoDefault(t *testing.T) {
+	t.Parallel()
+
+	if GitHubRepoDefault != "ralvarez-ai/ralvaskills" {
+		t.Errorf("GitHubRepoDefault = %q, want ralvarez-ai/ralvaskills", GitHubRepoDefault)
+	}
+}

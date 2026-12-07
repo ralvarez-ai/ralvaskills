@@ -33,7 +33,7 @@ const (
 	releaseURLPath      = "releases/download"
 	indexFileName       = "index.json"
 	newVersionsFileName = "new-versions.json"
-	gitHubRepoDefault   = "ralvarezdev/ralvaskills"
+	gitHubRepoDefault   = "ralvarez-ai/ralvaskills"
 
 	// indexAliasesVersion is the index format written once a retired-name
 	// table exists. Readers accept version 1 and 2 alike.
