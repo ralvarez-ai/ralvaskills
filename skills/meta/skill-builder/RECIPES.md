@@ -112,7 +112,7 @@ The suffix names the **role** the skill plays, not its topic - the subject belon
 
 **A published name is permanent**, because it is the registry key. A rename needs its own ADR and one `[aliases]` entry in `registry/aliases.toml`, in the same commit as the directory rename; the old entry stays in the index as `deprecated` so it keeps resolving.
 
-**The name is checked, not trusted.** `internal/skill/names.go` enforces kebab-case, at most 64 characters, no doubled hyphen, `directory == frontmatter name`, uniqueness, and that the name is not retired - including as a whole hyphen-separated component, so `hexagonal-arch-v2` is rejected too. `go test ./internal/skill/` (`task skills:check`) runs it; `cmd/generate-registry` refuses to publish a violation.
+**The name is checked, not trusted.** `internal/skill/names.go` enforces kebab-case, at most 64 characters, no doubled hyphen, `directory == frontmatter name`, uniqueness, and that the name is not retired - including as a whole hyphen-separated component, so `hexagonal-arch-v2` is rejected too. `go test ./internal/skill/` (`task skills:check`) runs it; `cmd/registrygen` refuses to publish a violation.
 
 If the topic doesn't fit any suffix, propose a new one and update SPECS - don't shoehorn.
 

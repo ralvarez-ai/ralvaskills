@@ -1,6 +1,6 @@
 ---
 name: go-architect
-version: 1.22.0
+version: 1.23.0
 description: Go 1.27.3 architectural standards - memory-aligned structs, typed enums, interface design, goroutine safety, iterators, idiomatic errors, package and adapter naming (client/<protocol>, postgres/, inbound <protocol> packages) with the shared cross-context vocabulary package, co-located gen/ layout for generated contract code, sqlx + //go:embed SQL pattern, go.work multi-module layout, and the two app-repo shapes for a Go module with a SPA (module at the root + web/, or backend/ + frontend/, module path, cmd/internal pairing). Use when writing, reviewing, or scaffolding Go code, naming or placing a shared package, or deciding where a Go module, its generated code and its frontend live in a repo.
 ---
 
@@ -184,6 +184,7 @@ Principles that hold across them:
 - **Layer-first (`core/<ctx>`, `services/<ctx>`, `adapters/<ctx>`) is a valid but suggestive option** - it trades context extractability for a trivial rank rule.
 - **App repo with a SPA: two shapes, pick one per repo and record it.** (A) the module at the repo root with the SPA in `web/`, the ecosystem majority; (B) `backend/` with a sibling `frontend/`, for monorepos where the SPA is the product. Both: the module path names the directory that holds `go.mod`, one composition root per binary with a wiring-only `main.go`, operational dirs (`config/`, `bin/`, `scripts/`) only at the root, `go.work` only for real second modules (never a single `use .`), binaries named for the process, and a `.gitkeep` for every directory an embed or a bind mount needs. Trees, the choice table, the frontend-directory naming rule and the embed routes are in [LAYOUTS.md](LAYOUTS.md#app-repo-with-a-spa--two-shapes).
 - **An adapter never imports another adapter's SDK** - a REST client shared with a CLI must not pull the MCP SDK for a helper; the caller owns credential resolution.
+- **Module paths and `cmd/<name>` directories carry no hyphens.** Use lowercase letters and digits, so the imported path and the binary name read as one word (`cmd/registrygen`, not `cmd/generate-registry`). The host and owner keep their own names; the check skips them. A dash inside a file (comments, strings, prose) is fine. Opt-in check: [`assets/check-no-dash-names.sh`](assets/check-no-dash-names.sh).
 
 ## Canonical libraries
 

@@ -24,14 +24,14 @@ You commit and push to `main`.
 
 ## 2. CI detects the push
 
-`.github/workflows/publish-registry.yml` triggers when paths under `skills/**`, `cmd/generate-registry/**`, or `internal/**` change on `main`.
+`.github/workflows/publish-registry.yml` triggers when paths under `skills/**`, `cmd/registrygen/**`, or `internal/**` change on `main`.
 
 ---
 
 ## 3. `generate-registry` runs
 
 ```
-go run ./cmd/generate-registry \
+go run ./cmd/registrygen \
   --skills-dir skills \
   --output-dir dist \
   --existing-index registry/index.json \
