@@ -6,11 +6,13 @@
 package registryremove
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"os/exec"
 	"regexp"
@@ -24,7 +26,7 @@ import (
 
 const (
 	tempFilePattern   = ".rsk-rm-*.tmp"
-	gitHubRepoDefault = "ralvarezdev/ralvaskills"
+	gitHubRepoDefault = "ralvarez-ai/ralvaskills"
 )
 
 var semverRe = regexp.MustCompile(`^\d+\.\d+\.\d+$`)
@@ -220,7 +222,8 @@ func printPlan(skillName string, tags []string, wholeSkill, dryRun bool) {
 
 // deleteGitHubTags deletes the GitHub release and tag for each entry in tags
 // via the gh CLI. It aborts on the first failure, before any index.json
-// changes are written, so a failed run can be safely retried.
+// changes are written, so a failed run can be safely retried. A release or
+// tag that is already gone counts as success: the caller wanted it removed.
 func deleteGitHubTags(tags []string, repo string) error {
 	if len(tags) == 0 {
 		return nil
@@ -230,24 +233,38 @@ func deleteGitHubTags(tags []string, repo string) error {
 	}
 	for _, tag := range tags {
 		fmt.Fprintf(os.Stderr, "→ deleting release/tag %s\n", tag)
-		cmd := exec.CommandContext(
-			context.Background(),
-			"gh",
-			"release",
-			"delete",
-			tag,
-			"--repo",
-			repo,
-			"--yes",
-			"--cleanup-tag",
-		)
-		cmd.Stdout = os.Stderr
-		cmd.Stderr = os.Stderr
-		if err := cmd.Run(); err != nil {
+		if err := runGH("release", "delete", tag, "--repo", repo, "--yes", "--cleanup-tag"); err != nil {
 			return fmt.Errorf("delete release %s: %w", tag, err)
+		}
+		ref := fmt.Sprintf("repos/%s/git/refs/tags/%s", repo, url.PathEscape(tag))
+		if err := runGH("api", "-X", "DELETE", ref); err != nil {
+			return fmt.Errorf("delete tag %s: %w", tag, err)
 		}
 	}
 	return nil
+}
+
+// runGH runs one gh command and treats a not-found result as success: the
+// release or tag is already gone, which is the outcome the caller wanted.
+func runGH(args ...string) error {
+	cmd := exec.CommandContext(context.Background(), "gh", args...)
+	cmd.Stdout = os.Stderr
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	if err := cmd.Run(); err != nil {
+		if isNotFound(stderr.String()) {
+			return nil
+		}
+		return fmt.Errorf("%w: %s", err, strings.TrimSpace(stderr.String()))
+	}
+	return nil
+}
+
+func isNotFound(output string) bool {
+	s := strings.ToLower(output)
+	return strings.Contains(s, "not found") ||
+		strings.Contains(s, "404") ||
+		strings.Contains(s, "no releases found")
 }
 
 func loadIndex(path string) (*index, error) {

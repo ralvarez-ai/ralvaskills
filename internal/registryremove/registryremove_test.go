@@ -123,3 +123,69 @@ func TestRunSkipGitHubRemovesTheVersionFromTheIndex(t *testing.T) {
 		t.Errorf("versions = %d, want 2", len(idx.Skills["demo"].Versions))
 	}
 }
+
+func TestGitHubRepoDefault(t *testing.T) {
+	t.Parallel()
+
+	if GitHubRepoDefault != "ralvarez-ai/ralvaskills" {
+		t.Errorf("GitHubRepoDefault = %q, want ralvarez-ai/ralvaskills", GitHubRepoDefault)
+	}
+}
+
+func TestIsNotFound(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		output string
+		want   bool
+	}{
+		{"release not found", true},
+		{"HTTP 404: Not Found", true},
+		{"no releases found", true},
+		{"HTTP 500: server error", false},
+		{"network is unreachable", false},
+		{"", false},
+	}
+	for _, tt := range tests {
+		if got := isNotFound(tt.output); got != tt.want {
+			t.Errorf("isNotFound(%q) = %v, want %v", tt.output, got, tt.want)
+		}
+	}
+}
+
+//nolint:paralleltest // t.Setenv rewrites PATH for the process
+func TestDeleteGitHubTagsMissingReleaseIsSuccess(t *testing.T) {
+	fakeGH(t, `#!/bin/sh
+case "$1" in
+  release) echo "release not found" >&2; exit 1 ;;
+esac
+exit 0
+`)
+
+	if err := deleteGitHubTags([]string{"demo@v1.0.0"}, GitHubRepoDefault); err != nil {
+		t.Fatalf("deleteGitHubTags: %v", err)
+	}
+}
+
+//nolint:paralleltest // t.Setenv rewrites PATH for the process
+func TestDeleteGitHubTagsOtherErrorFails(t *testing.T) {
+	fakeGH(t, `#!/bin/sh
+echo "HTTP 500: server error" >&2
+exit 1
+`)
+
+	err := deleteGitHubTags([]string{"demo@v1.0.0"}, GitHubRepoDefault)
+	if err == nil {
+		t.Fatal("deleteGitHubTags returned nil, want an error")
+	}
+}
+
+func fakeGH(t *testing.T, script string) {
+	t.Helper()
+	dir := t.TempDir()
+	path := filepath.Join(dir, "gh")
+	if err := os.WriteFile(path, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir+":"+os.Getenv("PATH"))
+}
