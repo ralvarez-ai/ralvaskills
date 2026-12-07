@@ -10,7 +10,7 @@ import (
 )
 
 // bigDigest stands in for one skill's DIGEST.md: enough always-on rules that a
-// handful of them pass the 2000-token budget (the estimator counts about four
+// handful of them pass the 4000-token budget (the estimator counts about four
 // bytes per token).
 var bigDigest = strings.Repeat("Keep the early return; name the magic value; keep the branch flat.\n", 40)
 
@@ -66,12 +66,12 @@ func TestSkillsIndexLine(t *testing.T) {
 	t.Parallel()
 
 	fit := digest.Size{Tokens: 840, Largest: []digest.EntrySize{{Name: "a", Tokens: 500}}}
-	if got, want := skillsIndexLine(fit), ".rsk/SKILLS.md ~840 tokens of the 2000-token budget"; got != want {
+	if got, want := skillsIndexLine(fit), ".rsk/SKILLS.md ~840 tokens of the 4000-token budget"; got != want {
 		t.Errorf("skillsIndexLine(fit) = %q, want %q", got, want)
 	}
 
 	over := digest.Size{
-		Tokens: 2400,
+		Tokens: 4400,
 		Largest: []digest.EntrySize{
 			{Name: "docs-architect", Tokens: 780},
 			{Name: "go-architect", Tokens: 610},
@@ -80,7 +80,7 @@ func TestSkillsIndexLine(t *testing.T) {
 		},
 	}
 	got := skillsIndexLine(over)
-	want := ".rsk/SKILLS.md ~2400 tokens of the 2000-token budget; largest: docs-architect 780, go-architect 610, tdd 420"
+	want := ".rsk/SKILLS.md ~4400 tokens of the 4000-token budget; largest: docs-architect 780, go-architect 610, tdd 420"
 	if got != want {
 		t.Errorf("skillsIndexLine(over) = %q, want %q", got, want)
 	}
@@ -96,7 +96,7 @@ func TestPrintSkillsIndexStatus(t *testing.T) {
 
 	var buf bytes.Buffer
 	printSkillsIndexStatus(&buf, dir, []string{"small"})
-	if !strings.Contains(buf.String(), "tokens of the 2000-token budget") {
+	if !strings.Contains(buf.String(), "tokens of the 4000-token budget") {
 		t.Fatalf("expected a size line, got %q", buf.String())
 	}
 	if strings.Contains(buf.String(), "largest: ") {

@@ -1,6 +1,6 @@
 ---
 name: rsk-guide
-version: 0.5.5
+version: 0.5.6
 description: Operator's guide to the rsk CLI - the .rsk/ manifest (new, install, pin, update), bundles, global installs and the `rsk mcp` server. Use when the user mentions rsk, installs or pins skills, or starts a project.
 ---
 
@@ -43,7 +43,7 @@ rsk install                            # (no args) re-installs everything in rsk
 rsk destroy                            # delete .rsk/ and remove @.rsk/CLAUDE.md import
 ```
 
-**Pin vs install** - installed skills are present on disk but not auto-loaded; pinned skills contribute their digest (a short list of always-on rules) to `.rsk/SKILLS.md`, which `.rsk/CLAUDE.md` imports, so it loads every turn in that project; the full skill still loads only when invoked. Pin only what truly needs auto-loading, and keep the pinned set small: every digest is paid on every turn (about 2000 tokens is the budget for the whole file).
+**Pin vs install** - installed skills are present on disk but not auto-loaded; pinned skills contribute their digest (a short list of always-on rules) to `.rsk/SKILLS.md`, which `.rsk/CLAUDE.md` imports, so it loads every turn in that project; the full skill still loads only when invoked. Pin only what truly needs auto-loading, and keep the pinned set small: every digest is paid on every turn (about 4000 tokens is the budget for the whole file).
 
 ### B. Bundle / global install - fastest path for stack-standard setups
 
