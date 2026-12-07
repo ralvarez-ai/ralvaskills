@@ -108,7 +108,7 @@ func runStatus(cmd *cobra.Command, opts statusOpts) error {
 		return fmt.Errorf("%w\n  Run 'rsk init' to set up rsk on this machine", err)
 	}
 
-	// --global means "report on the global install only" — no project
+	// --global means "report on the global install only", no project
 	// (rsk.mod) needs to exist in the current directory, so skip resolving
 	// it entirely, matching how resolveTargetDirs branches for list/install.
 	var rskDir string
@@ -262,12 +262,12 @@ func linkedSkillNames(skills []status.Linked) []string {
 }
 
 // statusRowActionScope resolves the captured status table a row action fired
-// on to the uninstall scope its rows belong to: a "Global — <tool>" section
+// on to the uninstall scope its rows belong to: a "Global: <tool>" section
 // runs uninstall with --global --for <tool>, while a "Project" section keeps
 // uninstall's project default. This is what lets a bare `rsk status`, which
 // renders one table per scanned directory, uninstall from the right one.
 func statusRowActionScope(table term.Data) map[string]string {
-	if toolID, ok := strings.CutPrefix(table.Title, "Global — "); ok {
+	if toolID, ok := strings.CutPrefix(table.Title, "Global: "); ok {
 		return map[string]string{cmdx.FlagGlobal: "true", cmdx.FlagFor: toolID}
 	}
 	return nil

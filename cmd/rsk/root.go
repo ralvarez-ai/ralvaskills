@@ -41,7 +41,7 @@ var rootGroups = []*cobra.Group{
 
 var rootCmd = cli.NewRoot(cli.RootConfig{
 	Use:   "rsk",
-	Short: "Manage ralvaskills — install, update, and check AI skill bundles.",
+	Short: "Manage ralvaskills: install, update, and check AI skill bundles.",
 	Long:  "rsk manages your local and official AI skills for Claude Code and OpenCode.",
 })
 

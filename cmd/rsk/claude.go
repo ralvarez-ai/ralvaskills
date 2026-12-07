@@ -124,8 +124,8 @@ func claudeToolGet() (*tool.ClaudeTool, error) {
 	return ct, nil
 }
 
-// claudeToolsPermissions is the JSON shape for `rsk claude tools list -o json`
-// — the raw allow/deny rule lists as configured in .claude/settings.json.
+// claudeToolsPermissions is the JSON shape for `rsk claude tools list -o json`,
+// the raw allow/deny rule lists as configured in .claude/settings.json.
 type claudeToolsPermissions struct {
 	Allow []string `json:"allow"`
 	Deny  []string `json:"deny"`

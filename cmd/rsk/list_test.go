@@ -16,7 +16,7 @@ import (
 
 // TestRunListGlobalLabelsRowsByTool guards against the regression where a
 // skill installed for multiple tools printed as indistinguishable duplicate
-// rows in `rsk list --global` — each row must show which tool it belongs to.
+// rows in `rsk list --global`; each row must show which tool it belongs to.
 func TestRunListGlobalLabelsRowsByTool(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv(config.EnvConfigHome, home)
