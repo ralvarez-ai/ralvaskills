@@ -1,10 +1,15 @@
 package registryremove
 
 import (
+	"errors"
+	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
 	"testing"
+
+	"github.com/cli/go-gh/v2/pkg/api"
 )
 
 const testIndex = `{
@@ -135,57 +140,98 @@ func TestGitHubRepoDefault(t *testing.T) {
 func TestIsNotFound(t *testing.T) {
 	t.Parallel()
 
+	notFound := &api.HTTPError{StatusCode: http.StatusNotFound}
 	tests := []struct {
-		output string
-		want   bool
+		name string
+		err  error
+		want bool
 	}{
-		{"release not found", true},
-		{"HTTP 404: Not Found", true},
-		{"no releases found", true},
-		{"HTTP 500: server error", false},
-		{"network is unreachable", false},
-		{"", false},
+		{"direct 404", notFound, true},
+		{"wrapped 404", fmt.Errorf("find release: %w", notFound), true},
+		{"404 by message", errors.New("HTTP 404: Not Found"), false},
+		{"server error", &api.HTTPError{StatusCode: http.StatusInternalServerError}, false},
+		{"other", errors.New("network"), false},
+		{"nil", nil, false},
 	}
 	for _, tt := range tests {
-		if got := isNotFound(tt.output); got != tt.want {
-			t.Errorf("isNotFound(%q) = %v, want %v", tt.output, got, tt.want)
+		if got := isNotFound(tt.err); got != tt.want {
+			t.Errorf("%s: isNotFound(%v) = %v, want %v", tt.name, tt.err, got, tt.want)
 		}
 	}
 }
 
-//nolint:paralleltest // t.Setenv rewrites PATH for the process
-func TestDeleteGitHubTagsMissingReleaseIsSuccess(t *testing.T) {
-	fakeGH(t, `#!/bin/sh
-case "$1" in
-  release) echo "release not found" >&2; exit 1 ;;
-esac
-exit 0
-`)
+func TestDeleteTagsWithMissingReleaseIsSuccess(t *testing.T) {
+	t.Parallel()
 
-	if err := deleteGitHubTags([]string{"demo@v1.0.0"}, GitHubRepoDefault); err != nil {
-		t.Fatalf("deleteGitHubTags: %v", err)
+	client := &fakeClient{getErr: &api.HTTPError{StatusCode: http.StatusNotFound}}
+	if err := deleteTagsWith(client, []string{"demo@v1.0.0"}, GitHubRepoDefault); err != nil {
+		t.Fatalf("deleteTagsWith: %v", err)
+	}
+	if len(client.deletes) != 1 || client.deletes[0] != "repos/ralvarez-ai/ralvaskills/git/refs/tags/demo@v1.0.0" {
+		t.Errorf("deletes = %v, want the tag ref only", client.deletes)
 	}
 }
 
-//nolint:paralleltest // t.Setenv rewrites PATH for the process
-func TestDeleteGitHubTagsOtherErrorFails(t *testing.T) {
-	fakeGH(t, `#!/bin/sh
-echo "HTTP 500: server error" >&2
-exit 1
-`)
+func TestDeleteTagsWithReleaseDeletesItFirst(t *testing.T) {
+	t.Parallel()
 
-	err := deleteGitHubTags([]string{"demo@v1.0.0"}, GitHubRepoDefault)
-	if err == nil {
-		t.Fatal("deleteGitHubTags returned nil, want an error")
+	client := &fakeClient{releaseID: 42}
+	if err := deleteTagsWith(client, []string{"demo@v1.0.0"}, GitHubRepoDefault); err != nil {
+		t.Fatalf("deleteTagsWith: %v", err)
+	}
+	want := []string{
+		"repos/ralvarez-ai/ralvaskills/releases/42",
+		"repos/ralvarez-ai/ralvaskills/git/refs/tags/demo@v1.0.0",
+	}
+	if !slices.Equal(client.deletes, want) {
+		t.Errorf("deletes = %v, want %v", client.deletes, want)
 	}
 }
 
-func fakeGH(t *testing.T, script string) {
-	t.Helper()
-	dir := t.TempDir()
-	path := filepath.Join(dir, "gh")
-	if err := os.WriteFile(path, []byte(script), 0o755); err != nil {
-		t.Fatal(err)
+func TestDeleteTagsWithServerErrorFails(t *testing.T) {
+	t.Parallel()
+
+	client := &fakeClient{getErr: &api.HTTPError{StatusCode: http.StatusInternalServerError}}
+	if err := deleteTagsWith(client, []string{"demo@v1.0.0"}, GitHubRepoDefault); err == nil {
+		t.Fatal("deleteTagsWith returned nil, want an error")
 	}
-	t.Setenv("PATH", dir+":"+os.Getenv("PATH"))
+	if len(client.deletes) != 0 {
+		t.Errorf("deletes = %v, want none", client.deletes)
+	}
+}
+
+func TestDeleteTagsTreatsMissingTagAsSuccess(t *testing.T) {
+	t.Parallel()
+
+	client := &fakeClient{
+		getErr:    &api.HTTPError{StatusCode: http.StatusNotFound},
+		deleteErr: &api.HTTPError{StatusCode: http.StatusNotFound},
+	}
+	if err := deleteTagsWith(client, []string{"demo@v1.0.0"}, GitHubRepoDefault); err != nil {
+		t.Fatalf("deleteTagsWith: %v", err)
+	}
+}
+
+type fakeClient struct {
+	getErr    error
+	deleteErr error
+	releaseID int64
+	gets      []string
+	deletes   []string
+}
+
+func (f *fakeClient) Get(path string, response any) error {
+	f.gets = append(f.gets, path)
+	if f.getErr != nil {
+		return f.getErr
+	}
+	if release, ok := response.(*releaseEntry); ok {
+		release.ID = f.releaseID
+	}
+	return nil
+}
+
+func (f *fakeClient) Delete(path string, _ any) error {
+	f.deletes = append(f.deletes, path)
+	return f.deleteErr
 }

@@ -6,20 +6,20 @@
 package registryremove
 
 import (
-	"bytes"
-	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"net/url"
 	"os"
-	"os/exec"
 	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/cli/go-gh/v2/pkg/api"
 
 	"go.ralva.dev/ralvaskills/v3/internal/fsx"
 )
@@ -220,51 +220,67 @@ func printPlan(skillName string, tags []string, wholeSkill, dryRun bool) {
 	}
 }
 
-// deleteGitHubTags deletes the GitHub release and tag for each entry in tags
-// via the gh CLI. It aborts on the first failure, before any index.json
-// changes are written, so a failed run can be safely retried. A release or
-// tag that is already gone counts as success: the caller wanted it removed.
+// releaseEntry is the part of a GitHub release this package reads.
+type releaseEntry struct {
+	ID int64 `json:"id"`
+}
+
+// restClient is the subset of the go-gh REST client this package needs.
+// It is an interface so the delete flow can be tested without a network.
+type restClient interface {
+	Get(path string, response any) error
+	Delete(path string, response any) error
+}
+
+// deleteGitHubTags deletes the GitHub release and tag for each entry in tags.
+// It aborts on the first failure, before any index.json changes are written,
+// so a failed run can be safely retried. A release or tag that is already
+// gone counts as success: the caller wanted it removed.
 func deleteGitHubTags(tags []string, repo string) error {
 	if len(tags) == 0 {
 		return nil
 	}
-	if _, err := exec.LookPath("gh"); err != nil {
-		return errors.New("gh CLI not found on PATH — install it or pass --skip-github")
+	client, err := api.DefaultRESTClient()
+	if err != nil {
+		return fmt.Errorf("github client: %w (set GH_TOKEN or run gh auth login)", err)
 	}
+	return deleteTagsWith(client, tags, repo)
+}
+
+func deleteTagsWith(client restClient, tags []string, repo string) error {
 	for _, tag := range tags {
 		fmt.Fprintf(os.Stderr, "→ deleting release/tag %s\n", tag)
-		if err := runGH("release", "delete", tag, "--repo", repo, "--yes", "--cleanup-tag"); err != nil {
-			return fmt.Errorf("delete release %s: %w", tag, err)
+		if err := deleteRelease(client, tag, repo); err != nil {
+			return err
 		}
 		ref := fmt.Sprintf("repos/%s/git/refs/tags/%s", repo, url.PathEscape(tag))
-		if err := runGH("api", "-X", "DELETE", ref); err != nil {
+		if err := client.Delete(ref, nil); err != nil && !isNotFound(err) {
 			return fmt.Errorf("delete tag %s: %w", tag, err)
 		}
 	}
 	return nil
 }
 
-// runGH runs one gh command and treats a not-found result as success: the
-// release or tag is already gone, which is the outcome the caller wanted.
-func runGH(args ...string) error {
-	cmd := exec.CommandContext(context.Background(), "gh", args...)
-	cmd.Stdout = os.Stderr
-	var stderr bytes.Buffer
-	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
-		if isNotFound(stderr.String()) {
-			return nil
-		}
-		return fmt.Errorf("%w: %s", err, strings.TrimSpace(stderr.String()))
+func deleteRelease(client restClient, tag, repo string) error {
+	var release releaseEntry
+	path := fmt.Sprintf("repos/%s/releases/tags/%s", repo, url.PathEscape(tag))
+	err := client.Get(path, &release)
+	if isNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("find release %s: %w", tag, err)
+	}
+	path = fmt.Sprintf("repos/%s/releases/%d", repo, release.ID)
+	if delErr := client.Delete(path, nil); delErr != nil && !isNotFound(delErr) {
+		return fmt.Errorf("delete release %s: %w", tag, delErr)
 	}
 	return nil
 }
 
-func isNotFound(output string) bool {
-	s := strings.ToLower(output)
-	return strings.Contains(s, "not found") ||
-		strings.Contains(s, "404") ||
-		strings.Contains(s, "no releases found")
+func isNotFound(err error) bool {
+	var httpErr *api.HTTPError
+	return errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound
 }
 
 func loadIndex(path string) (*index, error) {
