@@ -1,0 +1,98 @@
+# Comment Hygiene - recipes
+
+Commands for the audit. Defaults live in `SKILL.md`; change them with flags, not by editing the
+scripts.
+
+## 1. Scan
+
+Go and Python (pure Python 3.9+, no dependencies):
+
+```bash
+python3 scripts/audit_comments.py --root . --format md --out /tmp/comment-report.md
+python3 scripts/audit_comments.py --root . --tracked-only --fail-on severe
+```
+
+TypeScript and TSX (needs `typescript` resolvable):
+
+```bash
+node scripts/audit_comments_ts.mjs --root . --format md --out /tmp/comment-report-ts.md
+node scripts/audit_comments_ts.mjs --root . --typescript ./node_modules/typescript --fail-on severe
+```
+
+Both, into one file:
+
+```bash
+python3 scripts/audit_comments.py --root . --format tsv --out /tmp/comments.tsv
+node scripts/audit_comments_ts.mjs --root . --format tsv --out /tmp/comments-ts.tsv
+```
+
+## 2. Useful flags
+
+| Flag | Effect |
+|---|---|
+| `--root DIR` | Scan another root; repeatable |
+| `--tracked-only` | Only `git ls-files` output (Python script) |
+| `--dedupe` | Skip files whose content was already scanned (worktrees, copies) |
+| `--exclude NAME` | Skip a directory name; repeatable |
+| `--format text\|md\|tsv` | Output shape |
+| `--out FILE` | Write to a file instead of stdout |
+| `--fail-on severe\|warn` | Exit 1 for CI |
+| `--line N`, `--run N`, `--block-lines N`, `--block-chars N` | Warning thresholds |
+| `--doc-lines N`, `--doc-chars N` | Python docstring thresholds |
+| `--severe-line N`, `--severe-run N`, `--severe-block-lines N`, `--severe-block-chars N` | Severe thresholds |
+
+## 3. Triage checklist
+
+1. Drop directives and license headers by eye even though the scripts filter them; a new directive
+   form appears regularly.
+2. Drop generated and vendored files. If a tree is generated, add it to the exclude list instead of
+   reading it.
+3. Merge findings per symbol. Three long comments in one function is one finding.
+4. Rank by severe first, then chars. Read the preview before writing the report.
+5. Report to `/tmp`, never into the repo unless asked.
+
+## 4. Native secondary gates
+
+The scripts catch comment shape; these catch line width and doc style. Wire them only after the
+script is in place.
+
+| Language | Tool | Config |
+|---|---|---|
+| Go | `golangci-lint` | `lll` (line length 100/120), `godot` (comment punctuation) |
+| Python | `ruff` | `E501` line length; `pydocstyle` rules `D` |
+| TypeScript | ESLint | `max-len`; `eslint-plugin-jsdoc` (`max-lines-per-description`, `require-description`) |
+
+Do not enable `lll`/`max-len` with a column above 120 and then also ban lines over 100 in review.
+Pick one width per repo.
+
+## 5. CI wiring
+
+Fail only on severe, warn otherwise:
+
+```yaml
+- name: Comment hygiene
+  run: |
+    python3 skills/quality/comment-hygiene/scripts/audit_comments.py \
+      --root . --tracked-only --fail-on severe
+```
+
+For TypeScript:
+
+```yaml
+- name: Comment hygiene (TS)
+  run: |
+    node skills/quality/comment-hygiene/scripts/audit_comments_ts.mjs \
+      --root . --typescript ./node_modules/typescript --fail-on severe
+```
+
+Start in report-only mode for a month: run with `--format md --out`, upload the file, fix the top
+findings, then turn on `--fail-on severe`.
+
+## 6. Fixing
+
+- One file per change. Re-run the scan after each file and report the delta.
+- Never move a comment into a different scope while trimming it.
+- When a comment becomes a document, move it to `docs/` or an ADR and leave a pointer such as
+  `// Design: docs/adr/0007-state-machine.md`.
+- Keep exported symbol contracts: Go doc line starts with the name, Python docstring keeps the PEP
+  257 summary, TypeScript JSDoc keeps `@param` and `@returns`.
