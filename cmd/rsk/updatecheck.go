@@ -19,7 +19,7 @@ const rskUpdateCheckWorkerEnv = "RSK_UPDATE_CHECK_WORKER"
 // updateNotice returns a one-line "updates available" notice for a bare
 // `rsk` invocation, or "" when there's nothing to say: no config yet, no
 // cache yet, a stale cache, or an empty one. It only ever reads the local
-// cache file — never the network — so it can't slow down startup.
+// cache file, never the network, so it can't slow down startup.
 func updateNotice() string {
 	cfg, err := config.Load()
 	if err != nil {
@@ -33,16 +33,16 @@ func updateNotice() string {
 
 	n := len(result.Outdated)
 	if n == 1 {
-		return "1 update available — run 'rsk update' to apply."
+		return "1 update available; run 'rsk update' to apply."
 	}
-	return fmt.Sprintf("%d updates available — run 'rsk update' to apply.", n)
+	return fmt.Sprintf("%d updates available; run 'rsk update' to apply.", n)
 }
 
 // maybeSpawnUpdateCheck kicks off a detached background refresh of the
 // update-availability cache when it's missing or stale, so the *next*
 // invocation benefits without the *current* one ever waiting on the
 // network. Spawn failures (missing config, can't resolve the binary path,
-// etc.) are silently ignored — this is a best-effort nicety, never something
+// etc.) are silently ignored; this is a best-effort nicety, never something
 // that should surface an error or block startup.
 func maybeSpawnUpdateCheck() {
 	cfg, err := config.Load()

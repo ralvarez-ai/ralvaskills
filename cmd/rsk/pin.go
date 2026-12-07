@@ -20,7 +20,7 @@ var (
 into every configured tool's project config (.rsk/CLAUDE.md for Claude Code,
 opencode.json for OpenCode) so it is auto-loaded by agents in this project.
 
-The skill must already be in rsk.mod — run 'rsk install <name>' first.
+The skill must already be in rsk.mod; run 'rsk install <name>' first.
 
 Use --remove to unpin instead: the skill stays installed (still symlinked in
 the tool's skills directory) but is no longer auto-imported. Codex discovers
@@ -54,7 +54,7 @@ func runPin(cmd *cobra.Command, args []string) error {
 	}
 
 	if _, ok := m.Skills[name]; !ok {
-		return fmt.Errorf("skill %q is not in the manifest — run 'rsk install %s' first", name, name)
+		return fmt.Errorf("skill %q is not in the manifest; run 'rsk install %s' first", name, name)
 	}
 
 	if slices.Contains(m.Pinned, name) {

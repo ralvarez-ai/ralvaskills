@@ -28,7 +28,7 @@ func skillsIndexLine(size digest.Size) string {
 		}
 		names = append(names, fmt.Sprintf("%s %d", e.Name, e.Tokens))
 	}
-	return line + " — largest: " + strings.Join(names, ", ")
+	return line + "; largest: " + strings.Join(names, ", ")
 }
 
 // warnSkillsIndexBudget writes one warning to errOut when the project's

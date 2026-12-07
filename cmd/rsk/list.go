@@ -63,7 +63,7 @@ type (
 		format  output.OutputFormat
 	}
 
-	// listedSkill is one row in the list output — used for both project-manifest
+	// listedSkill is one row in the list output, used for both project-manifest
 	// and global views and serialized as JSON when -o json is set.
 	listedSkill struct {
 		Name      string `json:"name"`
@@ -185,7 +185,7 @@ func runListGlobal(cmd *cobra.Command, opts listOpts) error {
 	}
 
 	// resolveTargetDirs returns bare directories, so map each one back to
-	// its owning tool ID (via cfg.GlobalTargets) to label rows below —
+	// its owning tool ID (via cfg.GlobalTargets) to label rows below;
 	// otherwise a skill installed for multiple tools prints as indistinguishable
 	// duplicate rows.
 	dirToTool := make(map[string]string, len(cfg.GlobalTargets))

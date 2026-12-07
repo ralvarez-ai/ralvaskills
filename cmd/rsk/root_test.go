@@ -16,7 +16,7 @@ import (
 // read the package-level cobra command tree, which only looks read-only:
 // Commands() sorts c.commands in place, and Find lazily merges and caches
 // inherited flag sets (mergePersistentFlags) as it walks. Parallel tests in
-// this package race on that shared state — `go test -race -count=2 ./cmd/rsk/...`
+// this package race on that shared state; `go test -race -count=2 ./cmd/rsk/...`
 // reports a DATA RACE between TestToolsCommandIsVisible and
 // TestCatalogBundleSubcommands on unmodified main. A mutex around just the two
 // Find call sites only moved the race to Commands(), so the whole group stays

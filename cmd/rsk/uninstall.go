@@ -112,7 +112,7 @@ func runUninstall(cmd *cobra.Command, opts uninstallOpts, args []string) error {
 
 	toRemove := findLinkedEntries(names, targets)
 	if len(toRemove) == 0 {
-		ui.Info(out, "No installed skills matched — nothing to remove.")
+		ui.Info(out, "No installed skills matched: nothing to remove.")
 		return nil
 	}
 
@@ -181,7 +181,7 @@ func checkNoPersonalUninstall(names, targets []string, personal bool) error {
 				continue // not linked here, skip
 			}
 			if skill.IsPersonalPath(symlinkTarget) {
-				return fmt.Errorf("skill %q is in personal/ — pass --include personal to uninstall it", name)
+				return fmt.Errorf("skill %q is in personal/; pass --include personal to uninstall it", name)
 			}
 		}
 	}
@@ -207,7 +207,7 @@ func findLinkedEntries(names, targets []string) []removeEntry {
 func printUninstallPreview(out io.Writer, toRemove []removeEntry, dryRun bool) {
 	fmt.Fprintln(out)
 	if dryRun {
-		ui.Header(out, "Dry run — would remove:")
+		ui.Header(out, "Dry run: would remove:")
 	} else {
 		ui.Header(out, "Skills to remove:")
 	}

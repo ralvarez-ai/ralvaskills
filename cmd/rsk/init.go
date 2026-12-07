@@ -28,7 +28,7 @@ Run once per machine. Prompts for:
   - Default install scope for --global
 
 Set $RSK_CONFIG_HOME to sandbox the entire rsk config dir (config.json,
-catalog.toml, caches) elsewhere — useful for testing without touching your
+catalog.toml, caches) elsewhere; useful for testing without touching your
 real machine config.
 
 Examples:
@@ -136,7 +136,7 @@ func promptSkillSource(out io.Writer) (repoPath, registryURL string, err error) 
 	}
 	if _, statErr := os.Stat(repoPath); os.IsNotExist(statErr) {
 		ui.Warn(out, fmt.Sprintf(
-			"path does not exist: %s (saved anyway — create it before running rsk install)",
+			"path does not exist: %s (saved anyway; create it before running rsk install)",
 			repoPath,
 		))
 	}

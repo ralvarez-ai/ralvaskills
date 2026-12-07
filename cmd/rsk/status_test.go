@@ -38,7 +38,7 @@ func TestRunStatusGlobalDoesNotRequireProject(t *testing.T) {
 		t.Fatalf("save config: %v", err)
 	}
 
-	// cwd has no .rsk/rsk.mod — --global must still work.
+	// cwd has no .rsk/rsk.mod, --global must still work.
 	projDir := t.TempDir()
 	t.Chdir(projDir)
 
@@ -52,7 +52,7 @@ func TestRunStatusGlobalDoesNotRequireProject(t *testing.T) {
 }
 
 // TestRunStatusJSONOutput checks that -o json produces well-formed JSON with
-// one section per scanned target directory, even when everything is empty —
+// one section per scanned target directory, even when everything is empty;
 // and that runStatus rejects an invalid --output value.
 func TestRunStatusJSONOutput(t *testing.T) {
 	home := t.TempDir()

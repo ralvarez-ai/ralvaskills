@@ -21,7 +21,7 @@ var mcpCmd = &cobra.Command{
 
 The server exposes project profiling and skill search to an MCP client such as
 Claude Code or opencode. It is launched by the client, not run by hand, and
-speaks JSON-RPC on stdout — logs go to stderr.`,
+speaks JSON-RPC on stdout; logs go to stderr.`,
 	Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, _ []string) error {
 		cfg, err := config.Load()

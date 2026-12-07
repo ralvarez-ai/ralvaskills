@@ -334,7 +334,7 @@ func previewAndConfirm(
 func printInstallPreview(out io.Writer, skills []skill.Skill, targets, warnings []string, dryRun bool) {
 	fmt.Fprintln(out)
 	if dryRun {
-		ui.Header(out, "Dry run — would install:")
+		ui.Header(out, "Dry run: would install:")
 	} else {
 		ui.Header(out, "Skills to install:")
 	}

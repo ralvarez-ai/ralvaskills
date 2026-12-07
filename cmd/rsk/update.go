@@ -117,12 +117,12 @@ func runUpdateLocal(cmd *cobra.Command, args []string, cfg config.Config, opts u
 // printLocalUpdateDryRun previews the git operations a real run would perform.
 func printLocalUpdateDryRun(out io.Writer, cfg config.Config) {
 	fmt.Fprintln(out)
-	ui.Header(out, "Dry run — would run:")
+	ui.Header(out, "Dry run: would run:")
 	fmt.Fprintf(out, "  git pull  in  %s\n", cfg.RepoPath)
 	fmt.Fprintln(out)
 }
 
-// applyLocalUpdate pulls the local repo clone and bumps the project lock — the non-dry-run body of
+// applyLocalUpdate pulls the local repo clone and bumps the project lock, the non-dry-run body of
 // runUpdateLocal, run only after the user has confirmed.
 func applyLocalUpdate(cmd *cobra.Command, args []string, cfg config.Config, opts updateOpts) error {
 	out := cmd.OutOrStdout()
@@ -134,7 +134,7 @@ func applyLocalUpdate(cmd *cobra.Command, args []string, cfg config.Config, opts
 		return fmt.Errorf("git pull (local repo): %w", err)
 	}
 
-	// The clone is now current with its remote — refresh the passive
+	// The clone is now current with its remote; refresh the passive
 	// update-availability cache so the next bare `rsk` invocation reflects
 	// that immediately rather than waiting on the background worker.
 	if err := updatecheck.Save(cfg, updatecheck.Result{Mode: updatecheck.ModeLocal}); err != nil {
@@ -162,7 +162,7 @@ func applyLocalUpdate(cmd *cobra.Command, args []string, cfg config.Config, opts
 }
 
 // tryRskDir returns the project .rsk directory. Second return is false when
-// the caller is not inside a project — no error, just nothing to do.
+// the caller is not inside a project: no error, just nothing to do.
 func tryRskDir() (string, bool) {
 	d, err := manifest.ProjectFolderPath()
 	return d, err == nil
@@ -179,7 +179,7 @@ func tryReadMod(rskDir string) (manifest.Mod, bool) {
 // DIGEST.md files. The skills are linked, so a pulled digest is already live,
 // but SKILLS.md is a rendered copy: without this an updated digest would only
 // reach the tool adapters on the next `rsk pin`/`rsk install`. A no-op outside
-// a project or when writing fails (warned, not fatal — the update itself
+// a project or when writing fails (warned, not fatal; the update itself
 // already succeeded).
 func refreshPinnedDigest(out, errOut io.Writer) {
 	rskDir, ok := tryRskDir()
@@ -293,9 +293,9 @@ func runUpdateRegistry(cmd *cobra.Command, args []string, cfg config.Config, opt
 
 	failed, failedNames := relinkOutdated(out, errOut, toUpdate, targets)
 
-	// Refresh the passive update-availability cache with the actual outcome —
+	// Refresh the passive update-availability cache with the actual outcome;
 	// after this point only skills that failed to re-link are still
-	// outdated — so the next bare `rsk` invocation reflects the truth
+	// outdated, so the next bare `rsk` invocation reflects the truth
 	// immediately rather than waiting on the background worker.
 	saveUpdateCache(out, cfg, failedNames)
 

@@ -19,7 +19,7 @@ func main() {
 
 // runUpdateCheckWorker computes and persists the update-availability cache,
 // then exits immediately. It's the detached subprocess maybeSpawnUpdateCheck
-// spawns, so it runs entirely independently of — and never delays — the bare
+// spawns, so it runs entirely independently of, and never delays, the bare
 // `rsk` invocation that triggered it. Any failure here is silent: this is a
 // best-effort background refresh, not a user-facing operation.
 func runUpdateCheckWorker() {

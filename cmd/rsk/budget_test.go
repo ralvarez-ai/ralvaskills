@@ -80,7 +80,7 @@ func TestSkillsIndexLine(t *testing.T) {
 		},
 	}
 	got := skillsIndexLine(over)
-	want := ".rsk/SKILLS.md ~2400 tokens of the 2000-token budget — largest: docs-architect 780, go-architect 610, tdd 420"
+	want := ".rsk/SKILLS.md ~2400 tokens of the 2000-token budget; largest: docs-architect 780, go-architect 610, tdd 420"
 	if got != want {
 		t.Errorf("skillsIndexLine(over) = %q, want %q", got, want)
 	}

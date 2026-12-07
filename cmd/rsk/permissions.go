@@ -132,7 +132,7 @@ func reportPermissions(out io.Writer, result permission.Result) {
 		ui.Warn(out, warning)
 	}
 	if result.Skipped {
-		ui.Warn(out, "tool permissions not applied — re-run with --apply-permissions, or add them by hand")
+		ui.Warn(out, "tool permissions not applied; re-run with --apply-permissions, or add them by hand")
 	}
 	if result.Revoked {
 		ui.Info(out, fmt.Sprintf("withdrew %d permission(s) no longer declared", len(result.Removed)))
