@@ -161,7 +161,7 @@ func TestMeasure(t *testing.T) {
 
 	names := []string{"biggest", "big", "medium", "smaller", "tiny", "tiny2"}
 	for i, name := range names {
-		writeSkill(t, dir, name, "1.0.0", strings.Repeat("always-on rule\n", 40*(len(names)-i)))
+		writeSkill(t, dir, name, "1.0.0", strings.Repeat("always-on rule\n", 80*(len(names)-i)))
 	}
 
 	size := Measure(dir, names)

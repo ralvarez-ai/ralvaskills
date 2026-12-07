@@ -7,6 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## Unreleased
 
 ### Changed
+- **The digest budget is 4000 tokens, and four digests are smaller.** The standard pinned set measured about 3,500 tokens against a 2000-token budget, so almost every project warned. `digest.BudgetTokens` is 4000 now. `comment-hygiene` 0.1.1 (296 to 244 words), `go-architect` 1.23.1 (537 to 455), `repo-tooling-architect` 1.8.1 (447 to 368) and `docs-architect` 1.2.3 (366 to 361) drop restated rationale and keep their rules.
 - **`comment-hygiene` 0.1.1 (to publish as `comment-hygiene@v0.1.1`): the digest loses the restated rationale.** The skill is pinned in 101 projects, so the digest is always on: it drops from 296 to 244 words. Thresholds, exclusions and hard constraints stay; repeated explanations move to SKILL.md.
 - **CLI (unreleased):** the registry tools point at the real repository. `internal/registrygen` and `internal/registryremove` defaulted to `ralvarezdev/ralvaskills`, so a local `task registry:gen` wrote `archive_url` values that 404. Both now default to `ralvarez-ai/ralvaskills`, and `registryremove` treats a missing release or tag as success instead of aborting before the index is edited. Tests cover the default and the not-found path.
 - **`jupyter-architect` 1.0.1 (to publish as `jupyter-architect@v1.0.1`):** the headless-run recipe calls `sys.executable -m nbconvert`, so the notebook runs with the project's interpreter and not whichever `jupyter` is first on `PATH`.
