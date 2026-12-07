@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-11-30T16:41:41Z",
+  "generated_at": "2026-12-07T15:20:44Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -1105,12 +1105,17 @@
     "jupyter-architect": {
       "name": "jupyter-architect",
       "description": "Jupyter ML notebook standards: thin numbered notebook driven by a src/\u003cpkg\u003e package (constants, StrEnum variants, frozen dataclasses, model factories), joblib disk caches for fits and searches, run-all from an empty kernel, headless nbconvert, ranked results tables; scikit-learn 1.9, JupyterLab 4.6. Use when creating, refactoring, speeding up or reviewing a Jupyter notebook for ML coursework or experiments.",
-      "latest": "1.0.0",
+      "latest": "1.0.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
           "published_at": "2026-11-29T23:03:24Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/jupyter-architect@v1.0.0/jupyter-architect-v1.0.0.tar.gz"
+        },
+        "1.0.1": {
+          "version": "1.0.1",
+          "published_at": "2026-12-07T15:20:44Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/jupyter-architect@v1.0.1/jupyter-architect-v1.0.1.tar.gz"
         }
       }
     },
