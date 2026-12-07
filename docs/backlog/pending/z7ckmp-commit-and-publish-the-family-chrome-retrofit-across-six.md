@@ -7,9 +7,7 @@ topics:
     - family
     - site
 ---
-Only `claude-design`'s first commit is in. Working trees: ralvaskills (family credit, `mockup-architect` 1.0.0,
-design doc, count 58 → 59), ralvafi (preview bar in `a-palettes.html` + generator), ralvapass (9 pages), ralvasend
-(`palettes.html`, `views.html`), ralvadocket (1 page), ralvarez-brand-kit (`CHANGELOG.md`). ralvagym is clean: its
+Only `claude-design`'s first commit is in. The per-repo halves now live in their own backlogs: `ralvafi`, `ralvapass`, `ralvasend`, `ralvadocket` and `ralvarez-brand-kit`. What remains here is this repo's part: the family credit, `mockup-architect` 1.0.0, the design doc and the count 58 → 59. ralvagym is clean: its
 review and changelog are committed, and its local `main` is 32 commits ahead of origin.
 
 Per-repo go-ahead is the owner's; nothing is committed or pushed without it. The trees hold work from earlier
