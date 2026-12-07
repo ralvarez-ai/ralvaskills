@@ -1,4 +1,4 @@
-// registry-remove edits registry/index.json to drop a skill, a single
+// registryremove edits registry/index.json to drop a skill, a single
 // version, or an inclusive version range, then deletes the matching
 // "<skill>@vX.Y.Z" GitHub tags and releases so the registry and GitHub stay
 // in sync. Without --yes it only prints the plan.

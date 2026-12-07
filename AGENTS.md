@@ -52,7 +52,7 @@ runtime, only at build.
   `digest` (`.rsk/SKILLS.md`), `tool` (the Claude /
   OpenCode / Codex adapters, and `jsonAdapter` plus `jsonMCPConfig` for the eight JSON clients),
   `ui` (termkit), `update`.
-- `cmd/{generate-registry,registry-remove,count-tokens}` — registry build helpers.
+- `cmd/{registrygen,registryremove,tokensreport}` — registry build helpers.
 - `site/` — the landing page (React 19 + Vite): `src/sections`, `src/components`, generated
   `src/data/catalog.json`, ported styles, prerender and verify scripts. See `site/README.md`.
 - `skills/<domain>/<name>/SKILL.md` — the catalogue (domains: academic, databases, design,

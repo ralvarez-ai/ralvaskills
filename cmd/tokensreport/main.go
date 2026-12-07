@@ -1,4 +1,4 @@
-// count-tokens scans every SKILL.md under skills/, estimates token counts
+// tokensreport scans every SKILL.md under skills/, estimates token counts
 // (body + description-only + side files), and writes docs/TOKEN_COUNTS.md.
 //
 // Usage:

@@ -1,4 +1,4 @@
-// generate-registry walks the skills/ directory, creates versioned tarballs for
+// registrygen walks the skills/ directory, creates versioned tarballs for
 // any skill whose version is not yet in the existing index, and writes an
 // updated index.json plus a new-versions.json for the CI publish step.
 package main

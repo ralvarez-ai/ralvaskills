@@ -49,49 +49,49 @@ tasks:
     cmds:
       - golangci-lint fmt --config .golangci.yml ./cmd/rsk/... ./internal/...
 
-  # cmd/count-tokens
+  # cmd/tokensreport
 
   tokens:
     desc: Re-generate docs/TOKEN_COUNTS.md with latest SKILL.md byte/token estimates
     sources:
       - skills/**/SKILL.md
-      - cmd/count-tokens/**/*.go
+      - cmd/tokensreport/**/*.go
       - internal/tokensreport/**/*.go
     generates:
       - docs/TOKEN_COUNTS.md
     cmds:
-      - go run ./cmd/count-tokens
+      - go run ./cmd/tokensreport
 
   tokens:lint:
-    desc: Lint the count-tokens tool
+    desc: Lint the tokensreport tool
     cmds:
-      - golangci-lint run --config .golangci.yml ./cmd/count-tokens/... ./internal/tokensreport/...
+      - golangci-lint run --config .golangci.yml ./cmd/tokensreport/... ./internal/tokensreport/...
 
   tokens:fmt:
-    desc: Format the count-tokens tool (goimports + golines)
+    desc: Format the tokensreport tool (goimports + golines)
     cmds:
-      - golangci-lint fmt --config .golangci.yml ./cmd/count-tokens/... ./internal/tokensreport/...
+      - golangci-lint fmt --config .golangci.yml ./cmd/tokensreport/... ./internal/tokensreport/...
 
-  # cmd/generate-registry
+  # cmd/registrygen
 
   registry:gen:
     desc: "Build registry tarballs and updated index.json into dist/ (merges against registry/index.json)"
     sources:
       - skills/**/*.md
-      - cmd/generate-registry/**/*.go
+      - cmd/registrygen/**/*.go
       - internal/registrygen/**/*.go
     generates:
       - dist/index.json
       - dist/new-versions.json
     cmds:
       - mkdir -p dist registry
-      - go run ./cmd/generate-registry --skills-dir skills --output-dir dist --existing-index registry/index.json {{.CLI_ARGS}}
+      - go run ./cmd/registrygen --skills-dir skills --output-dir dist --existing-index registry/index.json {{.CLI_ARGS}}
 
   registry:check:
     desc: "Preview what would be published; validate version format and show current → new for each skill"
     cmds:
       - mkdir -p registry
-      - go run ./cmd/generate-registry --skills-dir skills --existing-index registry/index.json --check
+      - go run ./cmd/registrygen --skills-dir skills --existing-index registry/index.json --check
 
   registry:sync-index:
     desc: "Copy dist/index.json → registry/index.json (run after registry:gen; commit the result to bootstrap or repair the index)"
@@ -106,14 +106,14 @@ tasks:
       - echo "  git add registry/index.json"
 
   registry:lint:
-    desc: Lint the generate-registry tool
+    desc: Lint the registrygen tool
     cmds:
-      - golangci-lint run --config .golangci.yml ./cmd/generate-registry/... ./internal/registrygen/...
+      - golangci-lint run --config .golangci.yml ./cmd/registrygen/... ./internal/registrygen/...
 
   registry:fmt:
-    desc: Format the generate-registry tool
+    desc: Format the registrygen tool
     cmds:
-      - golangci-lint fmt --config .golangci.yml ./cmd/generate-registry/... ./internal/registrygen/...
+      - golangci-lint fmt --config .golangci.yml ./cmd/registrygen/... ./internal/registrygen/...
 
   registry:clean:
     desc: Remove the dist/ output directory
@@ -130,17 +130,17 @@ tasks:
       task registry:remove -- --skill NAME [--version X.Y.Z | --min X.Y.Z --max X.Y.Z] [--dry-run]).
       Always run with --dry-run first.
     cmds:
-      - go run ./cmd/registry-remove {{.CLI_ARGS}}
+      - go run ./cmd/registryremove {{.CLI_ARGS}}
 
   registry:remove:lint:
     desc: Lint the registry-remove tool
     cmds:
-      - golangci-lint run --config .golangci.yml ./cmd/registry-remove/... ./internal/registryremove/...
+      - golangci-lint run --config .golangci.yml ./cmd/registryremove/... ./internal/registryremove/...
 
   registry:remove:fmt:
     desc: Format the registry-remove tool
     cmds:
-      - golangci-lint fmt --config .golangci.yml ./cmd/registry-remove/... ./internal/registryremove/...
+      - golangci-lint fmt --config .golangci.yml ./cmd/registryremove/... ./internal/registryremove/...
 
   # aggregate
 
@@ -155,6 +155,7 @@ tasks:
       - task: paths:check
       - golangci-lint run --config .golangci.yml ./...
       - task: lint:oneliners
+      - task: lint:names
       - task: lint:dashes
 
   deadcode:
@@ -176,12 +177,17 @@ tasks:
   lint:doccheck:
     desc: "Check exported doc-comment coverage (revive exported & package-comments rules)"
     cmds:
-      - golangci-lint run --config .golangci.doccheck.yml ./cmd/rsk/... ./internal/... ./cmd/count-tokens/... ./cmd/generate-registry/... ./cmd/registry-remove/...
+      - golangci-lint run --config .golangci.doccheck.yml ./cmd/rsk/... ./internal/... ./cmd/tokensreport/... ./cmd/registrygen/... ./cmd/registryremove/...
 
   lint:oneliners:
     desc: Check for one-line function bodies
     cmds:
       - bash skills/languages/go-architect/assets/check-no-oneline-functions.sh
+
+  lint:names:
+    desc: Check that Go module paths and cmd/ names carry no hyphens
+    cmds:
+      - bash skills/languages/go-architect/assets/check-no-dash-names.sh
 
   lint:separators:
     desc: Check for decorative comment separators (// ──, # ──, etc. — opt-in)

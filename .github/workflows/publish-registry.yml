@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths:
       - "skills/**"
-      - "cmd/generate-registry/**"
+      - "cmd/registrygen/**"
       - "internal/**"
 
 jobs:
@@ -39,7 +39,7 @@ jobs:
       - name: Generate registry
         run: |
           mkdir -p registry dist
-          go run ./cmd/generate-registry \
+          go run ./cmd/registrygen \
             --skills-dir skills \
             --output-dir dist \
             --existing-index registry/index.json \
