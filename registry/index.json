@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-07T22:23:57Z",
+  "generated_at": "2026-12-07T22:25:16Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -293,18 +293,6 @@
           "version": "1.2.2",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/codebase-hygiene-reviewer@v1.2.2/codebase-hygiene-reviewer-v1.2.2.tar.gz"
-        }
-      }
-    },
-    "comment-hygiene": {
-      "name": "comment-hygiene",
-      "description": "Audit and trim overlong comments and docstrings in Go, Python and TypeScript - single-line walls, long runs, block comments and docstrings that became design docs. Use when comments grew into essays, before a review, or when asked to audit comment length or clean up noisy documentation.",
-      "latest": "0.1.0",
-      "versions": {
-        "0.1.0": {
-          "version": "0.1.0",
-          "published_at": "2026-12-07T22:23:57Z",
-          "archive_url": "https://github.com/ralvarezdev/ralvaskills/releases/download/comment-hygiene@v0.1.0/comment-hygiene-v0.1.0.tar.gz"
         }
       }
     },
