@@ -6,4 +6,4 @@ topics:
     - go-module-host
     - ralva-dev
 ---
-`autoreports`: the module move and the rename of `automation-labs-work-hour-reports` to `autoreports` are committed and pushed for the files they touch (110, `HEAD` builds from a clean checkout); 11 modified files (docs rewrites) and 22 untracked ones are still unstaged. `ralvapass` (26 files plus `CHANGELOG`), `ralvasend` (58 files plus `CHANGELOG`) and `ralvaskills` (1 file) have unrelated edits in files the move also touched, left unstaged, so their commits may not build on their own. Commit the owner's work, then verify `go build ./...` from a clean checkout of each `HEAD`.
+The per-repo halves now live in `autoreports`, `ralvapass` and `ralvasend`. What remains here is this repo's one file with edits in a file the module move also touched. Commit the owner's work, then verify `go build ./...` from a clean checkout of `HEAD`.
