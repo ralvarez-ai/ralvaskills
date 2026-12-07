@@ -1,6 +1,6 @@
 ---
 name: jupyter-architect
-version: 1.0.0
+version: 1.0.1
 description: Jupyter ML notebook standards: thin numbered notebook driven by a src/<pkg> package (constants, StrEnum variants, frozen dataclasses, model factories), joblib disk caches for fits and searches, run-all from an empty kernel, headless nbconvert, ranked results tables; scikit-learn 1.9, JupyterLab 4.6. Use when creating, refactoring, speeding up or reviewing a Jupyter notebook for ML coursework or experiments.
 ---
 

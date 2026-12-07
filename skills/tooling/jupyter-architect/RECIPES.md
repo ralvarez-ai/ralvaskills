@@ -204,7 +204,8 @@ nb = Path(sys.argv[1])
 out = Path("/tmp") / f"{nb.stem}.executed.ipynb"
 before = sources(nb)
 subprocess.run(
-    ["jupyter", "nbconvert", "--to", "notebook", "--execute", str(nb),
+    # this interpreter's nbconvert, not whichever `jupyter` is first on PATH
+    [sys.executable, "-m", "nbconvert", "--to", "notebook", "--execute", str(nb),
      "--output", str(out), "--ExecutePreprocessor.timeout=-1"],
     check=True,
 )
