@@ -2,7 +2,7 @@
 
 # Pinned skills
 
-## rsk-guide v0.5.4
+## rsk-guide v0.5.5
 
 Operator's summary of the `rsk` CLI: manage ralvaskills skills via the `.rsk/` manifest, bundles, global installs, and the `rsk mcp` server.
 
@@ -91,7 +91,7 @@ Invoke the full skill when: the user wants a commit message or asks to commit, a
 
 Full guide: invoke the commit-author skill.
 
-## repo-tooling-architect v1.6.4
+## repo-tooling-architect v1.8.0
 
 Repo-root tooling: `.editorconfig`, `.gitignore`, version pins, task runner, minimal pre-commit, env files, Renovate, agent instructions.
 
@@ -118,6 +118,7 @@ Repo-root tooling: `.editorconfig`, `.gitignore`, version pins, task runner, min
 - Don't mix `Taskfile.yml` and `justfile` in one repo. Never mix task orderings in one namespace, or flattened and namespaced includes for one domain.
 - Major dependency bumps are never auto-merged.
 - Don't reimplement the pipeline as shell scripts; run the real workflow file with `act`.
+- Never publish from an `act` run in the working checkout: a release task clones the tag and runs `act --bind` from the clone.
 
 Invoke the full skill when: scaffolding or auditing a repo's tooling layer, choosing pins, task runner, hooks, env files or Renovate, writing `AGENTS.md`/`CLAUDE.md`, or naming Taskfile tasks.
 
@@ -145,3 +146,27 @@ Test suite design: logic tests separated from e2e tests, no time-based waiting, 
 Invoke the full skill when: designing or splitting a test suite, a test sleeps or flakes, or reviewing a PR that adds tests.
 
 Full guide: invoke the test-designer skill.
+
+## comment-hygiene v0.1.0
+
+Audit overlong comments and docstrings in Go, Python and TypeScript. Report first, edit only after approval.
+
+### Always-on rules
+- Warn: line > 100 chars, run >= 4 lines, block or docstring >= 4 lines or > 240 chars. Severe: line > 160, run >= 8, block or docstring >= 10 lines or > 800 chars.
+- Length is a signal, not a verdict. Read the preview before calling a finding real.
+- Never flag directives (`//go:build`, `//nolint`, `# noqa`, `# type:`, `// @ts-`, `// eslint-`, `/// <reference`, `//#region`) or license and SPDX headers. They must stay verbatim.
+- Exclude generated and vendored trees (`*.gen.go`, `*.pb.go`, `*_pb2.py`, `*.d.ts`, `gen/`, `dist/`, `vendor/`, `node_modules`, `.venv`, `.wt`).
+- Code fences, config snippets and command examples inside a comment are documentation. Do not rewrap them.
+- A comment explains why. If it narrates what the next line does, delete it or rename the symbol instead.
+- Reflow, do not shred. A long run that is one sentence is rewrapped, not split into a word ladder.
+- A comment longer than a screen is a document: move it to `docs/` or an ADR and leave a one-line pointer.
+- Write the report to the OS temp dir as `comment-report-<timestamp>.md`, never into the repo unless asked.
+
+### Hard constraints
+- Propose only. Editing comments is a separate, user-approved pass, one file at a time, tests green between files.
+- Never remove a license header, a directive or an exported symbol's contract line to satisfy a length rule.
+- Do not mass-rewrite generated code. Fix the generator input or exclude the tree.
+
+Invoke the full skill when: auditing comment length, trimming comment essays before a review, or wiring a comment gate into CI.
+
+Full guide: invoke the comment-hygiene skill.
