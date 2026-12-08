@@ -20,6 +20,8 @@ Repo-root tooling: `.editorconfig`, `.gitignore`, version pins, task runner, min
 - Never duplicate `AGENTS.md` and `CLAUDE.md`; generated blocks are never hand-edited.
 - Don't mix `Taskfile.yml` and `justfile`, task orderings in one namespace, or flattened and namespaced includes for one domain.
 - Major dependency bumps are never auto-merged.
+- Don't reimplement the pipeline as shell scripts; run the real workflow file with `act`.
+- Never publish from an `act` run in the working checkout: a release task clones the tag and runs `act --bind` from the clone.
 
 Invoke the full skill when: scaffolding or auditing a repo's tooling layer, choosing pins, task runner, hooks, env files or Renovate, writing `AGENTS.md`/`CLAUDE.md`, or naming Taskfile tasks.
 
