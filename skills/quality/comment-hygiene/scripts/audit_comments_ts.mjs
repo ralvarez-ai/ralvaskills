@@ -238,8 +238,8 @@ function main() {
           if (chars > DEFAULTS.severeLine) level = "severe";
           else if (chars > DEFAULTS.line) level = "warn";
         } else if (kind === "run") {
-          if (lines >= DEFAULTS.severeRun) level = "severe";
-          else if (lines >= DEFAULTS.run) level = "warn";
+          if (lines >= DEFAULTS.severeRun || chars > DEFAULTS.severeBlockChars) level = "severe";
+          else if (lines >= DEFAULTS.run || chars > DEFAULTS.blockChars) level = "warn";
         } else {
           if (lines >= DEFAULTS.severeBlockLines || chars > DEFAULTS.severeBlockChars) level = "severe";
           else if (lines >= DEFAULTS.blockLines || chars > DEFAULTS.blockChars) level = "warn";

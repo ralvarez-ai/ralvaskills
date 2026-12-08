@@ -69,6 +69,33 @@ class ScanTest(unittest.TestCase):
             rows = self.findings(path)
             self.assertEqual([r[0] for r in rows], ["severe"])
 
+    def test_contract_docstring_is_not_moved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "contract.py")
+            body = " ".join(["word"] * 450)
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write('"""Summary\n\nArgs:\n    x: ' + body + '\n"""\n')
+            rows = self.findings(path)
+            self.assertEqual([r[0] for r in rows], ["severe"])
+
+    def test_argparse_docstring_is_not_moved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "cli.py")
+            body = " ".join(["word"] * 450)
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write('"""' + body + '\n"""\nimport argparse\nprint(argparse.ArgumentParser(description=__doc__))\n')
+            rows = self.findings(path)
+            self.assertEqual([r[0] for r in rows], ["severe"])
+
+    def test_package_doc_is_not_moved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "doc.go")
+            body = " ".join(["word"] * 450)
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("// Package x does things.\n//\n// " + body + "\npackage x\n")
+            rows = self.findings(path)
+            self.assertEqual([r[0] for r in rows], ["severe"])
+
     def test_fingerprint_is_stable_across_line_shifts(self):
         a = self.mod.fingerprint("x.go", "run", "one\n  two")
         b = self.mod.fingerprint("x.go", "run", "one two")

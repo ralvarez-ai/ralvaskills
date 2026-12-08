@@ -1,6 +1,6 @@
 ---
 name: comment-hygiene
-version: 0.3.2
+version: 0.3.3
 description: Audit and trim overlong comments and docstrings in Go, Python and TypeScript - single-line walls, long runs, block comments and docstrings that became design docs. Use when comments grew into essays, before a review, or when asked to audit comment length or clean up noisy documentation.
 ---
 
@@ -23,7 +23,7 @@ Not for prose in markdown ([unslop](../../meta/unslop/SKILL.md)), not for expres
 
 ## 2. What counts as too long
 
-| Kind | Warning | Severe | Move to `docs/` |
+| Kind | Warning | Severe | Move to `docs/` (never a contract) |
 |---|---|---|---|
 | Single line (`//`, `#`) | text > 100 chars | > 160 chars | never |
 | Run of line comments | >= 4 consecutive lines | >= 8 lines | > 2000 chars or >= 30 lines |
@@ -81,8 +81,8 @@ fine. A 6-line comment above `i++` is not. Read the preview before reporting a f
 2. **Scan.** `python3 scripts/audit_comments.py --root . --tracked-only --format md`. For TypeScript,
    `node scripts/audit_comments_ts.mjs --root . --format md` (needs `typescript` resolvable).
 3. **Adopt a baseline in a repo with existing debt.** Write the current findings once
-   (`--write-baseline .rsk/comment-baseline.txt`), commit the file, and gate CI with `--baseline`:
-   only new comments fail. Fingerprints ignore line numbers, so edits above a comment do not
+   (`--write-baseline .rsk/comment-baseline.txt --baseline-min severe`), commit the file, and gate
+   CI with `--baseline`: only new comments fail. `--baseline-min` keeps warnings out of the file. Fingerprints ignore line numbers, so edits above a comment do not
    resurrect it, and a reworded comment is a new finding on purpose.
 3. **Triage.** Drop directives, license headers, generated code and fenced examples. The script
    already filters most of them; confirm the rest by reading the preview.

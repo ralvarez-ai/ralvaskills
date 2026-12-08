@@ -73,17 +73,19 @@ class Cfg:
         self.move_lines = args.move_lines
 
 
-def verdict(kind: str, lines: int, chars: int, cfg: Cfg) -> str | None:
-    if kind != "line" and (chars > cfg.move_chars or lines >= cfg.move_lines):
+def verdict(kind: str, lines: int, chars: int, cfg: Cfg, movable: bool = True) -> str | None:
+    if movable and kind != "line" and (chars > cfg.move_chars or lines >= cfg.move_lines):
         return "move"
     if kind == "line":
         if chars > cfg.severe_line:
             return "severe"
         return "warn" if chars > cfg.line else None
     if kind == "run":
-        if lines >= cfg.severe_run:
+        if lines >= cfg.severe_run or chars > cfg.severe_block_chars:
             return "severe"
-        return "warn" if lines >= cfg.run else None
+        if lines >= cfg.run or chars > cfg.block_chars:
+            return "warn"
+        return None
     if kind == "block":
         if lines >= cfg.severe_block_lines or chars > cfg.severe_block_chars:
             return "severe"
@@ -125,6 +127,23 @@ def write_baseline(path: str, rows) -> None:
         fh.write("# comment-hygiene baseline v1\n")
         for r in sorted(rows, key=lambda r: (r[6], r[3])):
             fh.write(f"{r[8]}\t{r[1]}\t{r[2]}\t{r[3]}-{r[4]}\t{r[5]}\t{r[6]}\n")
+
+
+def is_contract(kind: str, body: str, source: str, start: int) -> bool:
+    """True when the block documents the API or a tool prints it, so moving it
+    would take the contract away from the call site."""
+    if kind == "docstring":
+        if any(
+            re.match(r"^\s*(args|arguments|returns|yields|raises|attributes)\s*:", line, re.IGNORECASE)
+            for line in body.split("\n")
+        ):
+            return True
+        if start <= 3 and "__doc__" in source:
+            return True
+        return False
+    if kind == "run" and re.match(r"^\s*Package [A-Za-z_]", body):
+        return True
+    return False
 
 
 def is_directive(text: str) -> bool:
@@ -364,8 +383,9 @@ def scan_file(path: str, cfg: Cfg):
             data = fh.read()
     except OSError:
         return []
+    text = data.decode("utf-8", "replace")
     if ext == GO_EXT:
-        lang, rows = "go", scan_go(data.decode("utf-8", "replace"))
+        lang, rows = "go", scan_go(text)
     elif ext == PY_EXT:
         lang, rows = "py", scan_py(data)
     else:
@@ -378,7 +398,7 @@ def scan_file(path: str, cfg: Cfg):
             continue
         lines = end - start + 1
         chars = len(body) if kind != "line" else len(body.strip())
-        level = verdict(kind, lines, chars, cfg)
+        level = verdict(kind, lines, chars, cfg, movable=not is_contract(kind, body, text, start))
         if level is None:
             continue
         if LICENSE.search(body):
@@ -426,6 +446,8 @@ def main() -> int:
                     help="suppress findings whose fingerprint is listed in this file")
     ap.add_argument("--write-baseline", default=None,
                     help="write the current findings as a baseline and exit 0")
+    ap.add_argument("--baseline-min", choices=("move", "severe", "warn"), default="warn",
+                    help="lowest level recorded when writing a baseline")
     ap.add_argument("--line", type=int, default=100)
     ap.add_argument("--run", type=int, default=4)
     ap.add_argument("--block-lines", type=int, default=4)
@@ -465,6 +487,8 @@ def main() -> int:
         rows.extend(scan_file(path, cfg))
 
     if args.write_baseline:
+        rank = {"warn": 1, "severe": 2, "move": 3}
+        rows = [r for r in rows if rank[r[0]] >= rank[args.baseline_min]]
         write_baseline(args.write_baseline, rows)
         print(f"wrote {args.write_baseline} with {len(rows)} findings", file=sys.stderr)
         return 0
