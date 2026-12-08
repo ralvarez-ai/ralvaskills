@@ -76,6 +76,14 @@ class ScanTest(unittest.TestCase):
         self.assertNotEqual(a, self.mod.fingerprint("y.go", "run", "one two"))
 
 
+class RenderTest(unittest.TestCase):
+    def test_every_format_ignores_the_fingerprint_column(self):
+        mod = load_module()
+        row = ("move", "go", "run", 1, 30, 2100, "x.go", "preview", "fingerprint")
+        for fmt in ("text", "md", "tsv"):
+            self.assertIn("x.go", mod.render([row], fmt))
+
+
 class BaselineTest(unittest.TestCase):
     def test_round_trip_suppresses_everything(self):
         with tempfile.TemporaryDirectory() as tmp:

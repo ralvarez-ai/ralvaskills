@@ -1,6 +1,6 @@
 ---
 name: comment-hygiene
-version: 0.3.0
+version: 0.3.1
 description: Audit and trim overlong comments and docstrings in Go, Python and TypeScript - single-line walls, long runs, block comments and docstrings that became design docs. Use when comments grew into essays, before a review, or when asked to audit comment length or clean up noisy documentation.
 ---
 
