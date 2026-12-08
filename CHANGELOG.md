@@ -4,7 +4,9 @@ All notable changes to ralvaskills: the `rsk` CLI and the skill catalogue. CLI r
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased
+## v3.11.0 (2026-12-07)
+
+The digest budget moves to 4000 tokens, the registry helpers point at the real repository and call the GitHub API through go-gh, and four skill digests shrink.
 
 ### Changed
 - **The digest budget is 4000 tokens, and four digests are smaller.** The standard pinned set measured about 3,500 tokens against a 2000-token budget, so almost every project warned. `digest.BudgetTokens` is 4000 now. `comment-hygiene` 0.1.1 (296 to 244 words), `go-architect` 1.23.1 (537 to 455), `repo-tooling-architect` 1.8.1 (447 to 368) and `docs-architect` 1.2.3 (366 to 361) drop restated rationale and keep their rules.
