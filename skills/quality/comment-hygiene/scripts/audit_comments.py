@@ -397,11 +397,13 @@ def render(rows, fmt: str) -> str:
     if fmt == "md":
         out = ["| severity | lang | kind | lines | chars | location | preview |",
                "|---|---|---|---|---|---|---|"]
-        for level, lang, kind, start, end, chars, path, prev in rows:
+        for row in rows:
+            level, lang, kind, start, end, chars, path, prev = row[:8]
             out.append(f"| {level} | {lang} | {kind} | {start}-{end} | {chars} | `{path}:{start}` | {prev.replace('|', '/')} |")
         return "\n".join(out) + "\n"
     out = []
-    for level, lang, kind, start, end, chars, path, prev in rows:
+    for row in rows:
+        level, lang, kind, start, end, chars, path, prev = row[:8]
         out.append(f"{level:6} {lang:2} {kind:9} {start:>5}-{end:<5} {chars:>6}c  {path}:{start}  {prev}")
     return "\n".join(out) + ("\n" if out else "")
 
