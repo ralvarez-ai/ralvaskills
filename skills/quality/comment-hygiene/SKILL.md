@@ -1,6 +1,6 @@
 ---
 name: comment-hygiene
-version: 0.1.2
+version: 0.2.0
 description: Audit and trim overlong comments and docstrings in Go, Python and TypeScript - single-line walls, long runs, block comments and docstrings that became design docs. Use when comments grew into essays, before a review, or when asked to audit comment length or clean up noisy documentation.
 ---
 
@@ -75,6 +75,10 @@ fine. A 6-line comment above `i++` is not. Read the preview before reporting a f
 1. **Scope.** Audit tracked files (`git ls-files`). The script's `--tracked-only` does this.
 2. **Scan.** `python3 scripts/audit_comments.py --root . --tracked-only --format md`. For TypeScript,
    `node scripts/audit_comments_ts.mjs --root . --format md` (needs `typescript` resolvable).
+3. **Adopt a baseline in a repo with existing debt.** Write the current findings once
+   (`--write-baseline .rsk/comment-baseline.txt`), commit the file, and gate CI with `--baseline`:
+   only new comments fail. Fingerprints ignore line numbers, so edits above a comment do not
+   resurrect it, and a reworded comment is a new finding on purpose.
 3. **Triage.** Drop directives, license headers, generated code and fenced examples. The script
    already filters most of them; confirm the rest by reading the preview.
 4. **Group.** Per file, then per symbol. Three long comments in one function is one finding.
@@ -102,7 +106,13 @@ Report shape:
   `.tsx`, a Python-style scanner sees JSX text as code; the Node script parses instead, so prefer it
   for React files.
 
-## 8. Tooling
+## 8. Tests
+
+`tests/run.sh` runs the Python scanner's unit tests and the TypeScript fixture when `typescript` is
+resolvable. The fixtures pin the false positives that matter: Go build tags and raw strings, Python
+shebangs, coding cookies and `noqa`, JSX text and `biome-ignore`.
+
+## 9. Tooling
 
 Native linters catch line width but not comment shape. Wire one as a cheap secondary gate:
 `golangci-lint` (`lll`, `godot`), `ruff` (`E501`, `pydocstyle`), ESLint (`max-len`,

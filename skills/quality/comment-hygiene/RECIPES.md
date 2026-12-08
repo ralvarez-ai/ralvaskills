@@ -37,6 +37,8 @@ node scripts/audit_comments_ts.mjs --root . --format tsv --out /tmp/comments-ts.
 | `--format text\|md\|tsv` | Output shape |
 | `--out FILE` | Write to a file instead of stdout |
 | `--fail-on severe\|warn` | Exit 1 for CI |
+| `--baseline FILE` | Suppress findings whose fingerprint is in the file |
+| `--write-baseline FILE` | Write the current findings as a baseline and exit 0 |
 | `--line N`, `--run N`, `--block-lines N`, `--block-chars N` | Warning thresholds |
 | `--doc-lines N`, `--doc-chars N` | Python docstring thresholds |
 | `--severe-line N`, `--severe-run N`, `--severe-block-lines N`, `--severe-block-chars N` | Severe thresholds |
@@ -86,9 +88,26 @@ For TypeScript:
 ```
 
 Start in report-only mode for a month: run with `--format md --out`, upload the file, fix the top
-findings, then turn on `--fail-on severe`.
+findings, then turn on `--fail-on severe`. For a repo with existing debt, commit a baseline instead:
 
-## 6. Fixing
+```bash
+python3 scripts/audit_comments.py --root . --tracked-only --write-baseline .rsk/comment-baseline.txt
+# commit .rsk/comment-baseline.txt
+python3 scripts/audit_comments.py --root . --tracked-only --baseline .rsk/comment-baseline.txt --fail-on severe
+```
+
+Fingerprints are path + kind + normalised text, so moving code above a comment does not resurrect it
+and rewording one is a new finding.
+
+## 6. Tests
+
+```bash
+bash tests/run.sh
+```
+
+Set `TS_PATH` to a `typescript` package when it is not resolvable from the skill directory.
+
+## 7. Fixing
 
 - One file per change. Re-run the scan after each file and report the delta.
 - Never move a comment into a different scope while trimming it.

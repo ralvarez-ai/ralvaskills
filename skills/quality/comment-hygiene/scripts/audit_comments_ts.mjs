@@ -18,6 +18,7 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { createRequire } from "node:module";
+import { createHash } from "node:crypto";
 
 const require = createRequire(import.meta.url);
 
@@ -51,6 +52,8 @@ function parseArgs(argv) {
     out: null,
     failOn: null,
     typescript: null,
+    baseline: null,
+    writeBaseline: null,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -60,6 +63,8 @@ function parseArgs(argv) {
     else if (a === "--format") args.format = next();
     else if (a === "--out") args.out = next();
     else if (a === "--fail-on") args.failOn = next();
+    else if (a === "--baseline") args.baseline = next();
+    else if (a === "--write-baseline") args.writeBaseline = next();
     else if (a === "--typescript") args.typescript = next();
     else if (a === "--help" || a === "-h") {
       console.log(
@@ -166,6 +171,11 @@ function main() {
 
   const preview = (s) => s.replace(/\s+/g, " ").trim().slice(0, 120);
 
+  const fingerprint = (file, kind, body) => {
+    const norm = body.split(/\s+/).filter(Boolean).join(" ");
+    return createHash("sha256").update(`${file}\t${kind}\t${norm}`).digest("hex").slice(0, 16);
+  };
+
   const rows = [];
   for (const root of args.roots) {
     for (const file of walk(root, excludes)) {
@@ -230,7 +240,9 @@ function main() {
           if (lines >= DEFAULTS.severeBlockLines || chars > DEFAULTS.severeBlockChars) level = "severe";
           else if (lines >= DEFAULTS.blockLines || chars > DEFAULTS.blockChars) level = "warn";
         }
-        if (level) rows.push([level, "ts", kind, start, end, chars, file, preview(body)]);
+        if (level) {
+          rows.push([level, "ts", kind, start, end, chars, file, preview(body), fingerprint(file, kind, body)]);
+        }
       };
 
       for (const r of ranges) {
@@ -269,6 +281,32 @@ function main() {
     }
   }
 
+  if (args.writeBaseline) {
+    const lines = ["# comment-hygiene baseline v1"];
+    for (const r of rows.slice().sort((a, b) => (a[6] < b[6] ? -1 : a[6] > b[6] ? 1 : a[3] - b[3]))) {
+      lines.push(`${r[8]}\t${r[1]}\t${r[2]}\t${r[3]}-${r[4]}\t${r[5]}\t${r[6]}`);
+    }
+    fs.writeFileSync(args.writeBaseline, lines.join("\n") + "\n");
+    console.error(`wrote ${args.writeBaseline} with ${rows.length} findings`);
+    return;
+  }
+
+  let suppressed = 0;
+  if (args.baseline) {
+    const known = new Set(
+      fs
+        .readFileSync(args.baseline, "utf8")
+        .split("\n")
+        .filter((l) => l.trim() && !l.startsWith("#"))
+        .map((l) => l.split("\t")[0]),
+    );
+    const before = rows.length;
+    const kept = rows.filter((r) => !known.has(r[8]));
+    suppressed = before - kept.length;
+    rows.length = 0;
+    rows.push(...kept);
+  }
+
   rows.sort((a, b) => (a[0] === b[0] ? b[5] - a[5] : a[0] === "severe" ? -1 : 1));
   let report = "";
   if (args.format === "tsv") {
@@ -300,7 +338,8 @@ function main() {
 
   const severe = rows.filter((r) => r[0] === "severe").length;
   const files = new Set(rows.map((r) => r[6])).size;
-  console.error(`\n${rows.length} findings (${severe} severe) in ${files} files`);
+  const note = suppressed ? `, ${suppressed} baselined` : "";
+  console.error(`\n${rows.length} findings (${severe} severe) in ${files} files${note}`);
   if (args.failOn === "severe" && severe) process.exit(1);
   if (args.failOn === "warn" && rows.length) process.exit(1);
 }
