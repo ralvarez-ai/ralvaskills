@@ -39,6 +39,7 @@ node scripts/audit_comments_ts.mjs --root . --format tsv --out /tmp/comments-ts.
 | `--fail-on severe\|warn` | Exit 1 for CI |
 | `--baseline FILE` | Suppress findings whose fingerprint is in the file |
 | `--write-baseline FILE` | Write the current findings as a baseline and exit 0 |
+| `--baseline-min LEVEL` | Lowest level written to the baseline (default `warn`) |
 | `--line N`, `--run N`, `--block-lines N`, `--block-chars N` | Warning thresholds |
 | `--doc-lines N`, `--doc-chars N` | Python docstring thresholds |
 | `--severe-line N`, `--severe-run N`, `--severe-block-lines N`, `--severe-block-chars N` | Severe thresholds |
