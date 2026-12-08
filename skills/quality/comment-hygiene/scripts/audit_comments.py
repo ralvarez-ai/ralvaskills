@@ -95,6 +95,34 @@ def preview(text: str, limit: int = 120) -> str:
     return " ".join(text.split())[:limit]
 
 
+def fingerprint(path: str, kind: str, body: str) -> str:
+    """Stable id for a comment: path, kind and normalised text. Line numbers
+    are left out on purpose, so a baseline survives edits above the comment."""
+    norm = " ".join(body.split())
+    return hashlib.sha256(f"{path}\t{kind}\t{norm}".encode()).hexdigest()[:16]
+
+
+def load_baseline(path: str) -> set[str]:
+    known = set()
+    try:
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                known.add(line.split("\t", 1)[0])
+    except FileNotFoundError:
+        return known
+    return known
+
+
+def write_baseline(path: str, rows) -> None:
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("# comment-hygiene baseline v1\n")
+        for r in sorted(rows, key=lambda r: (r[6], r[3])):
+            fh.write(f"{r[8]}\t{r[1]}\t{r[2]}\t{r[3]}-{r[4]}\t{r[5]}\t{r[6]}\n")
+
+
 def is_directive(text: str) -> bool:
     t = text.strip()
     return bool(DIRECTIVE.match(t) or DIRECTIVE.match(t.lstrip("/#*").strip()))
@@ -328,7 +356,8 @@ def scan_file(path: str, cfg: Cfg):
     try:
         if os.path.getsize(path) > 2_000_000:
             return []
-        data = open(path, "rb").read()
+        with open(path, "rb") as fh:
+            data = fh.read()
     except OSError:
         return []
     if ext == GO_EXT:
@@ -350,7 +379,8 @@ def scan_file(path: str, cfg: Cfg):
             continue
         if LICENSE.search(body):
             continue
-        out.append((level, lang, kind, start, end, chars, path, preview(body)))
+        out.append((level, lang, kind, start, end, chars, path, preview(body),
+                    fingerprint(path, kind, body)))
     return out
 
 
@@ -386,6 +416,10 @@ def main() -> int:
     ap.add_argument("--out", default=None, help="write the report here instead of stdout")
     ap.add_argument("--fail-on", choices=("severe", "warn"), default=None,
                     help="exit 1 when a finding at or above this level exists")
+    ap.add_argument("--baseline", default=None,
+                    help="suppress findings whose fingerprint is listed in this file")
+    ap.add_argument("--write-baseline", default=None,
+                    help="write the current findings as a baseline and exit 0")
     ap.add_argument("--line", type=int, default=100)
     ap.add_argument("--run", type=int, default=4)
     ap.add_argument("--block-lines", type=int, default=4)
@@ -411,13 +445,26 @@ def main() -> int:
             continue
         if args.dedupe:
             try:
-                digest = hashlib.sha256(open(path, "rb").read()).hexdigest()
+                with open(path, "rb") as fh:
+                    digest = hashlib.sha256(fh.read()).hexdigest()
             except OSError:
                 continue
             if digest in hashes:
                 continue
             hashes.add(digest)
         rows.extend(scan_file(path, cfg))
+
+    if args.write_baseline:
+        write_baseline(args.write_baseline, rows)
+        print(f"wrote {args.write_baseline} with {len(rows)} findings", file=sys.stderr)
+        return 0
+
+    suppressed = 0
+    if args.baseline:
+        known = load_baseline(args.baseline)
+        before = len(rows)
+        rows = [r for r in rows if r[8] not in known]
+        suppressed = before - len(rows)
 
     order = {"severe": 0, "warn": 1}
     rows.sort(key=lambda r: (order[r[0]], -r[5], r[6], r[3]))
@@ -428,7 +475,8 @@ def main() -> int:
         sys.stdout.write(report)
 
     severe = sum(1 for r in rows if r[0] == "severe")
-    print(f"\n{len(rows)} findings ({severe} severe) in {len({r[6] for r in rows})} files",
+    note = f", {suppressed} baselined" if suppressed else ""
+    print(f"\n{len(rows)} findings ({severe} severe) in {len({r[6] for r in rows})} files{note}",
           file=sys.stderr)
     if args.fail_on == "severe" and severe:
         return 1

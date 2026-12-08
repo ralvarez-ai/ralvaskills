@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Tests for the comment-hygiene scanners.
+
+Run with: python3 -m unittest discover -s tests
+"""
+
+import importlib.util
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCRIPT = os.path.join(HERE, "..", "scripts", "audit_comments.py")
+FIXTURES = os.path.join(HERE, "fixtures")
+
+
+def load_module():
+    spec = importlib.util.spec_from_file_location("audit_comments", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class ScanTest(unittest.TestCase):
+    def setUp(self):
+        self.mod = load_module()
+        self.cfg = self.mod.Cfg(self.mod.argparse.Namespace(
+            line=100, run=4, block_lines=4, block_chars=240,
+            doc_lines=4, doc_chars=240, severe_line=160, severe_run=8,
+            severe_block_lines=10, severe_block_chars=800,
+        ))
+
+    def findings(self, path):
+        return self.mod.scan_file(path, self.cfg)
+
+    def test_go_ignores_directives_and_raw_strings(self):
+        rows = self.findings(os.path.join(FIXTURES, "go", "directives.go"))
+        kinds = sorted(r[2] for r in rows)
+        self.assertEqual(kinds, ["block", "line", "run"])
+        for row in rows:
+            self.assertNotIn("go:build", row[7])
+            self.assertNotIn("raw string", row[7])
+
+    def test_python_reports_docstring_run_and_long_line(self):
+        rows = self.findings(os.path.join(FIXTURES, "py", "directives.py"))
+        kinds = sorted(r[2] for r in rows)
+        self.assertEqual(kinds, ["docstring", "line", "run"])
+        for row in rows:
+            self.assertNotIn("noqa", row[7])
+
+    def test_fingerprint_is_stable_across_line_shifts(self):
+        a = self.mod.fingerprint("x.go", "run", "one\n  two")
+        b = self.mod.fingerprint("x.go", "run", "one two")
+        self.assertEqual(a, b)
+        self.assertNotEqual(a, self.mod.fingerprint("y.go", "run", "one two"))
+
+
+class BaselineTest(unittest.TestCase):
+    def test_round_trip_suppresses_everything(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            baseline = os.path.join(tmp, "baseline.txt")
+            write = subprocess.run(
+                [sys.executable, SCRIPT, "--root", FIXTURES, "--format", "tsv",
+                 "--write-baseline", baseline],
+                capture_output=True, text=True, check=True,
+            )
+            self.assertIn("wrote", write.stderr)
+            with open(baseline, encoding="utf-8") as fh:
+                self.assertTrue(fh.readline().startswith("# comment-hygiene baseline"))
+
+            run = subprocess.run(
+                [sys.executable, SCRIPT, "--root", FIXTURES, "--format", "tsv",
+                 "--baseline", baseline, "--fail-on", "warn"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertIn("baselined", run.stderr)
+            self.assertEqual(len(run.stdout.strip().splitlines()), 1, run.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
