@@ -31,6 +31,8 @@ const DEFAULTS = {
   severeRun: 8,
   severeBlockLines: 10,
   severeBlockChars: 800,
+  moveChars: 2000,
+  moveLines: 30,
 };
 
 const EXCLUDES = new Set([
@@ -230,7 +232,9 @@ function main() {
         const lines = end - start + 1;
         const chars = body.length;
         let level = null;
-        if (kind === "line") {
+        if (kind !== "line" && (chars > DEFAULTS.moveChars || lines >= DEFAULTS.moveLines)) {
+          level = "move";
+        } else if (kind === "line") {
           if (chars > DEFAULTS.severeLine) level = "severe";
           else if (chars > DEFAULTS.line) level = "warn";
         } else if (kind === "run") {
@@ -307,7 +311,8 @@ function main() {
     rows.push(...kept);
   }
 
-  rows.sort((a, b) => (a[0] === b[0] ? b[5] - a[5] : a[0] === "severe" ? -1 : 1));
+  const rank = { move: 0, severe: 1, warn: 2 };
+  rows.sort((a, b) => rank[a[0]] - rank[b[0]] || b[5] - a[5]);
   let report = "";
   if (args.format === "tsv") {
     report =
@@ -336,12 +341,13 @@ function main() {
   if (args.out) fs.writeFileSync(args.out, report + "\n");
   else process.stdout.write(report + "\n");
 
+  const moved = rows.filter((r) => r[0] === "move").length;
   const severe = rows.filter((r) => r[0] === "severe").length;
   const files = new Set(rows.map((r) => r[6])).size;
   const note = suppressed ? `, ${suppressed} baselined` : "";
-  console.error(`\n${rows.length} findings (${severe} severe) in ${files} files${note}`);
-  if (args.failOn === "severe" && severe) process.exit(1);
-  if (args.failOn === "warn" && rows.length) process.exit(1);
+  console.error(`\n${rows.length} findings (${moved} move, ${severe} severe) in ${files} files${note}`);
+  const failRank = { warn: 1, severe: 2, move: 3 };
+  if (args.failOn && rows.some((r) => failRank[r[0]] >= failRank[args.failOn])) process.exit(1);
 }
 
 main();

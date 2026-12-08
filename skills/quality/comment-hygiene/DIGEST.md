@@ -8,7 +8,7 @@ Audit overlong comments and docstrings in Go, Python and TypeScript. Report firs
 - Never flag directives (`//go:build`, `//nolint`, `# noqa`, `# type:`, `// @ts-`, `/// <reference`, `//#region`), license or SPDX headers, code fences, or generated and vendored trees.
 - A comment explains why. If it narrates what the next line does, delete it or rename the symbol.
 - Reflow, do not shred: a long run that is one sentence is rewrapped, not split into a word ladder.
-- A comment longer than a screen is a document: move it to `docs/` or an ADR and leave a one-line pointer.
+- A comment over ~2000 chars or 30 lines is a document: extract it to `docs/` or an ADR and leave a one-line pointer. Do not condense it in place; shorter findings are condensed.
 - Write the report to the OS temp dir as `comment-report-<timestamp>.md`, never into the repo unless asked.
 
 ## Hard constraints

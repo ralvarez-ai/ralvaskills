@@ -69,9 +69,13 @@ class Cfg:
         self.severe_run = args.severe_run
         self.severe_block_lines = args.severe_block_lines
         self.severe_block_chars = args.severe_block_chars
+        self.move_chars = args.move_chars
+        self.move_lines = args.move_lines
 
 
 def verdict(kind: str, lines: int, chars: int, cfg: Cfg) -> str | None:
+    if kind != "line" and (chars > cfg.move_chars or lines >= cfg.move_lines):
+        return "move"
     if kind == "line":
         if chars > cfg.severe_line:
             return "severe"
@@ -414,7 +418,7 @@ def main() -> int:
                     help="skip files whose content was already scanned")
     ap.add_argument("--format", choices=("text", "md", "tsv"), default="text")
     ap.add_argument("--out", default=None, help="write the report here instead of stdout")
-    ap.add_argument("--fail-on", choices=("severe", "warn"), default=None,
+    ap.add_argument("--fail-on", choices=("move", "severe", "warn"), default=None,
                     help="exit 1 when a finding at or above this level exists")
     ap.add_argument("--baseline", default=None,
                     help="suppress findings whose fingerprint is listed in this file")
@@ -430,6 +434,10 @@ def main() -> int:
     ap.add_argument("--severe-run", type=int, default=8)
     ap.add_argument("--severe-block-lines", type=int, default=10)
     ap.add_argument("--severe-block-chars", type=int, default=800)
+    ap.add_argument("--move-chars", type=int, default=2000,
+                    help="extract to docs/ above this size")
+    ap.add_argument("--move-lines", type=int, default=30,
+                    help="extract to docs/ at or above this many lines")
     args = ap.parse_args()
 
     cfg = Cfg(args)
@@ -466,7 +474,7 @@ def main() -> int:
         rows = [r for r in rows if r[8] not in known]
         suppressed = before - len(rows)
 
-    order = {"severe": 0, "warn": 1}
+    order = {"move": 0, "severe": 1, "warn": 2}
     rows.sort(key=lambda r: (order[r[0]], -r[5], r[6], r[3]))
     report = render(rows, args.format)
     if args.out:
@@ -475,12 +483,12 @@ def main() -> int:
         sys.stdout.write(report)
 
     severe = sum(1 for r in rows if r[0] == "severe")
+    moved = sum(1 for r in rows if r[0] == "move")
     note = f", {suppressed} baselined" if suppressed else ""
-    print(f"\n{len(rows)} findings ({severe} severe) in {len({r[6] for r in rows})} files{note}",
-          file=sys.stderr)
-    if args.fail_on == "severe" and severe:
-        return 1
-    if args.fail_on == "warn" and rows:
+    print(f"\n{len(rows)} findings ({moved} move, {severe} severe) in "
+          f"{len({r[6] for r in rows})} files{note}", file=sys.stderr)
+    rank = {"warn": 1, "severe": 2, "move": 3}
+    if args.fail_on and any(rank[r[0]] >= rank[args.fail_on] for r in rows):
         return 1
     return 0
 
