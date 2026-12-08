@@ -1,6 +1,6 @@
 ---
 name: comment-hygiene
-version: 0.3.1
+version: 0.3.2
 description: Audit and trim overlong comments and docstrings in Go, Python and TypeScript - single-line walls, long runs, block comments and docstrings that became design docs. Use when comments grew into essays, before a review, or when asked to audit comment length or clean up noisy documentation.
 ---
 
@@ -64,6 +64,9 @@ fine. A 6-line comment above `i++` is not. Read the preview before reporting a f
    for a decision), keep the exported symbol's first line and its contract, and leave a pointer such
    as `// Design: docs/state-machine.md`. Do not condense a `move` in place; it grows back. `warn` and
    `severe` findings are condensed in place.
+4. Never move a contract. `Args`/`Returns`/`Raises`, a Go package doc's invariants, and any docstring
+   a tool prints (`argparse(description=__doc__)`, a CLI's `--help`) stay at the call site. Move the
+   rationale around them, not the contract. Check the caller before moving a module docstring.
 4. Do not break a doc comment into a ladder of 3-word lines to fit a width. Reflow to the project's
    width (Go: 100, Python: 88 or 100, TypeScript: 100 or 120).
 5. Keep the exported-symbol contract: Go doc comments start with the name, Python docstrings keep
