@@ -30,6 +30,7 @@ class ScanTest(unittest.TestCase):
             line=100, run=4, block_lines=4, block_chars=240,
             doc_lines=4, doc_chars=240, severe_line=160, severe_run=8,
             severe_block_lines=10, severe_block_chars=800,
+            move_chars=2000, move_lines=30,
         ))
 
     def findings(self, path):
@@ -49,6 +50,24 @@ class ScanTest(unittest.TestCase):
         self.assertEqual(kinds, ["docstring", "line", "run"])
         for row in rows:
             self.assertNotIn("noqa", row[7])
+
+    def test_really_long_block_is_a_docs_move(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "long.go")
+            body = " ".join(["word"] * 450)
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("package x\n\n/*\n" + body + "\n*/\nvar X = 1\n")
+            rows = self.findings(path)
+            self.assertEqual([r[0] for r in rows], ["move"])
+
+    def test_long_block_stays_severe(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "long.go")
+            body = " ".join(["word"] * 300)
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("package x\n\n/*\n" + body + "\n*/\nvar X = 1\n")
+            rows = self.findings(path)
+            self.assertEqual([r[0] for r in rows], ["severe"])
 
     def test_fingerprint_is_stable_across_line_shifts(self):
         a = self.mod.fingerprint("x.go", "run", "one\n  two")

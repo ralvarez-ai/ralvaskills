@@ -42,6 +42,7 @@ node scripts/audit_comments_ts.mjs --root . --format tsv --out /tmp/comments-ts.
 | `--line N`, `--run N`, `--block-lines N`, `--block-chars N` | Warning thresholds |
 | `--doc-lines N`, `--doc-chars N` | Python docstring thresholds |
 | `--severe-line N`, `--severe-run N`, `--severe-block-lines N`, `--severe-block-chars N` | Severe thresholds |
+| `--move-chars N`, `--move-lines N` | Extract-to-docs thresholds (default 2000 chars / 30 lines) |
 
 ## 3. Triage checklist
 
@@ -111,7 +112,10 @@ Set `TS_PATH` to a `typescript` package when it is not resolvable from the skill
 
 - One file per change. Re-run the scan after each file and report the delta.
 - Never move a comment into a different scope while trimming it.
-- When a comment becomes a document, move it to `docs/` or an ADR and leave a pointer such as
-  `// Design: docs/adr/0007-state-machine.md`.
+- A `move` finding is a document: extract the body to `docs/<topic>.md` (or an ADR for a decision),
+  keep the exported symbol's first line and its contract, and leave a pointer such as
+  `// Design: docs/adr/0007-state-machine.md`. Do not condense a `move` in place.
+- A `warn` or `severe` finding is condensed in place: keep the contract and the caveats, drop the
+  restated rationale.
 - Keep exported symbol contracts: Go doc line starts with the name, Python docstring keeps the PEP
   257 summary, TypeScript JSDoc keeps `@param` and `@returns`.

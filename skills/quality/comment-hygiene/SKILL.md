@@ -1,6 +1,6 @@
 ---
 name: comment-hygiene
-version: 0.2.0
+version: 0.3.0
 description: Audit and trim overlong comments and docstrings in Go, Python and TypeScript - single-line walls, long runs, block comments and docstrings that became design docs. Use when comments grew into essays, before a review, or when asked to audit comment length or clean up noisy documentation.
 ---
 
@@ -23,12 +23,12 @@ Not for prose in markdown ([unslop](../../meta/unslop/SKILL.md)), not for expres
 
 ## 2. What counts as too long
 
-| Kind | Warning default | Severe default |
-|---|---|---|
-| Single line (`//`, `#`) | text > 100 chars | > 160 chars |
-| Run of line comments | >= 4 consecutive lines | >= 8 lines |
-| Block (`/* ... */`) | >= 4 lines or > 240 chars | >= 10 lines or > 800 chars |
-| Python docstring | >= 4 lines or > 240 chars | >= 10 lines or > 800 chars |
+| Kind | Warning | Severe | Move to `docs/` |
+|---|---|---|---|
+| Single line (`//`, `#`) | text > 100 chars | > 160 chars | never |
+| Run of line comments | >= 4 consecutive lines | >= 8 lines | > 2000 chars or >= 30 lines |
+| Block (`/* ... */`) | >= 4 lines or > 240 chars | >= 10 lines or > 800 chars | > 2000 chars or >= 30 lines |
+| Python docstring | >= 4 lines or > 240 chars | >= 10 lines or > 800 chars | > 2000 chars or >= 30 lines |
 
 Length is a signal, not a verdict. A 40-line package doc comment that explains a state machine is
 fine. A 6-line comment above `i++` is not. Read the preview before reporting a finding.
@@ -60,8 +60,10 @@ fine. A 6-line comment above `i++` is not. Read the preview before reporting a f
 1. A comment explains **why**. If it narrates **what** the next lines do, delete it or rename the
    symbol so the code says it.
 2. One sentence per idea. A run of 8 lines that is one sentence gets reflowed, not deleted.
-3. A block comment longer than a screen is a document. Move the rationale to `docs/` or an ADR and
-   leave a one-line pointer.
+3. A `move` finding is a document, not a comment: extract the body to `docs/<topic>.md` (or an ADR
+   for a decision), keep the exported symbol's first line and its contract, and leave a pointer such
+   as `// Design: docs/state-machine.md`. Do not condense a `move` in place; it grows back. `warn` and
+   `severe` findings are condensed in place.
 4. Do not break a doc comment into a ladder of 3-word lines to fit a width. Reflow to the project's
    width (Go: 100, Python: 88 or 100, TypeScript: 100 or 120).
 5. Keep the exported-symbol contract: Go doc comments start with the name, Python docstrings keep
@@ -110,7 +112,8 @@ Report shape:
 
 `tests/run.sh` runs the Python scanner's unit tests and the TypeScript fixture when `typescript` is
 resolvable. The fixtures pin the false positives that matter: Go build tags and raw strings, Python
-shebangs, coding cookies and `noqa`, JSX text and `biome-ignore`.
+shebangs, coding cookies and `noqa`, JSX text and `biome-ignore`, and the 2000-char line between a
+`severe` and a `move`.
 
 ## 9. Tooling
 
