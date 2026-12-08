@@ -14,6 +14,7 @@ Audit overlong comments and docstrings in Go, Python and TypeScript. Report firs
 ## Hard constraints
 - Propose only. Editing is a separate, user-approved pass, one file at a time, tests green between files.
 - Never remove a license header, a directive, or an exported symbol's contract to satisfy a length rule.
+- Do not mass-rewrite generated code. Fix the generator input or exclude the tree.
 
 Invoke the full skill when: auditing comment length, trimming comment essays before a review, or wiring a comment gate into CI.
 

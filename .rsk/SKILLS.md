@@ -2,7 +2,7 @@
 
 # Pinned skills
 
-## rsk-guide v0.5.5
+## rsk-guide v0.5.6
 
 Operator's summary of the `rsk` CLI: manage ralvaskills skills via the `.rsk/` manifest, bundles, global installs, and the `rsk mcp` server.
 
@@ -13,7 +13,7 @@ Operator's summary of the `rsk` CLI: manage ralvaskills skills via the `.rsk/` m
 - Quote the exact command, then wait for the user to confirm, redirect or decline.
 - Use `--dry-run` when available if the user wants to preview.
 - Confirm each bundle and each pin separately, even after a blanket "yes".
-- Pin only skills that truly need auto-loading; installed-but-unpinned skills are not auto-loaded. Keep the pinned set small: the generated file has a 2000-token budget, and `rsk` warns once it passes.
+- Pin only skills that truly need auto-loading; installed-but-unpinned skills are not auto-loaded. Keep the pinned set small: the generated file has a 4000-token budget, and `rsk` warns once it passes.
 - Read-only commands (`rsk list`, `rsk catalog`, `rsk status` without `--stack`) need no confirmation.
 - Verify flags against `rsk --help`; the CLI is still in progress (draft).
 
@@ -91,34 +91,28 @@ Invoke the full skill when: the user wants a commit message or asks to commit, a
 
 Full guide: invoke the commit-author skill.
 
-## repo-tooling-architect v1.8.0
+## repo-tooling-architect v1.8.1
 
 Repo-root tooling: `.editorconfig`, `.gitignore`, version pins, task runner, minimal pre-commit, env files, Renovate, agent instructions.
 
 ### Always-on rules
-- Add a tool only when it pays back on day one, costs less than going without, and no language-native option covers it; when in doubt, skip.
-- Always include `.editorconfig` and `.gitignore`; trim `.gitignore` per language, starting from github/gitignore.
-- Local-only exclusions go in `.git/info/exclude` or `~/.gitignore_global`, not the repo `.gitignore`.
-- Pin tools in one committed file - `mise.toml` by default, `.prototools` as alternative; CI installs the same versions.
-- Skip a task runner for single-language projects; add one for multi-language, multi-service, or many multi-step commands.
-- Task (`Taskfile.yml`) is the default, just (`justfile`) the alternative; settle on one per repo.
-- Task names: `module[:submodule…]:verb[:target|mode]` - verb after the module, env and service as targets, unprefixed only for repo-wide entry points (grammar in `TASKFILE.md`). Stay flat until a module has 5+ tasks.
+- Add a tool only when it pays back on day one and no language-native option covers it; when in doubt, skip.
+- Always include `.editorconfig` and `.gitignore`; trim `.gitignore` per language from github/gitignore. Local-only exclusions go in `.git/info/exclude` or `~/.gitignore_global`.
+- Pin tools in one committed file, `mise.toml` by default (`.prototools` alternative); CI installs the same versions.
+- Skip a task runner for single-language projects; add one for multi-language, multi-service or many multi-step commands. Task (`Taskfile.yml`) is the default, just (`justfile`) the alternative, one per repo.
+- Task names: `module[:submodule...]:verb[:target|mode]`, verb after the module, env and service as targets, unprefixed only for repo-wide entry points (grammar in `TASKFILE.md`). Stay flat until a module has 5+ tasks.
 - Pre-commit stays minimal: whitespace, EOF, large files, merge conflicts, YAML/JSON, gitleaks; language linters run in the editor and CI.
-- Non-secret config: committed `.env` plus git-ignored `.env.local`, loaded by Task `dotenv:`. Real secrets come from an external secret manager.
-- `.gitignore` must include `.env.local`; audit any `.env*` pattern. No `direnv` unless you need auto-activation on `cd`.
-- Renovate is the default: minor and patch grouped weekly, security immediate, major bumps labeled and never auto-merged; Dependabot suits tiny single-language repos.
-- CI defaults to GitHub Actions; `act` is an opt-in free local runner (when billing blocks), wired as one `ci:local` task with a gitignored `.secrets`.
-- `AGENTS.md` is the single source; `CLAUDE.md` stays thin (`@AGENTS.md` plus Claude-only lines); a nested `AGENTS.md` only when that package has its own commands or rules. Aim for under ~150 lines in `AGENTS.md`.
+- Non-secret config: committed `.env` plus ignored `.env.local`, loaded by Task `dotenv:`. Real secrets come from an external manager. `.gitignore` includes `.env.local`; audit every `.env*` pattern. No `direnv` unless you need auto-activation on `cd`.
+- Renovate by default: minor and patch grouped weekly, security immediate, major bumps labeled and never auto-merged; Dependabot suits tiny single-language repos.
+- CI defaults to GitHub Actions; `act` is an opt-in local runner wired as one `ci:local` task with a gitignored `.secrets`.
+- `AGENTS.md` is the single source; `CLAUDE.md` stays thin (`@AGENTS.md` plus Claude-only lines); a nested `AGENTS.md` only when that package has its own commands. Aim under ~150 lines.
 
 ### Hard constraints
-- Never copy a whole GitHub `.gitignore` default that covers languages you don't use.
-- Never put real secrets in `.env`; never commit them.
-- Never run language-specific linters or formatters in commit hooks.
-- Never duplicate content between `AGENTS.md` and `CLAUDE.md`. Generated blocks are never hand-edited.
-- Don't mix `Taskfile.yml` and `justfile` in one repo. Never mix task orderings in one namespace, or flattened and namespaced includes for one domain.
+- Never copy a whole `.gitignore` default for languages you don't use.
+- Never put or commit real secrets in `.env`; never run language linters or formatters in commit hooks.
+- Never duplicate `AGENTS.md` and `CLAUDE.md`; generated blocks are never hand-edited.
+- Don't mix `Taskfile.yml` and `justfile`, task orderings in one namespace, or flattened and namespaced includes for one domain.
 - Major dependency bumps are never auto-merged.
-- Don't reimplement the pipeline as shell scripts; run the real workflow file with `act`.
-- Never publish from an `act` run in the working checkout: a release task clones the tag and runs `act --bind` from the clone.
 
 Invoke the full skill when: scaffolding or auditing a repo's tooling layer, choosing pins, task runner, hooks, env files or Renovate, writing `AGENTS.md`/`CLAUDE.md`, or naming Taskfile tasks.
 
@@ -147,25 +141,22 @@ Invoke the full skill when: designing or splitting a test suite, a test sleeps o
 
 Full guide: invoke the test-designer skill.
 
-## comment-hygiene v0.1.0
+## comment-hygiene v0.1.1
 
-Audit overlong comments and docstrings in Go, Python and TypeScript. Report first, edit only after approval.
+Audit overlong comments and docstrings in Go, Python and TypeScript. Report first, edit after approval.
 
 ### Always-on rules
 - Warn: line > 100 chars, run >= 4 lines, block or docstring >= 4 lines or > 240 chars. Severe: line > 160, run >= 8, block or docstring >= 10 lines or > 800 chars.
-- Length is a signal, not a verdict. Read the preview before calling a finding real.
-- Never flag directives (`//go:build`, `//nolint`, `# noqa`, `# type:`, `// @ts-`, `// eslint-`, `/// <reference`, `//#region`) or license and SPDX headers. They must stay verbatim.
-- Exclude generated and vendored trees (`*.gen.go`, `*.pb.go`, `*_pb2.py`, `*.d.ts`, `gen/`, `dist/`, `vendor/`, `node_modules`, `.venv`, `.wt`).
-- Code fences, config snippets and command examples inside a comment are documentation. Do not rewrap them.
-- A comment explains why. If it narrates what the next line does, delete it or rename the symbol instead.
-- Reflow, do not shred. A long run that is one sentence is rewrapped, not split into a word ladder.
+- Length is a signal, not a verdict. Read the preview before reporting a finding.
+- Never flag directives (`//go:build`, `//nolint`, `# noqa`, `# type:`, `// @ts-`, `/// <reference`, `//#region`), license or SPDX headers, code fences, or generated and vendored trees.
+- A comment explains why. If it narrates what the next line does, delete it or rename the symbol.
+- Reflow, do not shred: a long run that is one sentence is rewrapped, not split into a word ladder.
 - A comment longer than a screen is a document: move it to `docs/` or an ADR and leave a one-line pointer.
 - Write the report to the OS temp dir as `comment-report-<timestamp>.md`, never into the repo unless asked.
 
 ### Hard constraints
-- Propose only. Editing comments is a separate, user-approved pass, one file at a time, tests green between files.
-- Never remove a license header, a directive or an exported symbol's contract line to satisfy a length rule.
-- Do not mass-rewrite generated code. Fix the generator input or exclude the tree.
+- Propose only. Editing is a separate, user-approved pass, one file at a time, tests green between files.
+- Never remove a license header, a directive, or an exported symbol's contract to satisfy a length rule.
 
 Invoke the full skill when: auditing comment length, trimming comment essays before a review, or wiring a comment gate into CI.
 
