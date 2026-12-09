@@ -155,7 +155,7 @@ export function NewUserForm() {
     <form action={formAction}>
       <input name="name" required />
       <input name="email" type="email" required />
-      <button disabled={pending}>Create</button>
+      <button aria-disabled={pending} onClick={(e) => pending && e.preventDefault()}>Create</button>
       {state?.fieldErrors && /* render errors */}
     </form>
   );

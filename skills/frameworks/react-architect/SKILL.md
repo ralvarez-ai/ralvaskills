@@ -54,7 +54,7 @@ Reach for the composition shape first; a 20-prop `<DataTable>` is a smell. Compa
 
 ### Memoization, sparingly
 
-- **Don't `memo` everything.** React 19's compiler handles most cases. Profile before memoizing.
+- **Don't `memo` everything.** React Compiler, where the build enables it, handles most cases. Profile before memoizing.
 - **`useMemo` / `useCallback` justified only when:**
   - The memoized value is itself expensive to compute, *or*
   - It's passed to a memoized child and identity matters.
@@ -121,7 +121,7 @@ React 19's recommendation is: **every async boundary has a Suspense + ErrorBound
 - **Controlled inputs** for everything user-typed. `useState` per field for simple forms; `react-hook-form` (default for non-trivial) for complex forms with cross-field validation.
 - **Zod schemas validate** on submit (and optionally on blur for inline feedback). Same schema feeds the API request type.
 - **Native HTML form semantics** - `<form>`, `<label htmlFor>`, `<input required>`. Browser validation is free and accessible.
-- **Submit returns a `Promise`** - disable the submit button while pending, show inline error on failure.
+- **Submit returns a `Promise`** - block double submit while pending ([FLOW §5](../../frontend/ui-ux-architect/FLOW.md#5-forms-and-input)), show inline error on failure.
 
 ## 8. Routing - when Next.js isn't in play
 
@@ -149,7 +149,7 @@ Route components live in `src/routes/` (or framework-specific path); they orches
 
 ## 11. Performance
 
-- **React 19 compiler** does most memoization automatically. Don't fight it with manual `memo`.
+- **React Compiler** is an opt-in build step, not part of React 19; enable it and it does most memoization. Don't fight it with manual `memo`.
 - **Code-split at route boundaries** with `lazy()` + `<Suspense>`. Avoid lazy-loading components that render on every page.
 - **Virtualize long lists** (`@tanstack/react-virtual`) - anything > 100 rows.
 - **Image discipline** - `<img loading="lazy">`, explicit `width`/`height` to prevent layout shift, modern formats (WebP/AVIF). Next's `<Image>` handles this; non-Next apps use the same primitives manually.

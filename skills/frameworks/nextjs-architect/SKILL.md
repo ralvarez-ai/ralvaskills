@@ -72,7 +72,7 @@ Server actions are the canonical mutation pattern. No client-side fetch, no manu
 - **`"use server"`** at the top of a file marks every export as a server action - accessible from client components via `import`.
 - **Always re-authenticate inside the action.** Don't trust the calling context; verify the session.
 - **Validate with Zod** at the boundary - same discipline as REST handlers per [rest-api-architect §7](../../protocols/rest-api-architect/SKILL.md#7-error-contracts--rfc-9457-problem-details).
-- **`revalidatePath` / `revalidateTag`** to refresh server-rendered data after a mutation. Without this, the user sees stale state.
+- **`revalidatePath` / `revalidateTag(tag, profile)`** (Next 16 requires the second argument) to refresh server-rendered data after a mutation. Without this, the user sees stale state.
 - **Return discriminated unions** (`{ok: true, ...} | {ok: false, ...}`) so the client renders success vs. errors based on the field.
 
 Skeleton: [RECIPES § Server action with Zod validation + form binding](RECIPES.md#server-action-with-zod-validation--form-binding).
@@ -89,14 +89,14 @@ The [react-architect §5](../react-architect/SKILL.md#5-state-management--three-
 Next App Router streams the HTML as RSC chunks resolve. Pair with `<Suspense>` for granular per-region loading.
 
 - **`loading.tsx` is a route-level Suspense.** Per-region Suspense gives finer-grained streaming.
-- **`error.tsx` is a route-level ErrorBoundary.** Inline `<ErrorBoundary>` (from `next/error-boundary` or a custom one) for finer scoping.
+- **`error.tsx` is a route-level ErrorBoundary.** An inline `<ErrorBoundary>` (`react-error-boundary` or a custom one) for finer scoping.
 - **Don't over-stream.** A page with 12 Suspense boundaries appears janky as chunks fill in. Target the genuinely slow regions.
 
 Skeleton: [RECIPES § Per-region streaming with Suspense](RECIPES.md#per-region-streaming-with-suspense).
 
 ## 5. Edge vs Node runtime
 
-Each route can declare its runtime via `export const runtime = "edge" | "node"`. Defaults to `node`.
+Each route can declare its runtime via `export const runtime = "edge" | "nodejs"`. Defaults to `nodejs`.
 
 - **Default `node`** - full Node API, npm packages with native modules, deepest compatibility.
 - **`runtime = "edge"`** for low-latency, geographic-edge routes - auth verification, redirects, feature flags, A/B routing.
@@ -118,7 +118,7 @@ Example in [RECIPES § Metadata via `generateMetadata`](RECIPES.md#metadata-via-
 
 - **Always `next/image`**, never `<img>` in App Router code. Handles responsive sizes, modern formats (AVIF/WebP), lazy loading, no layout shift.
 - **Set `width` and `height`** (or `fill` with a sized parent). Prevents CLS.
-- **`priority` only on above-the-fold images.** Every image marked priority defeats the optimization.
+- **`preload` only on above-the-fold images** (`priority` is deprecated in Next 16). Preloading everything defeats it.
 - **Remote images need `remotePatterns`** in `next.config.ts` - strict allow-list for security.
 
 ### `next/font`
@@ -142,7 +142,7 @@ Inside API routes, follow [rest-api-architect](../../protocols/rest-api-architec
 
 - **Session-based for first-party apps** - `next-auth` (Auth.js v5) or a hand-rolled cookie session. `httpOnly`, `Secure`, `SameSite=Lax` cookies.
 - **Server-side session check** in every protected `layout.tsx` or via middleware. Never trust the client.
-- **`middleware.ts`** at the project root runs on every matching route - auth redirects, locale detection, feature flags. Edge runtime.
+- **`proxy.ts`** at the project root (Next 16's name for `middleware.ts`) runs on every matching route - auth redirects, locale detection, feature flags. Node.js runtime.
 - **Server actions re-verify** the session - middleware doesn't reach into action handlers reliably.
 - **External IdP** (Auth0, Cognito, Clerk) is the typical upgrade path; same [rest-api-architect §11](../../protocols/rest-api-architect/SKILL.md#11-authentication-patterns) trade-offs apply.
 

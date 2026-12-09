@@ -105,7 +105,7 @@ Example: [RECIPES § Actions](RECIPES.md#actions).
 - **Actions require an on-demand rendering route.** They don't work in a fully static build without an adapter.
 - **Validate at the boundary with Zod**, same discipline as [rest-api-architect §7](../../protocols/rest-api-architect/SKILL.md#7-error-contracts--rfc-9457-problem-details).
 - **Re-verify auth inside the handler.** The calling context is not trust.
-- **`Astro.getActionResult()`** to read the result in a page; `isInputValid()` narrows the error case.
+- **`Astro.getActionResult()`** to read the result in a page; `isInputError()` narrows the validation error case.
 - **For a static site, a plain HTML `<form>` to a third-party (Formspree, Buttondown) beats adding a server runtime.** Only adopt Actions if you're already on-demand.
 
 ## 6. Server Islands
@@ -127,8 +127,8 @@ the rest does not.
 write it from Actions and middleware; not from `.astro` frontmatter in a fully
 static build.
 
-- **Sessions are cookies.** Size them like cookies - keep them small and store
-  large state server-side.
+- **Session data lives on the server**, in the adapter's storage; the cookie
+  only carries the session id. Still keep it small.
 - **Sessions and Actions share a lifecycle**: `context.session?.get(key)` / `.set(key, value)`.
 
 ## 8. Rendering modes and adapters

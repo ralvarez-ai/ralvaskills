@@ -8,7 +8,7 @@
 | lucide-react | latest stable | Default icon set - open-source, broad, well-curated |
 | class-variance-authority | latest | Variant-based component composition (`cva()`) |
 | tailwind-merge | latest | Conflict-resolving className merge utility |
-| @axe-core/react | latest | Accessibility violations surfaced in Vitest + Playwright |
+| @axe-core/playwright | latest | Accessibility violations in end-to-end tests (`jest-axe` or `vitest-axe` for component tests) |
 | @testing-library/react | 16.3 | Component tests by role/label/text (see [react-architect](../../frameworks/react-architect/STACK.md)) |
 | @playwright/test | 1.60 | End-to-end a11y + interaction tests |
 

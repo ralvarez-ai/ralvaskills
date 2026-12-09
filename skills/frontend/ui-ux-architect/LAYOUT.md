@@ -48,7 +48,9 @@ Pick one and keep it for every screen of the same kind. A new archetype needs a 
 
 ## 6. Responsive
 
-- **Content decides breakpoints.** Widen the window until the layout looks wrong; that is the breakpoint.
+- **Content decides where a layout changes**, using the project's breakpoint steps (do not invent per-screen ones).
+- **Container queries** (`@container`) when a component's shape depends on its container, not the viewport.
+- **Fluid type** with `clamp()` that still follows user zoom (include a `rem` term).
 - **Check at least** 320, 375, 768, 1280 and 1920 px wide, plus a short landscape phone. At 320 px there is no horizontal scroll except for data tables and canvases (WCAG 1.4.10).
 - **Zoom to 200%** and apply wider text spacing: nothing clips or overlaps. Heights of text containers are minimums, not fixed.
 - **Reflow, do not shrink.** Columns stack, side panels become sheets, toolbars collapse into a menu, tables become rows of label and value or scroll with a pinned first column.

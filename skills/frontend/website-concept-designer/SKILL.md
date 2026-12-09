@@ -1,7 +1,7 @@
 ---
 name: website-concept-designer
-version: 2.0.1
-description: Walk the user through designing a website concept before any code - purpose, audience, content inventory, tone, visual archetype, structure - and output 2-3 distinct concept directions plus an ASCII homepage wireframe. Use when planning a new personal site, portfolio, or marketing page upstream of implementation. Hands off to ui-ux-architect / frontend-design.
+version: 2.0.2
+description: Walk the user through designing a website concept before any code - purpose, audience, content inventory, tone, visual archetype, structure - and output 2-3 distinct concept directions plus an ASCII homepage wireframe. Use when planning a new personal site or portfolio; a product landing page is landing-page-designer, an app is web-app-planner. Hands off to ui-ux-architect / frontend-design.
 ---
 
 # Website Concept Designer

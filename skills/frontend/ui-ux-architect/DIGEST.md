@@ -9,7 +9,7 @@ Implementation standards for accessible, consistent, responsive frontends: WCAG 
 - Contrast: 4.5:1 for normal text, 3:1 for large text and UI components.
 - Every input has a `<label htmlFor>`. Placeholder text is not a label.
 - ARIA only where semantic HTML cannot say it. `aria-label` on icon-only buttons; `aria-hidden` on decorative icons.
-- Respect `prefers-reduced-motion`. Motion is functional only; 100-300 ms; 0 ms under reduce.
+- Respect `prefers-reduced-motion`. Motion is functional only; 100-300 ms; no movement under reduce.
 - Use Radix primitives, Tailwind 4, and shadcn/ui recipes. Components live in your repo.
 - Centralize visual decisions as semantic design tokens (OKLCH colors, 4 px spacing scale).
 - Mobile-first; container queries when layout depends on the container; touch targets 44×44 px.
@@ -23,7 +23,7 @@ Implementation standards for accessible, consistent, responsive frontends: WCAG 
 - One primary job and one primary action per view; same kind of screen, same layout archetype.
 - Spacing and type come from a scale; no horizontal page scroll at 320 px.
 - The URL keeps page, selection, filters and tab; undo beats confirm; errors preserve input.
-- Animate to explain a change, `transform` and `opacity` only; INP 200 ms or less, CLS 0.1 or less.
+- Animate to explain a change, preferring `transform` and `opacity`; INP 200 ms or less, CLS 0.1 or less.
 - Verify rendered state in a browser or with axe, not from source.
 
 ## Hard constraints
@@ -32,6 +32,6 @@ Implementation standards for accessible, consistent, responsive frontends: WCAG 
 - Never use icon fonts.
 - Never use the `disabled` attribute on a pending submit button; use `aria-disabled="true"`.
 
-Invoke the full skill when: designing screens, flows or components, building a design system, or judging how an interface looks and feels; need LAYOUT, VISUAL, FLOW or MOTION, the component recipes, token template or test setup.
+Invoke the full skill when: designing or building screens, flows, components or a design system; need LAYOUT, VISUAL, FLOW or MOTION, the component recipes, token template or test setup.
 
 Full guide: invoke the ui-ux-architect skill.

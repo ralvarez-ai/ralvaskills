@@ -68,12 +68,12 @@ Animate to **explain a change**: where something came from, where it went, what 
 
 - **View Transitions API** for route and list changes as progressive enhancement; the app works without it.
 - **Keep persistent elements still** (shell, header); move only what changes.
-- **Enter and exit of removed elements** can use `@starting-style` with `transition-behavior: allow-discrete`.
+- **Enter and hide** (`display: none`, popovers, dialogs) can use `@starting-style` with `transition-behavior: allow-discrete`. An element removed from the DOM needs its exit run before removal.
 - **Height to auto**: the `grid-template-rows: 0fr` to `1fr` technique, on small regions only.
 
 ## 8. Reduced motion
 
-`prefers-reduced-motion: reduce` removes movement, zoom, parallax and autoplay. A short opacity change may stay. Information must not depend on the animation having played, and nothing flashes more than three times a second.
+`prefers-reduced-motion: reduce` removes movement, zoom, parallax and autoplay. A short opacity change may stay. Autoplaying motion is muted, and anything moving longer than 5 s can be paused (WCAG 2.2.2). Information must not depend on the animation having played, and nothing flashes more than three times a second.
 
 ## Review checks
 

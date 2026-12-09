@@ -18,7 +18,7 @@ How a person gets from intent to done: information architecture, navigation, tas
 
 ## 3. Navigation and URLs
 
-- **The URL is the state worth keeping**: page, selected record, tab, filters, sort, page number. Reload, share and back all work.
+- **The URL is the state worth keeping**: page, selected record, tab, filters, sort, page or cursor. Reload, share and back all work.
 - **Links navigate, buttons act.** A link works with middle click and "open in new tab".
 - **Back does what the user expects**: it leaves the page or closes a full-screen layer, and restores scroll and filters on return.
 - **Do not trap**: no redirect loops, no history spam from every filter keystroke (replace, do not push).
@@ -40,6 +40,9 @@ Never stack modals. Every layer closes with Escape and returns focus to its trig
 
 - **Ask only what is needed now.** Prefill, infer and default; never ask twice for the same thing (WCAG 3.3.7).
 - **One column**, grouped under headings, field width hinting the answer.
+- **Native semantics**: `<form>`, `<label>`, the right input `type`, `autocomplete` on every relevant field.
+- **Errors below their field**, connected with `aria-describedby`.
+- **While submitting**, set `aria-disabled="true"` (not `disabled`, which drops focus) and ignore further submits in the handler.
 - **Mark the minority**: if most fields are required, mark the optional ones.
 - **Validate on blur and on submit**; once a field is in error, revalidate as the user types so the message clears at once.
 - **On failed submit**, keep every value, move focus to the first problem, summarize if the form is long.

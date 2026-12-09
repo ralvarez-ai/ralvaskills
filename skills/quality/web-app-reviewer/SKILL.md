@@ -1,7 +1,7 @@
 ---
 name: web-app-reviewer
 version: 1.0.0
-description: End-to-end audit of an existing website or web app - run it, capture real screens, walk the top flows, judge layout, visual design, motion, accessibility, performance, SEO, security and structure, then report ranked findings. Proposes, never edits. Use when asked to review, audit or critique a site or web app, or why it feels off or slow.
+description: End-to-end audit of an existing website or web app - run it, capture real screens, walk the top flows, judge layout, visual design, motion, accessibility, performance, SEO, security and structure, then report ranked findings. Proposes, never edits. Use when asked to review, audit or critique a running site or web app; not for polishing one component or backend latency.
 ---
 
 # Web App Reviewer
@@ -26,17 +26,19 @@ On a large app, review the top tasks and one screen per archetype, and list what
 
 ## 3. Run it and capture
 
-Start the app (or take the URL), sign in with the test account, and capture every sampled screen:
+Start the app on mock or demo data when it has it, write one manifest (routes, widths, themes, sign-in, a `ready` selector per route) and run [scripts/capture.py](scripts/capture.py). Widths 390 and 1440 first; add 320, 768 and 1920 for screens that raise doubt. Manifest and options in [RECIPES §3](RECIPES.md#3-capture).
 
-- widths 320, 768, 1280 and 1920; light and dark when both exist;
-- loading, empty, error and full states, forced by intercepting requests;
-- console errors and failed requests per screen.
+**Spend tokens in this order:**
 
-Wait for real content before capturing, and **look at the images**. Script in [RECIPES §3](RECIPES.md#3-capture-script).
+1. `report.md`: overflow, axe, console and request errors, small targets, layout shift. Clean routes are silent.
+2. One contact sheet per width: layout, hierarchy, consistency across screens.
+3. A single screenshot or crop, only for a screen the first two flagged or where small text matters.
+
+Loading, empty and error states need forced responses ([RECIPES §4](RECIPES.md#4-forcing-states)). A manifest worth keeping lives in the reviewed repository; captures never do.
 
 ## 4. Flows
 
-Walk each top task three times: mouse, keyboard only, phone-sized touch. Apply [FLOW review checks](../../frontend/ui-ux-architect/FLOW.md#review-checks), including the unhappy paths: bad input, offline, 500, expired session, no permission, double submit, back and reload mid-task.
+Walk each top task three times: mouse, keyboard only, phone-sized touch. Apply [FLOW review checks](../../frontend/ui-ux-architect/FLOW.md#review-checks), unhappy paths included.
 
 ## 5. Layout and visual design
 

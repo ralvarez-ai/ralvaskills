@@ -1,12 +1,14 @@
 ---
 name: ui-ux-architect
 version: 1.2.0
-description: UI/UX standards - layout, visual hierarchy, user flows, motion and smoothness, WCAG 2.2 AA, Radix + Tailwind 4 + shadcn/ui, design tokens, loading/error/empty/success states, responsive, keyboard parity. Use when designing screens, flows or components, building a design system, or judging how an interface looks and feels.
+description: UI/UX standards - layout, visual hierarchy, user flows, motion and smoothness, WCAG 2.2 AA, Radix + Tailwind 4 + shadcn/ui, design tokens, loading/error/empty/success states, responsive, keyboard parity. Use when designing or building screens, flows or components, or a design system. To audit a running app use web-app-reviewer.
 ---
 
 # UI / UX Architecture
 
 Implementation-level standards for accessible, consistent, responsive frontends. Implements the *what* and *how*; framework-specific *where* lives in [react-architect](../../frameworks/react-architect/SKILL.md) and [nextjs-architect](../../frameworks/nextjs-architect/SKILL.md). Component recipes, token templates, and testing setup in [RECIPES.md](RECIPES.md). Pinned dependencies in [STACK.md](STACK.md).
+
+**Precedence:** the product's own design system, then this skill's defaults. Where installed, `frontend-design` helps with direction on new work and `make-interfaces-feel-better` with polish; neither overrides a product's system.
 
 ## Design craft - read the file that matches the work
 
@@ -58,12 +60,7 @@ Full `@theme` template in [RECIPES §2](RECIPES.md#2-tailwind-4-theme-design-tok
 
 ## 4. Responsive - mobile-first, container queries when shape matters
 
-- **Mobile-first.** Default styles are mobile; `md:`, `lg:` add desktop overrides.
-- **Container queries** (`@container`) when a component's layout depends on its container size, not the viewport. New in Tailwind 4 - use them for components in narrow sidebars *and* wide pages.
-- **Breakpoints** sparingly: `sm`, `md`, `lg`, `xl`, `2xl`. Don't invent new ones per project.
-- **Touch targets** ≥ 44×44 px on mobile. WCAG 2.2 AA mandates 24×24 *minimum* but 44×44 is the modern usable size.
-- **Fluid typography** - `clamp(1rem, 0.9rem + 0.5vw, 1.25rem)` scales smoothly without breakpoint jumps.
-- **Test on real devices.** Browser DevTools mobile mode is a poor proxy for actual phones. Minimum: one iPhone, one Android.
+Rules in [LAYOUT §6](LAYOUT.md#6-responsive). Mobile-first; touch targets 44×44 px on coarse pointers, 24×24 minimum everywhere.
 
 ## 5. The four required states - loading, error, empty, success
 
@@ -78,21 +75,11 @@ Full shape contracts in [RECIPES §3](RECIPES.md#3-required-ui-states--shape-con
 
 ## 6. Forms
 
-- **Native HTML semantics.** `<form>`, `<label>`, `<input>` with right types (`email`, `tel`, `number`).
-- **`autocomplete`** on every relevant field - browsers and password managers depend on them.
-- **Inline validation** on blur, not on every keystroke. Submit-time validation is the final gate.
-- **Error placement: below the input**, connected via `aria-describedby` - screen readers announce automatically.
-- **Submit button disabled while pending** - use `aria-disabled="true"` (not `disabled`, which removes it from tab order).
-- **Inline success feedback** - "Saved" with a checkmark for 2 s, then fade. Don't toast critical confirmations away.
+Rules in [FLOW §5](FLOW.md#5-forms-and-input).
 
 ## 7. Motion
 
-Full rules, timings and performance budgets in [MOTION.md](MOTION.md).
-
-- **Functional motion only** - confirmation feedback, spatial relationships, state changes that wouldn't be perceptible otherwise.
-- **No autoplaying video / animation** without user opt-in.
-- **Easing**: `ease-out` for entrances, `ease-in` for exits, `ease-in-out` for in-place transitions.
-- **Duration** 100-300 ms for UI animation; 0 ms when `prefers-reduced-motion: reduce` (respected per §1; use `motion-safe:transition-*`).
+Rules, timings and performance budgets in [MOTION.md](MOTION.md).
 
 ## 8. Icons
 
@@ -113,7 +100,7 @@ Full rules, timings and performance budgets in [MOTION.md](MOTION.md).
 - **Manual keyboard pass** on every new component - tab through, activate every control, no mouse.
 - **Screen reader pass** on critical flows - NVDA or VoiceOver.
 - **Color contrast checker** for every design token decision.
-- **Lighthouse a11y score** ≥ 95 in CI. Lighthouse misses things axe catches and vice versa - run both.
+- **Lighthouse a11y score** ≥ 95 where CI already runs Lighthouse. Its accessibility audits are a subset of axe, so it never replaces axe.
 - **Verify rendered state in a browser.** A claim about accessible names, focus rings, contrast or layout comes from a browser or axe, never from counting matches in source.
 
 Test scaffolds (Vitest + Playwright) in [RECIPES §5](RECIPES.md#5-accessibility-testing-setup).

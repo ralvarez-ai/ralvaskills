@@ -11,11 +11,11 @@ Next.js 16 standards: App Router only, server components by default, server acti
 - `notFound()` for missing data (closest `not-found.tsx`).
 - Streaming: `loading.tsx` and `error.tsx` per route; per-region Suspense for slow regions only.
 - Runtime defaults to node; use edge only where latency justifies it (auth checks, redirects, A/B).
-- Protected layouts check the session server-side; middleware for redirects and flags.
+- Protected layouts check the session server-side; `proxy.ts` for redirects and flags.
 - Auth cookies: `httpOnly`, `Secure`, `SameSite=Lax`.
 - Don't cache user-specific data globally; trust cache defaults until measured slow.
 - Metadata via `generateMetadata` and root `metadata`; never hand-write `<head>`.
-- `priority` only on above-the-fold images; remote images need `remotePatterns`.
+- `preload` only on above-the-fold images; remote images need `remotePatterns`.
 - Only `NEXT_PUBLIC_*` env vars reach the client; the rest are server-only.
 - Tests: Vitest + RTL for components, action functions as units, Playwright against `next start`, or `next dev` in CI (build then start).
 

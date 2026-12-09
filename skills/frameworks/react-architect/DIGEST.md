@@ -16,7 +16,7 @@ React 19 client standards: TypeScript strict, feature-based folders, hooks-first
 - Context for static-ish cross-tree state (auth, theme, locale) with a stable provider value.
 - zustand only when Context performance or a non-trivial reducer justifies it.
 - Suspense and ErrorBoundary above every async boundary; one per logical region.
-- Forms: controlled inputs, Zod on submit, disable submit while pending.
+- Forms: controlled inputs, Zod on submit, block double submit while pending.
 - Styling: Tailwind by default, CSS Modules for one-offs, design tokens centralized.
 - Code-split at route boundaries; virtualize lists over 100 rows.
 - Tests: Vitest, RTL queries by role/label/text, Playwright e2e, axe in tests; `tsc --noEmit` is the health gate.
