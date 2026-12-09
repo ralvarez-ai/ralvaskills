@@ -105,3 +105,48 @@ playwright-cli close
 ```
 
 Without it, write the flow as a short Python Playwright script that prints what it observed.
+
+## 8. Stylesheet gate
+
+`scripts/check-css.mjs` reads a JSON config and the source roots. It reports the problems a compiler cannot see in CSS:
+a class no source names, a `var(--x)` no stylesheet defines, `!important` outside the one file that needs it, a settled
+value written as a literal, and a stylesheet no import reaches.
+
+```bash
+node scripts/check-css.mjs --config gate.json src e2e
+```
+
+- **Settled values come from the app's own token file**, one list per property, written as the token it equals. A
+  value the scale has not settled is not policed.
+- **False positives are declared, not ignored**: `classAllow` (drawn by a third party, with the reason), `inlineVars`
+  (set from code, with the file), `foreignPrefixes`, `dynamicPrefixes`. Never widen a global ignore to silence one.
+- **A class is alive only if a source names it.** A selector in another stylesheet does not keep it alive; a rule
+  "used" only by another dead rule is dead too.
+- Put the command in the app's test task, so it runs with the typecheck.
+
+## 9. Triage before reporting
+
+A gate finding or a dead-looking rule is a lead until it is checked:
+
+1. Search the whole repository for the word, not only the sources the gate reads. Mockups, generated pages and
+   documents name classes too. Use quoted patterns; an unquoted glob fails in some shells.
+2. Check what the rule can still match: a `:not(.dead)` clause matches anything the rest of the selector matches, so the
+   rule stays live without it; a selector behind a comment still counts; a rule inside `@media` counts.
+3. Remove with a script that understands braces and prints every selector it drops. A hand edit of a long sheet
+   loses rules that look like neighbours.
+4. Recheck the gate, then typecheck, tests and the build.
+5. A removed rule changes no rendering only if no element ever matched it. Say so in the report, and take a screenshot
+   when the change touches a shared look.
+
+## 10. Before and after
+
+For a change that should not move the look:
+
+- Capture the same manifest on the old and the new version, at the same widths and themes ([section 3](#3-capture)).
+- Count the pixels that differ per screen. A zero where nothing should move is the proof; a non-zero count is a
+  claim to explain.
+- Look at one image from each side before trusting a count. A missing font or an unloaded image makes a large,
+  false difference.
+- Wait for real content (`ready` selectors and fonts), never a fixed timer: a capture taken during loading shows a
+  difference that is not there.
+- Keep the captures out of version control.

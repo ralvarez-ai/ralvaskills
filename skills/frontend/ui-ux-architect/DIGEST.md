@@ -10,6 +10,7 @@ Implementation standards for accessible, consistent, responsive frontends: WCAG 
 - Every input has a `<label htmlFor>`. Placeholder text is not a label.
 - ARIA only where semantic HTML cannot say it. `aria-label` on icon-only buttons; `aria-hidden` on decorative icons.
 - Respect `prefers-reduced-motion`. Motion is functional only; 100-300 ms; no movement under reduce.
+- A shared library is never patched from an app: each look is a library proposal (with a count), a documented app look, an app bug, or a contract question.
 - Use Radix primitives, Tailwind 4, and shadcn/ui recipes. Components live in your repo.
 - Centralize visual decisions as semantic design tokens (OKLCH colors, 4 px spacing scale).
 - Mobile-first; container queries when layout depends on the container; touch targets 44×44 px.

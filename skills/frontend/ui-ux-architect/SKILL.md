@@ -1,6 +1,6 @@
 ---
 name: ui-ux-architect
-version: 1.3.0
+version: 1.4.0
 description: UI/UX standards - layout, visual hierarchy, user flows, motion and smoothness, WCAG 2.2 AA, Radix + Tailwind 4 + shadcn/ui, design tokens, loading/error/empty/success states, responsive, keyboard parity. Use when designing or building screens, flows or components, or a design system. To audit a running app use web-app-reviewer.
 ---
 
@@ -57,6 +57,21 @@ Centralize every visual decision as a token. Components reference tokens; tokens
 - **Type scale** centralized in tokens too (`--text-sm`, `--text-base`).
 
 Full `@theme` template in [RECIPES §2](RECIPES.md#2-tailwind-4-theme-design-tokens).
+
+## 3b. Shared component libraries - who owns a look
+
+Apps often consume one shared component library and add their own screens and stylesheets. When an app's screen looks
+wrong against the library, pick one route and write the evidence down:
+
+- **Proposal to the library**: the library lacks a variant the app builds by hand in several places. Count the
+  copies across files first; a count is evidence, a preference is not.
+- **Documented app look**: a deliberate app-only look. Name it and keep it in the app.
+- **App bug**: the app applied a library class or token wrongly. Fix the app.
+- **Contract question**: two sides disagree on a value (a text size in pixels against a scale in rem). Ask the owner of
+  the contract; do not change either side silently.
+
+Never patch the library's files from an app, and never override a library role inside a component. Overrides of a
+library token live in one token file, once, with a comment.
 
 ## 4. Responsive - mobile-first, container queries when shape matters
 

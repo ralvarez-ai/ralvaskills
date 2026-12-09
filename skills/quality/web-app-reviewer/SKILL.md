@@ -1,6 +1,6 @@
 ---
 name: web-app-reviewer
-version: 1.1.0
+version: 1.2.0
 description: End-to-end audit of an existing website or web app - run it, capture real screens, walk the top flows, judge layout, visual design, motion, accessibility, performance, SEO, security and structure, then report ranked findings. Proposes, never edits. Use when asked to review, audit or critique a running site or web app; not for polishing one component or backend latency.
 ---
 
@@ -11,7 +11,7 @@ Reviews a running product, not only its code. The design rules it judges against
 ## 1. Ground rules
 
 - **Propose, never edit.** Fixes are a separate task the user starts.
-- **Evidence for every finding**: a screenshot, a measurement, a reproduction or `file:line`. A claim about what renders comes from a browser, never from reading source.
+- **Evidence for every finding**: a screenshot, a measurement, a reproduction or `file:line`. A dead-code finding is confirmed by a whole-repository search first ([RECIPES §9](RECIPES.md#9-triage-before-reporting)). A claim about what renders comes from a browser, never from reading source.
 - **Say what was not checked**, and why. An unrun check is not a pass.
 - **Judge against the product's own system first.** Its tokens, components and conventions are the standard; the house defaults fill the gaps. Taste alone is not a finding.
 - **Careful with real systems**: use a test account and test data; do not submit, delete, pay or send on production. Ask before load or security testing.
@@ -34,7 +34,7 @@ Start the app on mock or demo data when it has it, write one manifest (routes, w
 2. One contact sheet per width: layout, hierarchy, consistency across screens.
 3. A single screenshot or crop, only for a screen the first two flagged or where small text matters.
 
-Loading, empty and error states need forced responses ([RECIPES §4](RECIPES.md#4-forcing-states)). A manifest worth keeping lives in the reviewed repository; captures never do.
+Loading, empty and error states need forced responses ([RECIPES §4](RECIPES.md#4-forcing-states)). For a change that should not move the look, compare two captures pixel by pixel ([RECIPES §10](RECIPES.md#10-before-and-after)). A manifest worth keeping lives in the reviewed repository; captures never do.
 
 ## 4. Flows
 
@@ -69,7 +69,7 @@ Look at what the browser shows: secrets or keys in bundles and source maps, toke
 
 ## 11. Structure and code
 
-Check the code against the framework's skill ([react](../../frameworks/react-architect/SKILL.md), [nextjs](../../frameworks/nextjs-architect/SKILL.md), [astro](../../frameworks/astro-architect/SKILL.md)): boundaries, data fetching, state placement, duplicated components that should be one, hand-written styles where a token exists, tests on the top flows. Report what makes the next change expensive. Dead code and duplication in depth: [codebase-hygiene-reviewer](../codebase-hygiene-reviewer/SKILL.md).
+Run the stylesheet gate on the sources ([RECIPES §8](RECIPES.md#8-stylesheet-gate)) and triage each finding before reporting it ([RECIPES §9](RECIPES.md#9-triage-before-reporting)). Check the code against the framework's skill ([react](../../frameworks/react-architect/SKILL.md), [nextjs](../../frameworks/nextjs-architect/SKILL.md), [astro](../../frameworks/astro-architect/SKILL.md)): boundaries, data fetching, state placement, duplicated components that should be one, hand-written styles where a token exists, tests on the top flows. Report what makes the next change expensive. Dead code and duplication in depth: [codebase-hygiene-reviewer](../codebase-hygiene-reviewer/SKILL.md).
 
 ## 12. Report
 
