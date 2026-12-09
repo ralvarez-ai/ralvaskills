@@ -21,6 +21,9 @@ Web frontend coverage for designing, building, extending and reviewing sites and
 - **`mockup-architect` 1.1.0 ships `scripts/snapshot.py`:** freeze a live screen so a proposal is a small CSS file.
 - **Each rule has one home:** `ui-ux-architect` forms, motion and responsive sections point to `FLOW`, `MOTION` and `LAYOUT`; skill descriptions no longer compete (`website-concept-designer` 2.0.2).
 
+- **`web-app-reviewer` 1.2.0:** a stylesheet gate (`scripts/check-css.mjs`, config-driven: dead classes, undefined variables, settled values written as literals, stray `!important`, orphan sheets), triage before a dead-code finding is reported, and before/after capture comparison (RECIPES §8 to §10).
+- **`ui-ux-architect` 1.4.0:** who owns a look in a shared component library (section 3b): a library proposal with a count, a documented app look, an app bug, or a contract question.
+
 ### Fixed
 - Next.js 16 names (`proxy.ts`, `preload`, `revalidateTag` arguments, `nodejs` runtime), Astro sessions and `isInputError`, React Compiler being opt-in, and a Tailwind `@theme` example nested in a media query.
 
