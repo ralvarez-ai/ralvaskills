@@ -27,7 +27,7 @@ Astro 6+ standards: zero-JS-by-default output, typed content collections, script
 - Never hydrate a theme picker.
 - Re-verify auth inside every Action handler; the calling context is not trust.
 - Actions, Server Islands and Sessions need an adapter. Don't use them on a static site.
-- Sessions are cookies: keep them small.
+- Session data is server-stored; the cookie carries only the id.
 
 Invoke when: scaffolding or reviewing an Astro site, wiring content collections, adding forms or Actions, choosing an adapter or rendering mode, or auditing client JS leaks.
 

@@ -1,7 +1,7 @@
 ---
 name: mockup-architect
-version: 1.0.2
-description: Standards for UI mockups as self-contained HTML - dated folders, a gallery index, tokens as CSS variables, and the fixed preview bar that flips palette, corners, accent and mark variants (state in data attributes, localStorage and ?query so screenshots are reproducible). Ships pv-bar.css and pv-bar.js. Use when drawing, comparing or retrofitting mockups, or when a mockup offers options to choose between.
+version: 1.1.0
+description: Standards for UI mockups as self-contained HTML - dated folders, a gallery index, tokens as CSS variables, and the fixed preview bar that flips palette, corners, accent and mark variants (state in data attributes, localStorage and ?query so screenshots are reproducible). Ships pv-bar and a script that freezes a live screen so a proposal is a CSS diff. Use when drawing, comparing or retrofitting mockups or UI proposals. Landing-page content is landing-page-designer.
 ---
 
 # Mockup architect
@@ -42,6 +42,17 @@ mockups (or inline them); do not link across repos.
 
 Axes worth offering: palette, corners (`soft`/`sharp`), accent, logo mark, density, theme (`light`/`dark`).
 Keep each axis to what the owner can actually choose; a bar with ten axes decides nothing.
+
+## Proposals for a screen that already exists
+
+Do not redraw it by hand. Freeze the rendered page and write only the difference:
+
+1. `python3 scripts/snapshot.py <url> mockups/<collection>/<date> --ready <selector>` writes `baseline.html` (scripts removed, styles and images inlined) and `proposal.css`.
+2. Write each option in `proposal.css` as `:root[data-v="a"] ...`, token overrides first. Find selectors by searching `baseline.html`; do not read it whole.
+3. Compare `baseline.html`, `?v=a`, `?v=b` on one contact sheet with [web-app-reviewer's capture script](../../quality/web-app-reviewer/scripts/capture.py).
+4. A change of structure CSS cannot express is a small edit to a copy of the baseline; a new screen or flow is drawn by hand with the snapshot's tokens.
+
+Whatever was on screen is in the file: snapshot mock or demo data only. For options the owner flips between, add the preview bar with a `v` axis.
 
 ## 3. Retrofit checklist (existing mockups)
 

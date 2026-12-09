@@ -1,7 +1,7 @@
 ---
 name: web-app-planner
 version: 1.0.0
-description: Plan a website or web app before building it - requirements, top flows, screen map and layouts, static vs SSR vs SPA, framework choice, boundaries, data and state, auth, quality budgets, delivery order. Use when starting a new site or web app, or adding a large area to one. Marketing concept work is website-concept-designer.
+description: Plan a website or web app before building it - requirements, top flows, screen map and layouts, static vs SSR vs SPA, framework choice, boundaries, data and state, auth, quality budgets, delivery order. Use when starting a new site or web app, or adding a new set of screens to one. One feature is feature-planner; a portfolio concept is website-concept-designer.
 ---
 
 # Web App Planner
@@ -42,7 +42,7 @@ Decide per route, starting from static and moving only when a requirement forces
 
 ## 5. Framework
 
-Follow from §4, then team and existing stack: Astro for content sites; Next.js when server rendering or a server layer is needed with React; React with Vite for a SPA over an existing API; [wails](../../frameworks/wails-architect/SKILL.md) only when a desktop or mobile shell is justified. Record why, and the strongest alternative rejected.
+Follow from §4, then team and existing stack: Astro or [Hugo](../../frameworks/hugo-architect/SKILL.md) for content sites; Next.js when server rendering or a server layer is needed with React; React with Vite for a SPA over an existing API; [wails](../../frameworks/wails-architect/SKILL.md) only when a desktop or mobile shell is justified. Record why, and the strongest alternative rejected.
 
 ## 6. Boundaries and structure
 
@@ -62,7 +62,7 @@ Session in `HttpOnly`, `Secure`, `SameSite` cookies by default; tokens in `local
 
 ## 9. Quality budgets
 
-Set them now, with the check that enforces each: Web Vitals and JavaScript per route ([MOTION §1](../ui-ux-architect/MOTION.md#1-budgets)), WCAG 2.2 AA, supported browsers and widths, languages, test levels (unit for logic, integration by role, e2e for top flows), error reporting and analytics.
+Set them now, with the check that enforces each: Web Vitals ([MOTION §1](../ui-ux-architect/MOTION.md#1-budgets)), a JavaScript size per route, WCAG 2.2 AA, supported browsers and widths, languages, test levels (unit for logic, integration by role, e2e for top flows), error reporting and analytics.
 
 ## 10. Delivery order
 

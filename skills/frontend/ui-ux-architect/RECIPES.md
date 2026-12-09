@@ -64,8 +64,9 @@ export function DialogContent({ className, children, ...props }: DialogPrimitive
   --spacing-8: 2rem;
 }
 
+/* `@theme` cannot nest in a media query: override the variables instead. */
 @media (prefers-color-scheme: dark) {
-  @theme {
+  :root {
     --color-background: oklch(0.13 0 0);
     --color-foreground: oklch(0.97 0 0);
     /* ... dark mode overrides ... */

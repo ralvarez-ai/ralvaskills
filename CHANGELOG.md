@@ -15,6 +15,12 @@ Web frontend coverage for designing, building, extending and reviewing sites and
 ### Changed
 - **`ui-ux-architect` 1.2.0:** new `LAYOUT.md`, `VISUAL.md`, `FLOW.md` and `MOTION.md` references, each with review checks, and the rule to verify rendered state in a browser.
 - **`react-architect` 1.3.0, `nextjs-architect` 1.2.0, `astro-architect` 1.2.0:** rules for working in an existing codebase.
+- **`web-app-reviewer` ships `scripts/capture.py`:** one manifest per app, text findings first, contact sheets second.
+- **`mockup-architect` 1.1.0 ships `scripts/snapshot.py`:** freeze a live screen so a proposal is a small CSS file.
+- **Each rule has one home:** `ui-ux-architect` forms, motion and responsive sections point to `FLOW`, `MOTION` and `LAYOUT`; skill descriptions no longer compete (`website-concept-designer` 2.0.2).
+
+### Fixed
+- Next.js 16 names (`proxy.ts`, `preload`, `revalidateTag` arguments, `nodejs` runtime), Astro sessions and `isInputError`, React Compiler being opt-in, and a Tailwind `@theme` example nested in a media query.
 
 ## v3.11.0 (2026-12-07)
 
