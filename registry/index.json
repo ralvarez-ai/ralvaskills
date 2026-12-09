@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-08T04:32:11Z",
+  "generated_at": "2026-12-09T21:47:17Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -73,7 +73,7 @@
     "astro-architect": {
       "name": "astro-architect",
       "description": "Astro 6+ standards - islands architecture with zero JS by default, Content Layer collections with loader + Zod schema validation, `\u003cscript\u003e` processing, `getStaticPaths`, Actions and Sessions for forms, Server Islands for dynamic islands, per-adapter deployment. Use when scaffolding or reviewing an Astro site, wiring content collections, or auditing where client JS leaked into a static page.",
-      "latest": "1.1.3",
+      "latest": "1.2.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -99,6 +99,11 @@
           "version": "1.1.3",
           "published_at": "2026-11-22T17:46:35Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/astro-architect@v1.1.3/astro-architect-v1.1.3.tar.gz"
+        },
+        "1.2.0": {
+          "version": "1.2.0",
+          "published_at": "2026-12-09T21:47:17Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/astro-architect@v1.2.0/astro-architect-v1.2.0.tar.gz"
         }
       }
     },
@@ -1393,8 +1398,8 @@
     },
     "mockup-architect": {
       "name": "mockup-architect",
-      "description": "Standards for UI mockups as self-contained HTML - dated folders, a gallery index, tokens as CSS variables, and the fixed preview bar that flips palette, corners, accent and mark variants (state in data attributes, localStorage and ?query so screenshots are reproducible). Ships pv-bar.css and pv-bar.js. Use when drawing, comparing or retrofitting mockups, or when a mockup offers options to choose between.",
-      "latest": "1.0.2",
+      "description": "Standards for UI mockups as self-contained HTML - dated folders, a gallery index, tokens as CSS variables, and the fixed preview bar that flips palette, corners, accent and mark variants (state in data attributes, localStorage and ?query so screenshots are reproducible). Ships pv-bar and a script that freezes a live screen so a proposal is a CSS diff. Use when drawing, comparing or retrofitting mockups or UI proposals. Landing-page content is landing-page-designer.",
+      "latest": "1.1.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1410,6 +1415,11 @@
           "version": "1.0.2",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/mockup-architect@v1.0.2/mockup-architect-v1.0.2.tar.gz"
+        },
+        "1.1.0": {
+          "version": "1.1.0",
+          "published_at": "2026-12-09T21:47:17Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/mockup-architect@v1.1.0/mockup-architect-v1.1.0.tar.gz"
         }
       }
     },
@@ -1498,7 +1508,7 @@
     "nextjs-architect": {
       "name": "nextjs-architect",
       "description": "Next.js 16 standards - App Router only, server components by default with explicit `\"use client\"` boundaries, server actions for mutations, streaming Suspense, edge vs node runtime, Image/Font/Metadata APIs. Pairs with react-architect. Use when scaffolding or reviewing a Next.js app or auditing server/client boundaries.",
-      "latest": "1.1.2",
+      "latest": "1.2.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1529,6 +1539,11 @@
           "version": "1.1.2",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/nextjs-architect@v1.1.2/nextjs-architect-v1.1.2.tar.gz"
+        },
+        "1.2.0": {
+          "version": "1.2.0",
+          "published_at": "2026-12-09T21:47:17Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/nextjs-architect@v1.2.0/nextjs-architect-v1.2.0.tar.gz"
         }
       }
     },
@@ -1655,7 +1670,7 @@
     "react-architect": {
       "name": "react-architect",
       "description": "React 19 standards - TypeScript strict, feature-based components, hooks-first composition, TanStack Query for server state, zustand for cross-tree client state, Suspense + ErrorBoundary at every async boundary, Radix for a11y. Use when writing or reviewing React components, hooks, or client-side state.",
-      "latest": "1.2.1",
+      "latest": "1.3.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1681,6 +1696,11 @@
           "version": "1.2.1",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/react-architect@v1.2.1/react-architect-v1.2.1.tar.gz"
+        },
+        "1.3.0": {
+          "version": "1.3.0",
+          "published_at": "2026-12-09T21:47:17Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/react-architect@v1.3.0/react-architect-v1.3.0.tar.gz"
         }
       }
     },
@@ -2201,8 +2221,8 @@
     },
     "ui-ux-architect": {
       "name": "ui-ux-architect",
-      "description": "UI/UX standards - WCAG 2.2 AA, Radix + Tailwind 4 + shadcn/ui, design-token theming, mandatory loading/error/empty/success states on every async surface, mobile-first responsive, keyboard parity, contrast checked in CI. Use when designing UI components, building a design system, or auditing accessibility.",
-      "latest": "1.1.1",
+      "description": "UI/UX standards - layout, visual hierarchy, user flows, motion and smoothness, WCAG 2.2 AA, Radix + Tailwind 4 + shadcn/ui, design tokens, loading/error/empty/success states, responsive, keyboard parity. Use when designing or building screens, flows or components, or a design system. To audit a running app use web-app-reviewer.",
+      "latest": "1.2.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2223,6 +2243,11 @@
           "version": "1.1.1",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.1.1/ui-ux-architect-v1.1.1.tar.gz"
+        },
+        "1.2.0": {
+          "version": "1.2.0",
+          "published_at": "2026-12-09T21:47:17Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.2.0/ui-ux-architect-v1.2.0.tar.gz"
         }
       }
     },
@@ -2265,6 +2290,30 @@
         }
       }
     },
+    "web-app-planner": {
+      "name": "web-app-planner",
+      "description": "Plan a website or web app before building it - requirements, top flows, screen map and layouts, static vs SSR vs SPA, framework choice, boundaries, data and state, auth, quality budgets, delivery order. Use when starting a new site or web app, or adding a new set of screens to one. One feature is feature-planner; a portfolio concept is website-concept-designer.",
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "version": "1.0.0",
+          "published_at": "2026-12-09T21:47:17Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/web-app-planner@v1.0.0/web-app-planner-v1.0.0.tar.gz"
+        }
+      }
+    },
+    "web-app-reviewer": {
+      "name": "web-app-reviewer",
+      "description": "End-to-end audit of an existing website or web app - run it, capture real screens, walk the top flows, judge layout, visual design, motion, accessibility, performance, SEO, security and structure, then report ranked findings. Proposes, never edits. Use when asked to review, audit or critique a running site or web app; not for polishing one component or backend latency.",
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "version": "1.0.0",
+          "published_at": "2026-12-09T21:47:17Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/web-app-reviewer@v1.0.0/web-app-reviewer-v1.0.0.tar.gz"
+        }
+      }
+    },
     "website-concept-architect": {
       "name": "website-concept-architect",
       "description": "Walk the user through designing a website concept before any code — purpose, audience, content inventory, tone, visual archetype, structure — and output 2-3 distinct concept directions plus an ASCII homepage wireframe. Use when planning a new personal site, portfolio, or marketing page upstream of implementation. Hands off to ui-ux-architect / frontend-design.",
@@ -2290,8 +2339,8 @@
     },
     "website-concept-designer": {
       "name": "website-concept-designer",
-      "description": "Walk the user through designing a website concept before any code - purpose, audience, content inventory, tone, visual archetype, structure - and output 2-3 distinct concept directions plus an ASCII homepage wireframe. Use when planning a new personal site, portfolio, or marketing page upstream of implementation. Hands off to ui-ux-architect / frontend-design.",
-      "latest": "2.0.1",
+      "description": "Walk the user through designing a website concept before any code - purpose, audience, content inventory, tone, visual archetype, structure - and output 2-3 distinct concept directions plus an ASCII homepage wireframe. Use when planning a new personal site or portfolio; a product landing page is landing-page-designer, an app is web-app-planner. Hands off to ui-ux-architect / frontend-design.",
+      "latest": "2.0.2",
       "versions": {
         "2.0.0": {
           "version": "2.0.0",
@@ -2302,6 +2351,11 @@
           "version": "2.0.1",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/website-concept-designer@v2.0.1/website-concept-designer-v2.0.1.tar.gz"
+        },
+        "2.0.2": {
+          "version": "2.0.2",
+          "published_at": "2026-12-09T21:47:17Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/website-concept-designer@v2.0.2/website-concept-designer-v2.0.2.tar.gz"
         }
       }
     }
