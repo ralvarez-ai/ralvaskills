@@ -20,6 +20,11 @@ Implementation standards for accessible, consistent, responsive frontends: WCAG 
 - Set `<html lang>` always. Route copy through a translation function if i18n is planned.
 - Test: axe-core in Vitest and Playwright with zero WCAG 2.2 AA violations; Lighthouse a11y 95 or higher; manual keyboard pass.
 - Start at maturity Level 1 (shared primitives in `components/ui/`).
+- One primary job and one primary action per view; same kind of screen, same layout archetype.
+- Spacing and type come from a scale; no horizontal page scroll at 320 px.
+- The URL keeps page, selection, filters and tab; undo beats confirm; errors preserve input.
+- Animate to explain a change, `transform` and `opacity` only; INP 200 ms or less, CLS 0.1 or less.
+- Verify rendered state in a browser or with axe, not from source.
 
 ## Hard constraints
 
@@ -27,6 +32,6 @@ Implementation standards for accessible, consistent, responsive frontends: WCAG 
 - Never use icon fonts.
 - Never use the `disabled` attribute on a pending submit button; use `aria-disabled="true"`.
 
-Invoke the full skill when: designing UI components, building a design system, or auditing accessibility; need the component recipes, token template or test setup.
+Invoke the full skill when: designing screens, flows or components, building a design system, or judging how an interface looks and feels; need LAYOUT, VISUAL, FLOW or MOTION, the component recipes, token template or test setup.
 
 Full guide: invoke the ui-ux-architect skill.

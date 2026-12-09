@@ -183,8 +183,10 @@ ralvaskills/                          # current state — (📋) marks planned a
 │   │   ├── test-designer/            # ✅ exists (v1.1.0 — logic vs e2e test tiers, no sleep-based waits, injectable clocks, redundancy pruning, flake triage)
 │   │   ├── blast-radius-reviewer/    # ✅ exists (v1.0.0 — what a change breaks elsewhere; five-level proof ladder, proves the one safety fact; adapted from pstack)
 │   │   └── codebase-hygiene-reviewer/ # ✅ exists (v1.0.0 — dead code, unused exports, duplication, size; propose-only, evidence-based)
+│   │   └── web-app-reviewer/         # ✅ exists (v1.0.0 - end-to-end site and web app audit; propose-only)
 │   ├── frontend/
-│   │   ├── ui-ux-architect/          # ✅ exists (v1.0.0 — WCAG 2.2 AA, Radix + Tailwind 4, design tokens, four-state UI discipline)
+│   │   ├── ui-ux-architect/          # ✅ exists (v1.2.0 — layout, visual, flow and motion references; WCAG 2.2 AA, design tokens)
+│   │   ├── web-app-planner/          # ✅ exists (v1.0.0 - flows, screens, rendering model, boundaries, budgets before code)
 │   │   ├── demo-script-designer/     # ✅ exists (moved from workflows/, then out of personal/ once generic)
 │   │   ├── narration-writer/         # ✅ exists (v1.1.0 — measured speech rate and the lint script's rate report; explainer-video narration in a controlled STE-style English: sentence limits, glossary and spoken forms, per-scene word budgets, audio-length gate, stdlib lint script in scripts/; no STACK.md)
 │   │   ├── manim-architect/          # ✅ exists (v1.0.0 — Manim Community 0.22 explainer scenes: base class that times scenes from the narration and writes a sections file, cue helper, LaTeX helpers, audio mux, 1080p review; STACK.md pins 0.22.1)
@@ -1274,11 +1276,13 @@ Status legend: ✅ exists · 🔨 in progress · 📋 planned
 | `test-designer` | ✅ | v1.1.0 — test suite design. Logic tests (in-process, fakes, no real clock) separated from e2e (few, real boundaries, readiness-gated); bans sleep/fixed waits in favour of awaited signals, fake clocks, deadline-bounded polling; redundancy pruning; flake triage. `quality/` — exempt from STACK.md. Runner specifics and load testing out of scope |
 | `blast-radius-reviewer` | ✅ | v1.0.0 — what a change breaks somewhere else. Five-level proof ladder (claimed, cited, reasoned, ran, reproduced); finds and proves the one fact the change is safe because of. Adapted from pstack (MIT) |
 | `codebase-hygiene-reviewer` | ✅ | v1.0.0 — evidence-based declutter audit. Dead code, unused exports (per-consumer for shared libraries), duplication, oversized files/functions, split candidates. Uses `deadcode -test`/`-filter`, `go list -deps`, `knip`, `tsc --noEmit`. Propose-only; report written to the temp dir. Executing splits is `code-design-refactor` |
+| `web-app-reviewer` | ✅ | v1.0.0 - end-to-end audit of a site or web app: capture, flows, design, accessibility, performance, SEO, security surface, structure; ranked report. Propose-only. Standalone; `quality/`, exempt from STACK.md |
 
 #### Frontend
 | Skill | Status | Notes |
 |---|---|---|
-| `ui-ux-architect` | ✅ | v1.0.0 — WCAG 2.2 AA mandatory, Radix primitives + Tailwind 4 + shadcn/ui recipes, OKLCH-based design tokens with semantic naming + dark mode, mobile-first + container queries, **four required states** (loading/error/empty/success) on every async surface, `prefers-reduced-motion` respected, `axe-core` + Lighthouse a11y ≥ 95 in CI |
+| `web-app-planner` | ✅ | v1.0.0 - web plan before code: flows, screens, rendering model, framework, boundaries, state, auth, budgets. Standalone; no STACK.md (versions live in the framework skills) |
+| `ui-ux-architect` | ✅ | v1.2.0 adds LAYOUT, VISUAL, FLOW and MOTION references. v1.0.0 — WCAG 2.2 AA mandatory, Radix primitives + Tailwind 4 + shadcn/ui recipes, OKLCH-based design tokens with semantic naming + dark mode, mobile-first + container queries, **four required states** (loading/error/empty/success) on every async surface, `prefers-reduced-motion` respected, `axe-core` + Lighthouse a11y ≥ 95 in CI |
 | `demo-script-designer` | ✅ | Presenter-centric demo scripts; no longer personal (moved to frontend/) |
 | `narration-writer` | ✅ | v1.1.0 — measured speech rate (slowest scene, spoken words) and a lint rate report; explainer-video narration and on-screen text in a controlled, STE-style English (about 80% of ASD-STE100, never claimed as compliant). Narration is data (a script table), one idea per sentence, one word per meaning, glossary with spoken forms, per-scene word budgets from the timeline, audio-length gate, Remotion `<Audio>` wiring and Manim notes; `scripts/narration_lint.py` (stdlib) checks sentence length, contractions, unspeakable symbols, glossary terms, budgets and audio length. Standalone — not bundled; no STACK.md (no library versions) |
 | `manim-architect` | ✅ | v1.0.0 — Manim Community 0.22 (Python 3.13+, uv). Scenes for formal objects that change shape; a base class times each scene from the narration (`max(animation, words / rate + lead-in + tail)`) and writes a sections file; a cue helper raises when its phrase is gone; LaTeX helpers fitted to the frame; audio muxed per scene; draft and 1080p renders with output to a log. `STACK.md` pins 0.22.1 |

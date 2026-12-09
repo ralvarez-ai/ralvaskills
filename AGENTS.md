@@ -31,7 +31,7 @@ React 19 + TypeScript + Vite, one prerendered document. `task site:dev`, `task s
 `task site:check` (lint, typecheck, build, gate). Biome (`pnpm lint` in `site/`) owns formatting
 and lint there. The page's numbers are generated from this repository by
 `site/scripts/gen-data.mjs` before every dev run and build, and that script fails when the tree
-drifts from 65 skills / 15 bundles / 13 commands / 9 MCP tools (the count of commands is the
+drifts from 68 skills / 15 bundles / 13 commands / 9 MCP tools (the count of commands is the
 `AddCommand` list in `cmd/rsk/setup.go`, so `rsk source` and `rsk resolve` are not in it). `site/src/data/facts.ts` holds the
 hand-checked constants and labels them on the page. It consumes `@ralvarez-ts/tokens` directly
 (GitHub Packages, needs `NODE_AUTH_TOKEN`); nothing under `skills/**` or `registry/**` is read at

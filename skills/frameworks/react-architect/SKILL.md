@@ -1,6 +1,6 @@
 ---
 name: react-architect
-version: 1.2.1
+version: 1.3.0
 description: React 19 standards - TypeScript strict, feature-based components, hooks-first composition, TanStack Query for server state, zustand for cross-tree client state, Suspense + ErrorBoundary at every async boundary, Radix for a11y. Use when writing or reviewing React components, hooks, or client-side state.
 ---
 
@@ -154,6 +154,16 @@ Route components live in `src/routes/` (or framework-specific path); they orches
 - **Virtualize long lists** (`@tanstack/react-virtual`) - anything > 100 rows.
 - **Image discipline** - `<img loading="lazy">`, explicit `width`/`height` to prevent layout shift, modern formats (WebP/AVIF). Next's `<Image>` handles this; non-Next apps use the same primitives manually.
 - **Profile with React DevTools profiler** before optimizing.
+
+## In an existing app
+
+The rules above are the default for new code. In a codebase that already made other choices:
+
+- **Read first**: router, state and data libraries, styling, component library, folder shape, tests. **Local convention wins** over this skill.
+- **Never mix a second way** of doing the same thing into one feature. A second state or styling library needs a stated migration, not a preference.
+- **Report, do not rewrite.** Gaps found while adding a feature are listed, not fixed in the same change.
+- **Migrate as its own change**, one feature or pattern at a time, with a test pinning behavior first: server data out of `useState` and effects into a query library, class components when they must change anyway, `strict` flags by ratchet.
+- **Reuse before adding**: search for the component, hook or helper before writing a new one.
 
 ## 12. Cross-skill ties
 

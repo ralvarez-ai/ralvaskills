@@ -1,6 +1,6 @@
 ---
 name: nextjs-architect
-version: 1.1.2
+version: 1.2.0
 description: Next.js 16 standards - App Router only, server components by default with explicit `"use client"` boundaries, server actions for mutations, streaming Suspense, edge vs node runtime, Image/Font/Metadata APIs. Pairs with react-architect. Use when scaffolding or reviewing a Next.js app or auditing server/client boundaries.
 ---
 
@@ -171,6 +171,15 @@ Same approach as [react-architect §10](../react-architect/SKILL.md#10-testing) 
 - **Self-host** via `next start` behind a reverse proxy, or `output: "standalone"` for a tiny Docker image (per [docker-architect](../../infra/docker-architect/SKILL.md)).
 - **Static export** (`output: "export"`) when there's no dynamic server logic - drops half of Next's features but enables static hosting.
 - **Always set the `NEXT_PUBLIC_*` env conventions** correctly - anything not prefixed is server-only.
+
+## In an existing app
+
+[react-architect's rules for existing code](../react-architect/SKILL.md#in-an-existing-app) apply, plus:
+
+- **Check the installed major version** and read its docs; caching and request APIs differ between majors.
+- **Pages to App Router goes route by route.** Both can run in one app; move leaf routes first, and expect a full page load when navigating between the two.
+- **A major upgrade is its own change**, using the official codemods, before any feature work on top.
+- **Moving a `"use client"` boundary down** is safe to do incrementally; verify what leaves the client bundle.
 
 ## 12. Cross-skill ties
 

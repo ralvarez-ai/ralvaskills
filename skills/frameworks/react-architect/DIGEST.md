@@ -21,6 +21,8 @@ React 19 client standards: TypeScript strict, feature-based folders, hooks-first
 - Code-split at route boundaries; virtualize lists over 100 rows.
 - Tests: Vitest, RTL queries by role/label/text, Playwright e2e, axe in tests; `tsc --noEmit` is the health gate.
 
+- In an existing app, local conventions win; migrations are separate changes.
+
 ## Hard constraints
 - No `any`.
 - No class components.

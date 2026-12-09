@@ -19,6 +19,8 @@ Astro 6+ standards: zero-JS-by-default output, typed content collections, script
 - Set `site:` in `astro.config.mjs` at scaffold time.
 - Stay `static` unless a route needs a runtime; SSR adds a process, cold starts and secret storage.
 
+- In an existing site, local conventions win; upgrades and migrations are separate changes.
+
 ## Hard constraints
 - Never ship a framework component for an interaction a processed `<script>` can do.
 - Never `@import` a font from a CDN in CSS; it blocks render.

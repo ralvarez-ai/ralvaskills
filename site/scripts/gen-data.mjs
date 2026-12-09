@@ -75,8 +75,8 @@ function main() {
   // alias keeps resolving, but they are not skills on disk any more.
   const live = Object.keys(index).filter((name) => !index[name].deprecated);
   assert(
-    skills.length === 66 && skills.length === live.length,
-    `expected 66 skills, found ${skills.length} on disk and ${live.length} live index entries`,
+    skills.length === 68 && skills.length === live.length,
+    `expected 68 skills, found ${skills.length} on disk and ${live.length} live index entries`,
   );
 
   const domains = {};

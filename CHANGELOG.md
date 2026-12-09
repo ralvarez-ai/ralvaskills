@@ -4,6 +4,18 @@ All notable changes to ralvaskills: the `rsk` CLI and the skill catalogue. CLI r
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+Web frontend coverage for designing, building, extending and reviewing sites and web apps.
+
+### Added
+- **`web-app-reviewer` 1.0.0:** end-to-end audit of a running site or web app (capture, flows, layout, visual, motion, accessibility, performance, SEO, security surface, structure) with a ranked report; proposes only.
+- **`web-app-planner` 1.0.0:** plan before code: flows, screen map, layout direction, rendering model, framework, boundaries, state, auth, budgets, delivery order.
+
+### Changed
+- **`ui-ux-architect` 1.2.0:** new `LAYOUT.md`, `VISUAL.md`, `FLOW.md` and `MOTION.md` references, each with review checks, and the rule to verify rendered state in a browser.
+- **`react-architect` 1.3.0, `nextjs-architect` 1.2.0, `astro-architect` 1.2.0:** rules for working in an existing codebase.
+
 ## v3.11.0 (2026-12-07)
 
 The digest budget moves to 4000 tokens, the registry helpers point at the real repository and call the GitHub API through go-gh, and four skill digests shrink.
