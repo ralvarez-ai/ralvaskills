@@ -67,7 +67,7 @@ page.route("**/api/orders**", lambda r: None)                                # l
 page.context.set_offline(True)                                               # offline
 ```
 
-Requests made by the server (server rendering) are not intercepted by the browser: seed data or point the app at a stub.
+A project that already uses MSW forces these with its handlers instead. Requests made by the server (server rendering) are not intercepted by the browser: seed data or point the app at a stub.
 
 ## 5. Measurements
 
@@ -89,3 +89,19 @@ rg -n 'transition-all|transition:\s*all' src
 rg -n '<div[^>]*onClick' src
 rg -n 'outline-none|outline:\s*none' src      # check each has a focus style
 ```
+
+## 7. Driving flows
+
+[Playwright CLI](https://github.com/microsoft/playwright-cli) (`npm install -g @playwright/cli`) keeps page state out of the context until asked for.
+
+```bash
+playwright-cli open http://localhost:5173/orders
+playwright-cli snapshot                  # element refs
+playwright-cli click e21
+playwright-cli fill e35 "text" --submit
+playwright-cli screenshot
+playwright-cli state-save auth.json      # reuse as storage_state; never commit it
+playwright-cli close
+```
+
+Without it, write the flow as a short Python Playwright script that prints what it observed.

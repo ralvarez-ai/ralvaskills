@@ -1,6 +1,6 @@
 ---
 name: mockup-architect
-version: 1.1.0
+version: 1.2.0
 description: Standards for UI mockups as self-contained HTML - dated folders, a gallery index, tokens as CSS variables, and the fixed preview bar that flips palette, corners, accent and mark variants (state in data attributes, localStorage and ?query so screenshots are reproducible). Ships pv-bar and a script that freezes a live screen so a proposal is a CSS diff. Use when drawing, comparing or retrofitting mockups or UI proposals. Landing-page content is landing-page-designer.
 ---
 
@@ -42,6 +42,16 @@ mockups (or inline them); do not link across repos.
 
 Axes worth offering: palette, corners (`soft`/`sharp`), accent, logo mark, density, theme (`light`/`dark`).
 Keep each axis to what the owner can actually choose; a bar with ten axes decides nothing.
+
+## Which method
+
+| Case | Method |
+|---|---|
+| Changing an existing screen | snapshot plus `proposal.css` (below) |
+| New screen in a product | HTML on the app's own tokens |
+| New component in a shared library | a story in the library's workbench (Storybook or its equivalent) |
+
+Do not add a mockup framework or a build step for pages that will be thrown away.
 
 ## Proposals for a screen that already exists
 
