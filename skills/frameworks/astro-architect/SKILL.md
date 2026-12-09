@@ -1,6 +1,6 @@
 ---
 name: astro-architect
-version: 1.1.3
+version: 1.2.0
 description: Astro 6+ standards - islands architecture with zero JS by default, Content Layer collections with loader + Zod schema validation, `<script>` processing, `getStaticPaths`, Actions and Sessions for forms, Server Islands for dynamic islands, per-adapter deployment. Use when scaffolding or reviewing an Astro site, wiring content collections, or auditing where client JS leaked into a static page.
 ---
 
@@ -194,6 +194,14 @@ Skeleton: [RECIPES § Hybrid rendering config](RECIPES.md#hybrid-rendering-confi
 - **Static output** → any CDN. Netlify, Vercel, Cloudflare Pages, GitHub Pages, or plain object storage.
 - **On-demand output** → pick the adapter matching your host, and own the runtime.
 - **Cloudflare Pages / Netlify / Vercel all auto-detect Astro** - no build config needed beyond `build.command: astro build` and `output: dist`.
+
+## In an existing site
+
+- **Read first**: installed major, `astro.config`, output mode and adapter, content setup, island frameworks in use, styling. **Local convention wins.**
+- **Do not add a second island framework** or turn a static site on-demand to satisfy one feature without saying what it costs.
+- **A major upgrade is its own change** (`npx @astrojs/upgrade`, then the upgrade guide), before feature work.
+- **Migrate legacy content collections one collection at a time**, comparing the built pages before and after.
+- **Reuse layouts and components**; a new page type that needs a new layout is a design decision to surface.
 
 ## 13. Cross-skill ties
 

@@ -19,6 +19,8 @@ Next.js 16 standards: App Router only, server components by default, server acti
 - Only `NEXT_PUBLIC_*` env vars reach the client; the rest are server-only.
 - Tests: Vitest + RTL for components, action functions as units, Playwright against `next start`, or `next dev` in CI (build then start).
 
+- In an existing app, local conventions win; upgrades and router migration are separate changes, route by route.
+
 ## Hard constraints
 - Never `<img>` in App Router code; always `next/image` with width/height or `fill`.
 - Never load fonts with `@import` or `<link rel="stylesheet">`; use `next/font`.

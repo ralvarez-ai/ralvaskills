@@ -1,12 +1,25 @@
 ---
 name: ui-ux-architect
-version: 1.1.1
-description: UI/UX standards - WCAG 2.2 AA, Radix + Tailwind 4 + shadcn/ui, design-token theming, mandatory loading/error/empty/success states on every async surface, mobile-first responsive, keyboard parity, contrast checked in CI. Use when designing UI components, building a design system, or auditing accessibility.
+version: 1.2.0
+description: UI/UX standards - layout, visual hierarchy, user flows, motion and smoothness, WCAG 2.2 AA, Radix + Tailwind 4 + shadcn/ui, design tokens, loading/error/empty/success states, responsive, keyboard parity. Use when designing screens, flows or components, building a design system, or judging how an interface looks and feels.
 ---
 
 # UI / UX Architecture
 
 Implementation-level standards for accessible, consistent, responsive frontends. Implements the *what* and *how*; framework-specific *where* lives in [react-architect](../../frameworks/react-architect/SKILL.md) and [nextjs-architect](../../frameworks/nextjs-architect/SKILL.md). Component recipes, token templates, and testing setup in [RECIPES.md](RECIPES.md). Pinned dependencies in [STACK.md](STACK.md).
+
+## Design craft - read the file that matches the work
+
+Each ends with review checks. For a whole screen, read all four.
+
+| Work | File |
+|---|---|
+| Arranging a screen: archetypes, shell, grid, spacing, responsive, density | [LAYOUT.md](LAYOUT.md) |
+| Look: hierarchy, type, color, depth, imagery, states, interface wording | [VISUAL.md](VISUAL.md) |
+| Task flows: information architecture, navigation, forms, feedback, recovery | [FLOW.md](FLOW.md) |
+| Feel: motion, responsiveness, perceived speed, scrolling, transitions | [MOTION.md](MOTION.md) |
+
+To audit an existing site or app end to end, use [web-app-reviewer](../../quality/web-app-reviewer/SKILL.md); to plan a new one, [web-app-planner](../web-app-planner/SKILL.md).
 
 ## 1. Accessibility floor - WCAG 2.2 AA
 
@@ -74,6 +87,8 @@ Full shape contracts in [RECIPES §3](RECIPES.md#3-required-ui-states--shape-con
 
 ## 7. Motion
 
+Full rules, timings and performance budgets in [MOTION.md](MOTION.md).
+
 - **Functional motion only** - confirmation feedback, spatial relationships, state changes that wouldn't be perceptible otherwise.
 - **No autoplaying video / animation** without user opt-in.
 - **Easing**: `ease-out` for entrances, `ease-in` for exits, `ease-in-out` for in-place transitions.
@@ -99,6 +114,7 @@ Full shape contracts in [RECIPES §3](RECIPES.md#3-required-ui-states--shape-con
 - **Screen reader pass** on critical flows - NVDA or VoiceOver.
 - **Color contrast checker** for every design token decision.
 - **Lighthouse a11y score** ≥ 95 in CI. Lighthouse misses things axe catches and vice versa - run both.
+- **Verify rendered state in a browser.** A claim about accessible names, focus rings, contrast or layout comes from a browser or axe, never from counting matches in source.
 
 Test scaffolds (Vitest + Playwright) in [RECIPES §5](RECIPES.md#5-accessibility-testing-setup).
 
