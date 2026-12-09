@@ -25,6 +25,7 @@ Implementation standards for accessible, consistent, responsive frontends: WCAG 
 - The URL keeps page, selection, filters and tab; undo beats confirm; errors preserve input.
 - Animate to explain a change, preferring `transform` and `opacity`; INP 200 ms or less, CLS 0.1 or less.
 - Verify rendered state in a browser or with axe, not from source.
+- Visual regression only for shared components and key screens; baselines from one pinned environment.
 
 ## Hard constraints
 

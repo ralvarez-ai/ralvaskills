@@ -1,6 +1,6 @@
 ---
 name: web-app-reviewer
-version: 1.0.0
+version: 1.1.0
 description: End-to-end audit of an existing website or web app - run it, capture real screens, walk the top flows, judge layout, visual design, motion, accessibility, performance, SEO, security and structure, then report ranked findings. Proposes, never edits. Use when asked to review, audit or critique a running site or web app; not for polishing one component or backend latency.
 ---
 
@@ -38,7 +38,7 @@ Loading, empty and error states need forced responses ([RECIPES §4](RECIPES.md#
 
 ## 4. Flows
 
-Walk each top task three times: mouse, keyboard only, phone-sized touch. Apply [FLOW review checks](../../frontend/ui-ux-architect/FLOW.md#review-checks), unhappy paths included.
+Walk each top task three times: mouse, keyboard only, phone-sized touch. Apply [FLOW review checks](../../frontend/ui-ux-architect/FLOW.md#review-checks), unhappy paths included. The capture script never clicks: drive flows with Playwright CLI when installed ([RECIPES §7](RECIPES.md#7-driving-flows)).
 
 ## 5. Layout and visual design
 

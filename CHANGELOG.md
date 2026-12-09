@@ -8,6 +8,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Web frontend coverage for designing, building, extending and reviewing sites and web apps.
 
+- **Default tools stated once each:** `ui-ux-architect` 1.3.0 (testing and visual regression), `web-app-reviewer` 1.1.0 (Playwright CLI for flows, MSW for states), `mockup-architect` 1.2.0 (which mockup method).
+
 ### Added
 - **`web-app-reviewer` 1.0.0:** end-to-end audit of a running site or web app (capture, flows, layout, visual, motion, accessibility, performance, SEO, security surface, structure) with a ranked report; proposes only.
 - **`web-app-planner` 1.0.0:** plan before code: flows, screen map, layout direction, rendering model, framework, boundaries, state, auth, budgets, delivery order.

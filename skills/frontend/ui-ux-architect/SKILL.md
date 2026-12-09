@@ -1,6 +1,6 @@
 ---
 name: ui-ux-architect
-version: 1.2.0
+version: 1.3.0
 description: UI/UX standards - layout, visual hierarchy, user flows, motion and smoothness, WCAG 2.2 AA, Radix + Tailwind 4 + shadcn/ui, design tokens, loading/error/empty/success states, responsive, keyboard parity. Use when designing or building screens, flows or components, or a design system. To audit a running app use web-app-reviewer.
 ---
 
@@ -94,7 +94,22 @@ Rules, timings and performance budgets in [MOTION.md](MOTION.md).
 - **Directionality:** RTL via `dir="rtl"` and CSS logical properties (`margin-inline-start` not `margin-left`). Tailwind 4's logical-property utilities cover this.
 - **Date / number / currency formatting** via `Intl.DateTimeFormat`, `Intl.NumberFormat`.
 
-## 10. Testing accessibility
+## 10. Testing the interface
+
+Use what the project already has; these are the defaults when it has none.
+
+| Job | Tool |
+|---|---|
+| Logic and components | Vitest + Testing Library, queried by role |
+| End-to-end on top flows | Playwright Test |
+| Accessibility rules | `@axe-core/playwright` |
+| Visual regression, shared components and key screens only | Playwright `toHaveScreenshot`, or Vitest browser mode `toMatchScreenshot` |
+| API mocking | MSW, adopted when the project next needs mocks |
+| Performance, public pages | Lighthouse on a production build |
+
+Screenshot baselines are rendered in one pinned environment (fonts and browser build differ between machines), and each changed baseline is looked at before it is accepted. Do not send screens to a hosted visual testing service without the owner's approval.
+
+### Accessibility
 
 - **`axe-core`** integrated into Vitest tests + Playwright e2e. Zero WCAG 2.2 AA violations before merge.
 - **Manual keyboard pass** on every new component - tab through, activate every control, no mouse.
