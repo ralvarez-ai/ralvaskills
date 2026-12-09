@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-09T21:47:17Z",
+  "generated_at": "2026-12-09T21:53:42Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -1399,7 +1399,7 @@
     "mockup-architect": {
       "name": "mockup-architect",
       "description": "Standards for UI mockups as self-contained HTML - dated folders, a gallery index, tokens as CSS variables, and the fixed preview bar that flips palette, corners, accent and mark variants (state in data attributes, localStorage and ?query so screenshots are reproducible). Ships pv-bar and a script that freezes a live screen so a proposal is a CSS diff. Use when drawing, comparing or retrofitting mockups or UI proposals. Landing-page content is landing-page-designer.",
-      "latest": "1.1.0",
+      "latest": "1.2.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1420,6 +1420,11 @@
           "version": "1.1.0",
           "published_at": "2026-12-09T21:47:17Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/mockup-architect@v1.1.0/mockup-architect-v1.1.0.tar.gz"
+        },
+        "1.2.0": {
+          "version": "1.2.0",
+          "published_at": "2026-12-09T21:53:42Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/mockup-architect@v1.2.0/mockup-architect-v1.2.0.tar.gz"
         }
       }
     },
@@ -2222,7 +2227,7 @@
     "ui-ux-architect": {
       "name": "ui-ux-architect",
       "description": "UI/UX standards - layout, visual hierarchy, user flows, motion and smoothness, WCAG 2.2 AA, Radix + Tailwind 4 + shadcn/ui, design tokens, loading/error/empty/success states, responsive, keyboard parity. Use when designing or building screens, flows or components, or a design system. To audit a running app use web-app-reviewer.",
-      "latest": "1.2.0",
+      "latest": "1.3.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2248,6 +2253,11 @@
           "version": "1.2.0",
           "published_at": "2026-12-09T21:47:17Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.2.0/ui-ux-architect-v1.2.0.tar.gz"
+        },
+        "1.3.0": {
+          "version": "1.3.0",
+          "published_at": "2026-12-09T21:53:42Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.3.0/ui-ux-architect-v1.3.0.tar.gz"
         }
       }
     },
@@ -2305,12 +2315,17 @@
     "web-app-reviewer": {
       "name": "web-app-reviewer",
       "description": "End-to-end audit of an existing website or web app - run it, capture real screens, walk the top flows, judge layout, visual design, motion, accessibility, performance, SEO, security and structure, then report ranked findings. Proposes, never edits. Use when asked to review, audit or critique a running site or web app; not for polishing one component or backend latency.",
-      "latest": "1.0.0",
+      "latest": "1.1.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
           "published_at": "2026-12-09T21:47:17Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/web-app-reviewer@v1.0.0/web-app-reviewer-v1.0.0.tar.gz"
+        },
+        "1.1.0": {
+          "version": "1.1.0",
+          "published_at": "2026-12-09T21:53:42Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/web-app-reviewer@v1.1.0/web-app-reviewer-v1.1.0.tar.gz"
         }
       }
     },
