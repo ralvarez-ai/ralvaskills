@@ -44,6 +44,7 @@ widths = [1440, 390]
 themes = ["light", "dark"]
 theme_key = "ui-theme"            # localStorage key, when the theme is not the OS setting
 storage_state = "auth.json"       # signed-in session; never commit it
+reduced_motion = "reduce"         # "no-preference" to review motion, which the default hides
 
 [[routes]]
 name = "orders"
@@ -52,6 +53,8 @@ ready = "table tbody tr"          # real content, not a spinner or an idle netwo
 ```
 
 - `--only <name>` re-captures one route after a fix; `--full` for long pages.
+- Overflow is checked by element edge as well as by page width, so a body with `overflow-x: clip` does not hide it. A missed `ready` selector is named in the report.
+- Run `python3 -m unittest discover -s tests` in this skill's folder to test the script (needs Playwright and Pillow).
 - `axe.min.js` is in `node_modules/axe-core/` of most web projects.
 - A theme switched by class rather than OS setting or `localStorage` needs `init_script`.
 - A session held in `sessionStorage` also needs `init_script`; `storage_state` does not carry it.
