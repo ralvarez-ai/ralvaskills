@@ -25,6 +25,8 @@ export interface LockEntry {
 
 export interface Catalog {
   version: string;
+  /** Subcommands registered on the root, plus cobra's completion. */
+  commands: number;
   skills: Skill[];
   domains: Record<string, Skill[]>;
   bundles: Bundle[];

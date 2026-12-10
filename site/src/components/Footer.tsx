@@ -2,9 +2,12 @@ import { sources } from '../data/facts';
 import { data } from '../data/types';
 import { FamilyMark, Tag, Wordmark } from './ui';
 
-// The skill count is derived here, never typed: gen-data.mjs proves it against the registry index.
+// Counts are derived, never typed: gen-data.mjs reads them from the tree and checks the skills against the index.
 const sourceRows = [
   { what: `${data.skills.length} skills`, where: 'registry/index.json · skills/*/*/SKILL.md' },
+  { what: `${Object.keys(data.domains).length} domains`, where: 'skills/<domain>/' },
+  { what: `${data.bundles.length} bundles`, where: 'internal/config/catalog.toml' },
+  { what: `${data.commands} commands`, where: 'cmd/rsk/*.go (rootCmd.AddCommand, + cobra completion)' },
   ...sources,
 ];
 

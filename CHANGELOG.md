@@ -34,6 +34,9 @@ Web frontend coverage for designing, building, extending and reviewing sites and
 - **Landing page at 320px:** the lock tables and the command descriptions wrap instead of running past the screen; `verify.mjs` now checks 320px.
 - **Landing page at 320px:** the lock tables and the command descriptions wrap instead of running past the screen; `verify.mjs` now checks 320px.
 - **Landing page type:** one scale of nine steps in `styles/tokens.css` with an 11px floor, replacing 34 sizes; `h2` and `h3` each have one style.
+- **Landing page at 320px:** the lock tables and the command descriptions wrap instead of running past the screen; `verify.mjs` now checks 320px.
+- **Landing page type:** one scale of nine steps in `styles/tokens.css` with an 11px floor, replacing 34 sizes; `h2` and `h3` each have one style.
+- **Landing page counts:** domains, bundles and commands are derived from the tree, and the command list shows `source` and `resolve`.
 - **Landing page build:** the skill count is derived from the tree and the registry index instead of pinned to 68, so adding a skill no longer fails `pnpm build`; the build still fails when the skills on disk and the live index entries differ.
 
 ## v3.11.0 (2026-12-07)
