@@ -9,6 +9,7 @@
  * count-up did not settle. Also renders with JavaScript off, which the
  * prerender makes meaningful.
  */
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -80,6 +81,20 @@ const fail = (msg) => {
   failures.push(msg);
   console.log(`FAIL ${msg}`);
 };
+
+// The policy in _headers allows the inline theme script by hash. A changed script
+// must change the hash in _headers too, or the page loses its theme on deploy.
+{
+  const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
+  const headers = readFileSync(new URL('../dist/_headers', import.meta.url), 'utf8');
+  const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  if (inline.length === 0) fail('dist/index.html has no inline script to allow by hash');
+  for (const body of inline) {
+    const hash = `sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}`;
+    if (!headers.includes(`'${hash}'`)) fail(`dist/_headers does not allow the inline script by ${hash}`);
+    else console.log(`PASS csp inline script ${hash}`);
+  }
+}
 
 const server = await preview({ logLevel: 'error', preview: { port: 4321, strictPort: true } });
 const base = server.resolvedUrls?.local?.[0] ?? 'http://localhost:4173/';
