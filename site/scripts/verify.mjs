@@ -3,7 +3,7 @@
  *
  *   pnpm build && node scripts/verify.mjs
  *
- * Serves dist/ with `vite preview`, then for 390x844 and 1440x800 x light/dark
+ * Serves dist/ with `vite preview`, then for 320x640, 390x844 and 1440x800 x light/dark
  * x motion/reduced: runs axe-core (wcag2a/2aa/21a/21aa/22aa + best-practice),
  * checks horizontal overflow, and fails if any reveal never fired or any
  * count-up did not settle. Also renders with JavaScript off, which the
@@ -18,7 +18,11 @@ import { preview } from 'vite';
 
 const AXE = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
-const VIEWPORTS = { 390: { width: 390, height: 844 }, 1440: { width: 1440, height: 800 } };
+const VIEWPORTS = {
+  320: { width: 320, height: 640 },
+  390: { width: 390, height: 844 },
+  1440: { width: 1440, height: 800 },
+};
 
 // Rules that must actually reach the page. A pruned or renamed selector can
 // leave the markup intact while the styles silently stop applying (the mono

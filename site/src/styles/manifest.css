@@ -24,7 +24,8 @@
 .lock-table{width:100%;border-collapse:collapse;font:500 .84rem/1.4 var(--font-mono)}
 .lock-table caption{text-align:left;padding:0 0 6px;color:var(--text-muted);font:500 .78rem var(--font-sans)}
 .lock-table th{text-align:left;font-weight:600;color:var(--text-muted);padding:6px 12px;border-bottom:1px solid var(--border-subtle);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
-.lock-table td{white-space:nowrap;padding:8px 12px;border-bottom:1px solid color-mix(in srgb,var(--border-subtle) 55%,transparent)}
+.lock-table td{overflow-wrap:anywhere;padding:8px 12px;border-bottom:1px solid color-mix(in srgb,var(--border-subtle) 55%,transparent)}
+.lock-table td.lock-table__version,.lock-table td:last-child{white-space:nowrap}
 .lock-table td.lock-table__version{color:var(--text-accent);font-weight:700;text-align:right}
 .lock-table th.lock-table__version{text-align:right}
 .manifest__caption{font-size:.84rem;color:var(--text-muted);margin:0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
@@ -55,4 +56,4 @@
 .help-groups dl{margin:0;display:grid;gap:6px}
 .help-groups dl div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px}
 .help-groups dt{font:700 1rem var(--font-mono);color:var(--text-accent)}
-.help-groups dd{margin:0}
+.help-groups dd{margin:0;overflow-wrap:anywhere}
