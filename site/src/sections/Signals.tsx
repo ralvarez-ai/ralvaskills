@@ -34,7 +34,7 @@ export function Signals() {
                 ))}
               </tbody>
             </table>
-            <p style={{ marginTop: 14, color: 'var(--text-muted)', fontSize: '.92rem' }}>
+            <p style={{ marginTop: 14, color: 'var(--text-muted)', fontSize: 'var(--text-sm)' }}>
               It proposes, it does not rank. Refactoring skills are never proposed by a file; only when the agent is
               already refactoring. ● matched in the scratch folder.
             </p>

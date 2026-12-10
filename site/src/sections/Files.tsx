@@ -80,7 +80,7 @@ export function Files() {
               {rskNewClaudeMd}
             </CodeRegion>
           </Panel>
-          <p style={{ marginTop: 16, color: 'var(--text-muted)', fontSize: '.95rem' }}>
+          <p style={{ marginTop: 16, color: 'var(--text-muted)', fontSize: 'var(--text-sm)' }}>
             <code>@AGENTS.md</code> stays the first line so the guide you wrote loads before anything rsk generates.{' '}
             <code>rsk destroy</code> removes the note and the MCP registration and leaves <code>AGENTS.md</code> alone.
           </p>
