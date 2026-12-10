@@ -6,6 +6,8 @@ End-to-end audit of an existing website or web app: run it, capture, walk the fl
 
 - Propose, never edit.
 - Every finding has evidence; claims about rendering come from a browser.
+- Wait past transitions and retries before reading state; confirm focus claims with a screenshot.
+- Check the code before reporting a bug; deliberate behaviour is not a defect.
 - State what was not checked.
 - The product's own design system is the first standard.
 

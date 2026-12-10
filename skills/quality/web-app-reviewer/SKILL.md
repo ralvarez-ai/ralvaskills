@@ -13,6 +13,8 @@ Reviews a running product, not only its code. The design rules it judges against
 - **Propose, never edit.** Fixes are a separate task the user starts.
 - **Evidence for every finding**: a screenshot, a measurement, a reproduction or `file:line`. A dead-code finding is confirmed by a whole-repository search first ([RECIPES §9](RECIPES.md#9-triage-before-reporting)). A claim about what renders comes from a browser, never from reading source.
 - **Say what was not checked**, and why. An unrun check is not a pass.
+- **Wait before you read a state.** Let transitions end and retries finish before judging focus, an error or a loading state: a focus ring read mid-transition, or an error judged before the request's retries, is a false finding. Confirm a focus or state claim with a screenshot taken after the wait.
+- **Check the code before reporting a bug.** A behaviour that looks wrong may be deliberate: a fade on a scroll container is not clipping, and a reduced-motion branch is not missing motion. Read the code and the product's own notes first.
 - **Judge against the product's own system first.** Its tokens, components and conventions are the standard; the house defaults fill the gaps. Taste alone is not a finding.
 - **Careful with real systems**: use a test account and test data; do not submit, delete, pay or send on production. Ask before load or security testing.
 
