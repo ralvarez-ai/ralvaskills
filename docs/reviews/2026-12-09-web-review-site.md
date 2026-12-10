@@ -4,7 +4,7 @@ project: ralvaskills
 date: 2026-12-09
 related:
   - backlog/done/58czsk-landing-build-fails-whenever-the-skill-count-changes.md
-  - backlog/pending/jpg66y-landing-the-lock-table-overflows-at-320px-and-becomes-unread.md
+  - backlog/done/jpg66y-landing-the-lock-table-overflows-at-320px-and-becomes-unread.md
   - backlog/done/qzx85b-landing-no-robots-txt-or-sitemap.md
   - backlog/done/14h36b-landing-building-needs-an-undocumented-variable.md
   - backlog/pending/n7g5fa-landing-no-content-security-policy.md
@@ -23,7 +23,7 @@ related:
 | Severity | Area | Finding | Backlog |
 |---|---|---|---|
 | High | Build | data script asserts 68 skills, 70 exist (re-checked) | [58czsk](../backlog/done/58czsk-landing-build-fails-whenever-the-skill-count-changes.md) |
-| High | Layout | lock table overflows at 320px (re-checked) | [jpg66y](../backlog/pending/jpg66y-landing-the-lock-table-overflows-at-320px-and-becomes-unread.md) |
+| High | Layout | lock table overflows at 320px (re-checked) | [jpg66y](../backlog/done/jpg66y-landing-the-lock-table-overflows-at-320px-and-becomes-unread.md) |
 | Low | Discoverability | no robots.txt or sitemap | [qzx85b](../backlog/done/qzx85b-landing-no-robots-txt-or-sitemap.md) |
 | Low | Build | `VITE_REGISTRY_HOST` undocumented | [14h36b](../backlog/done/14h36b-landing-building-needs-an-undocumented-variable.md) |
 | Low | Security | no content security policy | [n7g5fa](../backlog/pending/n7g5fa-landing-no-content-security-policy.md) |
