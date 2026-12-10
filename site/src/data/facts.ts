@@ -122,10 +122,15 @@ export const helpGroups: HelpGroup[] = [
     commands: [{ name: 'tools', desc: 'Manage tool permissions (allow/deny/list/remove).' }],
   },
   {
+    group: 'Skill sources (git repositories and directories)',
+    commands: [{ name: 'source', desc: 'Manage the skill sources on this machine.' }],
+  },
+  {
     group: 'Read-only views',
     commands: [
       { name: 'catalog', desc: 'Browse the catalog of available skills and bundles.' },
       { name: 'list', desc: 'Show installed skills (project / --global).' },
+      { name: 'resolve', desc: 'Explain what a skill reference resolves to.' },
       { name: 'status', desc: 'Show installed skills and version drift.' },
     ],
   },
@@ -204,9 +209,6 @@ export const quickStart: { cmd: string; note: string }[] = [
 ];
 
 export const sources: { what: string; where: string }[] = [
-  { what: '17 domains', where: 'skills/<domain>/' },
-  { what: '15 bundles', where: 'internal/config/catalog.toml' },
-  { what: '14 commands', where: 'cmd/rsk/setup.go (+ cobra completion)' },
   { what: '9 MCP tools, 3 write', where: 'internal/mcp/tools.go · sources_tools.go' },
   { what: 'rsk://catalog', where: 'internal/mcp/resource.go' },
   { what: 'Detection rules', where: 'internal/mcp/signals.go' },

@@ -1,5 +1,6 @@
 import { Eyebrow, Section } from '../components/ui';
 import { helpGroups } from '../data/facts';
+import { data } from '../data/types';
 
 export function Commands() {
   return (
@@ -8,7 +9,7 @@ export function Commands() {
         <div className="rule" aria-hidden="true" />
         <Eyebrow>The whole surface</Eyebrow>
         <h2 id="a-cmd-h" className="reveal">
-          Fourteen commands, grouped the way <code>rsk --help</code> groups them.
+          {data.commands} commands, grouped the way <code>rsk --help</code> groups them.
         </h2>
         <ul className="help-groups reveal">
           {helpGroups.map((group) => (

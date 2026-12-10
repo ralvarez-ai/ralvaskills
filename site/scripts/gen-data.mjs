@@ -6,7 +6,7 @@
  * fails — not warns — when the tree drifts from the anchors the copy relies on:
  *
  *   skills: counted from the tree, every one must have a live registry index entry
- *   15 bundles · 12 cobra AddCommand (+ `completion` = 13)
+ *   subcommands on the root (counted, not pinned) · 15 bundles
  *   9 MCP tools, exactly three mutating · rsk://catalog present
  *
  * Hand-checked constants that cannot be derived (a real `rsk new` run, the real
@@ -97,8 +97,16 @@ function main() {
     missing: b.skills.filter((s) => s.source !== 'official' && !names.has(s.name)).map((s) => s.name),
   }));
 
-  const setup = read('cmd/rsk/setup.go');
-  assert((setup.match(/rootCmd\.AddCommand\(/g) ?? []).length === 13, 'expected 13 AddCommand calls in setup.go');
+  // Every subcommand registered on the root, in any file of the package, plus cobra's
+  // own `completion` unless it is disabled. Cobra's `help` is left out, as the page always did.
+  const cli = readdirSync(join(REPO, 'cmd/rsk'))
+    .filter((f) => f.endsWith('.go') && !f.endsWith('_test.go'))
+    .map((f) => read(`cmd/rsk/${f}`))
+    .join('\n');
+  const registered = (cli.match(/rootCmd\.AddCommand\(/g) ?? []).length;
+  const completion = /DisableDefaultCmd\s*:\s*true/.test(cli) ? 0 : 1;
+  const commands = registered + completion;
+  assert(commands > 0, 'no subcommands found under cmd/rsk');
 
   const toolsGo = read('internal/mcp/tools.go') + read('internal/mcp/sources_tools.go');
   const tools = [...toolsGo.matchAll(/Name:\s+"([a-z_]+)"/g)].map((m) => m[1]);
@@ -138,6 +146,7 @@ function main() {
 
   const catalog = {
     version,
+    commands,
     skills,
     domains,
     bundles: shaped,
