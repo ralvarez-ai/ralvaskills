@@ -20,6 +20,16 @@ pnpm check            # lint, then axe + overflow + reveals + films + rail + JS-
 `pnpm dev` and `pnpm build` run `pnpm data` first (predev/prebuild), so the
 numbers are never stale.
 
+## Configuration
+
+Copy `.env.example` to `.env` (git-ignored). The build reads these:
+
+| Variable | Required | What |
+|---|---|---|
+| `VITE_REGISTRY_HOST` | yes | Bare hostname of the skills registry the page names. The prerender and the build fail without it (`src/data/facts.ts`). |
+| `SITE_URL` | no | Public origin (`https://<host>`) for the canonical link, `og:url` and `og:image`. `task site:deploy` sets it from `SITE_HOST`; set it directly for another deploy. |
+| `SITE_HOST` | no | The bare public hostname that `task site:deploy` turns into `SITE_URL`. Unset means workers.dev only. |
+
 ## Layers
 
 ```
