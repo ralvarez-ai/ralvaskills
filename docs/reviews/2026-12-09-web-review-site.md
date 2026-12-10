@@ -7,7 +7,7 @@ related:
   - backlog/done/jpg66y-landing-the-lock-table-overflows-at-320px-and-becomes-unread.md
   - backlog/done/qzx85b-landing-no-robots-txt-or-sitemap.md
   - backlog/done/14h36b-landing-building-needs-an-undocumented-variable.md
-  - backlog/pending/n7g5fa-landing-no-content-security-policy.md
+  - backlog/done/n7g5fa-landing-no-content-security-policy.md
   - backlog/done/22rb76-landing-the-type-has-no-scale.md
 ---
 # Web site review, 2026-12-09
@@ -26,7 +26,7 @@ related:
 | High | Layout | lock table overflows at 320px (re-checked) | [jpg66y](../backlog/done/jpg66y-landing-the-lock-table-overflows-at-320px-and-becomes-unread.md) |
 | Low | Discoverability | no robots.txt or sitemap | [qzx85b](../backlog/done/qzx85b-landing-no-robots-txt-or-sitemap.md) |
 | Low | Build | `VITE_REGISTRY_HOST` undocumented | [14h36b](../backlog/done/14h36b-landing-building-needs-an-undocumented-variable.md) |
-| Low | Security | no content security policy | [n7g5fa](../backlog/pending/n7g5fa-landing-no-content-security-policy.md) |
+| Low | Security | no content security policy | [n7g5fa](../backlog/done/n7g5fa-landing-no-content-security-policy.md) |
 
 ## Design system consistency
 

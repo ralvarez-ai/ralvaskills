@@ -1,9 +1,12 @@
 # Cloudflare Pages: copied to the site root by the build.
+# The theme script is inline and allowed by hash; the hash changes with that script (verify.mjs checks it).
+# Styles stay 'unsafe-inline': the prerendered markup carries style attributes, which a policy cannot hash.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-mf2zTOaAT84UfTyAtZ5JkGv4ScvkQOq7rmEeZRXl03o='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; frame-ancestors 'none'
 
 # Hashed by Vite, safe to cache for a year.
 /assets/*
