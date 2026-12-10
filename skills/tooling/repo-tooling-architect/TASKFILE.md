@@ -100,6 +100,22 @@ Every ralvarezdev Go library carries exactly these tasks:
 A library that adds a module (e.g. `sqlc:*` in a data layer) keeps the base set
 intact and adds the module on top.
 
+## 4.1 Canonical polyglot task set
+
+A repository with Python or TypeScript keeps the same names and adds the language after the verb. `lint` always means the linter, never the type checker.
+
+| Task | Runs |
+|---|---|
+| `lint` | the repository's primary language linter (or delegates to `lint:go`, `lint:python`, `lint:web`) |
+| `lint:python` | `ruff check .` and `ruff format --check .` |
+| `lint:web` | `biome check .` (or `oxlint` where the repository already uses it) |
+| `typecheck` | `tsc --noEmit` (TypeScript) or the language's type checker |
+| `lint:fix` | the linter's fixer (`ruff check --fix`, `biome check --write`, `golangci-lint run --fix`) |
+| `fix:check` | `go fix -diff ./...` in every Go module |
+| `modernize` | `go fix ./...` |
+
+`check` keeps its meaning: the aggregate that runs the linter, the type checker, the tests and the scans this repository has adopted.
+
 ## 5. Aggregate vs atomic
 
 - An **aggregate** keeps the bare namespace name and only delegates:

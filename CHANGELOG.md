@@ -11,6 +11,7 @@ Web frontend coverage for designing, building, extending and reviewing sites and
 - **Default tools stated once each:** `ui-ux-architect` 1.3.0 (testing and visual regression), `web-app-reviewer` 1.1.0 (Playwright CLI for flows, MSW for states), `mockup-architect` 1.2.0 (which mockup method).
 
 ### Added
+- **`repo-tooling-architect` 1.9.0:** a per-language linter policy (§10: golangci-lint `modernize` + `go fix`, ruff `UP`/`FURB`, Biome or oxlint; `tsc` is not lint), a polyglot task set (§4.1), and `assets/biome.json`.
 - **`web-app-reviewer` 1.0.0:** end-to-end audit of a running site or web app (capture, flows, layout, visual, motion, accessibility, performance, SEO, security surface, structure) with a ranked report; proposes only.
 - **`web-app-planner` 1.0.0:** plan before code: flows, screen map, layout direction, rendering model, framework, boundaries, state, auth, budgets, delivery order.
 - **Landing page `robots.txt` and `sitemap.xml`:** `robots.txt` on every build; the sitemap and its `Sitemap:` line only when `SITE_URL` is set, because they need the absolute origin.

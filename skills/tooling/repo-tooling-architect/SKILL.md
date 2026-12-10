@@ -1,7 +1,7 @@
 ---
 name: repo-tooling-architect
-version: 1.8.2
-description: Repo-root developer tooling - .editorconfig, .gitignore, version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, AGENTS.md. Use when scaffolding or auditing a repo's tooling layer or naming tasks.
+version: 1.9.0
+description: Repo-root developer tooling - .editorconfig, .gitignore, version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, or checking that its lint gate runs the language's modernise rules.
 ---
 
 # Repo Tooling Architecture
@@ -232,7 +232,27 @@ What does not belong: anything derivable from the code or `git log`, tutorials, 
 
 Keep it short (aim under ~150 lines). Every line should prevent a mistake; when an instruction stops earning its place, delete it. Treat it as code: review changes, and fix it when an agent gets something wrong because of it.
 
-## 10. When to skip the whole thing
+## 10. Language linters - one per language, modernise rules on
+
+Every repository that ships code in a language commits that language's linter configuration at the root, runs it from the task runner's `lint`, and runs it in CI. A missing configuration is a gap, not a default.
+
+| Language | Linter | Minimum rule set | Fixer |
+|---|---|---|---|
+| Go | golangci-lint v2 | `modernize` enabled, plus `go fix -diff ./...` as the toolchain gate | `go fix`, `golangci-lint run --fix` |
+| Python | ruff | `F`, `E9`, `I`, `UP`, `FURB` at minimum; widen with `python-architect/assets/ruff.toml` | `ruff check --fix`, `ruff format` |
+| TS/JS | Biome (preferred) or oxlint when the repository already uses it | `linter.rules.preset: recommended` | `biome check --write` |
+| Rust | clippy | `-D warnings` in CI | `cargo clippy --fix` |
+| C# | Roslyn analyzers | `AnalysisLevel: latest`, `EnforceCodeStyleInBuild`, warnings as errors | `dotnet format` |
+
+Rules:
+
+- `lint` is the linter, not the type checker. `tsc --noEmit` is `typecheck`; a `lint` script that runs `tsc` is a gap.
+- A configuration that enables the linter but not its modernise rules is still a gap: golangci-lint without `modernize`, ruff without `UP`/`FURB`.
+- Keep one configuration at the repository root; multi-module Go repositories loop the modules in `lint` and `fix:check`.
+- Do not lower a real correctness rule to `warn` to make a legacy tree pass. Warnings are for rules the codebase has not adopted yet, and each one has a follow-up; errors stay errors.
+- Templates: [`go-architect/assets/golangci.yml`](../../languages/go-architect/assets/golangci.yml), [`python-architect/assets/ruff.toml`](../../languages/python-architect/assets/ruff.toml) and [`assets/biome.json`](assets/biome.json).
+
+## 11. When to skip the whole thing
 
 This skill is opinionated about *adding* tools, but the strongest opinion is **don't add what you don't need.**
 
