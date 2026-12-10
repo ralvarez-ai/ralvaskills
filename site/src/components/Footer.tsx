@@ -2,6 +2,12 @@ import { sources } from '../data/facts';
 import { data } from '../data/types';
 import { FamilyMark, Tag, Wordmark } from './ui';
 
+// The skill count is derived here, never typed: gen-data.mjs proves it against the registry index.
+const sourceRows = [
+  { what: `${data.skills.length} skills`, where: 'registry/index.json · skills/*/*/SKILL.md' },
+  ...sources,
+];
+
 export function Footer() {
   return (
     <footer className="site-footer">
@@ -23,7 +29,7 @@ export function Footer() {
             Counted in the repository on 2026-11-04. Anything marked <Tag tone="sample">sample</Tag> is illustrative.
           </p>
           <ul className="source-list">
-            {sources.map((source) => (
+            {sourceRows.map((source) => (
               <li key={source.what}>
                 <span>{source.what}</span>
                 <code>{source.where}</code>

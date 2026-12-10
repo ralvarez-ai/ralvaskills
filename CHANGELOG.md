@@ -26,6 +26,7 @@ Web frontend coverage for designing, building, extending and reviewing sites and
 
 ### Fixed
 - Next.js 16 names (`proxy.ts`, `preload`, `revalidateTag` arguments, `nodejs` runtime), Astro sessions and `isInputError`, React Compiler being opt-in, and a Tailwind `@theme` example nested in a media query.
+- **Landing page build:** the skill count is derived from the tree and the registry index instead of pinned to 68, so adding a skill no longer fails `pnpm build`; the build still fails when the skills on disk and the live index entries differ.
 
 ## v3.11.0 (2026-12-07)
 

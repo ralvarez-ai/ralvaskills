@@ -3,7 +3,7 @@ status: done
 project: ralvaskills
 date: 2026-12-09
 related:
-  - backlog/pending/58czsk-landing-build-fails-whenever-the-skill-count-changes.md
+  - backlog/done/58czsk-landing-build-fails-whenever-the-skill-count-changes.md
   - backlog/pending/jpg66y-landing-the-lock-table-overflows-at-320px-and-becomes-unread.md
   - backlog/pending/qzx85b-landing-no-robots-txt-or-sitemap.md
   - backlog/pending/14h36b-landing-building-needs-an-undocumented-variable.md
@@ -22,7 +22,7 @@ related:
 
 | Severity | Area | Finding | Backlog |
 |---|---|---|---|
-| High | Build | data script asserts 68 skills, 70 exist (re-checked) | [58czsk](../backlog/pending/58czsk-landing-build-fails-whenever-the-skill-count-changes.md) |
+| High | Build | data script asserts 68 skills, 70 exist (re-checked) | [58czsk](../backlog/done/58czsk-landing-build-fails-whenever-the-skill-count-changes.md) |
 | High | Layout | lock table overflows at 320px (re-checked) | [jpg66y](../backlog/pending/jpg66y-landing-the-lock-table-overflows-at-320px-and-becomes-unread.md) |
 | Low | Discoverability | no robots.txt or sitemap | [qzx85b](../backlog/pending/qzx85b-landing-no-robots-txt-or-sitemap.md) |
 | Low | Build | `VITE_REGISTRY_HOST` undocumented | [14h36b](../backlog/pending/14h36b-landing-building-needs-an-undocumented-variable.md) |
