@@ -153,3 +153,25 @@ For a change that should not move the look:
 - Wait for real content (`ready` selectors and fonts), never a fixed timer: a capture taken during loading shows a
   difference that is not there.
 - Keep the captures out of version control.
+
+## 11. Design inventory
+
+`python3 scripts/inventory.py app.toml --src <app dir> --out inventory.md [--width 1440]`, with the app running and the
+manifest of [section 3](#3-capture). It measures every route at one width and reads the source, and prints one report:
+
+- **Rendered:** distinct font families, sizes, weights, colors, backgrounds, radii and shadows; the control variants with
+  their height, radius, size and border; heading levels with more than one style.
+- **Source:** CSS variables used but never defined, color literals outside theme files, arbitrary Tailwind values, raw
+  `button`/`input`/`select`/`textarea`/`table`/`dialog` outside a `components/ui` folder, components over 300 lines, and
+  component names repeated in several folders.
+
+Read it as a list of leads, then check each one in the browser or the code ([section 1](SKILL.md#1-ground-rules)).
+
+- A variable counts as defined when a package imported by the source defines it (`@import "pkg";` or `import "@scope/pkg"`).
+  Install the packages first: the report lists any that are missing under `node_modules`, and their variables would
+  otherwise show as undefined.
+- Mark a dev-only overlay with `data-inventory-skip` to leave it out of the rendered counts.
+- The `undefined` list hides names a framework generates at runtime (`--tw-`, `--radix-`, `--color-`, `--spacing`,
+  `--font-`, `--text-`, `--radius`); a real gap with one of these prefixes is missed.
+- The rendered part is one width; run it again at 390 and 320 for a phone finding.
+- Tests: `python3 -m unittest discover -s tests` in this skill's folder.

@@ -44,7 +44,7 @@ Walk each top task three times: mouse, keyboard only, phone-sized touch. Apply [
 
 ## 5. Layout and visual design
 
-Apply [LAYOUT review checks](../../frontend/ui-ux-architect/LAYOUT.md#review-checks) and [VISUAL review checks](../../frontend/ui-ux-architect/VISUAL.md#review-checks) to the captures. Compare sibling screens side by side: inconsistency is only visible together. Name the problem and its effect on the user, not "looks dated".
+Apply [LAYOUT review checks](../../frontend/ui-ux-architect/LAYOUT.md#review-checks) and [VISUAL review checks](../../frontend/ui-ux-architect/VISUAL.md#review-checks) to the captures. Compare sibling screens side by side: inconsistency is only visible together. Name the problem and its effect on the user, not "looks dated". For the type, color, radius and control inventory of a design system, run [scripts/inventory.py](scripts/inventory.py) ([RECIPES §11](RECIPES.md#11-design-inventory)).
 
 ## 6. Motion and smoothness
 
