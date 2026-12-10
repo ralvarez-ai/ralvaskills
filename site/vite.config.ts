@@ -27,6 +27,21 @@ function deployMeta() {
         { tag: 'meta', attrs: { name: 'twitter:image', content: image }, injectTo: 'head' as const },
       ];
     },
+    /** robots.txt always; the sitemap and its Sitemap line need the absolute origin, so only with a host. */
+    generateBundle(this: { emitFile: (file: { type: 'asset'; fileName: string; source: string }) => string }) {
+      const sitemap = siteUrl ? `${siteUrl}/sitemap.xml` : '';
+      this.emitFile({
+        type: 'asset',
+        fileName: 'robots.txt',
+        source: `User-agent: *\nAllow: /\n${sitemap ? `\nSitemap: ${sitemap}\n` : ''}`,
+      });
+      if (!siteUrl) return;
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${siteUrl}/</loc></url>\n</urlset>\n`,
+      });
+    },
   };
 }
 

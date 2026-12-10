@@ -13,6 +13,7 @@ Web frontend coverage for designing, building, extending and reviewing sites and
 ### Added
 - **`web-app-reviewer` 1.0.0:** end-to-end audit of a running site or web app (capture, flows, layout, visual, motion, accessibility, performance, SEO, security surface, structure) with a ranked report; proposes only.
 - **`web-app-planner` 1.0.0:** plan before code: flows, screen map, layout direction, rendering model, framework, boundaries, state, auth, budgets, delivery order.
+- **Landing page `robots.txt` and `sitemap.xml`:** `robots.txt` on every build; the sitemap and its `Sitemap:` line only when `SITE_URL` is set, because they need the absolute origin.
 
 ### Changed
 - **`ui-ux-architect` 1.2.0:** new `LAYOUT.md`, `VISUAL.md`, `FLOW.md` and `MOTION.md` references, each with review checks, and the rule to verify rendered state in a browser.
