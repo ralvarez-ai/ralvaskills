@@ -32,6 +32,8 @@ Web frontend coverage for designing, building, extending and reviewing sites and
 - **`web-app-reviewer` capture:** overflow is checked by element edge as well as page width (a `body` with `overflow-x: clip` no longer hides it), `reduced_motion` is a manifest option (default `reduce`), a missed `ready` selector is named, `--axe` works under a page's CSP, and a pending font request no longer hangs a capture; `tests/test_capture.py`.
 - **Landing page README:** lists `VITE_REGISTRY_HOST` (required) and `SITE_URL` / `SITE_HOST` with what each does.
 - **Landing page at 320px:** the lock tables and the command descriptions wrap instead of running past the screen; `verify.mjs` now checks 320px.
+- **Landing page at 320px:** the lock tables and the command descriptions wrap instead of running past the screen; `verify.mjs` now checks 320px.
+- **Landing page type:** one scale of nine steps in `styles/tokens.css` with an 11px floor, replacing 34 sizes; `h2` and `h3` each have one style.
 - **Landing page build:** the skill count is derived from the tree and the registry index instead of pinned to 68, so adding a skill no longer fails `pnpm build`; the build still fails when the skills on disk and the live index entries differ.
 
 ## v3.11.0 (2026-12-07)

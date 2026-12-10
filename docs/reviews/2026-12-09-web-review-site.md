@@ -8,7 +8,7 @@ related:
   - backlog/done/qzx85b-landing-no-robots-txt-or-sitemap.md
   - backlog/done/14h36b-landing-building-needs-an-undocumented-variable.md
   - backlog/pending/n7g5fa-landing-no-content-security-policy.md
-  - backlog/pending/22rb76-landing-the-type-has-no-scale.md
+  - backlog/done/22rb76-landing-the-type-has-no-scale.md
 ---
 # Web site review, 2026-12-09
 
@@ -32,7 +32,7 @@ related:
 
 | Severity | Finding | Backlog |
 |---|---|---|
-| Low | 34 text sizes, `h3` in four styles | [22rb76](../backlog/pending/22rb76-landing-the-type-has-no-scale.md) |
+| Low | 34 text sizes, `h3` in four styles | [22rb76](../backlog/done/22rb76-landing-the-type-has-no-scale.md) |
 
 Also seen: system fonts only, colour literals mostly in `src/styles/terminal.css`, no arbitrary Tailwind values.
 
