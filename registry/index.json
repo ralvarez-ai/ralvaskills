@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-10T12:14:50Z",
+  "generated_at": "2026-12-10T22:10:21Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -1743,8 +1743,8 @@
     },
     "repo-tooling-architect": {
       "name": "repo-tooling-architect",
-      "description": "Repo-root developer tooling - .editorconfig, .gitignore, version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, AGENTS.md. Use when scaffolding or auditing a repo's tooling layer or naming tasks.",
-      "latest": "1.8.2",
+      "description": "Repo-root developer tooling - .editorconfig, .gitignore, version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, or checking that its lint gate runs the language's modernise rules.",
+      "latest": "1.9.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1820,6 +1820,11 @@
           "version": "1.8.2",
           "published_at": "2026-12-08T02:13:06Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/repo-tooling-architect@v1.8.2/repo-tooling-architect-v1.8.2.tar.gz"
+        },
+        "1.9.0": {
+          "version": "1.9.0",
+          "published_at": "2026-12-10T22:10:21Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/repo-tooling-architect@v1.9.0/repo-tooling-architect-v1.9.0.tar.gz"
         }
       }
     },
