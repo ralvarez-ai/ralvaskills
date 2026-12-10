@@ -26,6 +26,7 @@ Web frontend coverage for designing, building, extending and reviewing sites and
 
 ### Fixed
 - Next.js 16 names (`proxy.ts`, `preload`, `revalidateTag` arguments, `nodejs` runtime), Astro sessions and `isInputError`, React Compiler being opt-in, and a Tailwind `@theme` example nested in a media query.
+- **`web-app-reviewer` capture:** overflow is checked by element edge as well as page width (a `body` with `overflow-x: clip` no longer hides it), `reduced_motion` is a manifest option (default `reduce`), a missed `ready` selector is named, `--axe` works under a page's CSP, and a pending font request no longer hangs a capture; `tests/test_capture.py`.
 - **Landing page build:** the skill count is derived from the tree and the registry index instead of pinned to 68, so adding a skill no longer fails `pnpm build`; the build still fails when the skills on disk and the live index entries differ.
 
 ## v3.11.0 (2026-12-07)

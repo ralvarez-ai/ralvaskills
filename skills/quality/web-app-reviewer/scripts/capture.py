@@ -12,6 +12,7 @@ Manifest (TOML):
     storage_state = "auth.json"             # optional Playwright storage state
     init_script = "sessionStorage.x='1'"    # optional, runs before every page
     ignore = ["/favicon.ico"]               # optional substrings of errors to drop
+    reduced_motion = "reduce"               # or "no-preference", to review motion
 
     [[routes]]
     name = "home"
@@ -43,6 +44,19 @@ CHECKS_JS = """() => {
   if (doc.scrollWidth > innerWidth) out.push(`overflow: page is ${doc.scrollWidth - innerWidth}px too wide`);
   const name = (e) => e.tagName.toLowerCase() + (e.id ? `#${e.id}` : "") +
     ` "${(e.getAttribute("aria-label") || e.textContent || "").trim().slice(0, 24)}"`;
+  // Clipping on body or an ancestor hides scrollWidth, so compare element edges too.
+  // Scroll and clip containers below body are intended; body itself does not excuse.
+  const past = [...document.body.querySelectorAll("*")].filter((e) => {
+    const r = e.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0 || r.right <= innerWidth + 1) return false;
+    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (/^(auto|scroll|hidden|clip)$/.test(getComputedStyle(p).overflowX)) return false;
+    }
+    return true;
+  });
+  if (past.length) {
+    out.push(`overflow: ${past.length} element(s) past the ${innerWidth}px viewport edge, e.g. ${past.slice(0, 3).map((e) => `${name(e)} by ${Math.round(e.getBoundingClientRect().right - innerWidth)}px`).join("; ")}`);
+  }
   const small = [...document.querySelectorAll("button,a[href],input,select,[role=button]")].filter((e) => {
     const r = e.getBoundingClientRect();
     const inline = e.tagName === "A" && getComputedStyle(e).display === "inline";
@@ -79,7 +93,9 @@ def capture(manifest: dict, root: Path, out: Path, args: argparse.Namespace) -> 
                 context = browser.new_context(
                     viewport={"width": width, "height": HEIGHTS.get(width, 900)},
                     color_scheme=theme,
-                    reduced_motion="reduce",
+                    reduced_motion=manifest.get("reduced_motion", "reduce"),
+                    # axe is injected as a script tag, which a page's CSP would block
+                    bypass_csp=bool(args.axe),
                     has_touch=width < 768,
                     storage_state=str(root / state) if state else None,
                 )
@@ -99,10 +115,14 @@ def capture(manifest: dict, root: Path, out: Path, args: argparse.Namespace) -> 
                     try:
                         page.goto(manifest["base"].rstrip("/") + route["path"], timeout=args.timeout)
                         if ready := route.get("ready"):
-                            page.wait_for_selector(ready, timeout=args.timeout)
+                            try:
+                                page.wait_for_selector(ready, timeout=args.timeout)
+                            except PlaywrightError as error:
+                                raise PlaywrightError(f'ready selector "{ready}" did not appear') from error
                         else:
                             page.wait_for_load_state("networkidle", timeout=args.timeout)
-                        page.evaluate("document.fonts.ready.then(() => true)")
+                        # a blocked font request can leave fonts.ready pending forever
+                        page.evaluate("Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 3000))])")
                         page.wait_for_timeout(args.settle)
                         seen += page.evaluate(CHECKS_JS)
                         if axe:
