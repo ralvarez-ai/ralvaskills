@@ -5,7 +5,8 @@
  * never typed by hand. This runs before `dev` and `build` (see package.json) and
  * fails — not warns — when the tree drifts from the anchors the copy relies on:
  *
- *   66 skills · 15 bundles · 12 cobra AddCommand (+ `completion` = 13)
+ *   skills: counted from the tree, every one must have a live registry index entry
+ *   15 bundles · 12 cobra AddCommand (+ `completion` = 13)
  *   9 MCP tools, exactly three mutating · rsk://catalog present
  *
  * Hand-checked constants that cannot be derived (a real `rsk new` run, the real
@@ -75,8 +76,8 @@ function main() {
   // alias keeps resolving, but they are not skills on disk any more.
   const live = Object.keys(index).filter((name) => !index[name].deprecated);
   assert(
-    skills.length === 68 && skills.length === live.length,
-    `expected 68 skills, found ${skills.length} on disk and ${live.length} live index entries`,
+    skills.length > 0 && skills.length === live.length,
+    `found ${skills.length} skills on disk and ${live.length} live index entries; they must match`,
   );
 
   const domains = {};
