@@ -43,10 +43,10 @@ Largest product suites first, then libraries (shared code multiplies the effect 
 
 | Repo | Tests | Status | Notes |
 |---|---|---|---|
-| ralvarez-studio/private-repo (web) | ~4.2k cases | in progress | builders, Layout helper, router migration, constants pilot |
-| ralvarez-studio/private-repo (web) | ~1.8k cases | in progress | sleeps removed, layout task, history waits |
-| ralvarez-apps/ralvafi | 592 files | pending | Go; call-assert and sleep findings from first pass |
-| teamvoltimor/vtitan | 369 files | pending | Python; 28 sleep files, hardware scripts named test_* |
+| ralvarez-studio/private-repo (web) | ~4.2k cases | pass 2 committed | feat/label-required: queue/iteration, evolution and colour builders committed; open: router mocks (8zcy0a), slow suites (d5lm7r) |
+| ralvarez-studio/private-repo (web) | ~1.8k cases | pass 2 committed | feat/backlog-sync: sweep and dedupe committed; open: popstate (k9d4xm), PlcPanel check (2rv8sn), casts (q5ryz5) |
+| ralvarez-apps/ralvafi | 592 files | pass 2 committed | test/sweep-sleeps: sleeps and migration/MCP helpers committed; open: landing decision (w1ng5e), gRPC e2e failure (p6t3qf) |
+| teamvoltimor/vtitan | 369 files | blocked | no pixi env; needs approval and scope (7hb2wd) |
 | ralvarez-studio/private-repo | 413 files | pending | |
 | ralvarez-studio/private-repo | 305 files | pending | |
 | ralvarez-studio/private-repo | 290 files | pending | |
@@ -125,3 +125,23 @@ ralvarez-ai/claude, ralvarez-ai/remote-claude-code. Decide per repo whether it n
 
 - 2026-12-11: scan of the list above; coding-agents web and plc-workbench web started. Coding-agents has the router
   migration and the job builder committed; the Layout helper and the shared-constants change are pending.
+- 2026-12-11: three parallel sweeps (plc-workbench, ralvafi, vtitan) blocked by the context-mode 2.1.5 subagent hook. Plugin updated to 2.2.14; restart pending. Backlog item "Relaunch the three repo sweeps after the context-mode update" (p1) tracks the rerun.
+- 2026-12-11: relaunch done (item moved to backlog/done). plc-workbench and ralvafi sweeps reported; vtitan blocked (item 7hb2wd).
+- 2026-12-11: duplication pass on all three repos. Shared builders, helpers and media constants committed on each repo's branch. Commits are listed in the table notes; none pushed.
+- 2026-12-11: open decisions and follow-ups are backlog items: k9d4xm, 2rv8sn, p6t3qf, w1ng5e, 8zcy0a, d5lm7r, 7hb2wd, and the existing q5ryz5 and v6jkgt.
+
+## Sweep prompt (current)
+
+Use for each repo in a new session. Keep the same rules every time.
+
+```
+Run the test-designer sweep on <repo path>, branch <branch>.
+Read: skills/quality/test-designer/SKILL.md and LANGUAGES.md (ralvaskills), the repo's AGENTS.md/CLAUDE.md, and the last 15 commits (style).
+Scan first: record before counts (test files, cases per tier, call-count asserts, own-module mocks, fixed waits, casts, duplicated blocks via /tmp/plcw-tools/dupes.py).
+Literals: run /tmp/plcw-tools/literals.py <src> <exts>; for each repeated value, first check the production code for an existing constant, enum or type (grep exports) and reuse it; add a test constant only when none exists.
+Casts: count `as unknown as` in test files before and after; replace with builders from the generated types.
+Fix in small logical changes: builders and fixtures in the repo's test helpers; enums and generated types instead of string literals; shared render/mock helpers instead of copies; no helper for one use; no new duplication.
+Verify each change set: the repo's typecheck (tsc -b for TypeScript), lint on touched files only, touched tests. Mutation-check any test whose behaviour changed (revert with git checkout of that file, confirm clean tree). Full suite once at the end.
+Rules: stage only changed files by explicit path. Never git add -A. Do not commit or push without a per-commit go-ahead. Never run a formatter with --write on the whole src. Never raise a timeout or add a retry to hide a flake. Stay inside the repo.
+Report in caveman style, under 400 words: result line; before/after counts; test results with counts; files changed; proposed commit subjects (50 characters max, imperative, no AI trailer); blockers.
+```
