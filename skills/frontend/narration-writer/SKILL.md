@@ -1,7 +1,7 @@
 ---
 name: narration-writer
-version: 2.1.0
-description: Narration and on-screen text for explainer videos in a controlled, STE-style English (about 80% of ASD-STE100) - short active sentences, one word per meaning, a glossary, spoken-form rules, per-scene word budgets, audio-length gates and a stdlib lint script. Use when writing voiceover or captions for Remotion or Manim videos, simplifying dense technical prose, or fitting narration to scene timing.
+version: 2.2.0
+description: Narration and on-screen text for explainer videos in a controlled, STE-style English (about 80% of ASD-STE100) - short active sentences, one word per meaning, a glossary, spoken-form rules, per-scene word budgets, audio-length gates and a stdlib lint script. Also for voiceovers in another language, where English terms need a spoken form the voice can read. Use when writing voiceover or captions for Remotion or Manim videos, simplifying dense technical prose, or fitting narration to scene timing.
 ---
 
 # Narration Writer
@@ -50,6 +50,10 @@ Writes the words of an explainer video: voiceover and on-screen text, in a contr
 ## 5. Spoken form
 
 - **Keep a pronunciation map.** Each term gets a `say` form: acronyms as letters ("P L C"), mixed names spelled out, "C plus plus". Check the map with the real engine.
+- **Non-English voice: respell the loanwords.** A voice reads a word with the sounds of its own language. An English term in Spanish (or French, German) script comes out letter by letter or with English vowels: "tmpfs" as five letters, "commit" with an English "i", "sandbox" with an English "a". Keep the term on screen, and give the voice a respelling in the target language's spelling: "tmpfs" becomes "temp efe ese", "fsync" becomes "efe sinc", "sandbox" becomes "sándboks", "SQLite" becomes "ese cu lite". Prefer a native word when one exists ("espacio de trabajo", not "workspace").
+- **One glossary, one pass.** Keep the respellings in one table in the script file, and let the generator apply it to the spoken text in a single regex pass, longest key first, whole words only. A respelling is then never respelt again, and screen text is never changed. Use per-scene overrides only for a phrase that a word table cannot express.
+- **Check the respelling with the voice's own front end, not your ear.** Print the phonemes the engine will produce before generating audio: for Kokoro, `KPipeline(lang_code=...).g2p(text)`; for espeak, `espeak-ng -v <lang> -q --ipa "<form>"`. A form whose phonemes match the word you want is a good form; one that spells out letters or drops a sound is not.
+- **Pick the dialect with the voice.** Castilian Spanish phonemizers read "c" before "e" or "i" as θ ("cero", "cinco"); Latin American speech does not. Decide the accent the audience expects, and either choose a voice and phonemizer that match it or respell the words. Do not discover it after the render.
 - **No symbols in speech.** Arrows, comparison signs, paths and identifiers are said as what they mean. Keep the exact identifier in the caption, and the spoken form in the narration. A short id such as `w1` is said "worker one"; a name in camel case is spelled at its capitals ("Report F B"); a status code such as `401` is said as words.
 - **Plain punctuation.** Full stops and commas. Avoid parentheses, dashes and semicolons: engines pause on them unpredictably.
 
@@ -82,6 +86,8 @@ Provider choice, cost, privacy and voice rights belong to the owner. Keys live i
 
 - [ ] Every sentence is within the limit, in active voice, with its actor named.
 - [ ] Every term matches the glossary, and every glossary term has a spoken form.
+- [ ] In a non-English script, every English term the voice would read has a respelling, and the engine's phonemes for each respelling were printed and read.
+- [ ] The voice's dialect (for example Castilian "c" as θ) matches the audience, or the words are respelt for it.
 - [ ] Each scene is within its word budget, and its measured audio is within its seconds.
 - [ ] The script's `rate` is the measured slowest rate, not the planning guess.
 - [ ] No symbol, path or identifier is spoken.

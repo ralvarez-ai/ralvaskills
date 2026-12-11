@@ -39,7 +39,14 @@ A square of a distance is easier to believe when it is a *square*.
 - A frame sampled at 85% of a scene can land on a late fade or a cue that has not fired yet. Sample near the end (about 97%), and open the last second of a scene that still looks wrong before changing it.
 - A diagram that two scenes share (a gate, a pipeline) is kept across them (section 1), not redrawn: a redraw flashes and the second copy drifts from the first.
 
-## 5. Draft sweep
+## 5. Timing a cut from its per-scene renders
+
+A cut built from several scenes in one `Scene` (a `Full` class that calls each `build`) adds a fade between them. Two traps when the narration or a contact sheet needs the scene start times:
+
+- **The fade is frames, not seconds.** A `FadeOut(run_time=0.35)` at 30 fps renders as 11 frames (0.367 s), so each scene starts at the previous start + its length + 11/30. Summing 0.35 s per fade drifts about 0.02 s per fade, enough to put a narration clip early by the end of a long cut. Measure the lengths with `ffprobe` from the per-scene renders, and check that the sum equals the length of the `Full` render (the wrapper in the tmpfs cut stops when it does not).
+- **Measure, do not split evenly.** An even split of the total gives scene starts that match no scene. Use the per-scene render lengths, then write them as `<id>-sections.json` (id, start, end, seconds) beside the cut so the contact sheet and the narration read the same numbers.
+
+## 6. Draft sweep
 
 Overlapping text, a missing set of dots and an empty half of the frame were real bugs in the first drafts and are cheap to find at draft quality.
 
