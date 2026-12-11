@@ -11,6 +11,7 @@ Test suite design: logic tests separated from e2e tests, no time-based waiting, 
 - Mock only at system boundaries; prefer in-memory fakes over call-counting mocks.
 - Prove each rule once, at the lowest tier. Delete tautological tests (mock-call asserts, expected values computed by the code under test), merge near-duplicates into table-driven cases, skip logic-free code.
 - Triage a flake before touching it: hidden wait, shared state, ambient time, real race, environment.
+- Audit by signal before cutting: cases per tier, call-count asserts, mocks of own or framework modules, sleeps, opt-in suites, repeated titles. Delete mirror tests first, then move tiers, then merge.
 
 ## Hard constraints
 - No retry or raised timeout to hide an undiagnosed flake; a retry needs a tracked owner and deadline.

@@ -99,3 +99,29 @@ grep -rnE "sleep\(|time\.Sleep|setTimeout\(|waitForTimeout|Thread\.sleep" tests/
 ```
 
 Every hit becomes an awaited signal, a fake clock, or a deadline-bounded poll.
+
+## 7. Audit scan (signals, not verdicts)
+
+Run from a repo root; reads git-tracked test files only. Output feeds SKILL section 10.
+
+```bash
+#!/usr/bin/env bash
+# Usage: audit-tests.sh <repo-dir>
+set -u
+cd "$1" || exit 1
+T='(_test\.go|\.test\.[cm]?[jt]sx?|\.spec\.[cm]?[jt]sx?|(^|/)test_[^/]*\.py|_test\.py)$'
+files=$(git ls-files | grep -E "$T")
+echo "test files: $(printf '%s\n' "$files" | grep -c .)"
+echo "files with sleeps: $(printf '%s\n' "$files" | xargs -r grep -lE 'time\.Sleep|[^a-zA-Z_.]sleep\(|waitForTimeout|setTimeout\(|time\.sleep' | wc -l)"
+echo "call-count assert lines: $(printf '%s\n' "$files" | xargs -r grep -hE 'toHaveBeenCalledTimes|toHaveBeenCalledWith|assert_called|AssertCalled|AssertNumberOfCalls' | wc -l)"
+echo "snapshot lines: $(printf '%s\n' "$files" | xargs -r grep -hE 'toMatchSnapshot|toMatchInlineSnapshot' | wc -l)"
+echo "skipped or opt-in files: $(printf '%s\n' "$files" | xargs -r grep -lE 'skipIf|\.skip\(|t\.Skip|pytest\.mark\.skip' | wc -l)"
+echo "top mocked modules:"
+printf '%s\n' "$files" | xargs -r grep -hoE "(vi|jest)\.mock\(['\"][^'\"]+" | sed -E "s/.*\(['\"]//" | sort | uniq -c | sort -rn | head -10
+echo "titles repeated across files:"
+printf '%s\n' "$files" | while read -r f; do
+  grep -hoE "^\s*(it|test)(\.each)?\(\s*['\"\`][^'\"\`]+" "$f" | sed -E "s/^\s*(it|test)(\.each)?\(\s*['\"\`]//" | tr 'A-Z' 'a-z' | sort -u | sed "s#^#$f\t#"
+done | cut -f2 | sort | uniq -c | awk '$1>1' | sort -rn | head -10
+```
+
+Read the output, then open only the top offenders. Counts of titles repeated across files are a floor for duplication: a rule re-proved with different wording will not show up here.

@@ -1,12 +1,12 @@
 ---
 name: test-designer
-version: 1.1.1
+version: 1.3.0
 description: Test suite design - separate logic tests (fast, in-process, deterministic) from e2e tests (few, real boundaries), ban sleep-based waits, injectable clocks, readiness polling, redundancy pruning, flake triage. Use when designing, splitting, reviewing or fixing a test suite, or when tests sleep, wait fixed times or flake.
 ---
 
 # Test Designer
 
-Designs the shape of a test suite: which behavior is proven by which tier, and how tests wait without waiting. Stack-agnostic. A test that passes because enough wall-clock time went by is a bug waiting for a slow CI runner. Companion to [tdd](../../workflows/tdd/SKILL.md) (the loop) and [performance-reviewer](../performance-reviewer/SKILL.md). Skeletons in [RECIPES.md](RECIPES.md).
+Designs the shape of a test suite: which behavior is proven by which tier, and how tests wait without waiting. The rules are stack-agnostic; idioms for Go, Python and TypeScript (builders from the real model, boundary mocks, lint-as-test) are in [LANGUAGES.md](LANGUAGES.md). A test that passes because enough wall-clock time went by is a bug waiting for a slow CI runner. Companion to [tdd](../../workflows/tdd/SKILL.md) (the loop) and [performance-reviewer](../performance-reviewer/SKILL.md). Skeletons in [RECIPES.md](RECIPES.md).
 
 ## 1. When to invoke
 
@@ -97,7 +97,36 @@ When a test is intermittent, classify before touching it:
 
 Never "fix" by raising a timeout or adding a retry unless the diagnosis is that the ceiling was too low for a genuinely slow, signalled operation.
 
-## 10. Review checklist
+## 10. Audit an existing suite
+
+Measure before cutting. Run the scan in [RECIPES.md](RECIPES.md) section 7, then read the top offenders. A number points at a test; it does not condemn it.
+
+| Signal | Smell | Usual fix |
+|---|---|---|
+| Cases per tier (count cases, not files) | Browser or e2e cases outside the e2e lane, or a tier that rivals the logic count | Move the journey to e2e; keep the rule in logic |
+| Call-count asserts on a mocked collaborator (`expect(fetchX).toHaveBeenCalledWith`, `assert_called`, `AssertCalled`) | Breaks on refactor while behaviour is unchanged | Assert output or state; use a fake. Callback props (`expect(onRun).toHaveBeenCalledWith`) are the component's output: keep them |
+| Mocks of your own modules (`vi.mock('../lib/api')`, `jest.mock` of app code) | The mock sits inside the system under test | Mock at the network edge, or use the real module over a fake transport |
+| Framework mocks (router, query client) | Tests couple to framework internals | Render with the real in-memory router or provider |
+| Same title in several files (`has no accessibility violations` x36) | One rule re-proved per component | One table-driven test over the component list |
+| Sleeps or fixed waits | Hidden wait | Section 3 |
+| Skipped or opt-in suites (`skipIf`, env flag) | Dead weight unless a job runs them | Run on a schedule with an owner, or delete |
+| Snapshots nobody reviews | Mirror the output | Assert the fields that matter |
+| Casts standing in for a model (`as Job`, `as unknown as`, `# type: ignore`) | Hides missing fields and schema drift | One typed builder from the generated model; [LANGUAGES](LANGUAGES.md) section 1 |
+| Same helper or mock copied across files (`run`, `job`, `Layout` mock) | Each file reinvents the fixture; changes miss copies | Shared builder and shared mock module; [LANGUAGES](LANGUAGES.md) sections 1 and 3 |
+| Tests that scan source text for a pattern | Lint rules written as tests: slow, break on formatting | Move the rule into the linter; [LANGUAGES](LANGUAGES.md) section 4 |
+
+Thresholds are judgement. Thousands of distinct logic cases are not waste by count; the cost is in the coupling signals (call-count asserts, own-module and framework mocks, sleeps) and in browser tests living in the unit tier.
+
+Procedure:
+
+1. Map tiers by path and runner config; record the command and CI job for each tier.
+2. Count cases per tier, not files.
+3. Run the signal scan (RECIPES section 7).
+4. For each top offender (at most 15 per signal), decide keep, merge, move tier, or delete.
+5. Delete mirror tests first (lowest risk), then move tiers, then merge duplicates.
+6. Measure again: case count, call-count asserts, slowest-tier runtime. Keep each change set green per file.
+
+## 11. Review checklist
 
 - [ ] Every test file belongs to exactly one tier, by directory or tag.
 - [ ] No `sleep`, fixed wait or elapsed-time assertion; waits are signals, fake clocks or deadline-bounded polling.
@@ -109,7 +138,7 @@ Never "fix" by raising a timeout or adding a retry unless the diagnosis is that 
 - [ ] No duplicate, tautological or implementation-mirroring tests; each rule is proven once, at the lowest tier.
 - [ ] No retry or raised timeout is hiding an undiagnosed flake.
 
-## 11. Out of scope
+## 12. Out of scope
 
 - **Red-green-refactor workflow and test-first discipline** → [tdd](../../workflows/tdd/SKILL.md).
 - **Runner, mocking-library and fixture specifics per language** → the matching `*-architect` skill (e.g. [go-architect](../../languages/go-architect/SKILL.md), [python-architect](../../languages/python-architect/SKILL.md), [react-architect](../../frameworks/react-architect/SKILL.md)).
