@@ -59,3 +59,8 @@ docs/internal/
 
 # rsk skill links (generated)
 .opencode/
+
+# Python/TS cache and build artifacts
+node_modules/
+dist/
+coverage/
