@@ -1,5 +1,5 @@
 version = 1
-tools = ["claude-code", "opencode"]
+tools = ["claude-code", "opencode", "antigravity"]
 pinned = ["rsk-guide", "token-economy", "commit-author", "repo-tooling-architect", "test-designer", "comment-hygiene"]
 
 [skills]
@@ -14,9 +14,15 @@ pinned = ["rsk-guide", "token-economy", "commit-author", "repo-tooling-architect
   guardrail-builder = "*"
   landing-page-designer = "*"
   logic-cleaner = "*"
+  mockup-architect = "*"
+  nextjs-architect = "*"
+  react-architect = "*"
   repo-tooling-architect = "*"
   rsk-guide = "*"
   skill-builder = "*"
   test-designer = "*"
   token-economy = "*"
+  ui-ux-architect = "*"
   unslop = "*"
+  web-app-planner = "*"
+  web-app-reviewer = "*"
