@@ -1,7 +1,7 @@
 ---
 name: repo-tooling-architect
-version: 1.9.0
-description: Repo-root developer tooling - .editorconfig, .gitignore, version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, or checking that its lint gate runs the language's modernise rules.
+version: 1.10.0
+description: Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, or checking that its lint gate runs the language's modernise rules.
 ---
 
 # Repo Tooling Architecture
@@ -51,6 +51,20 @@ Always include. Curate per language; never copy a 500-line GitHub default that c
 - **Use [github.com/github/gitignore](https://github.com/github/gitignore)** as the source for the base section per language.
 - **Trim aggressively.** A clean `.gitignore` is documentation; a noisy one is noise.
 - **Local-only exclusions** (`.idea/`, `.vscode/settings.json`) go in `.git/info/exclude` per-developer or `~/.gitignore_global`, not the repo's `.gitignore`.
+
+### Agent ignore files (`.geminiignore`, `.antigravityignore`, `.ignore`)
+
+`.gitignore` keeps untracked noise out of git, but committed noise (lockfiles, vendored dependencies, generated code, build outputs, large fixtures) still burns AI coding-agent context and quota. Add a curated ignore file per language at the repo root while keeping manifests (`pyproject.toml`, `go.mod`, `package.json`, `tsconfig.json`) readable:
+
+- **Python:** `.venv/`, `venv/`, `__pycache__/`, `*.pyc`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`, `htmlcov/`, `*.egg-info/`, `uv.lock`, `poetry.lock`
+- **Go:** `vendor/`, `go.sum`
+- **TS/JS:** `node_modules/`, `dist/`, `build/`, `.next/`, `.nuxt/`, `.turbo/`, `.vite/`, `coverage/`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `bun.lockb`
+
+How each agent reads them:
+
+- **Gemini CLI / Antigravity:** `.geminiignore` (and `.antigravityignore` for the IDE), same glob syntax as `.gitignore`.
+- **OpenCode:** respects `.gitignore` by default via `ripgrep`; put extra overrides for committed noise in `.ignore` (or global `permissions` deny rules).
+- **Claude Code:** has no native `.claudeignore`; enforce read blocks via `permissions.deny` `Read(...)` entries in settings.
 
 ## 3. Tool version pinning - mise (default), proto (alternative)
 
