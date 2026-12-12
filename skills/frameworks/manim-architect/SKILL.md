@@ -19,6 +19,7 @@ Targets **Manim Community 0.22** on Python 3.13+, run with `uv`. Produces scene 
 - **One chapter = one `Scene` subclass** that extends a small base class. The base class reads the content file and the narration file, draws the frame of each scene, and writes the start and end of every scene to a **sections file** (`id`, `start`, `end`, `seconds`). The audio step and the review step read that file. Pattern in [RECIPES.md](RECIPES.md#1-the-base-class).
 - **Scene length** is `max(animation time, words / rate + lead-in + tail)` before audio exists, with a measured rate (narration-writer). Once audio exists it is `lead-in + measured voice + tail + hold` from the audio manifest, and cues are resolved against the measured length ([RECIPES.md](RECIPES.md#7-timing-from-the-audio)). A clip with several parts gets one audio per part.
 - **Cue drawings to narration phrases** with a `cue(scene, phrase)` helper that waits until the voice would reach the phrase, and raises when the phrase is not in the narration ([RECIPES.md](RECIPES.md#2-the-cue-helper)). A scene drawn by hand is checked the same way before any render: each phrase must exist, and the cues must follow the order of the narration, because a cue earlier than the one before it is drawn late.
+- **Cue before the animation that should land on the words.** `cue(phrase)` waits for the voice; the animation after it starts at the phrase. If the animations before a cue run longer than the voice gap, the cue lands late (a 0.9 s lag was the animation before it, not the cue). Put a scene's first cue before its opening animation, and pace a loop from the gap between two phrases (`run_time = gap / steps`) instead of a fixed run time.
 - **Teaching helpers live in a package, one module per family** (a formula built from pieces, a token that walks a path, a wave that fills a table, a stamp, a slider, a chain of states). Chapter files stay thin and call helpers; parallel work then touches different files, and a helper is fixed once.
 - **A registry file** lists the editions (id, module, class) so one command renders any of them, or all.
 
@@ -39,6 +40,8 @@ Targets **Manim Community 0.22** on Python 3.13+, run with `uv`. Produces scene 
 ## 4. Rendering
 
 - **Draft first:** `-ql` (480p15) for iteration, `-qh` at 1920x1080 and 30 fps for review and delivery. Judge the look only at final size.
+- **Pick the render by its quality folder.** Manim keeps the 480p30 draft and the 1080p30 final in the same media folder. Taking "the first mp4 with this name" can copy the draft into the delivery path. Read the folder for the quality asked, and check the output height with `ffprobe` after every final render (1920x1080 for delivery).
+- **Audio edges.** Each take fades in and out (about 50 ms) and its gaps are room tone at about -73 dBFS, not digital zero, so no sentence clicks or cuts off. A fade-out with `areverse` in an ffmpeg graph broke the muxer's timestamps; fade out with the take's length instead.
 - **With audio, render after the audio exists.** A draft made before it plans each scene at the narration's rate; the length gate against the audio only means something after a render that read the audio's lengths.
 - **Always redirect Manim's output to a log file** (`> render.log 2>&1`): it prints a progress line per animation and floods a session. Read the tail on failure.
 - **Fast reruns:** keep the media directory stable so the partial-movie cache is reused, and clear it when a helper changes in a way the cache cannot see.
@@ -74,4 +77,6 @@ Targets **Manim Community 0.22** on Python 3.13+, run with `uv`. Produces scene 
 - [ ] Colours and fonts come from the shared token file.
 - [ ] A 1080p render was reviewed with its contact sheet (one per version) and full-size frames of the dense scenes.
 - [ ] Audio is muxed in a separate step and no audio runs past its scene.
+- [ ] The delivered file's height is 1080 (checked with `ffprobe`), not the draft's 480.
+- [ ] Cues land within 0.7 s of their words, not only within the default 1 s.
 - [ ] Render output goes to a log, not to the session.
