@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-10T22:10:21Z",
+  "generated_at": "2026-12-12T18:32:24Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -1265,7 +1265,7 @@
     "manim-architect": {
       "name": "manim-architect",
       "description": "Manim Community 0.22 explainer scenes for formal objects that change shape - graphs explored, formulas built piece by piece, tables filled in, traces unrolled - with LaTeX formulas fitted to the frame, a base class that times scenes from the narration and writes a sections file, a cue helper (checked for order in hand-drawn scenes too), flow scenes (sequence diagrams, check lists with a bounce, layers, bars, maturity columns), a legibility budget, a teaching-helper package, audio muxed per scene, 1080p review renders and the traps that waste hours (morphing text, a highlight that fills a shape, a failing formula failing the whole render, unredirected output). Use when writing, structuring, rendering or reviewing Manim scenes, alone or as a companion to a Remotion video.",
-      "latest": "1.3.0",
+      "latest": "1.3.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1291,6 +1291,11 @@
           "version": "1.3.0",
           "published_at": "2026-11-25T22:20:42Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/manim-architect@v1.3.0/manim-architect-v1.3.0.tar.gz"
+        },
+        "1.3.1": {
+          "version": "1.3.1",
+          "published_at": "2026-12-12T18:32:24Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/manim-architect@v1.3.1/manim-architect-v1.3.1.tar.gz"
         }
       }
     },
@@ -1453,8 +1458,8 @@
     },
     "narration-writer": {
       "name": "narration-writer",
-      "description": "Narration and on-screen text for explainer videos in a controlled, STE-style English (about 80% of ASD-STE100) - short active sentences, one word per meaning, a glossary, spoken-form rules, per-scene word budgets, audio-length gates and a stdlib lint script. Use when writing voiceover or captions for Remotion or Manim videos, simplifying dense technical prose, or fitting narration to scene timing.",
-      "latest": "2.1.0",
+      "description": "Narration and on-screen text for explainer videos in a controlled, STE-style English (about 80% of ASD-STE100) - short active sentences, one word per meaning, a glossary, spoken-form rules, per-scene word budgets, audio-length gates and a stdlib lint script. Also for voiceovers in another language, where English terms need a spoken form the voice can read. Use when writing voiceover or captions for Remotion or Manim videos, simplifying dense technical prose, or fitting narration to scene timing.",
+      "latest": "2.2.0",
       "versions": {
         "2.0.0": {
           "version": "2.0.0",
@@ -1470,6 +1475,11 @@
           "version": "2.1.0",
           "published_at": "2026-11-25T22:20:42Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/narration-writer@v2.1.0/narration-writer-v2.1.0.tar.gz"
+        },
+        "2.2.0": {
+          "version": "2.2.0",
+          "published_at": "2026-12-12T18:32:24Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/narration-writer@v2.2.0/narration-writer-v2.2.0.tar.gz"
         }
       }
     },
@@ -1743,8 +1753,8 @@
     },
     "repo-tooling-architect": {
       "name": "repo-tooling-architect",
-      "description": "Repo-root developer tooling - .editorconfig, .gitignore, version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, or checking that its lint gate runs the language's modernise rules.",
-      "latest": "1.9.0",
+      "description": "Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, or checking that its lint gate runs the language's modernise rules.",
+      "latest": "1.10.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1755,6 +1765,11 @@
           "version": "1.1.0",
           "published_at": "2026-07-07T14:26:38Z",
           "archive_url": "https://github.com/ralvarezdev/ralvaskills/releases/download/repo-tooling-architect@v1.1.0/repo-tooling-architect-v1.1.0.tar.gz"
+        },
+        "1.10.0": {
+          "version": "1.10.0",
+          "published_at": "2026-12-12T18:32:24Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/repo-tooling-architect@v1.10.0/repo-tooling-architect-v1.10.0.tar.gz"
         },
         "1.2.0": {
           "version": "1.2.0",
@@ -2171,7 +2186,7 @@
     "test-designer": {
       "name": "test-designer",
       "description": "Test suite design - separate logic tests (fast, in-process, deterministic) from e2e tests (few, real boundaries), ban sleep-based waits, injectable clocks, readiness polling, redundancy pruning, flake triage. Use when designing, splitting, reviewing or fixing a test suite, or when tests sleep, wait fixed times or flake.",
-      "latest": "1.1.1",
+      "latest": "1.3.0",
       "versions": {
         "1.1.0": {
           "version": "1.1.0",
@@ -2182,6 +2197,11 @@
           "version": "1.1.1",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/test-designer@v1.1.1/test-designer-v1.1.1.tar.gz"
+        },
+        "1.3.0": {
+          "version": "1.3.0",
+          "published_at": "2026-12-12T18:32:24Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/test-designer@v1.3.0/test-designer-v1.3.0.tar.gz"
         }
       }
     },
