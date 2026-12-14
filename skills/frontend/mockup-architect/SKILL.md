@@ -1,7 +1,7 @@
 ---
 name: mockup-architect
-version: 1.2.0
-description: Standards for UI mockups as self-contained HTML - dated folders, a gallery index, tokens as CSS variables, and the fixed preview bar that flips palette, corners, accent and mark variants (state in data attributes, localStorage and ?query so screenshots are reproducible). Ships pv-bar and a script that freezes a live screen so a proposal is a CSS diff. Use when drawing, comparing or retrofitting mockups or UI proposals. Landing-page content is landing-page-designer.
+version: 1.3.0
+description: Standards for UI mockups as self-contained HTML - dated folders, a gallery index, tokens as CSS variables, a fixed preview bar that flips palette, corners, accent and mark variants, versioned shared assets, lifecycle and verification. Ships pv-bar, a snapshot script that freezes a live screen so a proposal is a CSS diff, and a static checker for links, galleries, duplicates and size. Use when drawing, comparing, retrofitting or cleaning up mockups or UI proposals. Landing-page content is landing-page-designer.
 ---
 
 # Mockup architect
@@ -14,8 +14,15 @@ How to build mockups that can be compared, screenshotted and decided on. Compani
 
 - **Self-contained.** One `.html` opens from `file://`: inline or sibling CSS/JS, no build step, no CDN.
   A mockup never imports the app's code.
-- **Dated folder** `mockups/<collection>/<YYYY-MM-DD>/`, an `index.html` gallery linking every page, and a row
-  in the collection README (file, what it decides). Superseded rounds move to `archive/`; do not edit them.
+- **Shared assets inside the repo are allowed and preferred.** Versioned shared library at
+  `mockups/_shared/vN/` holds tokens, stock mockup chrome, fonts, `pv-bar` and verification helpers.
+  A round links one pinned version; "self-contained" means no build/CDN/app imports, not that every
+  byte is copied per folder. Copy assets into the round only when the round is frozen/exported or needs
+  a different version.
+- **Dated folder** `mockups/<collection>/<YYYY-MM-DD>/`, an `index.html` gallery linking every page, a
+  row in the collection README (file, what it decides) and a short round `README.md` with status,
+  question, related doc, variants, verification and supersedes/superseded-by. The root
+  `mockups/README.md` is a short index, not a per-round essay.
 - **Tokens, not literals.** Colours, radii and fonts are CSS variables on `:root`; variants are
   `:root[data-<axis>=<value>]` blocks. Same names as the app (`--bg --card --text --muted --line --line-strong
   --accent --btn-bg --btn-fg --shadow`) so the bar and the port both work.
@@ -23,10 +30,53 @@ How to build mockups that can be compared, screenshotted and decided on. Compani
 - **Honest data.** Numbers are real or marked sample.
 - **Draw, do not ship.** Mockups never touch the app's source.
 
+## 1b. Layout, sharing and lifecycle
+
+Suggested repo layout:
+
+```text
+mockups/
+  README.md                 # collections, active round, one-line rows
+  .gitignore                # ignore capture/cache output
+  _shared/
+    v1/
+      tokens.css            # design tokens, themes, variants, base/reset, document header
+      mockup.css            # stock frames, controls, phone sheets, notes, gallery, spec tables
+      pv-bar.css / pv-bar.js
+      fonts/                # shared self-hosted faces when needed
+      verify-mockup.mjs     # browser verification recipe/script (optional, needs Playwright + axe)
+      README.md             # what v1 guarantees and how a round uses it
+  ui-proposals/
+    2026-12-14/
+      README.md             # status, question, verification, related doc
+      index.html
+      overview.html
+      ledger.html
+      components.html
+      round.css             # round-specific classes only
+```
+
+- Put tokens, stock mockup chrome (document header, desk/phone frames, common controls), `pv-bar`, fonts
+  and verification helpers once, under a version. Old rounds stay pinned to the version they were drawn
+  with; a breaking change creates `vN+1` instead of editing `vN`. Do not retrofit old rounds just for
+  cleanup; edit them only to fix broken links or when asked.
+- A round folder holds page HTML, its `index.html` gallery, a `README.md`, round-specific CSS and only
+  the reference images it needs.
+- **Lifecycle statuses:** `proposal`, `decided`, `shipped`, `superseded`, `dropped`. Record the status and
+  `supersedes`/`superseded_by` in the round README and the root index row.
+- **Pruning:** superseded rounds that docs still link move to `archive/`; rounds nothing links are dropped
+  (Git history keeps them). Delete unreferenced capture folders; add capture directories (`shots/`,
+  `.cache/`, `_captures/`) to `mockups/.gitignore`. Compress kept screenshots (WebP preferred for large
+  boards). Treat 50 MB of tracked mockups as a soft review threshold: prune, compress, or move historical
+  rounds to a separate archive/repo when it is crossed.
+- Never edit an old round's completed content to make a new round's shared library fit; pin versions
+  instead.
+
 ## 2. The preview bar (use it whenever a page offers options)
 
-`assets/pv-bar.css` + `assets/pv-bar.js`; `assets/example.html` is a working page. Copy both files next to the
-mockups (or inline them); do not link across repos.
+`assets/pv-bar.css` + `assets/pv-bar.js`; `assets/example.html` is a working page. In a repo with a
+shared library, link `../../_shared/vN/pv-bar.*`; for a standalone export, copy both files next to the
+mockups (or inline them). Do not link across repos.
 
 1. Declare axes in `<script type="application/json" id="pv-config">` in `<head>`, before `pv-bar.js`. Each axis has
    `key`, `label`, `values: [{v, label, sw?}]`; the first value is the default; `when: {key, is}` shows an axis only
@@ -36,7 +86,7 @@ mockups (or inline them); do not link across repos.
    string (`?palette=b&accent=ink`). The query wins and is not persisted. A screenshot or parity script renders an
    exact variant by URL; never click in a script.
 4. Add class `pv-clear` to the last section so the bar never covers content. Hide the bar in captures with
-   `.pv{display:none}`.
+   `.mockup-dock{display:none}` (or the active bar selector).
 5. Accessibility: it is a `role=region` with `aria-pressed` buttons, 36px targets and a forced-colors rule. Check the
    contrast of every variant, not only the default; a variant that fails is a finding, not a footnote.
 
@@ -48,7 +98,7 @@ Keep each axis to what the owner can actually choose; a bar with ten axes decide
 | Case | Method |
 |---|---|
 | Changing an existing screen | snapshot plus `proposal.css` (below) |
-| New screen in a product | HTML on the app's own tokens |
+| New screen in a product | HTML on the app's own tokens, reusing the shared mockup library |
 | New component in a shared library | a story in the library's workbench (Storybook or its equivalent) |
 
 Do not add a mockup framework or a build step for pages that will be thrown away.
@@ -70,9 +120,23 @@ Whatever was on screen is in the file: snapshot mock or demo data only. For opti
 2. Move the page's variant colours into `data-` blocks; remove ad hoc toggles.
 3. Add the config, the two assets and `pv-clear`; keep the page working with the bar removed.
 4. Open it with each `?query` once; check no console errors.
-5. Record the change in the collection README.
+5. Record the change in the collection README and the round README.
 
 ## 4. Verification bar
 
-Parser check (no unclosed tags), an axe run per variant and theme, a 390px and a 1440px screenshot per variant,
-no console errors, works from `file://`.
+Static checks: run `python3 scripts/check_mockups.py <mockups-root> --round <round-dir>` (or without
+`--round` for a whole-tree survey). It checks HTML parse errors, relative links, gallery coverage, page
+README presence, duplicate asset hashes and a size report. Old rounds may have existing broken links;
+run the strict check on the round you touched.
+
+Browser checks:
+- Full WCAG 2.2 AA axe rule set (not only contrast and target size) for every page x variant x theme.
+- 1440px and 390px screenshots per variant; review them, not only the default happy path.
+- No console errors, no page errors, no horizontal overflow.
+- Works from `file://` (smoke load); run axe over a local static server because `file://` blocks
+  cross-origin stylesheet reads that axe needs. `pv-bar` state must be forced by query string, never clicks.
+- Capture output goes to an ignored/temp directory unless a reference image is deliberately committed.
+
+A reusable browser verifier, `verify-mockup.mjs`, can live in `mockups/_shared/vN/` and read the
+`pv-config` JSON to enumerate variants automatically. It requires `playwright-core` and `axe-core` in the
+consuming project and a Chromium binary (`PLAYWRIGHT_CHROMIUM_EXECUTABLE` when not on the default path).

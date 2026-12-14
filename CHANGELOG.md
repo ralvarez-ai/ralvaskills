@@ -18,6 +18,7 @@ Web frontend coverage for designing, building, extending and reviewing sites and
 - **`web-app-reviewer` design inventory:** `scripts/inventory.py` reads the rendered type, color, radius and control variants and the source's undefined variables, raw controls and duplicates (a variable a package defines counts as defined); `RECIPES.md` §11 and `tests/test_inventory.py`.
 
 ### Changed
+- **`mockup-architect` 1.3.0:** versioned shared assets (`mockups/_shared/vN/`) instead of copying stock CSS/fonts per round, lifecycle and pruning rules with a short round README, full WCAG 2.2 AA verification across all variants/themes, and `scripts/check_mockups.py` for static parse, link, gallery, duplicate and size checks.
 - **`ui-ux-architect` 1.2.0:** new `LAYOUT.md`, `VISUAL.md`, `FLOW.md` and `MOTION.md` references, each with review checks, and the rule to verify rendered state in a browser.
 - **`react-architect` 1.3.0, `nextjs-architect` 1.2.0, `astro-architect` 1.2.0:** rules for working in an existing codebase.
 - **`web-app-reviewer` ships `scripts/capture.py`:** one manifest per app, text findings first, contact sheets second.
