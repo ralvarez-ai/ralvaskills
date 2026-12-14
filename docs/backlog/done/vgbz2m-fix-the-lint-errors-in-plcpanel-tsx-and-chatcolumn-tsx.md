@@ -10,3 +10,5 @@ topics:
 Action: Run the project's formatter and import organiser on those two files only.
 
 Acceptance: `pnpm lint` exits 0.
+
+Outcome (2026-12-14): formatted `web/src/plc/PlcPanel.tsx` and `web/src/shell/ChatColumn.tsx` with Biome (`678eefe` on `feat/backlog-sync`); `pnpm lint` (797 files, 0 errors), `pnpm typecheck`, and `PlcPanel.test.tsx` (10 passed) all pass.
