@@ -54,7 +54,7 @@ Largest product suites first, then libraries (shared code multiplies the effect 
 | ralvarez-studio/private-repo | 241 files | scanned, no sweep | 2026-12-12: 227 test files are the verification lab, whose sleeps are the measured variable, so kept. Template casts (4) need pnpm install to verify. README says edit only via the codex-atlas skill. Decide: mark lab out of scope, and whether to sweep template casts |
 | ralvarez-go/identity | 228 files | pass 6 done | test/sweep-2026-12-12 from main: virtual time for jwks, oauth state and slow hashes; valkey TTL await; key lock queueing (4ec4ac6..29a3337). Remaining 4 `time.Sleep` files all run inside `synctest` virtual time; 99g814 closed; `task lint` 0 issues and `go test -count=1 ./...` passed all 47 packages (including `migrate`) at load 3.3 |
 | ralvarez-go/lib | 203 files | pending | Go; 13 sleep files |
-| ralvarez-studio/private-repo | 203 files | pending | |
+| ralvarez-studio/private-repo | 203 files | pass 1 committed | test/sweep-2026-12-14 from master: model casts 7 to 0 via a shared `runFixture` and typed team helper (9fd5b09); Go 998 pass in 49 packages, web 319 pass in 49 files; mutant caught. Kept: 4 sleeps that are bounded polls or synctest, 9 call-count asserts on callback props and boundary mocks |
 | ralvarez-studio/private-repo | 195 files | pending | |
 | ralvarez-studio/planttalk-components.palette | 192 files | pending | |
 | ralvarez-studio/private-repo | 183 files | pass 1 committed | test/sweep-2026-12-12: stateful harness (ef31f24), fixed waits (2354394), unknown casts (f5c6cbf). e2e not run (needs Storybook and local data); literal reuse not done |
