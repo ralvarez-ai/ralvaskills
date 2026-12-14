@@ -36,6 +36,8 @@ Skills are grouped by what they shape. Every folder with a `SKILL.md` is a skill
 - **`reveal-js-architect`** — reveal.js 6.0.1 presentations: section/fragment structure, HTML vs Markdown-mode authoring, theming, plugin config, vanilla setup or the `@revealjs/react` extension.
 - **`astro-architect`** — Astro 6+: islands architecture with zero JS by default, Content Layer collections with loader + Zod validation, `<script>` processing, `getStaticPaths`, Actions.
 - **`wails-architect`** — Wails v3.1 desktop/mobile shell around an existing SPA: embedded build, same-origin API proxy with server-held session cookies (WebKit drops `Set-Cookie` on custom schemes), per-OS window chrome, Android fetch shim and system-bar insets, packaging and signed Play AAB.
+- **`manim-architect`** — Manim Community 0.22 explainer scenes for graphs, formulas, tables and traces: LaTeX fitted to the frame, scene timing from narration, flow scenes, audio muxing and 1080p review renders.
+- **`remotion-architect`** — Remotion 4.0.542 programmatic video: compositions, frame-deterministic animation, Sequence/TransitionSeries timing, assets, fonts, Zod props, Studio and CLI/SSR/Lambda rendering.
 
 ### `protocols/` — wire-level conventions
 
@@ -60,10 +62,13 @@ Skills are grouped by what they shape. Every folder with a `SKILL.md` is a skill
 
 - **`ui-ux-architect`** — WCAG 2.2 AA, Radix + Tailwind 4 + shadcn/ui, design-token theming, mandatory loading/error/empty/success states, mobile-first responsive, keyboard parity, contrast checked in CI.
 - **`website-concept-designer`** — Pre-code website concepting: purpose, audience, content inventory, tone, visual archetype, structure; outputs 2-3 concept directions plus an ASCII homepage wireframe. Hands off to `ui-ux-architect` / `frontend-design`.
+- **`web-app-planner`** — Plan a website or web app before building: requirements, top flows, screen map and layouts, static vs SSR vs SPA, framework choice, boundaries, data and state, auth, quality budgets and delivery order.
 - **`landing-page-designer`** — Landing-page proposals as self-contained HTML grounded in the product's code, real captures and brand: one memorable device per page, a choreographed hero film, accessibility.
 - **`mockup-architect`** — Mockups as self-contained HTML in dated folders, with the fixed preview bar (palette, corners, accent, mark) driven by data attributes and `?query` so variants are reproducible.
 - **`demo-deck-designer`** — Slide-deck specifications in markdown: content distribution across slides, within-slide organization, layout from a fixed catalog. Outputs `.md` only.
 - **`demo-script-designer`** — Presenter-centric demo scripts with narrative flow, visual-cue mapping, progressive capability reveals.
+- **`explainer-designer`** — Engine-independent design of teaching videos: one idea per scene, drawings cued to narration phrases, sourced facts, maturity tags, A/B versions and a contact-sheet look check.
+- **`narration-writer`** — Narration and on-screen text for explainer videos in controlled STE-style English: short active sentences, glossary, word budgets, audio-length gates and a lint script.
 
 ### `design/` — architectural patterns
 
@@ -73,6 +78,7 @@ Skills are grouped by what they shape. Every folder with a `SKILL.md` is a skill
 ### `infra/` — runtime, packaging, observability
 
 - **`docker-architect`** — Multi-stage builds, per-language base defaults (distroless Go, slim Python/Node), BuildKit cache mounts, non-root, multi-arch amd64+arm64, digest-pinned bases, Trivy scanning, Compose v2.
+- **`traefik-architect`** — Traefik v3 standards: host-based routing from Docker labels, one proxy per machine, BASE_DOMAIN, wildcard/DNS naming, DNS-challenge HTTPS, private-interface binding and TCP/UDP fixed ports.
 - **`ci-cd-architect`** — CI/CD principles: pipeline taxonomy, trigger design, SHA-pinned supply-chain hygiene, OIDC cloud auth, caching, matrix strategy, test gates, release automation. Suggestion-mode; GitHub Actions recipes.
 - **`observability-architect`** — Application-side signal production: structured logs, Prometheus metrics, OTel traces, signal correlation, head sampling, PII discipline, RED+USE.
 - **`grafana-architect`** — Signal consumption: dashboards-as-code (Grizzly), per-service folders, one-question-per-panel, unified alerting with runbooks, low-cardinality discipline.
@@ -86,13 +92,20 @@ Skills are grouped by what they shape. Every folder with a `SKILL.md` is a skill
 
 - **`api-contract-reviewer`** — Reviews REST + gRPC contracts for stability, versioning, completeness, backwards compatibility. Runs `buf breaking` / `oasdiff breaking`. Severity-keyed findings.
 - **`performance-reviewer`** — Cross-language perf review: N+1, missing indexes, blocking I/O in async, allocation hot paths, unbounded memory. Findings grounded in EXPLAIN / pprof / py-spy / metrics.
+- **`backend-performance-architect`** — Backend latency and throughput design: query and index shape, cache layers, moving work off the hot path, fewer network hops, tail-latency controls and serialization.
 - **`security-reviewer`** — Cross-language security review: injection, auth/authz, secrets, insecure defaults, deserialization, CSRF/SSRF/IDOR, dep vulns. Critical/High/Medium/Low with file:line + fixes.
 - **`codebase-hygiene-reviewer`** — Evidence-based declutter audit: dead code, unused exports, duplication, oversized files/functions, modularization candidates. Proposes, never edits.
+- **`blast-radius-reviewer`** — Finds what a change could break beyond the diff and proves the one fact it is safe by running real code; proposes, never edits.
+- **`comment-hygiene`** — Audits and trims overlong comments and docstrings in Go, Python and TypeScript; reports first, edits after approval.
+- **`test-designer`** — Test suite design: separate logic tests from e2e tests, ban sleep waits, injectable clocks, readiness polling, redundancy pruning and flake triage.
+- **`web-app-reviewer`** — End-to-end audit of a running website or web app: real screens, top flows, layout, visual design, motion, accessibility, performance, SEO, security and structure.
 
 ### `tooling/` — developer tooling
 
 - **`cli-tool-architect`** — Cross-language CLI standards: subcommand structure, flag/env/config/default precedence, TOML in XDG, stdout-data/stderr-logs split, `--output json|yaml`, exit codes, NO_COLOR, completions.
 - **`repo-tooling-architect`** — Repo-root productivity files: `.editorconfig`, `.gitignore`, version pinning (mise), task runner (Task), minimal pre-commit, dotenv + external secret manager, Renovate.
+- **`jupyter-architect`** — Jupyter ML notebook standards: thin numbered notebook driven by a `src/<pkg>` package, joblib disk caches, run-all from an empty kernel and headless nbconvert.
+- **`notify-on-finish`** — Native desktop notifications for long-running work: runs a command detached, captures exit code and duration, then plays a sound and fires a notification.
 
 ### `workflows/` — process
 
@@ -101,6 +114,7 @@ Skills are grouped by what they shape. Every folder with a `SKILL.md` is a skill
 - **`tdd`** — Red-green-refactor loop emphasizing behavior verification through public interfaces.
 - **`commit-author`** — Generates concise Conventional Commits messages from a staged diff. Enforces full type set, imperative subject lines, no AI co-author attribution.
 - **`docs-architect`** — Project documentation system: a folder-per-doc-type `docs/` tree (ADRs, backlog, ideas, plans, designs, reviews, changes, guides), mandatory frontmatter, lifecycle by moving files, backlog as a queue or one file per item, a stdlib linter. Scaffold, write-doc and migrate modes.
+- **`guardrail-builder`** — Turns repeated agent mistakes into repo guardrails in order: architecture, types, lint naming the fix, test, docs last, with a rule-to-enforcer table in `AGENTS.md`.
 
 ### `refactoring/` — code cleanup ladder
 
@@ -120,6 +134,7 @@ Skills about authoring/operating the toolkit itself, plus communication modes th
 - **`caveman`** — Ultra-compressed communication mode that reduces token usage by ~75% while preserving technical accuracy.
 - **`adhd-mode`** — Reply shape for a reader with ADHD: next action first, numbered steps, restated state, one next step.
 - **`token-economy`** — Token-saving habits and setup for Claude Code and OpenCode: always-on rules, subagent exploration, model escalation and handoff, cheap-model guidance, and an audit of context-mode, RTK and CodeGraph.
+- **`unslop`** — Cut AI tells from any writing with numbered, citable rules: filler, vague attributions, AI vocabulary, forced threes, dash and bold habits and chatbot phrases.
 
 ---
 
