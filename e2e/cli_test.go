@@ -103,6 +103,7 @@ func (p *project) run(t *testing.T, args ...string) result {
 	cmd := exec.CommandContext(t.Context(), binary, args...)
 	cmd.Dir = p.dir
 	cmd.Env = append(os.Environ(),
+		"PATH="+filepath.Dir(binary)+string(os.PathListSeparator)+os.Getenv("PATH"),
 		"RSK_CONFIG_HOME="+filepath.Join(p.dir, "config"),
 		"HOME="+filepath.Join(p.dir, "home"),
 		"NO_COLOR=1",
@@ -241,6 +242,9 @@ func TestDestroyKeepsAgentsMd(t *testing.T) {
 	if res := p.run(t, "new", "--for", "claude-code"); res.code != 0 {
 		t.Fatalf("new: exit = %d (stderr: %s)", res.code, res.stderr)
 	}
+	if !hasMCPServer(t, p.read(t, ".mcp.json"), "rsk") {
+		t.Fatalf("new did not register rsk in .mcp.json:\n%s", p.read(t, ".mcp.json"))
+	}
 	if res := p.run(t, "destroy", "--yes"); res.code != 0 {
 		t.Fatalf("destroy: exit = %d (stderr: %s)", res.code, res.stderr)
 	}
@@ -253,4 +257,21 @@ func TestDestroyKeepsAgentsMd(t *testing.T) {
 	if claude := p.read(t, "CLAUDE.md"); !strings.Contains(claude, "@AGENTS.md") {
 		t.Errorf("destroy dropped the @AGENTS.md import:\n%s", claude)
 	}
+	if p.exists(".mcp.json") && hasMCPServer(t, p.read(t, ".mcp.json"), "rsk") {
+		t.Errorf("destroy left the rsk server in .mcp.json:\n%s", p.read(t, ".mcp.json"))
+	}
+}
+
+func hasMCPServer(t *testing.T, raw, name string) bool {
+	t.Helper()
+	var cfg map[string]any
+	if err := json.Unmarshal([]byte(raw), &cfg); err != nil {
+		t.Fatalf("parse .mcp.json: %v\n%s", err, raw)
+	}
+	servers, ok := cfg["mcpServers"].(map[string]any)
+	if !ok {
+		return false
+	}
+	_, exists := servers[name]
+	return exists
 }

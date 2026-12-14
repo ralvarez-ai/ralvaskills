@@ -19,3 +19,5 @@ Expected: no `.mcp.json`, or a `.mcp.json` with the rsk entry removed (other
 servers preserved). Found while writing the binary-level e2e tier; the tier
 asserts the `.rsk` and `CLAUDE.md` half of this and should gain the `.mcp.json`
 assertion when it is fixed.
+
+Outcome (2026-12-14): `cmd/rsk/destroy.go:154` calls `unregisterMCP` -> `t.UnregisterMCP(cwd)` (`internal/tool/claude_mcp.go:44`), and `e2e/cli_test.go` (`TestDestroyKeepsAgentsMd`) now prepends the built binary dir to `PATH` and asserts `.mcp.json` has `"rsk"` after `new` and no `"rsk"` entry after `destroy`. `go test ./e2e/...` (7 passed) and `golangci-lint` on `./e2e/...` pass.
