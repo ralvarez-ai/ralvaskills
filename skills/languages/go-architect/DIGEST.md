@@ -19,6 +19,7 @@ Go 1.27.3: enums, structs, interfaces, concurrency, errors, DB, packages, lint, 
 - Lint: golangci-lint v2 template, `gofmt` + `goimports`, `go fix` periodically; `deadcode -test ./...` and confirm each hit.
 - Packages: short, lowercase, named for what they provide; one top-level vocabulary package; `pkg/*` only when an external module imports it.
 - Thin `cmd/` main; composition root in `internal/<service>`; binaries to `<repo>/bin/` (`-o`), `.gitignore` guards them.
+- Typed SDKs over `os/exec` (`moby/client`, `go-gh`, `go-git`, `net/http`); keep CLI for `podman` parity, `compose`, or SSH/GPG `git`.
 - No layer bucket (`internal/app`, `core`, `domain`, `shared`); `internal/` is privacy, not a layer.
 - Adapters: `<ctx>/postgres/`, `<ctx>/client/<protocol>/` outbound, `<ctx>/<protocol>/` inbound; no `remote/`, `transport/` or `handler/`; servers at `internal/api` and `internal/grpcserver`.
 - Module paths and `cmd/<name>` carry no hyphens; use lowercase letters and digits.

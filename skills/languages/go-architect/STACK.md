@@ -19,6 +19,9 @@
 | golang-migrate/migrate | 4.19 | SQL migrations (versioned up/down) |
 | buf | 1.69 | Proto toolchain (linter, breaking-change detector) |
 | golangci-lint | 2.14.0 | Aggregated linter (staticcheck + govet + revive + goimports + dozens more); v2 config schema |
+| moby/moby/client | 0.6 | Docker Engine API client (`ContainerInspect`, `ContainerStats`, `ContainerLogs`, `NetworkList`, `ServerVersion`) |
+| go-git/go-git/v5 | 5.19 | In-process Git trees, commits, and tags without requiring the `git` binary |
+| cli/go-gh/v2 | 2.17 | GitHub REST/GraphQL client without shelling out to `gh` |
 
 ## Notes
 

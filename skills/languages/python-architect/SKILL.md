@@ -1,6 +1,6 @@
 ---
 name: python-architect
-version: 1.5.1
+version: 1.6.0
 description: Python 3.14 enterprise standards - modern typing (PEP 649), immutable dataclasses, Protocol-based DI, asyncio discipline, pytest 9, psycopg + .sql files via importlib.resources. Use when writing, reviewing, or scaffolding Python code.
 ---
 
@@ -82,6 +82,7 @@ Prefer stdlib when it covers the use case.
 - `importlib.resources` for shipped files (see §6).
 - `contextlib` for resource lifecycle composition.
 - `dataclasses` for data containers (see §3).
+- **Stdlib and libraries over `subprocess`:** use `os.kill`, `os.scandir`, `socket`, and `/proc/net/tcp{,6}` instead of shelling out to `kill`, `du`, `ip`, or `ss`. In managed `uv` projects, use `dulwich` for read-only git metadata (especially in sandboxes or containers without `git`) and `psycopg` parameterized queries instead of `docker exec ... psql` string interpolation; read `$GH_CONFIG_DIR/hosts.yml` before spawning `gh auth token`. Keep `subprocess` for external compilers/checkers, GPG-signed `git` release tags, or scripts intentionally kept zero-dependency stdlib-only.
 
 ## 10. Database access - SQL files + `importlib.resources`
 

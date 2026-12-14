@@ -1,6 +1,6 @@
 ---
 name: repo-tooling-architect
-version: 1.10.0
+version: 1.11.0
 description: Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, or checking that its lint gate runs the language's modernise rules.
 ---
 
@@ -17,6 +17,8 @@ Add a tool when **all three** are true:
 3. **There's no language-native option that already covers it.** `go test` doesn't need a Makefile wrapper. `uv run` doesn't need `task` for one-language projects.
 
 When in doubt, skip. Tools you add later are easy; tools you remove are political.
+
+- **No unpinned host CLI dependencies in `scripts/` or tests:** asset, packaging, and schema-validation scripts should use declared project packages (`sharp`, `@resvg/resvg-js`, `archiver`, `libxml2-wasm`) rather than assuming `magick`, `zip`, `rsvg-convert`, or `xmllint` on `PATH` - and never silently skip a schema or gate test when a host binary is missing if a library/WASM validator exists.
 
 ## 1. `.editorconfig`
 

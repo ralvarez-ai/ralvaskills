@@ -19,6 +19,7 @@ Docker Engine 29, Compose v2 and BuildKit standards for writing or reviewing Doc
 - Ports: publish only for a client outside Docker. HTTP through the proxy by hostname; dev on `127.0.0.1`, dynamic (`127.0.0.1::5432`) or a range; fixed ports out of the ephemeral range or reserved. Container ports need not be unique.
 - Deploys reference image digests. Tags: semver, plus `latest` and `1.2` aliases for local convenience; CI also pushes `:<short-sha>`.
 - Docker Sandboxes (`sbx`) for unsupervised coding agents: microVM, private Docker Engine. Direct mode mounts the tree read-write (`--clone` for a private clone); keys via `sbx secret set`; network deny-by-default, allow hosts one at a time.
+- Programmatic Docker access: use `moby/client` (Go) or `docker` SDK (Python) instead of parsing `docker inspect`/`stats`/`logs` CLI output; keep CLI only for `compose` or `podman` parity.
 - Trivy scan every image in CI; `.trivyignore` for documented exceptions; SBOM on releases. Sign images with Cosign for prod-bound registries.
 
 ## Hard constraints

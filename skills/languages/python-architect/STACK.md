@@ -17,6 +17,7 @@
 | typer | 0.25 | CLI framework |
 | psycopg | 3.3 | Postgres driver - sync + async, used with `importlib.resources` for `.sql` files |
 | alembic | 1.18 | Database migrations - works with raw SQL (no SQLAlchemy ORM required) |
+| dulwich | 1.2 | Pure-Python Git metadata/trees without shelling out to `git` |
 
 ## Notes
 

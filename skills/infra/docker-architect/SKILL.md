@@ -1,6 +1,6 @@
 ---
 name: docker-architect
-version: 1.6.0
+version: 1.7.0
 description: Docker standards - multi-stage builds, per-language base defaults (distroless Go, slim Python/Node), BuildKit cache mounts, non-root, multi-arch amd64+arm64, digest-pinned bases, Trivy scanning, Compose v2, port publishing (loopback, dynamic, ephemeral range), Docker Sandboxes (sbx) for isolated coding agents. Use when writing or reviewing Dockerfiles or Compose files, or running an agent in a sandbox.
 ---
 
@@ -63,6 +63,7 @@ Always build `linux/amd64` + `linux/arm64`. Cloud is largely arm64-friendly now 
 - **Restart policy:** `unless-stopped` for long-running services; `no` for batch jobs.
 - **Init process:** single-process containers; no init system unless the app forks. When the app spawns child processes, add `--init` / `tini` (or `init: true` in Compose) - prevents zombie processes.
 - **TZ:** set `TZ=Etc/UTC` explicitly in the image; never rely on host timezone.
+- **Programmatic Docker access:** application and worker code that inspects containers, reads stats or logs, or manages volumes and networks should call the Engine SDK (`github.com/moby/moby/client` + `stdcopy.StdCopy` in Go; `docker` SDK in Python) instead of shelling out to `docker` and parsing `--format` templates. Reserve the CLI for `docker compose` orchestration or runners that also support rootless `podman`.
 
 ## 8. Dev vs prod
 

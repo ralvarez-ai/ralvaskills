@@ -1,6 +1,6 @@
 ---
 name: go-architect
-version: 1.23.1
+version: 1.24.0
 description: Go 1.27.3 architectural standards - memory-aligned structs, typed enums, interface design, goroutine safety, iterators, idiomatic errors, package and adapter naming (client/<protocol>, postgres/, inbound <protocol> packages) with the shared cross-context vocabulary package, co-located gen/ layout for generated contract code, sqlx + //go:embed SQL pattern, go.work multi-module layout, and the two app-repo shapes for a Go module with a SPA (module at the root + web/, or backend/ + frontend/, module path, cmd/internal pairing). Use when writing, reviewing, or scaffolding Go code, naming or placing a shared package, or deciding where a Go module, its generated code and its frontend live in a repo.
 ---
 
@@ -47,6 +47,7 @@ Prefer stdlib over hand-rolled or third-party when stdlib now covers it.
 - `log/slog` - structured logging; **default for new code**. Reach for `zap`/`zerolog` only when slog's allocator perf is provably insufficient.
 - `errors` - `errors.Is`, `errors.As`, `errors.Join`.
 - `net.JoinHostPort` / `net.SplitHostPort` - idiomatic host:port assembly (enforced by `nosprintfhostport` linter). Never `fmt.Sprintf("%s:%d", host, port)`.
+- **Typed SDKs over `os/exec`:** prefer an official client or library over shelling out to a CLI (`github.com/moby/moby/client` with `stdcopy.StdCopy` instead of `docker inspect|stats|logs|network|version`; `github.com/cli/go-gh/v2` instead of `gh`; `github.com/go-git/go-git/v5` for local or read-only git metadata instead of `git ls-tree`/`rev-parse`; `net/http` for REST APIs instead of shelling out to `uv run python`). Keep `os/exec` only for multi-engine CLIs that need `podman` parity, `docker compose` orchestration, or `git` operations tied to host SSH config (`core.sshCommand`, `BatchMode`), `git archive`, or GPG tag signing.
 
 ## 6. Iterators (Go 1.23+)
 

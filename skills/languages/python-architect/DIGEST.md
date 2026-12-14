@@ -16,6 +16,7 @@ Python 3.14 enterprise standards: typing, immutable dataclasses, Protocol DI, as
 - Sync I/O or CPU work via `asyncio.to_thread()`; `asyncio.TaskGroup` over bare `gather`.
 - `concurrent.interpreters` for CPU-bound parallelism.
 - `pathlib.Path` for all paths, never `os.path` strings; `importlib.resources.files(__package__)` for shipped SQL and templates.
+- Stdlib (`os.kill`, `os.scandir`, `socket`, `/proc/net`) and libraries (`dulwich`, `psycopg`) over `subprocess`; keep CLI for external tools or zero-dep ops scripts.
 - Imports in three groups (stdlib, third-party, local); minimal `__init__.py` with `__all__`.
 - Exceptions: one base exception per module; chain with `raise ... from err`; handle ExceptionGroup with `except*`; no `return`/`break`/`continue` in `finally` (PEP 765).
 - Data access (recommended pattern, not mandatory): psycopg 3, raw SQL in `.sql` files loaded at import; alembic for migrations. No ORM by default; SQLAlchemy needs an ADR.
