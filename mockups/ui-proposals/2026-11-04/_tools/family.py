@@ -528,6 +528,7 @@ def page(title: str, desc: str, css: str, body: str, js: str, extra_head: str = 
     return f"""<!doctype html>
 <html lang="en">
 <head>
+<link rel="icon" href="data:,">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title>

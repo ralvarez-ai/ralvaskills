@@ -137,7 +137,7 @@ THEME_PARAM = ("<script>/* ?theme=light|dark picks the theme for this visit (use
 
 
 def build_variant(src, name, title, css):
-    out = src.replace("<head>", "<head>" + THEME_PARAM, 1)
+    out = src.replace("<head>", '<head><link rel="icon" href="data:,">' + THEME_PARAM, 1)
     out = re.sub(r"<title>(.*?)</title>", lambda m: f"<title>{m.group(1)} — palette: {title}</title>", out, count=1)
     if css:
         out = out.replace("</head>", f"<style>\n{css}\n</style>\n</head>", 1)
@@ -152,11 +152,11 @@ def swatch_rows(p):
         v = p[scheme]
         row = [f'<th scope="row">{scheme}</th>']
         for k, label in keys:
-            fg = "#000" if _lum(v[k]) > 0.4 else "#fff"
-            row.append(f'<td style="background:{v[k]};color:{fg}" title="{label} {v[k]}"><span>{label}</span><code>{v[k]}</code></td>')
+            fg = "#000000" if contrast("#000000", v[k]) >= contrast("#ffffff", v[k]) else "#ffffff"
+            row.append(f'<td style="background:{v[k]};color:{fg}" title="{label} {v[k]}"><span>{label}</span><code style="background:{v[k]};color:{fg}">{v[k]}</code></td>')
         if "human" in v:
-            fg = "#000" if _lum(v["human"]) > 0.4 else "#fff"
-            row.append(f'<td style="background:{v["human"]};color:{fg}" title="human"><span>human</span><code>{v["human"]}</code></td>')
+            fg = "#000000" if contrast("#000000", v["human"]) >= contrast("#ffffff", v["human"]) else "#ffffff"
+            row.append(f'<td style="background:{v["human"]};color:{fg}" title="human"><span>human</span><code style="background:{v["human"]};color:{fg}">{v["human"]}</code></td>')
         cells.append("<tr>" + "".join(row) + "</tr>")
     return "<table class=\"sw\"><tbody>" + "".join(cells) + "</tbody></table>"
 
@@ -182,20 +182,20 @@ def viewer(order):
                      f'<a href="palette-{n}.html?theme=light">light</a> · <a href="palette-{n}.html?theme=dark">dark</a></p></article>')
     notes = "const NOTES=" + str({n: d for n, _, d in variants}).replace("'", '"') + ";"
     return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>rsk landing page — palette proposals</title>
 <style>
 :root{{color-scheme:light dark;font:15px/1.5 system-ui,sans-serif;--bg:#f4f5f7;--fg:#14171a;--mu:#565d66;--ln:#c9ced4;--ac:#005a6e}}
 @media (prefers-color-scheme:dark){{:root{{--bg:#0c0e11;--fg:#eceef1;--mu:#a0a7b1;--ln:#33383e;--ac:#5fd0e6}}}}
 body{{margin:0;background:var(--bg);color:var(--fg)}}
 header.bar{{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln);padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}}
-h1{{font-size:1rem;margin:0}} .grp{{display:flex;gap:6px;align-items:center}} .grp b{{color:var(--mu);font-weight:600;font-size:.8rem;margin-right:2px}}
+h1{{font-size:1rem;margin:0}} .grp{{display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:100%}} .grp b{{color:var(--mu);font-weight:600;font-size:.8rem;margin-right:2px}}
 button{{font:inherit;padding:6px 12px;border:1px solid var(--ln);background:transparent;color:var(--fg);border-radius:4px;cursor:pointer}}
 button[aria-pressed=true]{{background:var(--fg);color:var(--bg);border-color:var(--fg)}} button:focus-visible,a:focus-visible{{outline:2px solid var(--ac);outline-offset:2px}}
 #note{{margin:0;padding:10px 20px;color:var(--mu);border-bottom:1px solid var(--ln)}}
 #stage{{display:flex;justify-content:center;padding:16px;background:color-mix(in srgb,var(--fg) 6%,var(--bg))}}
 iframe{{border:1px solid var(--ln);background:#fff;height:78vh;width:100%;max-width:1440px}} #stage.m iframe{{max-width:390px}}
-main{{padding:20px;max-width:1500px;margin:0 auto;display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(520px,1fr))}}
+main{{padding:20px;max-width:1500px;margin:0 auto;display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}}
 article{{border:1px solid var(--ln);padding:16px;border-radius:6px}} article h2{{margin:0 0 4px;font-size:1.1rem}} article p{{margin:6px 0}}
 .r{{font-size:.8rem;color:var(--mu)}} a{{color:var(--ac)}}
 .sw{{border-collapse:collapse;width:100%;table-layout:fixed;margin:10px 0}} .sw th{{width:48px;text-align:left;font-size:.75rem;color:var(--mu);font-weight:600}}

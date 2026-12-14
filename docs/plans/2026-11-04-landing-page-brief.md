@@ -30,7 +30,7 @@ serves `registry/` at `https://skills.ralvarez.dev`), and any edit under `skills
 | What | Where |
 |---|---|
 | Direction HTML (3 in round 1, then the combined page) | `mockups/ui-proposals/2026-11-04/direction-<n>.html` |
-| Screenshots, both themes × 1440/390 | `mockups/ui-proposals/2026-11-04/shots/` |
+| Screenshots, both themes × 1440/390 | omitted; retake into the ignored `mockups/ui-proposals/2026-11-04/shots/` folder with `_tools/shots.js` |
 | Fonts (only if used, woff2) | `mockups/ui-proposals/2026-11-04/fonts/` |
 | Notes: concept, real-vs-sample, flags, verification table, handoff | `docs/designs/2026-11-04-ralvaskills-landing-page.md` (new, frontmatter per `docs/templates/design.md`) |
 

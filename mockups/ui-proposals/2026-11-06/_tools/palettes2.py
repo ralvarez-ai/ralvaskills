@@ -110,7 +110,7 @@ def build():
     bar_js = (ASSETS / "pv-bar.js").read_text()
     theme_param = ("<script>(function(){try{var t=new URLSearchParams(location.search).get('theme');"
                    "if(t==='light'||t==='dark')localStorage.setItem('rsk-theme',t)}catch(e){}})()</script>")
-    head = (f"{theme_param}<style>\n{css}\n{bridge}\n{bar_css}\n</style>\n{cfg}\n<script>\n{bar_js}\n</script>\n")
+    head = ('<link rel="icon" href="data:,">' + f"{theme_param}<style>\n{css}\n{bridge}\n{bar_css}\n</style>\n{cfg}\n<script>\n{bar_js}\n</script>\n")
     # the source page says 58; the catalogue is 60 now (honest data)
     src = src.replace("58 skills", "60 skills").replace('data-count="58">58', 'data-count="60">60')
     out = src.replace("<head>", "<head>" + head, 1)

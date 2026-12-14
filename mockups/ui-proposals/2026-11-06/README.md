@@ -29,7 +29,7 @@ vermilion/orange (Ember).
 - WCAG 2.2 AA by script: text, muted, accent and the four status colours at least 4.5:1 on page, band and card;
   the label on an accent fill at least 4.5:1; a strong border at least 3:1. All seven pass in both themes.
 - axe-core (wcag2a, 2aa, 21a, 21aa, 22aa): 0 violations in 28 runs (7 palettes x 2 themes x 1440 and 390 px).
-- No console errors; opens from `file://`. Screenshots of the first viewport: `shots/`.
+- No console errors; opens from `file://`. Screenshots of the first viewport are omitted (retake into the ignored `shots/` folder with the round tools).
 
 ## Recommendation
 
