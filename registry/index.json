@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-12T18:32:24Z",
+  "generated_at": "2026-12-14T15:55:57Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -541,7 +541,7 @@
     "docker-architect": {
       "name": "docker-architect",
       "description": "Docker standards - multi-stage builds, per-language base defaults (distroless Go, slim Python/Node), BuildKit cache mounts, non-root, multi-arch amd64+arm64, digest-pinned bases, Trivy scanning, Compose v2, port publishing (loopback, dynamic, ephemeral range), Docker Sandboxes (sbx) for isolated coding agents. Use when writing or reviewing Dockerfiles or Compose files, or running an agent in a sandbox.",
-      "latest": "1.6.0",
+      "latest": "1.7.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -577,6 +577,11 @@
           "version": "1.6.0",
           "published_at": "2026-11-26T16:32:49Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/docker-architect@v1.6.0/docker-architect-v1.6.0.tar.gz"
+        },
+        "1.7.0": {
+          "version": "1.7.0",
+          "published_at": "2026-12-14T15:55:57Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/docker-architect@v1.7.0/docker-architect-v1.7.0.tar.gz"
         }
       }
     },
@@ -788,7 +793,7 @@
     "go-architect": {
       "name": "go-architect",
       "description": "Go 1.27.3 architectural standards - memory-aligned structs, typed enums, interface design, goroutine safety, iterators, idiomatic errors, package and adapter naming (client/\u003cprotocol\u003e, postgres/, inbound \u003cprotocol\u003e packages) with the shared cross-context vocabulary package, co-located gen/ layout for generated contract code, sqlx + //go:embed SQL pattern, go.work multi-module layout, and the two app-repo shapes for a Go module with a SPA (module at the root + web/, or backend/ + frontend/, module path, cmd/internal pairing). Use when writing, reviewing, or scaffolding Go code, naming or placing a shared package, or deciding where a Go module, its generated code and its frontend live in a repo.",
-      "latest": "1.23.1",
+      "latest": "1.24.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -909,6 +914,11 @@
           "version": "1.23.1",
           "published_at": "2026-12-07T23:14:51Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/go-architect@v1.23.1/go-architect-v1.23.1.tar.gz"
+        },
+        "1.24.0": {
+          "version": "1.24.0",
+          "published_at": "2026-12-14T15:55:57Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/go-architect@v1.24.0/go-architect-v1.24.0.tar.gz"
         },
         "1.3.0": {
           "version": "1.3.0",
@@ -1648,7 +1658,7 @@
     "python-architect": {
       "name": "python-architect",
       "description": "Python 3.14 enterprise standards - modern typing (PEP 649), immutable dataclasses, Protocol-based DI, asyncio discipline, pytest 9, psycopg + .sql files via importlib.resources. Use when writing, reviewing, or scaffolding Python code.",
-      "latest": "1.5.1",
+      "latest": "1.6.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1679,6 +1689,11 @@
           "version": "1.5.1",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/python-architect@v1.5.1/python-architect-v1.5.1.tar.gz"
+        },
+        "1.6.0": {
+          "version": "1.6.0",
+          "published_at": "2026-12-14T15:55:57Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/python-architect@v1.6.0/python-architect-v1.6.0.tar.gz"
         }
       }
     },
@@ -1754,7 +1769,7 @@
     "repo-tooling-architect": {
       "name": "repo-tooling-architect",
       "description": "Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, or checking that its lint gate runs the language's modernise rules.",
-      "latest": "1.10.0",
+      "latest": "1.11.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1770,6 +1785,11 @@
           "version": "1.10.0",
           "published_at": "2026-12-12T18:32:24Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/repo-tooling-architect@v1.10.0/repo-tooling-architect-v1.10.0.tar.gz"
+        },
+        "1.11.0": {
+          "version": "1.11.0",
+          "published_at": "2026-12-14T15:55:57Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/repo-tooling-architect@v1.11.0/repo-tooling-architect-v1.11.0.tar.gz"
         },
         "1.2.0": {
           "version": "1.2.0",
