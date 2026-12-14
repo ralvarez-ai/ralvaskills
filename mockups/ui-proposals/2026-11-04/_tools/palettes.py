@@ -27,20 +27,20 @@ PALETTES = {
     "ember": {
         "title": "Ember",
         "idea": "Warm paper and a vermilion accent. Editorial rather than console: it steps away from the cyan-on-grey look of most developer tools.",
-        "light": dict(bg="#f7f2ea", sunken="#efe8dc", card="#fffdf9", border="#e2d9c8", strong="#7d7260", text="#1c1710", muted="#5a5040", accent="#b3360c", on="#ffffff", tint="rgba(179,54,12,.10)", ok="#1d6a3b", warn="#7a4f00", danger="#a3261f", info="#8a3a00"),
-        "dark": dict(bg="#14100c", sunken="#1c1711", card="#221c15", border="#372e23", strong="#76684f", text="#f4ede0", muted="#b8ab93", accent="#ff7a45", on="#1a0b04", tint="rgba(255,122,69,.15)", ok="#7fd49a", warn="#f2c94c", danger="#ff918c", info="#ffb48a"),
+        "light": {"bg": "#f7f2ea", "sunken": "#efe8dc", "card": "#fffdf9", "border": "#e2d9c8", "strong": "#7d7260", "text": "#1c1710", "muted": "#5a5040", "accent": "#b3360c", "on": "#ffffff", "tint": "rgba(179,54,12,.10)", "ok": "#1d6a3b", "warn": "#7a4f00", "danger": "#a3261f", "info": "#8a3a00"},
+        "dark": {"bg": "#14100c", "sunken": "#1c1711", "card": "#221c15", "border": "#372e23", "strong": "#76684f", "text": "#f4ede0", "muted": "#b8ab93", "accent": "#ff7a45", "on": "#1a0b04", "tint": "rgba(255,122,69,.15)", "ok": "#7fd49a", "warn": "#f2c94c", "danger": "#ff918c", "info": "#ffb48a"},
     },
     "aurora": {
         "title": "Aurora",
         "idea": "Violet over a cool, slightly tinted ground, with mint for success. Fresh and clearly a product, but the most common look among AI tools.",
-        "light": dict(bg="#f6f5fb", sunken="#edebf7", card="#ffffff", border="#dedaf0", strong="#706b9c", text="#17152b", muted="#524f77", accent="#5a3ed8", on="#ffffff", tint="rgba(90,62,216,.10)", ok="#0c6a4c", warn="#7a4d00", danger="#b0242c", info="#2d4fc0"),
-        "dark": dict(bg="#0d0b1a", sunken="#141128", card="#1a1633", border="#2d2851", strong="#6a6598", text="#f0eeff", muted="#aeaad9", accent="#a994ff", on="#130a33", tint="rgba(169,148,255,.16)", ok="#5eead4", warn="#fbbf24", danger="#ff90a4", info="#8bd3ff"),
+        "light": {"bg": "#f6f5fb", "sunken": "#edebf7", "card": "#ffffff", "border": "#dedaf0", "strong": "#706b9c", "text": "#17152b", "muted": "#524f77", "accent": "#5a3ed8", "on": "#ffffff", "tint": "rgba(90,62,216,.10)", "ok": "#0c6a4c", "warn": "#7a4d00", "danger": "#b0242c", "info": "#2d4fc0"},
+        "dark": {"bg": "#0d0b1a", "sunken": "#141128", "card": "#1a1633", "border": "#2d2851", "strong": "#6a6598", "text": "#f0eeff", "muted": "#aeaad9", "accent": "#a994ff", "on": "#130a33", "tint": "rgba(169,148,255,.16)", "ok": "#5eead4", "warn": "#fbbf24", "danger": "#ff90a4", "info": "#8bd3ff"},
     },
     "signal": {
         "title": "Signal",
         "idea": "Near-black ink and an electric lime. The loudest in dark mode; in light the lime cannot carry text, so it becomes a deep forest green and loses most of the effect.",
-        "light": dict(bg="#f3f4ee", sunken="#e8eadf", card="#ffffff", border="#d8dccb", strong="#6a705c", text="#11140d", muted="#4b5140", accent="#2c6604", on="#ffffff", tint="rgba(44,102,4,.10)", ok="#0e6b5c", warn="#7a4d00", danger="#a8281f", info="#1f5f8a"),
-        "dark": dict(bg="#0a0c08", sunken="#11140d", card="#171b12", border="#292f20", strong="#6b765d", text="#eff3e6", muted="#a9b29a", accent="#b8f23a", on="#10200a", tint="rgba(184,242,58,.14)", ok="#5eead4", warn="#ffb454", danger="#ff8a80", info="#7dd3fc"),
+        "light": {"bg": "#f3f4ee", "sunken": "#e8eadf", "card": "#ffffff", "border": "#d8dccb", "strong": "#6a705c", "text": "#11140d", "muted": "#4b5140", "accent": "#2c6604", "on": "#ffffff", "tint": "rgba(44,102,4,.10)", "ok": "#0e6b5c", "warn": "#7a4d00", "danger": "#a8281f", "info": "#1f5f8a"},
+        "dark": {"bg": "#0a0c08", "sunken": "#11140d", "card": "#171b12", "border": "#292f20", "strong": "#6b765d", "text": "#eff3e6", "muted": "#a9b29a", "accent": "#b8f23a", "on": "#10200a", "tint": "rgba(184,242,58,.14)", "ok": "#5eead4", "warn": "#ffb454", "danger": "#ff8a80", "info": "#7dd3fc"},
     },
 }
 # Ember again, with a cool counterpoint for the human: "You approve." leaves the
@@ -69,7 +69,7 @@ def contrast(a, b):
 def mix(h, to, t):
     h, to = h.lstrip("#"), to.lstrip("#")
     c = [round(int(h[i:i + 2], 16) * (1 - t) + int(to[i:i + 2], 16) * t) for i in (0, 2, 4)]
-    return "#%02x%02x%02x" % tuple(c)
+    return f"#{c[0]:02x}{c[1]:02x}{c[2]:02x}"
 
 
 def check(p):

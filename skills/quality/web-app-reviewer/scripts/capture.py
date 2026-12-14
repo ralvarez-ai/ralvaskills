@@ -108,10 +108,10 @@ def capture(manifest: dict, root: Path, out: Path, args: argparse.Namespace) -> 
                     variant = f"{width}/{theme}"
                     page = context.new_page()
                     seen: list[str] = []
-                    page.on("console", lambda m: m.type == "error" and seen.append(f"console: {m.text[:160]}"))
-                    page.on("pageerror", lambda e: seen.append(f"exception: {str(e)[:160]}"))
-                    page.on("response", lambda r: r.status >= 400 and seen.append(f"http {r.status}: {r.url[:120]}"))
-                    page.on("requestfailed", lambda r: seen.append(f"request failed: {r.url[:120]}"))
+                    page.on("console", lambda m, seen=seen: m.type == "error" and seen.append(f"console: {m.text[:160]}"))
+                    page.on("pageerror", lambda e, seen=seen: seen.append(f"exception: {str(e)[:160]}"))
+                    page.on("response", lambda r, seen=seen: r.status >= 400 and seen.append(f"http {r.status}: {r.url[:120]}"))
+                    page.on("requestfailed", lambda r, seen=seen: seen.append(f"request failed: {r.url[:120]}"))
                     try:
                         page.goto(manifest["base"].rstrip("/") + route["path"], timeout=args.timeout)
                         if ready := route.get("ready"):

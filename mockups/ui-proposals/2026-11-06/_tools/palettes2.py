@@ -14,7 +14,6 @@ and the four status colours 4.5:1 on page, band and card; the label on an accent
 fill 4.5:1; a strong border 3:1. The script exits 1 if any palette fails.
 Ember is included unchanged so the new ones are judged against what ships today.
 """
-import html
 import importlib.util
 import json
 import sys
@@ -33,50 +32,50 @@ PALETTES = {"ember": dict(r1.PALETTES["ember"], title="Ember (today)",
 PALETTES["blueprint"] = {
     "title": "Blueprint",
     "idea": "Cobalt on a cool paper, navy at night. Technical and calm; the amber stays for the human, so \"You approve.\" is the warm line on a cold page.",
-    "light": dict(bg="#f4f6fb", sunken="#e9edf6", card="#ffffff", border="#d5dcec", strong="#66718f", text="#0f1a33", muted="#4a5573",
-                  accent="#1f4fd8", on="#ffffff", tint="rgba(31,79,216,.10)", ok="#17693a", warn="#7a4f00", danger="#a3261f", info="#0b6a7a"),
-    "dark": dict(bg="#0a1020", sunken="#0f172c", card="#141d36", border="#26324f", strong="#66739a", text="#e9eefc", muted="#a6b0cf",
-                 accent="#7aa2ff", on="#0a1633", tint="rgba(122,162,255,.16)", ok="#7fd49a", warn="#f2c94c", danger="#ff918c", info="#6fd3e6"),
+    "light": {"bg": "#f4f6fb", "sunken": "#e9edf6", "card": "#ffffff", "border": "#d5dcec", "strong": "#66718f", "text": "#0f1a33", "muted": "#4a5573",
+              "accent": "#1f4fd8", "on": "#ffffff", "tint": "rgba(31,79,216,.10)", "ok": "#17693a", "warn": "#7a4f00", "danger": "#a3261f", "info": "#0b6a7a"},
+    "dark": {"bg": "#0a1020", "sunken": "#0f172c", "card": "#141d36", "border": "#26324f", "strong": "#66739a", "text": "#e9eefc", "muted": "#a6b0cf",
+             "accent": "#7aa2ff", "on": "#0a1633", "tint": "rgba(122,162,255,.16)", "ok": "#7fd49a", "warn": "#f2c94c", "danger": "#ff918c", "info": "#6fd3e6"},
 }
 PALETTES["teal-sand"] = {
     "title": "Teal & Sand",
     "idea": "Deep teal on warm sand, a coral for the human. Earthy without being orange, and the least like a developer-tool default.",
-    "light": dict(bg="#f6f1e7", sunken="#ede6d6", card="#fffcf5", border="#ded5bf", strong="#756b55", text="#1a1d1c", muted="#4f564e",
-                  accent="#0b6e6a", on="#ffffff", tint="rgba(11,110,106,.10)", ok="#1d6a3b", warn="#7a4f00", danger="#a3261f", info="#1f5e8a", human="#a83e16"),
-    "dark": dict(bg="#0d1514", sunken="#121d1b", card="#172523", border="#243735", strong="#5f7d78", text="#e8f1ee", muted="#9fb8b2",
-                 accent="#4fd1c0", on="#062320", tint="rgba(79,209,192,.15)", ok="#7fd49a", warn="#f2c94c", danger="#ff918c", info="#8cc4ee", human="#ff9b73"),
+    "light": {"bg": "#f6f1e7", "sunken": "#ede6d6", "card": "#fffcf5", "border": "#ded5bf", "strong": "#756b55", "text": "#1a1d1c", "muted": "#4f564e",
+              "accent": "#0b6e6a", "on": "#ffffff", "tint": "rgba(11,110,106,.10)", "ok": "#1d6a3b", "warn": "#7a4f00", "danger": "#a3261f", "info": "#1f5e8a", "human": "#a83e16"},
+    "dark": {"bg": "#0d1514", "sunken": "#121d1b", "card": "#172523", "border": "#243735", "strong": "#5f7d78", "text": "#e8f1ee", "muted": "#9fb8b2",
+             "accent": "#4fd1c0", "on": "#062320", "tint": "rgba(79,209,192,.15)", "ok": "#7fd49a", "warn": "#f2c94c", "danger": "#ff918c", "info": "#8cc4ee", "human": "#ff9b73"},
 }
 PALETTES["claret"] = {
     "title": "Claret",
     "idea": "Raspberry on a blush-tinted ground, with a teal human. Warm and a little editorial, but clearly not the orange family.",
-    "light": dict(bg="#faf5f4", sunken="#f2e8e6", card="#fffdfc", border="#e6d4d1", strong="#826c68", text="#231416", muted="#5b4547",
-                  accent="#a4173f", on="#ffffff", tint="rgba(164,23,63,.10)", ok="#1d6a3b", warn="#7a4f00", danger="#a3261f", info="#1f5e8a", human="#0b6560"),
-    "dark": dict(bg="#150c0f", sunken="#1d1216", card="#25171c", border="#3a252b", strong="#85666d", text="#f6ebed", muted="#c0a7ac",
-                 accent="#ff7d9c", on="#2b0612", tint="rgba(255,125,156,.15)", ok="#7fd49a", warn="#f2c94c", danger="#ff918c", info="#8cc4ee", human="#5fd6c8"),
+    "light": {"bg": "#faf5f4", "sunken": "#f2e8e6", "card": "#fffdfc", "border": "#e6d4d1", "strong": "#826c68", "text": "#231416", "muted": "#5b4547",
+              "accent": "#a4173f", "on": "#ffffff", "tint": "rgba(164,23,63,.10)", "ok": "#1d6a3b", "warn": "#7a4f00", "danger": "#a3261f", "info": "#1f5e8a", "human": "#0b6560"},
+    "dark": {"bg": "#150c0f", "sunken": "#1d1216", "card": "#25171c", "border": "#3a252b", "strong": "#85666d", "text": "#f6ebed", "muted": "#c0a7ac",
+             "accent": "#ff7d9c", "on": "#2b0612", "tint": "rgba(255,125,156,.15)", "ok": "#7fd49a", "warn": "#f2c94c", "danger": "#ff918c", "info": "#8cc4ee", "human": "#5fd6c8"},
 }
 PALETTES["graphite-gold"] = {
     "title": "Graphite & Gold",
     "idea": "Neutral graphite with a brass-gold accent. Quiet, the most restrained; teal takes the human so the gold and the warning amber do not blur.",
-    "light": dict(bg="#f5f4f1", sunken="#eceae5", card="#ffffff", border="#dcd9d1", strong="#736f66", text="#181714", muted="#54514a",
-                  accent="#8a5a00", on="#ffffff", tint="rgba(138,90,0,.10)", ok="#1d6a3b", warn="#7a4f00", danger="#a3261f", info="#1f5e8a", human="#0b6560"),
-    "dark": dict(bg="#121211", sunken="#181817", card="#1e1e1c", border="#31302c", strong="#6e6b62", text="#f1efe9", muted="#b0ada3",
-                 accent="#e6b93d", on="#1f1600", tint="rgba(230,185,61,.14)", ok="#7fd49a", warn="#f2c94c", danger="#ff918c", info="#8cc4ee", human="#5fd6c8"),
+    "light": {"bg": "#f5f4f1", "sunken": "#eceae5", "card": "#ffffff", "border": "#dcd9d1", "strong": "#736f66", "text": "#181714", "muted": "#54514a",
+              "accent": "#8a5a00", "on": "#ffffff", "tint": "rgba(138,90,0,.10)", "ok": "#1d6a3b", "warn": "#7a4f00", "danger": "#a3261f", "info": "#1f5e8a", "human": "#0b6560"},
+    "dark": {"bg": "#121211", "sunken": "#181817", "card": "#1e1e1c", "border": "#31302c", "strong": "#6e6b62", "text": "#f1efe9", "muted": "#b0ada3",
+             "accent": "#e6b93d", "on": "#1f1600", "tint": "rgba(230,185,61,.14)", "ok": "#7fd49a", "warn": "#f2c94c", "danger": "#ff918c", "info": "#8cc4ee", "human": "#5fd6c8"},
 }
 PALETTES["mono-magenta"] = {
     "title": "Mono & Magenta",
     "idea": "Black and white with one hot magenta. The boldest and the most brand-like; the colour is only the accent, so everything else reads as type.",
-    "light": dict(bg="#fafafa", sunken="#f1f1f2", card="#ffffff", border="#e0e0e3", strong="#6e6e75", text="#0e0e10", muted="#505056",
-                  accent="#b4147a", on="#ffffff", tint="rgba(180,20,122,.09)", ok="#1d6a3b", warn="#7a4f00", danger="#a3261f", info="#1f5e8a"),
-    "dark": dict(bg="#0b0b0d", sunken="#111114", card="#17171b", border="#2a2a30", strong="#6c6c76", text="#f4f4f6", muted="#a8a8b2",
-                 accent="#ff6ec4", on="#2a0a1d", tint="rgba(255,110,196,.14)", ok="#7fd49a", warn="#f2c94c", danger="#ff918c", info="#8cc4ee"),
+    "light": {"bg": "#fafafa", "sunken": "#f1f1f2", "card": "#ffffff", "border": "#e0e0e3", "strong": "#6e6e75", "text": "#0e0e10", "muted": "#505056",
+              "accent": "#b4147a", "on": "#ffffff", "tint": "rgba(180,20,122,.09)", "ok": "#1d6a3b", "warn": "#7a4f00", "danger": "#a3261f", "info": "#1f5e8a"},
+    "dark": {"bg": "#0b0b0d", "sunken": "#111114", "card": "#17171b", "border": "#2a2a30", "strong": "#6c6c76", "text": "#f4f4f6", "muted": "#a8a8b2",
+             "accent": "#ff6ec4", "on": "#2a0a1d", "tint": "rgba(255,110,196,.14)", "ok": "#7fd49a", "warn": "#f2c94c", "danger": "#ff918c", "info": "#8cc4ee"},
 }
 PALETTES["emerald"] = {
     "title": "Emerald",
     "idea": "Emerald on a cool white, a deep green night. Fresh and legible; it reads as \"go\", which suits an installer, but the green-for-success meaning is shared with the status colour.",
-    "light": dict(bg="#f4f7f5", sunken="#e8eeea", card="#ffffff", border="#d3ddd7", strong="#62746b", text="#0f1a14", muted="#44544b",
-                  accent="#0b7a4b", on="#ffffff", tint="rgba(11,122,75,.10)", ok="#17693a", warn="#7a4f00", danger="#a3261f", info="#1f5e8a"),
-    "dark": dict(bg="#08130e", sunken="#0d1b14", card="#12251b", border="#1f3a2c", strong="#5b8a72", text="#e6f3ec", muted="#9fc2b0",
-                 accent="#3ddc97", on="#052618", tint="rgba(61,220,151,.14)", ok="#8fe0a8", warn="#f2c94c", danger="#ff918c", info="#8cc4ee"),
+    "light": {"bg": "#f4f7f5", "sunken": "#e8eeea", "card": "#ffffff", "border": "#d3ddd7", "strong": "#62746b", "text": "#0f1a14", "muted": "#44544b",
+              "accent": "#0b7a4b", "on": "#ffffff", "tint": "rgba(11,122,75,.10)", "ok": "#17693a", "warn": "#7a4f00", "danger": "#a3261f", "info": "#1f5e8a"},
+    "dark": {"bg": "#08130e", "sunken": "#0d1b14", "card": "#12251b", "border": "#1f3a2c", "strong": "#5b8a72", "text": "#e6f3ec", "muted": "#9fc2b0",
+             "accent": "#3ddc97", "on": "#052618", "tint": "rgba(61,220,151,.14)", "ok": "#8fe0a8", "warn": "#f2c94c", "danger": "#ff918c", "info": "#8cc4ee"},
 }
 
 

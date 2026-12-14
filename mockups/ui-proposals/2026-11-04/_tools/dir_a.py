@@ -8,7 +8,7 @@ beneath it. Personality: exact, editorial; paper page, one dark terminal.
 from __future__ import annotations
 
 import data as D
-from family import copy_block, esc, film_ctl, footer, header, page, rail, wordmark_svg
+from family import copy_block, esc, film_ctl, footer, header, page, rail
 
 GRPC = ["go-architect", "grpc-architect", "protobuf-architect", "docker-architect", "sql-architect"]
 
@@ -80,7 +80,7 @@ CSS = r"""
 
 def _mod_lines(names: list[str] = GRPC) -> list[tuple[str, str]]:
     """(data-f key, html) per rsk.mod line, in file order (skills sorted)."""
-    s = lambda x: f'<span class="s">{esc(x)}</span>'  # noqa: E731
+    s = lambda x: f'<span class="s">{esc(x)}</span>'
     lines = [
         ("new", '<span class="k">version</span> = <span class="n">1</span>'),
         ("new", f'<span class="k">tools</span> = [{s(chr(34) + "claude-code" + chr(34))}, {s(chr(34) + "opencode" + chr(34))}]'),
@@ -102,7 +102,7 @@ def device(d: dict, names: list[str] = GRPC, c2: str = "rsk install go-grpc", ag
         f'<tr data-f="s{i}"><td>{esc(n)}</td><td class="v">{esc(d["latest"][n])}</td></tr>'
         for i, n in enumerate(names)
     )
-    cmd = lambda k, c: (  # noqa: E731
+    cmd = lambda k, c: (
         f'<li data-f="{k}"><span class="ps" aria-hidden="true">$</span><code><span data-t="{esc(c)}" aria-hidden="true">{esc(c)}</span><span class="sr">{esc(c)}</span></code></li>'
     )
     out = "".join(f'<li class="out" data-f="o1">{esc(o)}</li>' for o in D.RSK_NEW_OUT)
@@ -110,7 +110,7 @@ def device(d: dict, names: list[str] = GRPC, c2: str = "rsk install go-grpc", ag
         line2 = f'<li data-f="c2" class="ag"><span class="ps" aria-hidden="true">◆</span><code><span data-t="{esc(c2)}" aria-hidden="true">{esc(c2)}</span><span class="sr">{esc(c2)}</span></code></li>'
     else:
         line2 = cmd("c2", c2)
-    cap = cap or f"""<span class="k-badge sa">sample project</span> The <code>rsk new</code> lines are a real run (paths shortened). The install and pin results are what <code>internal/install/apply.go</code> writes for the real <code>go-grpc</code> bundle, with versions from the registry on 2026-11-04 — not a capture."""
+    cap = cap or """<span class="k-badge sa">sample project</span> The <code>rsk new</code> lines are a real run (paths shortened). The install and pin results are what <code>internal/install/apply.go</code> writes for the real <code>go-grpc</code> bundle, with versions from the registry on 2026-11-04 — not a capture."""
     return f"""<figure class="a-dev" id="a-film" aria-describedby="a-cap">
 <div class="a-term tn"><div class="k-win-h"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>~/demo — a Go project</div>
 <ol class="a-cmds" aria-label="Commands run">{cmd("c1", "rsk new")}{out}{line2}{cmd("c3", "rsk pin go-architect")}</ol></div>
@@ -147,7 +147,7 @@ def files(d: dict) -> str:
         ("+", ".rsk/rsk.lock", "Exact versions and sources. Commit it, like go.sum."),
         ("+", ".claude/skills/<name>", "A symlink into rsk’s cache under ~/.config/rsk/. OpenCode reads the same folder."),
     ]
-    tree = lambda rows: "".join(  # noqa: E731
+    tree = lambda rows: "".join(
         f'<li><span class="g" aria-hidden="true">{g}</span><span>{esc(p)}<span class="sr"> (new)</span></span><span class="d">{esc(t)}</span></li>'
         for g, p, t in rows
     )

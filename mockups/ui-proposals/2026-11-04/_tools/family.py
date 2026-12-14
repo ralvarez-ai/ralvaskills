@@ -81,7 +81,8 @@ def _from_lab(L: float, a: float, b: float) -> str:
         c = 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
         return round(c * 255)
 
-    return "#%02x%02x%02x" % tuple(g(c) for c in rgb)
+    channels = [g(c) for c in rgb]
+    return f"#{channels[0]:02x}{channels[1]:02x}{channels[2]:02x}"
 
 
 def darken(h: str, t: float) -> str:

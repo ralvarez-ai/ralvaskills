@@ -127,7 +127,7 @@ class BaselineTest(unittest.TestCase):
             run = subprocess.run(
                 [sys.executable, SCRIPT, "--root", FIXTURES, "--format", "tsv",
                  "--baseline", baseline, "--fail-on", "warn"],
-                capture_output=True, text=True,
+                capture_output=True, text=True, check=False,
             )
             self.assertEqual(run.returncode, 0, run.stderr)
             self.assertIn("baselined", run.stderr)

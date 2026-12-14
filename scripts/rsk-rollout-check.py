@@ -13,9 +13,9 @@ import sys
 
 MIN = (3, 10, 0)
 SKIP = {"node_modules", ".git", "vendor", ".venv", "dist", "target", ".cache"}
-PIN = re.compile(r'^\s*"?github:ralvarez-ai/ralvaskills"?\s*=\s*(?:"([^"]+)"|\{[^}]*version\s*=\s*"([^"]+)")', re.M)
-V2 = re.compile(r"^version\s*=\s*2", re.M)
-OFFICIAL = re.compile(r'^\s*source\s*=\s*"official"', re.M)
+PIN = re.compile(r'^\s*"?github:ralvarez-ai/ralvaskills"?\s*=\s*(?:"([^"]+)"|\{[^}]*version\s*=\s*"([^"]+)")', re.MULTILINE)
+V2 = re.compile(r"^version\s*=\s*2", re.MULTILINE)
+OFFICIAL = re.compile(r'^\s*source\s*=\s*"official"', re.MULTILINE)
 
 
 def ver(s):
@@ -25,7 +25,8 @@ def ver(s):
 def pin_in(d):
     p = os.path.join(d, "mise.toml")
     if os.path.isfile(p):
-        m = PIN.search(open(p).read())
+        with open(p) as fh:
+            m = PIN.search(fh.read())
         if m:
             return m.group(1) or m.group(2)
     return None

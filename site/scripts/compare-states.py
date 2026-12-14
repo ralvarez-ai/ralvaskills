@@ -2,11 +2,17 @@
 
     python3 -I scripts/compare-states.py /tmp/cmp-states
 """
-import json, sys, glob, os
+import json
+import sys
+
 from PIL import Image, ImageChops
+
 out=sys.argv[1]; bad=0
 for theme in ['light','dark']:
-    m=json.load(open(f'{out}/{theme}-mock.json')); w=json.load(open(f'{out}/{theme}-web.json'))
+    with open(f'{out}/{theme}-mock.json') as fh:
+        m=json.load(fh)
+    with open(f'{out}/{theme}-web.json') as fh:
+        w=json.load(fh)
     for name in m:
         if m[name]=='MISSING' or w.get(name)=='MISSING': print(f'{theme} {name}: MISSING mock={m[name]=="MISSING"} web={w.get(name)=="MISSING"}'); bad+=1; continue
         for state in m[name]:

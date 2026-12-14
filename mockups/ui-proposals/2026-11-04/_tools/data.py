@@ -76,11 +76,7 @@ def load() -> dict:
         check=True,
     ).stdout.strip()
 
-    stamps = [
-        dt.datetime.fromisoformat(v["published_at"].replace("Z", "+00:00"))
-        for e in idx.values()
-        for v in e["versions"].values()
-    ]
+    stamps = [dt.datetime.fromisoformat(v["published_at"]) for e in idx.values() for v in e["versions"].values()]
     first = min(stamps)
     week0 = (first - dt.timedelta(days=first.weekday())).date()
     weeks = Counter(((s.date() - week0).days // 7) for s in stamps)

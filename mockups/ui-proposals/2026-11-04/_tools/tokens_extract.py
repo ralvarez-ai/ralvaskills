@@ -46,7 +46,7 @@ RADII = {"control": "--radius-control", "card": "--radius-card"}
 
 
 def _blocks(css: str) -> dict[str, str]:
-    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
     out: dict[str, str] = {}
     for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
         out[m.group(1).strip()] = m.group(2)
