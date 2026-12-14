@@ -67,7 +67,7 @@ Largest product suites first, then libraries (shared code multiplies the effect 
 | ralvarez-ts/ui-release (libraries/ralvarez-ts/ui) | 139 test files | pass 8 committed | test/sweep-2026-12-12 from main: shared matchMedia stub, typed storage and fetch stubs, shared AuthClient fake, typed column fixtures (34dfb6f..04e288c). `as unknown as` 9 to 1. Open: localStorage stub shared across two packages (needs approval); 23 test type errors in untouched lines; packages/admin typecheck fails on stale core dist |
 | ralvarez-studio/private-repo | 123 files | pass 4 committed | test/sweep-2026-12-14 from feat/css-gate: no elapsed assert in observe, members built without casts (3 to 0), one draft-ready wait, no sleep before a retried call (7019698..64c3a16). `time.Sleep` lines 19 to 14; full vitest 195 pass; 3 mutants caught. 2 pre-existing `core/convert` failures (sandbox isolation); 7 sleep files left are bounded polls or perf gates |
 | repuestos-edge/repuestos-edge-insiders | 105 files | pending | |
-| ralvarez-studio/private-repo | 102 files | pending | |
+| ralvarez-studio/private-repo | 102 files | pass 5 committed | test/sweep-2026-12-14 from main: shared `testutil.FreePort/FreeAddr/WaitFor`, modbus recovery poll, no elapsed bounds on cold calls or health ticks (4ae4178..49d5f80). Elapsed asserts 7 to 0; sleep files 9 to 7 (fake-server delays, bounded polls, synctest); 37 packages / 2298 tests pass; 9 mutants caught. Open: archtest source scan needs a depguard policy; a pre-existing port TOCTOU flake in parallel opcua tests |
 | ralvarez-apps/ralvapass | 101 files | pending | |
 | ralvarez-ai/ralvaskills | 96 files | pending | the skill registry itself; Go |
 | ralvarez-apps/ralvagym | 89 files | pending | |
