@@ -40,7 +40,7 @@ PACKAGE_IMPORT = re.compile(r"""(?:@import\s*(?:url\(\s*)?|\bimport\s+)['"]((?:@
 LITERAL = re.compile(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?=[;'\"\s)])|rgba?\(")
 ARBITRARY = re.compile(r"(?<![\w-])(?:text|p[xytblr]?|m[xytblr]?|gap|w|h|rounded|leading|tracking)-\[[^\]\s]+\]")
 RAW_TAG = re.compile(r"<(button|input|select|textarea|table|dialog)\b")
-NOT_THEME = re.compile(r"theme|token|tailwind|index\.css|global", re.I)
+NOT_THEME = re.compile(r"theme|token|tailwind|index\.css|global", re.IGNORECASE)
 SKIP_FILE = re.compile(r"\.test\.|\.gen\.|/gen/|schema\.d")
 LARGE_LINES = 300
 

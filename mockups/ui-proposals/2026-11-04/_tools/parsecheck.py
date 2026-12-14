@@ -5,9 +5,83 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
-KNOWN = set("""html head body meta title style script link main header footer nav section article aside figure figcaption
-h1 h2 h3 h4 h5 h6 p a span b i em strong small code pre kbd ul ol li dl dt dd div table caption thead tbody tfoot tr th td
-button details summary label input select option svg text g rect line path circle polyline tspan title desc br hr img time abbr fieldset legend output blockquote""".split())
+KNOWN = {
+    "html",
+    "head",
+    "body",
+    "meta",
+    "title",
+    "style",
+    "script",
+    "link",
+    "main",
+    "header",
+    "footer",
+    "nav",
+    "section",
+    "article",
+    "aside",
+    "figure",
+    "figcaption",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "p",
+    "a",
+    "span",
+    "b",
+    "i",
+    "em",
+    "strong",
+    "small",
+    "code",
+    "pre",
+    "kbd",
+    "ul",
+    "ol",
+    "li",
+    "dl",
+    "dt",
+    "dd",
+    "div",
+    "table",
+    "caption",
+    "thead",
+    "tbody",
+    "tfoot",
+    "tr",
+    "th",
+    "td",
+    "button",
+    "details",
+    "summary",
+    "label",
+    "input",
+    "select",
+    "option",
+    "svg",
+    "text",
+    "g",
+    "rect",
+    "line",
+    "path",
+    "circle",
+    "polyline",
+    "tspan",
+    "desc",
+    "br",
+    "hr",
+    "img",
+    "time",
+    "abbr",
+    "fieldset",
+    "legend",
+    "output",
+    "blockquote",
+}
 
 
 class P(HTMLParser):
@@ -23,7 +97,7 @@ bad = 0
 for f in sys.argv[1:]:
     src = Path(f).read_text()
     p = P(); p.feed(src)
-    body = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", src, flags=re.S)
+    body = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", src, flags=re.DOTALL)
     leaks = re.findall(r"\{[a-z_]+\}", body)
     print(("FAIL" if p.bad or leaks else "PASS"), Path(f).name, "unknown tags:", p.bad[:5], "leaks:", leaks[:5])
     bad += bool(p.bad or leaks)

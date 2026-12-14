@@ -12,7 +12,7 @@ import data as D
 import dir_a as A
 import dir_b as B
 import dir_c as C
-from family import esc, footer, header, page, rail
+from family import footer, header, page, rail
 
 TITLE = "rsk — your agent asks, you approve, rsk installs"
 DESC = (

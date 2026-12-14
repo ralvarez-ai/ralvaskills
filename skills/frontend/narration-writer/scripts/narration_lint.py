@@ -35,8 +35,8 @@ DEFAULT_LIMITS = {"sentence": 20, "paragraph": 6}
 AUDIO_SUFFIXES = (".mp3", ".wav", ".m4a", ".ogg", ".flac")
 
 SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
-CONTRACTION = re.compile(r"\b\w+(?:n't|'re|'ve|'ll|'d|'m)\b|\b(?:it|that|there|what|let|here|who)'s\b", re.I)
-PASSIVE = re.compile(r"\b(?:is|are|was|were|be|been|being)\s+(?:\w+ly\s+)?\w+(?:ed|en)\b", re.I)
+CONTRACTION = re.compile(r"\b\w+(?:n't|'re|'ve|'ll|'d|'m)\b|\b(?:it|that|there|what|let|here|who)'s\b", re.IGNORECASE)
+PASSIVE = re.compile(r"\b(?:is|are|was|were|be|been|being)\s+(?:\w+ly\s+)?\w+(?:ed|en)\b", re.IGNORECASE)
 UNSPEAKABLE = re.compile(r"[→←↔≥≤≠≈`_/\\{}<>|=]")
 
 

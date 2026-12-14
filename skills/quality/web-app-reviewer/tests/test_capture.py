@@ -75,6 +75,7 @@ class CaptureTest(unittest.TestCase):
             capture_output=True,
             text=True,
             timeout=170,
+            check=False,
         )
         return result
 

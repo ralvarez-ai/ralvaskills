@@ -125,8 +125,7 @@ def load_baseline(path: str) -> set[str]:
 def write_baseline(path: str, rows) -> None:
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("# comment-hygiene baseline v1\n")
-        for r in sorted(rows, key=lambda r: (r[6], r[3])):
-            fh.write(f"{r[8]}\t{r[1]}\t{r[2]}\t{r[3]}-{r[4]}\t{r[5]}\t{r[6]}\n")
+        fh.writelines(f"{r[8]}\t{r[1]}\t{r[2]}\t{r[3]}-{r[4]}\t{r[5]}\t{r[6]}\n" for r in sorted(rows, key=lambda r: (r[6], r[3])))
 
 
 def is_contract(kind: str, body: str, source: str, start: int) -> bool:
@@ -138,12 +137,8 @@ def is_contract(kind: str, body: str, source: str, start: int) -> bool:
             for line in body.split("\n")
         ):
             return True
-        if start <= 3 and "__doc__" in source:
-            return True
-        return False
-    if kind == "run" and re.match(r"^\s*Package [A-Za-z_]", body):
-        return True
-    return False
+        return bool(start <= 3 and "__doc__" in source)
+    return bool(kind == "run" and re.match(r"^\s*Package [A-Za-z_]", body))
 
 
 def is_directive(text: str) -> bool:
@@ -262,7 +257,7 @@ SIG_SKIP = {tokenize.NL, tokenize.ENCODING}
 def scan_py(data: bytes):
     try:
         toks = list(tokenize.tokenize(io.BytesIO(data).readline))
-    except Exception:
+    except (tokenize.TokenError, SyntaxError, UnicodeDecodeError):
         return
     src_lines = data.split(b"\n")
     run: list[tuple[int, str]] = []
@@ -334,8 +329,7 @@ def _strip_py_string(text: str) -> str:
     if not quote:
         return ""
     body = text[i + len(quote):]
-    if body.endswith(quote):
-        body = body[:-len(quote)]
+    body = body.removesuffix(quote)
     return body.strip()
 
 
@@ -504,7 +498,8 @@ def main() -> int:
     rows.sort(key=lambda r: (order[r[0]], -r[5], r[6], r[3]))
     report = render(rows, args.format)
     if args.out:
-        open(args.out, "w", encoding="utf-8").write(report)
+        with open(args.out, "w", encoding="utf-8") as fh:
+            fh.write(report)
     else:
         sys.stdout.write(report)
 

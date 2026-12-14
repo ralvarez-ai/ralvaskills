@@ -46,8 +46,13 @@ def label_args(text: str, width: int) -> list[str]:
     font = next((f for f in FONTS if Path(f).exists()), None)
     face = f"fontfile={font}:" if font else ""  # no file: ffmpeg falls back to fontconfig's default
     safe = text.replace("\\", "").replace(":", " ").replace("'", "")
-    return ["-vf", f"scale={width}:-1,drawtext={face}text='{safe}':x=8:y=8:fontsize=22:"
-            "fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=4"]
+    return [
+        "-vf",
+        (
+            f"scale={width}:-1,drawtext={face}text='{safe}':x=8:y=8:fontsize=22:"
+            "fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=4"
+        ),
+    ]
 
 
 def frame(video: Path, t: float, target: Path, name: str, width: int) -> None:
