@@ -25,3 +25,5 @@ Proposed change in this repository:
 Done when: the reference names the per-language modernise linter, the TS/JS choice, and the task names; the Biome template exists; and a reader can tell from the skill alone that `tsc` alone is not lint.
 
 Update 2026-12-10: implemented. `repo-tooling-architect` 1.9.0 adds §10 (language linters), §4.1 (polyglot task set) and `assets/biome.json`, and its digest carries the rule. The 29 per-repository items were acted on in their repositories; the ones still open are the exceptions named in each item (for example `m2p`, which does not build against `chromedp v0.21.0`).
+
+Outcome (2026-12-14): verified on `main`: `da90dd1` landed §10, §4.1, `assets/biome.json`, `DIGEST.md`, and `CHANGELOG.md`, and `repo-tooling-architect@v1.9.0` (and `v1.10.0`) are published in `registry/index.json`.

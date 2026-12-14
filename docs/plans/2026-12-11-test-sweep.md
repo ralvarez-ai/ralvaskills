@@ -43,26 +43,28 @@ Largest product suites first, then libraries (shared code multiplies the effect 
 
 | Repo | Tests | Status | Notes |
 |---|---|---|---|
-| ralvarez-studio/private-repo (web) | ~4.2k cases | pass 2 committed | feat/label-required: queue/iteration, evolution and colour builders committed; open: router mocks (8zcy0a), slow suites (d5lm7r) |
-| ralvarez-studio/private-repo (web) | ~1.8k cases | pass 2 committed | feat/backlog-sync: sweep and dedupe committed; open: popstate (k9d4xm), PlcPanel check (2rv8sn), casts (q5ryz5) |
-| ralvarez-apps/ralvafi | 592 files | pass 2 committed | test/sweep-sleeps: sleeps and migration/MCP helpers committed; open: landing decision (w1ng5e), gRPC e2e failure (p6t3qf) |
-| teamvoltimor/vtitan | 369 files | blocked | no pixi env; needs approval and scope (7hb2wd) |
+| ralvarez-studio/private-repo (web) | ~4.2k cases | pass 4, partial | feat/label-required: earlier builders and constants, timing assert (dab0f926), router migration 9 of 41 files (40bb70ad, 2c3736df). Open: 32 router-mock files (8zcy0a), slow suites (d5lm7r), parallel-load tests (v6jkgt), ExploreGraph layout change awaiting approval (e9ms2w) |
+| ralvarez-studio/private-repo (web) | ~1.8k cases | pass 4 committed | feat/backlog-sync: cast pass, closed-view check, popstate test (158b4d5, 4eabc24, d30e839); casts, fixtures and ResizeObserver stub (7fe18a9..3da978a). 4 casts kept with reasons; layout tests pass with PLC_LAYOUT_TESTS=1 (3 files, 40 tests) |
+| ralvarez-apps/ralvafi | 592 files | pass 4 committed | test/sweep-sleeps: e2e fix (769ec9e2), request-enum drift test (1e607fe2), settings debounce clock (c3399fec); f0zdx5 closed (0 Go `time.Sleep` left). Open: 3 TS `setTimeout` waits (limiter, client, netWorthVersioned); ~124 casts; call-count asserts (gjjqk0); landing decision (w1ng5e) |
+| teamvoltimor/vtitan | 369 files | triaged | pixi env installed (src/python); baseline 38 failed, 5 errors, lint 4456, typecheck 84; open: triage (v3hk8c) |
 | ralvarez-studio/private-repo | 413 files | pending | |
 | ralvarez-studio/private-repo | 305 files | pending | |
-| ralvarez-studio/private-repo | 290 files | pending | |
+| ralvarez-studio/private-repo | 290 files | pass 2, partial | test/sweep-2026-12-12 from main: supervisor waits on run frames and batch signals (1a982e5, 50735f9). Sleep files 29 to 28. Open: 27 sleep sites need production or shared-fake changes, plus 14 Docker or live-server files that could not run here |
 | ralvarez-studio/private-repo | 245 files | pending | |
-| ralvarez-studio/private-repo | 242 files | pending | |
-| ralvarez-go/identity | 228 files | pending | Go; 9 sleep files |
+| ralvarez-studio/private-repo | 241 files | scanned, no sweep | 2026-12-12: 227 test files are the verification lab, whose sleeps are the measured variable, so kept. Template casts (4) need pnpm install to verify. README says edit only via the codex-atlas skill. Decide: mark lab out of scope, and whether to sweep template casts |
+| ralvarez-go/identity | 228 files | pass 6 committed | test/sweep-2026-12-12 from main: virtual time for jwks, oauth state and slow hashes; valkey TTL await; key lock queueing (4ec4ac6..29a3337). Sleep files 9 to 4. Open: migrate tests fail under load (DB deadline), rerun at load below 10 |
 | ralvarez-go/lib | 203 files | pending | Go; 13 sleep files |
 | ralvarez-studio/private-repo | 203 files | pending | |
 | ralvarez-studio/private-repo | 195 files | pending | |
 | ralvarez-studio/planttalk-components.palette | 192 files | pending | |
+| ralvarez-studio/private-repo | 183 files | pass 1 committed | test/sweep-2026-12-12: stateful harness (ef31f24), fixed waits (2354394), unknown casts (f5c6cbf). e2e not run (needs Storybook and local data); literal reuse not done |
+| ralvarez-studio/private-repo | 294 files | blocked (GPG) / partial | test/sweep-2026-12-12 from build/pin-pnpm (HEAD 19791da): 19791da swept up `frontend/src/state/session.test.ts` and part of `backend/tests/waiting.py`. Remaining `waiting.py` and 27 Python test/fake files from the flagged agent (q2nh8d) sit unstaged and held for review |
 | ralvarez-studio/private-repo | 182 files | pending | |
-| ralvarez-edu/uns-platform | 179 files | pending | Go and web; fixed sleeps in integration tests |
+| ralvarez-edu/uns-platform | 179 files | pass 5, partial | test/sweep-2026-12-12 from main: KV polls, protocol lifecycle sleeps, stale fixture, SUBACK await, historian sleep (9df606c..59f0a27). 23 `*_test.go` files still call `time.Sleep` (8 deferred needing prod hooks); `isolateEnv` duplicated in 8 config tests; a kvbridge ctx error bug fixed in-sweep; strata e2e lane open (33x7j2) |
 | ralvarez-studio/private-repo | 177 files | pending | likely a copy of the above; confirm before sweeping |
 | ralvarez-studio/private-repo | 162 files | pending | also in libraries/ralvarez-studio, confirm which is canonical |
 | ralvarez-studio/private-repo | 147 files | pending | |
-| ralvarez-ts/ui-release | 137 files | pending | the component library; shared by the apps |
+| ralvarez-ts/ui-release (libraries/ralvarez-ts/ui) | 139 test files | pass 8 committed | test/sweep-2026-12-12 from main: shared matchMedia stub, typed storage and fetch stubs, shared AuthClient fake, typed column fixtures (34dfb6f..04e288c). `as unknown as` 9 to 1. Open: localStorage stub shared across two packages (needs approval); 23 test type errors in untouched lines; packages/admin typecheck fails on stale core dist |
 | ralvarez-studio/private-repo | 123 files | pending | |
 | repuestos-edge/repuestos-edge-insiders | 105 files | pending | |
 | ralvarez-studio/private-repo | 102 files | pending | |
@@ -71,7 +73,7 @@ Largest product suites first, then libraries (shared code multiplies the effect 
 | ralvarez-apps/ralvagym | 89 files | pending | |
 | ralvarez-studio/private-repo | 84 files | pending | |
 | ralvarez-studio/private-repo | 65 files | pending | |
-| ralvarez-apps/ralvasend | 64 files | pending | |
+| ralvarez-apps/ralvasend | 64 files | pending | ydfgr5: 4 Go test files call `time.Sleep` (`operatorauth_test.go`, `bootstrap/run_test.go`, `natsjs/events_subject_test.go`, `events_test.go`) |
 | ralvarez-studio/private-repo | 53 files | pending | |
 | ralvarez-apps/ralvadocket | 41 files | pending | |
 | ralvarez-studio/private-repo | 41 files | pending | |
@@ -129,6 +131,11 @@ ralvarez-ai/claude, ralvarez-ai/remote-claude-code. Decide per repo whether it n
 - 2026-12-11: relaunch done (item moved to backlog/done). plc-workbench and ralvafi sweeps reported; vtitan blocked (item 7hb2wd).
 - 2026-12-11: duplication pass on all three repos. Shared builders, helpers and media constants committed on each repo's branch. Commits are listed in the table notes; none pushed.
 - 2026-12-11: open decisions and follow-ups are backlog items: k9d4xm, 2rv8sn, p6t3qf, w1ng5e, 8zcy0a, d5lm7r, 7hb2wd, and the existing q5ryz5 and v6jkgt.
+- 2026-12-12: closed k9d4xm, 2rv8sn, q5ryz5, 3zfmcx, r7xq3m, p6t3qf, 7hb2wd. Commits on the three sweep branches (plc-workbench feat/backlog-sync, ralvafi test/sweep-sleeps, coding-agents feat/label-required) and ralvaskills main. Open: w1ng5e (merge or PR), v3hk8c (vtitan triage), 8zcy0a, d5lm7r, v6jkgt. Remaining repos in the table still pending.
+- 2026-12-12: lesson: a test that pins one retired enum value breaks on every contract change. Name the value once and guard the mapping in a drift test. Elapsed-time budgets (performance.now) are banned; they flake under load.
+- 2026-12-12: wave 1 of the autonomous sweep. Committed: planttalk (3), ralvafi (1), coding-agents (2), plc-workbench (6). Blocked on commit signing until the passphrase was entered. Open: mando (still running), coding-agents 32 router-mock files, ExploreGraph product change (needs approval), and a safety flag on a Python sleep agent started outside this session's wave (its output is not used).
+- 2026-12-12 (wave 2): committed on `test/sweep-2026-12-12` in identity (6), ui (8), openplc (2), and uns-platform (5); codex-atlas scanned with no changes (verification lab sleeps are measured); mando blocked on GPG.
+- 2026-12-14: reconciled backlog against repos on disk. Closed f0zdx5 (0 Go `time.Sleep` left in ralvafi) and t8pn8x (repo-tooling-architect 1.9.0+ published). Updated q2nh8d, 99g814, 4sz9nq, and w1ng5e; mando `19791da` swept up `session.test.ts` and part of `waiting.py`, leaving 27 flagged Python files and remaining `waiting.py` unstaged. Replaced missing `/tmp/plcw-tools` references in the prompt below with `RECIPES.md` section 7 and added an empty-index check before staging.
 
 ## Sweep prompt (current)
 
@@ -137,11 +144,21 @@ Use for each repo in a new session. Keep the same rules every time.
 ```
 Run the test-designer sweep on <repo path>, branch <branch>.
 Read: skills/quality/test-designer/SKILL.md and LANGUAGES.md (ralvaskills), the repo's AGENTS.md/CLAUDE.md, and the last 15 commits (style).
-Scan first: record before counts (test files, cases per tier, call-count asserts, own-module mocks, fixed waits, casts, duplicated blocks via /tmp/plcw-tools/dupes.py).
-Literals: run /tmp/plcw-tools/literals.py <src> <exts>; for each repeated value, first check the production code for an existing constant, enum or type (grep exports) and reuse it; add a test constant only when none exists.
-Casts: count `as unknown as` in test files before and after; replace with builders from the generated types.
-Fix in small logical changes: builders and fixtures in the repo's test helpers; enums and generated types instead of string literals; shared render/mock helpers instead of copies; no helper for one use; no new duplication.
+Scan first: run the audit scan in skills/quality/test-designer/RECIPES.md section 7 and record before counts (test files, cases per tier, call-count asserts, own-module mocks, fixed waits, casts, duplicated setup/helper blocks).
+Literals: scan test files for repeated string, number, and dict literals; for each repeated value, first check the production code for an existing constant, enum or type (grep exports) and reuse it; add a test constant only when none exists.
+Casts: count `as unknown as` and real `as <Type>` casts in test files before and after; replace with builders from the generated types, typed stubs, or generics on queries. Keep a cast only with a one-line reason.
+Fix in small logical changes: builders and fixtures in the repo's test helpers; enums and generated types instead of string literals; shared render/mock helpers instead of copies; no helper for one use; no new duplication. Move source-scanning tests into the linter where supported.
+Design: a test must survive a contract change. Name each domain value once (a const or fixture), so a renamed or retired value touches one line. A test that pins a retired enum value gets a drift test on the mapping instead.
+Time: no elapsed-time asserts and no performance.now budgets. Replace sleeps with fake timers (advance the clock) or with the signal the code emits. Run browser and timing-sensitive suites alone; check uptime first; a load average above about 10 makes their timeouts meaningless.
+Absence checks (nothing mounted, nothing read) need a mutant that would mount or read, proven to fail.
 Verify each change set: the repo's typecheck (tsc -b for TypeScript), lint on touched files only, touched tests. Mutation-check any test whose behaviour changed (revert with git checkout of that file, confirm clean tree). Full suite once at the end.
-Rules: stage only changed files by explicit path. Never git add -A. Do not commit or push without a per-commit go-ahead. Never run a formatter with --write on the whole src. Never raise a timeout or add a retry to hide a flake. Stay inside the repo.
-Report in caveman style, under 400 words: result line; before/after counts; test results with counts; files changed; proposed commit subjects (50 characters max, imperative, no AI trailer); blockers.
+Commits: check signing before staging with `echo test | gpg -bsau "$(git config user.signingkey)"`. If it prompts or times out, stop and report blocked; never leave files staged when blocked (unstage by path with `git reset -q -- <paths>`), and never use --no-gpg-sign or change commit.gpgsign without the owner's explicit yes. One commit per logical set, subject 50 characters max (the commit-msg hook enforces it), imperative, no AI or Co-Authored-By trailer, body explains why, wrapped at 72.
+Rules: verify `git diff --cached --name-only` is empty before staging; stage only changed files by explicit path; for a file that mixes groups, stage hunks with git apply --cached. Never git add -A, never a repo-wide git reset (use path-limited unstage). Never git stash.
+Shared repos: if another session works or commits in the same repo, do not commit a repo-wide set; commit only your own paths and re-check the index before each commit.
+Branches: create test/sweep-<date> from HEAD when HEAD is main or someone else's feature branch; continue an existing sweep branch. Never push, merge, rebase or checkout other branches. Never commit on another owner's branch without an explicit go-ahead.
+Dirty trees: do not stage or modify any file you did not change for this sweep. If a fix needs such a file, skip it and report it.
+Production code: unchanged unless a test-design fix needs a clearly scoped production change; list every such change in the report and do not make it without approval.
+Never run a formatter with --write on the whole src. Never raise a timeout or add a retry to hide a flake. Stay inside the repo.
+Safety flags: if a check flags your work, stop and report; do not work around it.
+Report in caveman style, under 400 words: result line; before/after counts; test results with counts; files changed; commits (SHA and subject); files skipped and why; blockers.
 ```

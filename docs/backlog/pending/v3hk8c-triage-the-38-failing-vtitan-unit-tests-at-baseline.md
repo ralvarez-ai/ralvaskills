@@ -11,3 +11,5 @@ Baseline run of `pixi run -e dev test` in src/python, on master, before any swee
 Also at baseline: `pixi run -e dev lint` reports 4456 errors (ruff, e.g. EXE002 on test_wheel_odometry.py), and `pixi run -e dev typecheck` reports 84 errors in 20 files (e.g. src/simulation/scenario_simulator/simulator.py:582 and :1229).
 
 Action: capture the failing list, classify each failure with the flake triage (hidden wait, shared state, ambient time, real race, environment), and file one item per cause. Do not raise timeouts or add retries.
+
+Status (2026-12-12): baseline grouped by file (38 failed, 5 errors). Triage not started. Environment check: the 14 obstacles-sim failures and the navigation-node failures share a file group and should be looked at first.

@@ -14,3 +14,5 @@ topics:
 - Its first release carries 1.1.0 directly, so no `test-designer@v1.0.0` tag will exist.
 
 Done when the index lists the skill, `test-designer@v1.1.0` is released, the site count gate passes on the updated `main`, and the bundle decision is recorded.
+
+Outcome (2026-12-14): `test-designer` is published in `registry/index.json` (`1.1.0`, `1.1.1`, `1.3.0`); `site/scripts/gen-data.mjs` now derives counts instead of pinning 67 (`d8f4ce3`, `a5b6f41`, verified 70 skills on disk == 70 live index entries and 15 bundles in `internal/config/catalog.toml`); owner decided to keep `test-designer` unbundled (installed per project via `rsk install`) so `global` stays lean and `code-review` stays reviewers-only.
