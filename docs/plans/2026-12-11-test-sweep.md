@@ -50,7 +50,7 @@ Largest product suites first, then libraries (shared code multiplies the effect 
 | ralvarez-studio/private-repo | 413 files | pending | |
 | ralvarez-studio/private-repo | 305 files | pending | |
 | ralvarez-studio/private-repo | 290 files | pass 2, partial | test/sweep-2026-12-12 from main: supervisor waits on run frames and batch signals (1a982e5, 50735f9). Sleep files 29 to 28. Open: 27 sleep sites need production or shared-fake changes, plus 14 Docker or live-server files that could not run here |
-| ralvarez-studio/private-repo | 245 files | pending | |
+| ralvarez-studio/private-repo | 245 files | pass 6 committed | test/sweep-2026-12-14 from main: blind sleeps 7 files / 11 lines to 2 / 4 (cb307428..9e74f351), deadline-bounded polls kept. Full 27-module race suite pass; mutation checks caught 5 of 6 (KillSurvivors not proven, the kill lives in proc.Run). Open: sampler peak needs an injectable ticker (listed, not made) |
 | ralvarez-studio/private-repo | 241 files | scanned, no sweep | 2026-12-12: 227 test files are the verification lab, whose sleeps are the measured variable, so kept. Template casts (4) need pnpm install to verify. README says edit only via the codex-atlas skill. Decide: mark lab out of scope, and whether to sweep template casts |
 | ralvarez-go/identity | 228 files | pass 6 done | test/sweep-2026-12-12 from main: virtual time for jwks, oauth state and slow hashes; valkey TTL await; key lock queueing (4ec4ac6..29a3337). Remaining 4 `time.Sleep` files all run inside `synctest` virtual time; 99g814 closed; `task lint` 0 issues and `go test -count=1 ./...` passed all 47 packages (including `migrate`) at load 3.3 |
 | ralvarez-go/lib | 203 files | pending | Go; 13 sleep files |
