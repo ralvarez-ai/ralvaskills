@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-14T19:29:21Z",
+  "generated_at": "2026-12-15T13:52:56Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -1613,6 +1613,18 @@
           "version": "1.1.1",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/observability-architect@v1.1.1/observability-architect-v1.1.1.tar.gz"
+        }
+      }
+    },
+    "openui-architect": {
+      "name": "openui-architect",
+      "description": "OpenUI 1.x Generative UI - Zod component libraries, generated system prompts, streamed OpenUI Lang rendering, agent-side vs UI-side tools, typed actions, and trust boundaries. Use when adding an agentic chat that renders generated UI to an app, designing an OpenUI component library, or reviewing an OpenUI integration.",
+      "latest": "0.1.0",
+      "versions": {
+        "0.1.0": {
+          "version": "0.1.0",
+          "published_at": "2026-12-15T13:52:56Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/openui-architect@v0.1.0/openui-architect-v0.1.0.tar.gz"
         }
       }
     },
