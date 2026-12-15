@@ -14,6 +14,8 @@ import (
 
 	"github.com/BurntSushi/toml"
 
+	"go.ralva.dev/lib/fileio"
+
 	rskSkill "go.ralva.dev/ralvaskills/v3/internal/skill"
 )
 
@@ -174,7 +176,7 @@ func sortSkills(skills []skill, sortBy string) error {
 
 // writeReport writes data to path and returns the path.
 func writeReport(path string, data []byte) (string, error) {
-	if err := os.WriteFile(path, data, filePermission); err != nil {
+	if err := fileio.WriteFileAtomic(path, data, filePermission); err != nil {
 		return "", fmt.Errorf("writing %s: %w", path, err)
 	}
 	return path, nil

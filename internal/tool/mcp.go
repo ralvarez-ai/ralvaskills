@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"reflect"
 
+	"go.ralva.dev/lib/fileio"
+
 	"go.ralva.dev/ralvaskills/v3/internal/fsperm"
 )
 
@@ -131,7 +133,7 @@ func preflightClientMCP(projectDir, stage string, id ID) error {
 		if err = os.MkdirAll(filepath.Dir(target), fsperm.Dir); err != nil {
 			return err
 		}
-		if err = os.WriteFile(target, data, fsperm.File); err != nil {
+		if err = fileio.WriteFileAtomic(target, data, fsperm.File); err != nil {
 			return err
 		}
 	}
