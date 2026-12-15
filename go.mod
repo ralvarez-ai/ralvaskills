@@ -13,6 +13,7 @@ require (
 	github.com/mattn/go-isatty v0.0.24
 	github.com/modelcontextprotocol/go-sdk v1.8.0
 	github.com/spf13/cobra v1.10.2
+	go.ralva.dev/lib/fileio v0.2.0
 	go.ralva.dev/lib/mcpserver v0.14.0
 	go.ralva.dev/lib/term v0.74.0
 )
