@@ -15,6 +15,7 @@ Framework-agnostic JSON-over-HTTP REST conventions: URLs, methods, status codes,
 - HTTPS always; reject plaintext in production at the load balancer.
 - `Cache-Control` on every response; `Vary` when responses differ by user or encoding.
 - Rate limits: `429` with `RateLimit-*` headers and `Retry-After`; limit per caller, not per IP.
+- Single backend + SPA: serve the built UI same-origin from the API process (embedded or configured dir); hashed assets immutable, `index.html` no-cache, SPA fallback only outside API prefixes. Add nginx/a proxy only for multiple upstreams, TLS/WAF/rate limiting, CDN, or truly static/independent sites.
 - OpenAPI 3.1 is generated from code, snapshot-tested, linted with `redocly lint` and gated on breaking changes with `oasdiff breaking --fail-on ERR` (pin the version; triage `WARN` by hand).
 
 ## Hard constraints
@@ -25,6 +26,6 @@ Framework-agnostic JSON-over-HTTP REST conventions: URLs, methods, status codes,
 - Never `Access-Control-Allow-Origin: *` on authenticated endpoints.
 - No PII in URLs. Never use Unix epoch numbers for timestamps.
 
-Invoke the full skill when: designing or auditing REST endpoints; writing error contracts; handling idempotency or ETag/If-Match; choosing auth, pagination or caching behaviour; writing OpenAPI.
+Invoke the full skill when: designing or auditing REST endpoints; writing error contracts; handling idempotency or ETag/If-Match; choosing auth, pagination or caching behaviour; writing OpenAPI; deciding whether a web app should be served by the API process or a reverse proxy.
 
 Full guide: invoke the rest-api-architect skill.
