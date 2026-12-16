@@ -1,6 +1,6 @@
 ---
 name: repo-tooling-architect
-version: 1.11.0
+version: 1.11.1
 description: Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, or checking that its lint gate runs the language's modernise rules.
 ---
 
@@ -234,6 +234,7 @@ Files that brief coding agents on the repo. Add them once the repo has commands 
 - **`CLAUDE.md` stays thin:** `@AGENTS.md` plus only Claude-specific lines (hooks, slash commands, memory notes). Never duplicate content between the two.
 - **Nested `AGENTS.md`** in a subdirectory only when that package has its own commands or rules; the closest file wins.
 - **Generated blocks** (e.g. skill imports from a tool like `rsk`) go in their own file or a delimited section, never hand-edited.
+- **Tool config at the root:** `opencode.json` and `.mcp.json` are committed alongside the agent instructions; keep machine-local paths out of them and never put secrets in them (reference env vars).
 
 What belongs, in this order:
 

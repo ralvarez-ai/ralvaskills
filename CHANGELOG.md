@@ -19,6 +19,8 @@ Web frontend coverage for designing, building, extending and reviewing sites and
 - **`web-app-reviewer` design inventory:** `scripts/inventory.py` reads the rendered type, color, radius and control variants and the source's undefined variables, raw controls and duplicates (a variable a package defines counts as defined); `RECIPES.md` §11 and `tests/test_inventory.py`.
 
 ### Changed
+- **`go-architect` 1.24.1:** refreshed the SPA-directory data from the 2026-12 survey of 42 active Go repos (`web/` is the default, `site/` as the deployed landing page beside it), an explicit `go.work` commit policy, `<pkg>test` test doubles, and the standard root files (`mise.toml`, `opencode.json`, `.mcp.json`).
+- **`repo-tooling-architect` 1.11.1:** `opencode.json` and `.mcp.json` are committed root tool config and carry no secrets.
 - **`rest-api-architect` 1.2.5:** §16 covers serving a single backend + SPA from the API process versus a reverse proxy, with static caching, SPA fallback, API 404s and migration rules; the digest gains the default.
 - **`mockup-architect` 1.3.0:** versioned shared assets (`mockups/_shared/vN/`) instead of copying stock CSS/fonts per round, lifecycle and pruning rules with a short round README, full WCAG 2.2 AA verification across all variants/themes, and `scripts/check_mockups.py` for static parse, link, gallery, duplicate and size checks.
 - **`ui-ux-architect` 1.2.0:** new `LAYOUT.md`, `VISUAL.md`, `FLOW.md` and `MOTION.md` references, each with review checks, and the rule to verify rendered state in a browser.

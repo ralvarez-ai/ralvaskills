@@ -181,7 +181,7 @@ folder; servers are not published.
 
 - Unit tests sit beside the code (`_test.go`); `testdata/` beside the package that reads it.
 - Integration and end-to-end tests that need Docker or a network live in the package they exercise behind a build tag (`//go:build integration`), or in `<feature>/integration` when they span implementations.
-- Shared helpers go in `internal/testutil` (or a `<feature>/fake` package when they are specific), never in `pkg/`.
+- Shared helpers go in `internal/testutil` (or a `<feature>/fake` package when they are specific), never in `pkg/`. A library's public test doubles are a `<pkg>test` package beside what they fake (`identitytest`, `notifiertest`, `storetest`).
 - The architecture test lives in one place (`internal/archtest`), may import anything to inspect it, and is itself exempt from the rank rule. Test code may import across layers; production code may not.
 
 ## Ownership and CI scoping
@@ -192,7 +192,7 @@ Layout follows team boundaries. Align top-level directories with `CODEOWNERS` en
 
 - **Polyglot monorepo:** keep the Go module in one place with `go.mod` (or `go.work`) at its root, so Go tooling and module paths are unambiguous. The repo root (shape A) and a `backend/` subtree (shape B) both do - see *App repo with a SPA* below.
 - **Ops and tooling:** `deploy/`, `scripts/`, `tools/` (build-time Go tools, pinned via `tools.go` or the `tool` directive), `docs/`. Keep them out of `cmd/` and `internal/`.
-- **The root** holds `go.mod`/`go.work`, the task runner file, `README`, `AGENTS.md`, CI config and `CODEOWNERS` - little else.
+- **The root** holds `go.mod`/`go.work`, the task runner file, `mise.toml`, `README`, `AGENTS.md`, `opencode.json`, `.mcp.json`, CI config and `CODEOWNERS` - little else.
 
 ### App repo with a SPA - two shapes
 
@@ -271,7 +271,9 @@ Docker, docs) and changes no behaviour.
 2. **`go.work` only for real second modules, never for a single entry.** A workspace whose only
    line is `use .` (or `use ./backend`) is friction: it changes how versions resolve, can hide a
    missing `go.sum` entry, and buys nothing. Delete it and keep the module's own `go.mod`. A
-   `go.work.sum` is meaningful only next to a `go.work`; without one, remove it.
+   `go.work.sum` is meaningful only next to a `go.work`; without one, remove it. `go.work` is local
+   by default - gitignore it. A workspace monorepo may commit it when CI builds the workspace as one
+   unit; record that choice in the repo.
 3. **The module path names the directory that holds `go.mod`**
    (`github.com/<owner>/<repo>` in shape A, `github.com/<owner>/<repo>/backend` in shape B, never a
    bare `myapp`). A path that points above its own `go.mod` makes `go install`/`go get` resolve to
@@ -315,9 +317,9 @@ Docker, docs) and changes no behaviour.
 
 #### Naming the frontend directory
 
-There is no ecosystem winner: among ~30 active Go repos with a SPA, `web/`, `ui/` and `frontend/`
-are used by about a third each, and the rest name the product (`site/`, `console/`, `portal/`,
-`dashboard/`, `client/`). Pick by the rule that makes the tree read as one thing:
+`web/` is the default in this ecosystem: across 42 active Go repo roots checked in 2026-12, `web/`
+appears 14 times, `site/` 6, `ui/` and `frontend/` once each. Pick by the rule that makes the tree
+read as one thing:
 
 | Directory | Reads as | Use when |
 |---|---|---|
@@ -326,6 +328,10 @@ are used by about a third each, and the rest name the product (`site/`, `console
 | `ui/` | the UI of this tool | the SPA is embedded with `//go:embed` (desktop-ish or single-binary tools) |
 | `site/` `console/` `portal/` `dashboard/` | a product surface with its own name | the product has several, or the name is part of the vocabulary |
 | `web_src/` | sources only, build at the root | the build system must own the root (no `package.json` inside) |
+
+An app repo may carry two frontends: `web/` for the SPA the binary serves and `site/` for a
+separately deployed landing page (five app repos here do). Keep them distinct; never merge a landing
+page into the embedded SPA.
 
 `frontend/` without a `backend/` reads as a leftover; `backend/` + `web/` reads as a rename in
 progress. Keep the pair consistent, and rename the *pair*, not one half.
