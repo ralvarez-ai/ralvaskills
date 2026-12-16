@@ -84,7 +84,7 @@ func registerTools(srv *sdk.Server, deps Deps) {
 		Description: "Detect this project's stack from its files and propose the " +
 			"ralvaskills skills that apply. Call it before scaffolding or a " +
 			"non-trivial change. Read-only.",
-		Annotations: readOnlyAnnotations("Project profile"),
+		Annotations: mcpserver.ReadOnlyAnnotations("Project profile", false),
 	}, profileHandler(deps))
 
 	sdk.AddTool(srv, &sdk.Tool{
@@ -93,7 +93,7 @@ func registerTools(srv *sdk.Server, deps Deps) {
 		Description: "Search the ralvaskills catalog by keyword. Use it to find a " +
 			"skill by name or intent when project_profile does not name one. " +
 			"Read-only.",
-		Annotations: readOnlyAnnotations("Search skills"),
+		Annotations: mcpserver.ReadOnlyAnnotations("Search skills", false),
 	}, searchHandler(deps))
 	registerSourceReaders(srv, deps)
 	if deps.ReadOnly {
@@ -106,36 +106,11 @@ func registerTools(srv *sdk.Server, deps Deps) {
 		Description: "Install one or more skills or bundles into this project by " +
 			"name, resolving them through the ralvaskills catalog. Writes symlinks " +
 			"and the project manifest. Approval depends on the client configuration.",
-		Annotations: mutatingAnnotations("Install skills"),
+		Annotations: mcpserver.WriteAnnotations("Install skills", true, false, false),
 	}
 	installTool.Meta = sdk.Meta{requiresUserInteractionKey: true}
 	sdk.AddTool(srv, installTool, installHandler(deps))
 	registerSourceWriters(srv, deps)
-}
-
-// mutatingAnnotations marks a tool that writes: the client asks for approval.
-func mutatingAnnotations(title string) *sdk.ToolAnnotations {
-	yes := true
-	no := false
-	return &sdk.ToolAnnotations{
-		Title:           title,
-		ReadOnlyHint:    false,
-		DestructiveHint: &yes,
-		IdempotentHint:  false,
-		OpenWorldHint:   &no,
-	}
-}
-
-// readOnlyAnnotations marks a tool that only reads.
-func readOnlyAnnotations(title string) *sdk.ToolAnnotations {
-	no := false
-	return &sdk.ToolAnnotations{
-		Title:           title,
-		ReadOnlyHint:    true,
-		DestructiveHint: &no,
-		IdempotentHint:  true,
-		OpenWorldHint:   &no,
-	}
 }
 
 func profileHandler(deps Deps) sdk.ToolHandlerFor[ProjectProfileIn, ProjectProfileOut] {

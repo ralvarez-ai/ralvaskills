@@ -1,0 +1,2 @@
+minimumReleaseAgeExclude:
+  - '@ralvarez-ts/tokens@0.1.19'

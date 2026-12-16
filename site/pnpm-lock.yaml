@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@ralvarez-ts/tokens':
-        specifier: ^0.1.18
-        version: 0.1.18
+        specifier: ^0.1.19
+        version: 0.1.19
       '@ralvarez-ts/ui-landing':
         specifier: ^0.5.0
         version: 0.5.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.3(jiti@2.7.0))
@@ -145,8 +145,8 @@ packages:
   '@oxc-project/types@0.161.0':
     resolution: {integrity: sha512-9vJdwWhmlmA/bqykS4fdREI7aDvCjoYucXAB8ARsIZWFLx/1NeNXhTPgQab6ZuDp99exJXBlY1mY/oJf7rXYqg==}
 
-  '@ralvarez-ts/tokens@0.1.18':
-    resolution: {integrity: sha512-nK7YEVgd6pmYs5uyYrpNUx/B5ZnB9HIYFPGytbF48vFqjpKR7djr7GhMWaACgo9hwGnX9EvHYteoxLzjuUtiCQ==, tarball: https://npm.pkg.github.com/download/@ralvarez-ts/tokens/0.1.18/416229fdff95900cd7346f315df6b4b7894b12b2}
+  '@ralvarez-ts/tokens@0.1.19':
+    resolution: {integrity: sha512-cMxKlCCtUqBBO+/OpKPzkQcOCqWRag9CABwaD5wMlF+yGSmsmJB4h6lcsGYWuB+i8dUeXAMjYScJFGfzb/6K9A==, tarball: https://npm.pkg.github.com/download/@ralvarez-ts/tokens/0.1.19/86c67562e6f9e081d7d135ba3be190f72bc98255}
 
   '@ralvarez-ts/ui-landing@0.5.0':
     resolution: {integrity: sha512-5YIyeVpAwaozZHT09YHblS0ZPlmsKqCJpsuVtpOsybnHCRWwMMW8Wd5UYy8R0bjESscbkI2Vm9X8KL8Pt2OsyA==, tarball: https://npm.pkg.github.com/download/@ralvarez-ts/ui-landing/0.5.0/e953faa63ed3d2e18c734ea9f25b610aeb078967}
@@ -666,7 +666,7 @@ snapshots:
 
   '@oxc-project/types@0.161.0': {}
 
-  '@ralvarez-ts/tokens@0.1.18': {}
+  '@ralvarez-ts/tokens@0.1.19': {}
 
   '@ralvarez-ts/ui-landing@0.5.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.3(jiti@2.7.0))':
     dependencies:
