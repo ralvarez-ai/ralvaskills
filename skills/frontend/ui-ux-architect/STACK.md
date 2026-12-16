@@ -1,6 +1,8 @@
 # Stack Versions
 
-| Dependency | Pinned version | Purpose |
+> Versions are the baseline the examples were written against, not pins, and they may not be the latest: check and update them before relying on them. Use the latest release of each line - the project's `mise.toml`, `go.mod` or lockfile owns the exact version - and treat only the major as a compatibility boundary.
+
+| Dependency | Version | Purpose |
 |---|---|---|
 | tailwindcss | 4.3 | Utility-first CSS, native CSS variable theme system, container queries |
 | @radix-ui/react-* | 1.x (per primitive) | Headless accessible primitives (Dialog, Dropdown, Combobox, etc.) |

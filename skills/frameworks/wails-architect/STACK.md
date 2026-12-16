@@ -1,9 +1,11 @@
 # Stack Versions
 
-| Dependency | Pinned version | Purpose |
+> Versions are the baseline the examples were written against, not pins, and they may not be the latest: check and update them before relying on them. Use the latest release of each line - the project's `mise.toml`, `go.mod` or lockfile owns the exact version - and treat only the major as a compatibility boundary.
+
+| Dependency | Version | Purpose |
 |---|---|---|
 | go | 1.27.x | Language and `wails3` toolchain |
-| github.com/wailsapp/wails/v3 | 3.1.0 | Desktop/mobile shell (desktop stable, mobile experimental) |
+| github.com/wailsapp/wails/v3 | 3.1 | Desktop/mobile shell (desktop stable, mobile experimental) |
 | wails3 CLI | ships with the pinned Go toolchain | `dev`, `build`, `task`, `tool package`, `generate appimage` |
 | gtk4 | 4.22 | Linux window toolkit (needed to build the shell) |
 | webkitgtk | 6.0 (2.54) | Linux webview |

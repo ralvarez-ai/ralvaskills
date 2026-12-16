@@ -1,6 +1,8 @@
 # Stack Versions
 
-| Dependency | Pinned version | Purpose |
+> Versions are the baseline the examples were written against, not pins, and they may not be the latest: check and update them before relying on them. Use the latest release of each line - the project's `mise.toml`, `go.mod` or lockfile owns the exact version - and treat only the major as a compatibility boundary.
+
+| Dependency | Version | Purpose |
 |---|---|---|
 | react | 19.2 | UI library |
 | react-dom | 19.2 | DOM renderer |

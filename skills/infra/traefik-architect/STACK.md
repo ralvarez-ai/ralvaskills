@@ -1,6 +1,8 @@
 # Stack Versions
 
-| Dependency | Pinned version | Purpose |
+> Versions are the baseline the examples were written against, not pins, and they may not be the latest: check and update them before relying on them. Use the latest release of each line - the project's `mise.toml`, `go.mod` or lockfile owns the exact version - and treat only the major as a compatibility boundary.
+
+| Dependency | Version | Purpose |
 |---|---|---|
 | traefik | v3.8 | Reverse proxy; Docker provider, label routing, ACME |
 | docker-compose | 2 (v2 plugin) | Service orchestration - `docker compose` subcommand |

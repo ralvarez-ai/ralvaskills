@@ -1,8 +1,10 @@
 # Stack Versions
 
+> Versions are the baseline the examples were written against, not pins, and they may not be the latest: check and update them before relying on them. Use the latest release of each line - the project's `mise.toml`, `go.mod` or lockfile owns the exact version - and treat only the major as a compatibility boundary.
+
 Venue style files are released annually. This table records the template generation this skill was written against - it exists so `rsk status --stack` and a yearly manual review surface drift before a deadline does.
 
-| Dependency | Pinned version | Purpose |
+| Dependency | Version | Purpose |
 |---|---|---|
 | neurips style | `neurips_2025.sty` | NeurIPS submission/final/preprint modes |
 | icml style | `icml2025.sty` | ICML submission and `[accepted]` modes |

@@ -1,14 +1,16 @@
 # Stack Versions
 
+> Versions are the baseline the examples were written against, not pins, and they may not be the latest: check and update them before relying on them. Use the latest release of each line - the project's `mise.toml`, `go.mod` or lockfile owns the exact version - and treat only the major as a compatibility boundary.
+
 This skill pins **protocol-level** versions (gRPC spec, codes) and **Go-specific** runtime libraries. Other languages (Python `grpcio`, Java, Rust, etc.) follow the same protocol-level conventions with their own runtimes; pin those in the consuming project's manifest.
 
-| Dependency | Pinned version | Purpose |
+| Dependency | Version | Purpose |
 |---|---|---|
 | gRPC protocol | HTTP/2 + Protobuf wire format | Spec |
 | google.golang.org/grpc | 1.81 | Go runtime - see [go-architect](../../languages/go-architect/STACK.md) |
-| protoc-gen-go-grpc | 1.6.2 | Go service stub generator (referenced from `buf.gen.yaml`) |
+| protoc-gen-go-grpc | 1.6 | Go service stub generator (referenced from `buf.gen.yaml`) |
 | buf.build/go/protovalidate (Go) | 1.2 | Server-side request validation via interceptor |
-| google.golang.org/grpc/cmd/protoc-gen-go-grpc | 1.6.2 | gRPC code generation plugin |
+| google.golang.org/grpc/cmd/protoc-gen-go-grpc | 1.6 | gRPC code generation plugin |
 | grpcurl | 1.9 | Command-line client for ad-hoc requests + reflection debugging |
 | grpc-health-protocol | v1 | `grpc.health.v1.Health` service - always on |
 

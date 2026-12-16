@@ -1,8 +1,10 @@
 # Stack Versions
 
+> Versions are the baseline the examples were written against, not pins, and they may not be the latest: check and update them before relying on them. Use the latest release of each line - the project's `mise.toml`, `go.mod` or lockfile owns the exact version - and treat only the major as a compatibility boundary.
+
 This skill pins **protocol-level** versions (Connect / gRPC / gRPC-Web wire behavior) and **Go-specific** runtime libraries. Connect's `connect-go` is the reference implementation and the only one most projects need; other languages (TypeScript `@connectrpc/connect`, Python, Kotlin) follow the same protocol-level conventions with their own runtimes - pin those in the consuming project's manifest.
 
-| Dependency | Pinned version | Purpose |
+| Dependency | Version | Purpose |
 |---|---|---|
 | Connect protocol | Connect + gRPC + gRPC-Web over HTTP/1.1 or 2 | Spec / wire formats served by one handler |
 | connectrpc.com/connect (Go) | 1.19 | Handler, generic client, interceptors, error model - see [go-architect](../../languages/go-architect/STACK.md) |

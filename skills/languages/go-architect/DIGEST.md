@@ -1,6 +1,6 @@
 # go-architect (digest)
 
-Go 1.27.3: enums, structs, interfaces, concurrency, errors, DB, packages, lint, go.work, layout.
+Go 1.27: enums, structs, interfaces, concurrency, errors, DB, packages, lint, go.work, layout.
 
 ## Always-on rules
 - Enums: named type, `iota`, `String()`; `1 << iota` for bitmasks.

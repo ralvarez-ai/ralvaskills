@@ -1,6 +1,8 @@
 # Stack Versions
 
-| Dependency | Pinned version | Purpose |
+> Versions are the baseline the examples were written against, not pins, and they may not be the latest: check and update them before relying on them. Use the latest release of each line - the project's `mise.toml`, `go.mod` or lockfile owns the exact version - and treat only the major as a compatibility boundary.
+
+| Dependency | Version | Purpose |
 |---|---|---|
 | python | 3.14 | Language |
 | fastapi | 0.136 | Web framework |
@@ -11,7 +13,7 @@
 | httpx | 0.28 | Async outbound HTTP client (in `lifespan`) |
 | pyjwt | 2.12 | JWT issuance + verification (auth pattern A) |
 | argon2-cffi | 25.1 | Password hashing - Argon2id, OWASP default |
-| python-multipart | 0.0.29 | OAuth2 password-flow form parsing |
+| python-multipart | 0.0 | OAuth2 password-flow form parsing |
 | pytest | 9.0 | Test runner |
 | pytest-asyncio | 1.3 | Async test support |
 

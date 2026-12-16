@@ -1,14 +1,16 @@
 # Stack Versions
 
-| Dependency | Pinned version | Purpose |
+> Versions are the baseline the examples were written against, not pins, and they may not be the latest: check and update them before relying on them. Use the latest release of each line - the project's `mise.toml`, `go.mod` or lockfile owns the exact version - and treat only the major as a compatibility boundary.
+
+| Dependency | Version | Purpose |
 |---|---|---|
 | texlive | 2026 | Distribution; default toolchain for local and CI builds |
 | latexmk | 4.88 | Sole build entry point; handles rerun convergence |
 | biber | 2.21 | Bibliography backend for biblatex |
 | biblatex | 3.21 | Bibliography package (pairs with biber 2.21) |
-| tectonic | 0.17.0 | Hermetic alternative engine for reproducible CI builds |
-| latexindent | 4.0.2 | Deterministic source formatting (pre-commit) |
-| chktex | 1.7.10 | Static linter for mechanical LaTeX errors (CI) |
+| tectonic | 0.17 | Hermetic alternative engine for reproducible CI builds |
+| latexindent | 4.0 | Deterministic source formatting (pre-commit) |
+| chktex | 1.7 | Static linter for mechanical LaTeX errors (CI) |
 
 ## Notes
 

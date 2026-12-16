@@ -1,8 +1,10 @@
 # Stack Versions
 
+> Versions are the baseline the examples were written against, not pins, and they may not be the latest: check and update them before relying on them. Use the latest release of each line - the project's `mise.toml`, `go.mod` or lockfile owns the exact version - and treat only the major as a compatibility boundary.
+
 Lean stack - this skill is principles-first; the rows below track the third-party actions and tools referenced in [RECIPES.md](RECIPES.md). `rsk status --stack` uses this to surface drift when an action major bump changes behavior.
 
-| Dependency | Pinned version | Purpose |
+| Dependency | Version | Purpose |
 |---|---|---|
 | github-actions runner | ubuntu-24.04 | Default Linux runner image referenced in recipes |
 | actions/checkout | v5 | Source checkout (first-party) |

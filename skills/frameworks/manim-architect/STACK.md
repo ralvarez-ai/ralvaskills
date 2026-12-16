@@ -1,8 +1,10 @@
 # Stack Versions
 
-| Dependency | Pinned version | Purpose |
+> Versions are the baseline the examples were written against, not pins, and they may not be the latest: check and update them before relying on them. Use the latest release of each line - the project's `mise.toml`, `go.mod` or lockfile owns the exact version - and treat only the major as a compatibility boundary.
+
+| Dependency | Version | Purpose |
 |---|---|---|
-| manim (Community) | 0.22.1 | Scenes, animations, rendering |
+| manim (Community) | 0.22 | Scenes, animations, rendering |
 | Python | 3.13+ | Runtime; run with `uv` |
 | ffmpeg | any recent | Encoding, `adelay`/`amix` audio muxing, `scripts/contact_sheet.py` (needs `drawtext` for labels) |
 | LaTeX + dvisvgm | TeX Live | `MathTex` formulas |

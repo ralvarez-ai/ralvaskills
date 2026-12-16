@@ -1,5 +1,7 @@
 # Stack Versions
 
+> Versions are the baseline the examples were written against, not pins, and they may not be the latest: check and update them before relying on them. Use the latest release of each line - the project's `mise.toml`, `go.mod` or lockfile owns the exact version - and treat only the major as a compatibility boundary.
+
 ## Supported distributions
 
 | Distro | Type | Release | EOL | Pixi prefix | When |
@@ -10,7 +12,7 @@
 
 ## Tooling (distro-independent)
 
-| Dependency | Pinned version | Purpose |
+| Dependency | Version | Purpose |
 |---|---|---|
 | Python | 3.12 | Runtime for `rclpy` packages and launch files |
 | colcon | colcon-common-extensions latest | Build tool - `colcon build`, `colcon test` |

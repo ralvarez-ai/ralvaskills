@@ -1,6 +1,8 @@
 # Stack Versions
 
-| Dependency | Pinned version | Purpose |
+> Versions are the baseline the examples were written against, not pins, and they may not be the latest: check and update them before relying on them. Use the latest release of each line - the project's `mise.toml`, `go.mod` or lockfile owns the exact version - and treat only the major as a compatibility boundary.
+
+| Dependency | Version | Purpose |
 |---|---|---|
 | Grafana | 13.0 | Dashboards + unified alerting + explore |
 | Grizzly (grr) | 0.7 | Dashboards-as-code CLI (YAML/JSON apply, drift detection, kind=Dashboard/Folder/Datasource/AlertRuleGroup) |

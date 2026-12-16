@@ -1,15 +1,17 @@
 # Stack Versions
 
-| Dependency | Pinned version | Purpose |
+> Versions are the baseline the examples were written against, not pins, and they may not be the latest: check and update them before relying on them. Use the latest release of each line - the project's `mise.toml`, `go.mod` or lockfile owns the exact version - and treat only the major as a compatibility boundary.
+
+| Dependency | Version | Purpose |
 |---|---|---|
-| go | 1.27.3 | Language |
+| go | 1.27 | Language |
 | log/slog | stdlib (tracks Go) | Structured logging - **default** for new code |
 | spf13/viper | 1.21 | Layered config (env + file + flag) |
 | go-playground/validator | 10.30 | Struct-tag validation |
 | spf13/cobra | 1.10 | CLI command framework |
 | spf13/pflag | 1.0 | POSIX-style flags |
 | gin-gonic/gin | 1.12 | HTTP router (REST) |
-| sqlc-dev/sqlc | 1.29 | Schema-first SQL codegen - **default** for DB access |
+| sqlc-dev/sqlc | 1.31 | Schema-first SQL codegen - **default** for DB access |
 | jmoiron/sqlx | 1.4 | SQL extensions - used with `//go:embed` for `.sql` files, for cases sqlc can't express |
 | google.golang.org/protobuf | 1.36 | Protocol Buffers runtime |
 | google.golang.org/grpc | 1.81 | gRPC |
@@ -17,8 +19,8 @@
 | testcontainers/testcontainers-go | 0.42 | Docker-backed integration tests (real Postgres/Redis/Kafka/etc.) |
 | uber-go/fx | 1.24 | DI graph wiring |
 | golang-migrate/migrate | 4.19 | SQL migrations (versioned up/down) |
-| buf | 1.69 | Proto toolchain (linter, breaking-change detector) |
-| golangci-lint | 2.14.0 | Aggregated linter (staticcheck + govet + revive + goimports + dozens more); v2 config schema |
+| buf | 1.73 | Proto toolchain (linter, breaking-change detector) |
+| golangci-lint | 2.15 | Aggregated linter (staticcheck + govet + revive + goimports + dozens more); v2 config schema |
 | moby/moby/client | 0.6 | Docker Engine API client (`ContainerInspect`, `ContainerStats`, `ContainerLogs`, `NetworkList`, `ServerVersion`) |
 | go-git/go-git/v5 | 5.19 | In-process Git trees, commits, and tags without requiring the `git` binary |
 | cli/go-gh/v2 | 2.17 | GitHub REST/GraphQL client without shelling out to `gh` |

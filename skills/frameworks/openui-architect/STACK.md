@@ -1,15 +1,17 @@
 # Stack Versions
 
-| Dependency | Pinned version | Purpose |
+> Versions are the baseline the examples were written against, not pins, and they may not be the latest: check and update them before relying on them. Use the latest release of each line - the project's `mise.toml`, `go.mod` or lockfile owns the exact version - and treat only the major as a compatibility boundary.
+
+| Dependency | Version | Purpose |
 |---|---|---|
-| @openuidev/lang-core | 1.3.0 | Framework-agnostic parser, prompt generation and runtime types |
-| @openuidev/react-lang | 1.3.0 | React component library, renderer and streaming parser |
-| @openuidev/react-headless | 0.20.6 | Headless chat, threads and streaming adapters |
-| @openuidev/react-ui | 0.20.6 | Prebuilt chat layouts and built-in component libraries |
-| @openuidev/server | 0.9.1 | Node server utilities for OpenUI and its gateway |
-| openui-server | 0.9.1 | Python server utilities (PyPI) |
-| @openuidev/langchain | 0.0.3 | LangChain and LangGraph streaming integration |
-| @openuidev/cli | 0.6.5 | Scaffolding, spec export and prompt generation |
+| @openuidev/lang-core | 1.3 | Framework-agnostic parser, prompt generation and runtime types |
+| @openuidev/react-lang | 1.3 | React component library, renderer and streaming parser |
+| @openuidev/react-headless | 0.20 | Headless chat, threads and streaming adapters |
+| @openuidev/react-ui | 0.20 | Prebuilt chat layouts and built-in component libraries |
+| @openuidev/server | 0.9 | Node server utilities for OpenUI and its gateway |
+| openui-server | 0.9 | Python server utilities (PyPI) |
+| @openuidev/langchain | 0.0 | LangChain and LangGraph streaming integration |
+| @openuidev/cli | 0.6 | Scaffolding, spec export and prompt generation |
 | zod | 4.6 | Component prop schemas via `zod/v4` (peer accepts ^3.25 or ^4) |
 | react / react-dom | 19.3 | Renderer and chat UI (the library targets React 19) |
 

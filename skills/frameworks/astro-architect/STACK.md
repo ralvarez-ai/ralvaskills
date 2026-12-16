@@ -1,6 +1,8 @@
 # Stack Versions
 
-| Dependency | Pinned version | Purpose |
+> Versions are the baseline the examples were written against, not pins, and they may not be the latest: check and update them before relying on them. Use the latest release of each line - the project's `mise.toml`, `go.mod` or lockfile owns the exact version - and treat only the major as a compatibility boundary.
+
+| Dependency | Version | Purpose |
 |---|---|---|
 | astro | 6.x latest (7.x when stable) | Framework |
 | typescript | 5.x latest | Static typing - strict mode mandatory via `astro/tsconfigs/strict` |
@@ -18,7 +20,7 @@
 
 Add **only if an island is unavoidable** - see [SKILL.md §1](SKILL.md#1-the-rendering-model--the-one-rule-that-governs-everything-else).
 
-| Dependency | Pinned version | Purpose |
+| Dependency | Version | Purpose |
 |---|---|---|
 | preact | 10.x latest | Lightest island runtime (~4 KB). Default choice over React for islands |
 | @astrojs/preact | 4.x latest | Preact integration |

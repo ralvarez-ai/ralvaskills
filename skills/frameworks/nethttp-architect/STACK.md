@@ -1,8 +1,10 @@
 # Stack Versions
 
-| Dependency | Pinned version | Purpose |
+> Versions are the baseline the examples were written against, not pins, and they may not be the latest: check and update them before relying on them. Use the latest release of each line - the project's `mise.toml`, `go.mod` or lockfile owns the exact version - and treat only the major as a compatibility boundary.
+
+| Dependency | Version | Purpose |
 |---|---|---|
-| go | 1.27.3 | Language - relies on the Go 1.22+ enhanced `ServeMux` |
+| go | 1.27 | Language - relies on the Go 1.22+ enhanced `ServeMux` |
 | go-playground/validator | 10.30 | Struct-tag request validation |
 | jmoiron/sqlx | 1.4 | DB access - see [sql-architect](../../databases/sql-architect/STACK.md) and [go-architect](../../languages/go-architect/STACK.md) |
 | golang-jwt/jwt/v5 | 5.3 | JWT issuance + verification (auth pattern A) |

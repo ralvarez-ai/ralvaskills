@@ -1,9 +1,11 @@
 # Stack Versions
 
-| Dependency | Pinned version | Purpose |
+> Versions are the baseline the examples were written against, not pins, and they may not be the latest: check and update them before relying on them. Use the latest release of each line - the project's `mise.toml`, `go.mod` or lockfile owns the exact version - and treat only the major as a compatibility boundary.
+
+| Dependency | Version | Purpose |
 |---|---|---|
-| hugo | 0.161.1 | Static-site generator (Extended edition mandatory) |
-| go | 1.27.3 | Required for Hugo Modules - see [go-architect](../../languages/go-architect/STACK.md) |
+| hugo | 0.161 | Static-site generator (Extended edition mandatory) |
+| go | 1.27 | Required for Hugo Modules - see [go-architect](../../languages/go-architect/STACK.md) |
 | dart-sass | bundled | SCSS compilation - ships inside Hugo Extended since 0.121 |
 | postcss | 8.5 | Optional - Tailwind / autoprefixer chain invoked from Hugo Pipes |
 | tailwindcss | 4.1 | Optional - production builds purge via `content` globbing |

@@ -1,6 +1,8 @@
 # Stack Versions
 
-| Dependency | Pinned version | Purpose |
+> Versions are the baseline the examples were written against, not pins, and they may not be the latest: check and update them before relying on them. Use the latest release of each line - the project's `mise.toml`, `go.mod` or lockfile owns the exact version - and treat only the major as a compatibility boundary.
+
+| Dependency | Version | Purpose |
 |---|---|---|
 | mise | 2026.5 | **Default** tool / runtime version manager (`mise.toml`) |
 | proto | 0.57 | **Alternative** tool version manager (`.prototools`) - strict scope, cleaner separation |
@@ -10,7 +12,7 @@
 | gitleaks | 8.21 | Secret detection (called by pre-commit) |
 | Renovate | 43.x | **Default** dependency updater (`renovate.json`) |
 | Dependabot | (GitHub-native) | Acceptable alternative for tiny single-language repos |
-| act | 0.2.89 | Local GitHub Actions runner - free alternative when Actions billing is a blocker |
+| act | 0.2 | Local GitHub Actions runner - free alternative when Actions billing is a blocker |
 
 ## Notes
 

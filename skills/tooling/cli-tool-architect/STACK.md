@@ -1,8 +1,10 @@
 # Stack Versions
 
+> Versions are the baseline the examples were written against, not pins, and they may not be the latest: check and update them before relying on them. Use the latest release of each line - the project's `mise.toml`, `go.mod` or lockfile owns the exact version - and treat only the major as a compatibility boundary.
+
 This skill pins **CLI-specific additions** beyond the core language stacks. Core CLI libraries (cobra, pflag, viper, typer) are canonical in the language-architect STACK files.
 
-| Dependency | Pinned version | Purpose |
+| Dependency | Version | Purpose |
 |---|---|---|
 | spf13/cobra | 1.10 | Go CLI framework - see [go-architect](../../languages/go-architect/STACK.md) |
 | spf13/pflag | 1.0 | POSIX-style flags for cobra - see [go-architect](../../languages/go-architect/STACK.md) |
