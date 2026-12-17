@@ -247,9 +247,20 @@ tasks:
     cmds:
       - go test -p 1 -timeout 10m ./e2e/
   test:capped:
-    desc: Run every tier under a ceiling; MEM/SWAP/CPU override the standard profile
+    desc: Run every tier under a ceiling; PROFILE=light|standard|heavy, or MEM/SWAP/CPU
     cmds:
-      - systemd-run --user --scope -q -p MemoryMax={{.MEM | default "4G"}} -p MemorySwapMax={{.SWAP | default "1G"}} -p CPUQuota={{.CPU | default "200%"}} -- task test
+      - |
+        set -e
+        case "{{.PROFILE | default "standard"}}" in
+          light) p_mem=1G; p_swap=512M; p_cpu=100% ;;
+          heavy) p_mem=8G; p_swap=2G;   p_cpu=400% ;;
+          *)     p_mem=4G; p_swap=1G;   p_cpu=200% ;;
+        esac
+        mem="{{.MEM}}";   mem=${mem:-$p_mem}
+        swap="{{.SWAP}}"; swap=${swap:-$p_swap}
+        cpu="{{.CPU}}";   cpu=${cpu:-$p_cpu}
+        echo "test:capped $mem / $swap / $cpu" >&2
+        exec systemd-run --user --scope -q -p MemoryMax=$mem -p MemorySwapMax=$swap -p CPUQuota=$cpu -- task test
 
   skills:check:
     desc: "Fail if a skill name is illegal, duplicated, mismatched with its directory, or retired"
