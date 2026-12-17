@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-16T22:13:45Z",
+  "generated_at": "2026-12-17T03:25:23Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -303,8 +303,8 @@
     },
     "comment-hygiene": {
       "name": "comment-hygiene",
-      "description": "Audit and trim overlong comments and docstrings in Go, Python and TypeScript - single-line walls, long runs, block comments and docstrings that became design docs. Use when comments grew into essays, before a review, or when asked to audit comment length or clean up noisy documentation.",
-      "latest": "0.3.3",
+      "description": "Audit and trim overlong comments and docstrings in Go, Python and TypeScript - single-line walls, long runs, block comments, decorative separator runs, and docstrings that became design docs. Use when comments grew into essays, before a review, or when asked to audit comment length, remove separator comments or clean up noisy documentation.",
+      "latest": "0.4.0",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -345,6 +345,11 @@
           "version": "0.3.3",
           "published_at": "2026-12-08T04:32:11Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/comment-hygiene@v0.3.3/comment-hygiene-v0.3.3.tar.gz"
+        },
+        "0.4.0": {
+          "version": "0.4.0",
+          "published_at": "2026-12-17T03:25:23Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/comment-hygiene@v0.4.0/comment-hygiene-v0.4.0.tar.gz"
         }
       }
     },
@@ -587,8 +592,8 @@
     },
     "docs-architect": {
       "name": "docs-architect",
-      "description": "Project documentation system - a folder-per-doc-type docs/ tree (ADRs, backlog, ideas, plans, designs, reviews, changes, guides), mandatory frontmatter, lifecycle by moving files, backlog as a queue or as one file per item, weekly/monthly routine, and a stdlib linter. Scaffold, write-doc and migrate modes. Use when setting up docs/, writing a plan/design/ADR/review, triaging a backlog, or reorganizing an existing docs folder.",
-      "latest": "1.2.3",
+      "description": "Project documentation system - a folder-per-doc-type docs/ tree (ADRs, backlog, ideas, plans, designs, reviews, changes, guides), mandatory frontmatter, lifecycle by moving files, backlog as a queue or as one file per item, weekly/monthly routine, comments that become docs, and a stdlib linter. Scaffold, write-doc and migrate modes. Use when setting up docs/, writing a plan/design/ADR/review, triaging a backlog, or reorganizing an existing docs folder.",
+      "latest": "1.3.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -619,6 +624,11 @@
           "version": "1.2.3",
           "published_at": "2026-12-07T23:14:51Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/docs-architect@v1.2.3/docs-architect-v1.2.3.tar.gz"
+        },
+        "1.3.0": {
+          "version": "1.3.0",
+          "published_at": "2026-12-17T03:25:23Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/docs-architect@v1.3.0/docs-architect-v1.3.0.tar.gz"
         }
       }
     },
@@ -2237,8 +2247,8 @@
     },
     "test-designer": {
       "name": "test-designer",
-      "description": "Test suite design - separate logic tests (fast, in-process, deterministic) from e2e tests (few, real boundaries), ban sleep-based waits, injectable clocks, readiness polling, redundancy pruning, flake triage. Use when designing, splitting, reviewing or fixing a test suite, or when tests sleep, wait fixed times or flake.",
-      "latest": "1.3.0",
+      "description": "Test suite design - separate logic tests (fast, in-process, deterministic) from e2e tests (few, real boundaries), ban sleep-based waits, injectable clocks, readiness polling, redundancy pruning, CPU-cost control, flake triage. Use when designing, splitting, reviewing or fixing a test suite, or when tests sleep, wait fixed times, flake or eat the CPU.",
+      "latest": "1.4.0",
       "versions": {
         "1.1.0": {
           "version": "1.1.0",
@@ -2254,6 +2264,11 @@
           "version": "1.3.0",
           "published_at": "2026-12-12T18:32:24Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/test-designer@v1.3.0/test-designer-v1.3.0.tar.gz"
+        },
+        "1.4.0": {
+          "version": "1.4.0",
+          "published_at": "2026-12-17T03:25:23Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/test-designer@v1.4.0/test-designer-v1.4.0.tar.gz"
         }
       }
     },
