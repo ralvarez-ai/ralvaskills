@@ -18,4 +18,5 @@ sections:
     - thin-suites
     - lean-suites
     - no-tests
+    - test-sweep
 ---

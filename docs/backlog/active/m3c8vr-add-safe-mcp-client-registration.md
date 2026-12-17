@@ -39,3 +39,5 @@ ownership tracking and recovery from failures after preflight, and test removal,
 symlink and migration edge cases. The current adapter refuses alternate
 project OpenCode config files and reports partial registration if a write fails.
 
+
+Progress 2026-12-17: `project.RegisterMCP` now snapshots every selected client's config (plus `CLAUDE.md` for Claude Code) after preflight and restores it on any later write failure, so a partial registration is rolled back instead of retained; tests cover restoring existing files/modes and removing newly created ones. Added OpenCode edge tests: refusal on modified v1 and v2 removal, legacy `mcp.rsk` vs `mcp.servers` conflict, symlinked `opencode.json`. README documents the deliberate refusal of alternate OpenCode configs (`opencode.jsonc`, `.opencode/opencode.json[c]`). Still open: real-client Codex discovery/per-install approval verification before enabling the mutating tool; the decision on when a new OpenCode config gets native v2 `mcp.servers` vs v1 `mcp.rsk`.
