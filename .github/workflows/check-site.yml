@@ -86,24 +86,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-go@v5
-        with:
-          go-version: "1.27"
-          cache: false
-
       - uses: ./.github/actions/private-go-modules
         with:
           token: ${{ secrets.GH_PRIVATE_MODULES_TOKEN }}
 
-      - uses: arduino/setup-task@v2
+      # mise.toml pins Go, Task, golangci-lint, deadcode and goimports, so the
+      # workflow installs them from there instead of repeating versions here.
+      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
         with:
-          version: 3.x
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Install golangci-lint
-        run: |
-          go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.14.0
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          install: true
+          cache: true
 
       # Tests first: a failing test fails the job before the slower lint and
       # registry checks run.
@@ -111,6 +103,9 @@ jobs:
         run: go test -race -short ./...
       - name: Lint
         run: task lint
+
+      - name: Dead code
+        run: task deadcode:check
 
       - name: Registry check
         run: task registry:check
@@ -127,9 +122,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      # mise.toml pins Go; install only it in this job.
+      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
         with:
-          go-version-file: go.mod
+          install: true
+          install_args: go
           cache: true
       - uses: ./.github/actions/private-go-modules
       - name: Test (e2e)

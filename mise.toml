@@ -5,6 +5,9 @@ act = "0.2.98"
 "go:golang.org/x/tools/cmd/deadcode" = "0.53.0"
 go = "1.27.4"
 golangci-lint = "2.15.0"
+# The site tasks run pnpm; the site's packageManager field pins the pnpm major.
+node = "26.15.0"
+pnpm = "11.11.0"
 task = "3.54.0"
 
 [env]

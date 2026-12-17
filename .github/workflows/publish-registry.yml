@@ -35,10 +35,12 @@ jobs:
           # Full history not needed, but we need to push back to main.
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: actions/setup-go@v5
+      # mise.toml pins Go; install only it in this job.
+      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
         with:
-          go-version: "1.27"
-          cache: false
+          install: true
+          install_args: go
+          cache: true
 
       - uses: ./.github/actions/private-go-modules
         with:
