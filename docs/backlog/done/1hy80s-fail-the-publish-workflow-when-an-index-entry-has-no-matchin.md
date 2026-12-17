@@ -19,3 +19,7 @@ have releases" step checks each `(skill, version)` in `dist/index.json` for its 
 tag and the `<name>-v<version>.tar.gz` asset, with whole-line exact-field matches, and fails with
 `::error::`. Checked against the live 386-entry index (exit 0) and a doctored entry (exit 1). Left open
 until one real publish run is green.
+
+## Outcome 2026-12-17
+
+Verified by a real green publish run (`workflow_dispatch`, run 50155650882): the guard caught the missing releases when the index was committed ahead of them (run 50155340722 failed naming each missing tag), then after restoring the previous index the dispatch created the three releases, verified every entry, uploaded and deployed the Pages artifact, and committed the index back (`5bcdb15`). `https://skills.ralva.dev/index.json` serves docker-architect 1.7.1, mcp-architect 2.6.1 and test-designer 1.6.2.
