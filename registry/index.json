@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-17T03:31:36Z",
+  "generated_at": "2026-12-17T03:49:16Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -304,7 +304,7 @@
     "comment-hygiene": {
       "name": "comment-hygiene",
       "description": "Audit and trim overlong comments and docstrings in Go, Python and TypeScript - single-line walls, long runs, block comments, decorative separator runs, and docstrings that became design docs. Use when comments grew into essays, before a review, or when asked to audit comment length, remove separator comments or clean up noisy documentation.",
-      "latest": "0.4.1",
+      "latest": "0.4.2",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -355,6 +355,11 @@
           "version": "0.4.1",
           "published_at": "2026-12-17T03:31:36Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/comment-hygiene@v0.4.1/comment-hygiene-v0.4.1.tar.gz"
+        },
+        "0.4.2": {
+          "version": "0.4.2",
+          "published_at": "2026-12-17T03:49:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/comment-hygiene@v0.4.2/comment-hygiene-v0.4.2.tar.gz"
         }
       }
     },
