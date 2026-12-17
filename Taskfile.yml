@@ -247,9 +247,9 @@ tasks:
     cmds:
       - go test -p 1 -timeout 10m ./e2e/
   test:capped:
-    desc: Run every tier under a memory, swap and CPU ceiling (systemd-run)
+    desc: Run every tier under a ceiling; MEM/SWAP/CPU override the standard profile
     cmds:
-      - systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=1G -p CPUQuota=200% -- task test
+      - systemd-run --user --scope -q -p MemoryMax={{.MEM | default "4G"}} -p MemorySwapMax={{.SWAP | default "1G"}} -p CPUQuota={{.CPU | default "200%"}} -- task test
 
   skills:check:
     desc: "Fail if a skill name is illegal, duplicated, mismatched with its directory, or retired"

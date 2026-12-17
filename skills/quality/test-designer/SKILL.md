@@ -1,6 +1,6 @@
 ---
 name: test-designer
-version: 1.5.0
+version: 1.6.0
 description: Test suite design - separate logic tests (fast, in-process, deterministic) from e2e tests (few, real boundaries), ban sleep-based waits, injectable clocks, readiness polling, redundancy pruning, CPU-cost control, resource caps for parallel agents, flake triage. Use when designing, splitting, reviewing or fixing a test suite, or when tests sleep, wait fixed times, flake, eat the CPU or freeze the machine when several agents run them.
 ---
 
@@ -146,6 +146,20 @@ Procedure:
 
 Several agents share one machine. A suite that is fine alone becomes an OOM
 when four run at once, so every test command carries its own ceiling.
+
+**Check the load first.** Read `uptime` (load average), `free -h` and how many
+agent sessions are running, then pick the cap: a profile is a starting point,
+not a mandate. Under load go lower; on an idle box a heavy suite may go higher,
+but never above what you measured it needs.
+
+Profiles by repo shape (the active checkouts are 29 Go-only, 20 Python-only,
+13 TS-only, 6 Go+TS and 3 mixed Python):
+
+| profile | shape | MemoryMax | CPUQuota | workers |
+|---|---|---|---|---|
+| light | docs/skills repo, one small package | 1G | 100% | 2 |
+| standard | one-language service or CLI, unit plus some integration tests | 4G | 200% | 4 |
+| heavy | simulator, ROS, ML deps, browser e2e, multi-language monorepo | 8G | 400% | 4, heavy tests serial |
 
 - **Cap workers per invocation, not per machine.** `pytest -n ${TEST_WORKERS:-4}`
   (never `-n auto` in a repo agents run in: auto reads the host's cores and N
