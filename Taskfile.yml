@@ -144,6 +144,13 @@ tasks:
 
   # aggregate
 
+  check:
+    desc: Vet, unit tests and lint - the gate before declaring work done
+    cmds:
+      - go vet ./...
+      - task: test:unit
+      - task: lint
+
   paths:check:
     desc: No retired or unknown go.ralva.dev import
     cmds:
