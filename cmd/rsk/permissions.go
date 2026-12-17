@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"io"
-	"path/filepath"
 
 	"github.com/spf13/cobra"
 
@@ -43,35 +42,26 @@ func reconcilePermissions(cmd *cobra.Command, rskDir string, skills []skill.Skil
 }
 
 // reconcileLock runs the reconciliation against an in-memory lock, for callers
-// that write the lock themselves (rsk update).
+// that write the lock themselves (rsk update). It only gathers what the command
+// line decides; the reconciliation is permission.ReconcileProject.
 func reconcileLock(
 	cmd *cobra.Command, rskDir string, lock manifest.Lock, skills []skill.Skill,
 ) (manifest.Lock, permission.Result) {
 	out := cmd.OutOrStdout()
-	m, err := manifest.ReadMod(rskDir)
-	if err != nil {
-		ui.Warn(out, fmt.Sprintf("tool permissions: %v", err))
-		return lock, permission.Result{}
-	}
-
 	yes := cmdx.Bool(cmd, cmdx.FlagYes)
-	opts := permission.Options{
-		ProjectRoot:   filepath.Dir(rskDir),
-		Tools:         m.Tools,
+
+	return permission.ReconcileProject(lock, permission.ProjectOptions{
+		RskDir:        rskDir,
 		Skills:        skills,
 		Mode:          permissionMode(cmd),
 		RevokeRemoved: boolFlag(cmd, cmdx.FlagRevokeRemoved),
 		Confirm: func(summary string) bool {
 			return term.Confirm(cmd, yes, true, summary)
 		},
-	}
-
-	next, result, err := permission.Reconcile(lock, opts)
-	if err != nil {
-		ui.Warn(out, fmt.Sprintf("tool permissions: %v", err))
-		return lock, permission.Result{}
-	}
-	return next, result
+		Warn: func(msg string) {
+			ui.Warn(out, msg)
+		},
+	})
 }
 
 // permissionMode decides whether this session may write tool permissions.
