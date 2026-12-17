@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-17T17:20:22Z",
+  "generated_at": "2026-12-17T18:04:09Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -1605,7 +1605,7 @@
     "notebook-source-writer": {
       "name": "notebook-source-writer",
       "description": "Turn a repository into grounded Markdown sources for Gemini Notebook (NotebookLM) video and audio overviews - one idea per doc, pipelines, code and design ideas with path:line citations, provenance labels, glossary, narrative arc, prompt pack and a stdlib validator. Use when asked to build NotebookLM or Gemini Notebook source docs, explain a repo's pipelines or code for learning, or create a repo-to-video source pack.",
-      "latest": "1.2.0",
+      "latest": "1.3.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1621,6 +1621,11 @@
           "version": "1.2.0",
           "published_at": "2026-12-17T17:20:22Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/notebook-source-writer@v1.2.0/notebook-source-writer-v1.2.0.tar.gz"
+        },
+        "1.3.0": {
+          "version": "1.3.0",
+          "published_at": "2026-12-17T18:04:09Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/notebook-source-writer@v1.3.0/notebook-source-writer-v1.3.0.tar.gz"
         }
       }
     },
