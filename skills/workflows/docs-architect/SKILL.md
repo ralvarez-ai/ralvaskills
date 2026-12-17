@@ -1,7 +1,7 @@
 ---
 name: docs-architect
-version: 1.2.3
-description: Project documentation system - a folder-per-doc-type docs/ tree (ADRs, backlog, ideas, plans, designs, reviews, changes, guides), mandatory frontmatter, lifecycle by moving files, backlog as a queue or as one file per item, weekly/monthly routine, and a stdlib linter. Scaffold, write-doc and migrate modes. Use when setting up docs/, writing a plan/design/ADR/review, triaging a backlog, or reorganizing an existing docs folder.
+version: 1.3.0
+description: Project documentation system - a folder-per-doc-type docs/ tree (ADRs, backlog, ideas, plans, designs, reviews, changes, guides), mandatory frontmatter, lifecycle by moving files, backlog as a queue or as one file per item, weekly/monthly routine, comments that become docs, and a stdlib linter. Scaffold, write-doc and migrate modes. Use when setting up docs/, writing a plan/design/ADR/review, triaging a backlog, or reorganizing an existing docs folder.
 ---
 
 # Docs Architect
@@ -81,10 +81,33 @@ A backlog item that has not moved for 2-3 months is deleted or demoted (`Later` 
 
 Docs this skill generates use kebab-case, lowercase, no accents: `0004-use-nats.md`, `2026-10-20-agent-verification.md`, `inbox.md`. The skill's own support files stay `UPPER_SNAKE_CASE`.
 
-## 10. Out of scope
+## 10. Comments that become docs
+
+A comment that outgrew its code is a doc waiting for a folder. `comment-hygiene` decides that it has
+to leave; this skill decides where it lands.
+
+- **What stays in code.** The contract (`Args`/`Returns`/`Raises`), a Go package doc's invariants,
+  the first line of an exported symbol's doc, and any docstring a tool prints
+  (`argparse(description=__doc__)`). Never move those.
+- **What moves.** Measured rationale, rejected alternatives, history, and the "why this shape" essay
+  around the contract.
+- **Where it goes.** `designs/` for how a thing is built, `changes/` for a session handoff or a
+  migration, `guides/` for a procedure, `adr/` for one decision with a real trade-off. One topic per
+  doc; never a `notes.md` dump.
+- **How it links.** Frontmatter as usual, plus a relative link back from the code:
+  `// See docs/designs/2026-12-16-case-code-ingest.md`. The code keeps a 2-5 line summary so a
+  reader without the doc still knows what the symbol does.
+- **Naming.** Date prefix for a moment (`designs/2026-12-16-topic.md`), none for a living guide.
+  Same rules as section 2.
+
+Extracted rationale is a normal doc: lint it, link it, and keep it out of `skills/` and generated
+trees.
+
+## 11. Out of scope
 
 - **`CONTEXT.md` glossary and when to offer an ADR** → [grill-with-docs](../grill-with-docs/SKILL.md)
 - **Requirement → design → slices** → [feature-planner](../feature-planner/SKILL.md)
 - **Commit messages and `CHANGELOG.md` wording** → [commit-author](../commit-author/SKILL.md)
 - **Prose review of a doc's wording** → [unslop](../../meta/unslop/SKILL.md)
+- **Whether a comment is too long, or still has separator decoration** → [comment-hygiene](../../quality/comment-hygiene/SKILL.md)
 - **Root `README.md` / `CHANGELOG.md` authoring** - the user-facing entry points are not generated here; `changes/` entries may link a changelog line.

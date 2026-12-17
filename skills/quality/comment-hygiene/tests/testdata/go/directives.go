@@ -1,6 +1,6 @@
-package fixture
-
 //go:build linux
+
+package fixture
 
 // This single line comment is intentionally long enough to pass the one hundred character threshold, repeated repeated repeated.
 var X = 1

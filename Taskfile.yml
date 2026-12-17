@@ -156,6 +156,7 @@ tasks:
       - golangci-lint run --config .golangci.yml ./...
       - task: lint:oneliners
       - task: lint:names
+      - task: lint:separators
       - task: lint:dashes
 
   deadcode:
@@ -190,9 +191,9 @@ tasks:
       - bash skills/languages/go-architect/assets/check-no-dash-names.sh
 
   lint:separators:
-    desc: Check for decorative comment separators (// ──, # ──, etc. — opt-in)
+    desc: Check for decorative comment separators (opt-in, wired into lint)
     cmds:
-      - bash skills/languages/go-architect/assets/check-no-separator-comments.sh
+      - python3 skills/quality/comment-hygiene/scripts/strip_separators.py --root . --tracked-only
 
   lint:dashes:
     desc: Fail when an em dash or en dash appears under skills/ (unslop rule 13); LICENSE.upstream keeps upstream text verbatim

@@ -26,7 +26,7 @@ import html
 import json
 from pathlib import Path
 
-# --- colour maths (port of go-colorful BlendLab toward black, as rsk's darken) ---
+# colour maths (port of go-colorful BlendLab toward black, as rsk's darken)
 
 
 def _lin(c: float) -> float:
@@ -90,7 +90,7 @@ def darken(h: str, t: float) -> str:
     return _from_lab(L * (1 - t), a * (1 - t), b * (1 - t))
 
 
-# --- tokens ---
+# tokens
 
 # termkit TokyoNight (Light, Dark) — internal/ui/theme.go: `Theme = termkit.TokyoNight`
 TK = {

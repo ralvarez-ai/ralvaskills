@@ -1,7 +1,7 @@
 ---
 name: comment-hygiene
-version: 0.3.3
-description: Audit and trim overlong comments and docstrings in Go, Python and TypeScript - single-line walls, long runs, block comments and docstrings that became design docs. Use when comments grew into essays, before a review, or when asked to audit comment length or clean up noisy documentation.
+version: 0.4.0
+description: Audit and trim overlong comments and docstrings in Go, Python and TypeScript - single-line walls, long runs, block comments, decorative separator runs, and docstrings that became design docs. Use when comments grew into essays, before a review, or when asked to audit comment length, remove separator comments or clean up noisy documentation.
 ---
 
 # Comment Hygiene
@@ -74,6 +74,10 @@ fine. A 6-line comment above `i++` is not. Read the preview before reporting a f
 6. Never edit inside a license header, a directive, or a fenced example.
 7. If the comment documents a decision that is still true, leave it. Length alone is not a reason to
    delete context the next reader cannot recover from git history.
+8. Decoration is not content. A run of `-`, `=`, `*`, `#` or box-drawing characters around a label
+   is visual noise: keep the label, drop the run (`# -- recording ----` becomes `# recording`), and
+   delete the line when it held nothing else. `scripts/strip_separators.py` reports them and
+   `--fix` rewrites them; it never touches directives, license headers, code lines or ASCII art.
 
 ## 6. Workflow
 
@@ -123,5 +127,6 @@ shebangs, coding cookies and `noqa`, JSX text and `biome-ignore`, and the 2000-c
 Native linters catch line width but not comment shape. Wire one as a cheap secondary gate:
 `golangci-lint` (`lll`, `godot`), `ruff` (`E501`, `pydocstyle`), ESLint (`max-len`,
 `eslint-plugin-jsdoc`). The script in this skill is the primary gate because it understands runs,
-blocks and docstrings and separates them from directives and licenses. Commands and CI wiring are in
-[RECIPES.md](RECIPES.md).
+blocks and docstrings and separates them from directives and licenses. Separator decoration has no
+native linter either: `scripts/strip_separators.py --tracked-only` is the gate for it. Commands and
+CI wiring are in [RECIPES.md](RECIPES.md).

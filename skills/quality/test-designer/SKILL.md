@@ -1,7 +1,7 @@
 ---
 name: test-designer
-version: 1.3.0
-description: Test suite design - separate logic tests (fast, in-process, deterministic) from e2e tests (few, real boundaries), ban sleep-based waits, injectable clocks, readiness polling, redundancy pruning, flake triage. Use when designing, splitting, reviewing or fixing a test suite, or when tests sleep, wait fixed times or flake.
+version: 1.4.0
+description: Test suite design - separate logic tests (fast, in-process, deterministic) from e2e tests (few, real boundaries), ban sleep-based waits, injectable clocks, readiness polling, redundancy pruning, CPU-cost control, flake triage. Use when designing, splitting, reviewing or fixing a test suite, or when tests sleep, wait fixed times, flake or eat the CPU.
 ---
 
 # Test Designer
@@ -73,6 +73,9 @@ A test must never pass or fail because of how long it waited.
 - **Integration tests** (one real dependency, e.g. a repository against a real database in a container) sit between the tiers; treat them as a third lane with their own directory and job, waiting on readiness like e2e.
 - **CI order**: logic first (fail fast), then integration, then e2e. A logic failure skips the slower jobs.
 - **Report durations.** Track the slowest tests; a test that grows slower without a reason is a regression.
+- **Cap generative work.** A property or fuzz test needs an explicit case bound and a seed. Unbounded search turns seconds into hours, and a failure nobody can reproduce is worse than no test.
+- **Mark and segment the slow ones.** A slow test gets a marker, its own lane and a reason; the fast tier stays in seconds so it can run on every save.
+- **Reuse expensive setup.** One container or fixture per session, not per test; build the expensive object once and copy it. Parallelise the slow lane, and never let two tests share mutable state to do it.
 
 ## 8. Redundancy
 
@@ -84,6 +87,7 @@ More tests is not more safety. Each test costs run time and maintenance, so it m
 - **Skip trivial code with no logic**: plain getters/setters, pass-through wrappers, generated code, framework behavior. Cover them through the behavior that uses them.
 - **Prune before adding.** When a bug lands, add the one test that would have caught it; if an existing test already should have, fix that test instead.
 - **Coverage is a map, not a target.** A line executed by a test with no meaningful assertion is not covered.
+- **Cost is part of redundancy.** Two tests proving the same rule at the same tier are one: keep the cheaper, or fold them into one table-driven case. A 30 s test that proves what a 30 ms test proves is a redundancy with a bill.
 
 ## 9. Flake triage
 

@@ -8,7 +8,7 @@ python3 -m unittest discover -s tests -p 'test_*.py'
 
 echo "ts scanner"
 if node -e 'require.resolve("typescript")' >/dev/null 2>&1; then
-  out=$(node scripts/audit_comments_ts.mjs --root tests/fixtures/ts --format tsv 2>/dev/null)
+  out=$(node scripts/audit_comments_ts.mjs --root tests/testdata/ts --format tsv 2>/dev/null)
   if grep -q 'https://example.com/not/a/comment' <<<"$out"; then
     echo "JSX text was read as a comment" >&2
     exit 1

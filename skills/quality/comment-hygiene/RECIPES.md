@@ -120,3 +120,25 @@ Set `TS_PATH` to a `typescript` package when it is not resolvable from the skill
   restated rationale.
 - Keep exported symbol contracts: Go doc line starts with the name, Python docstring keeps the PEP
   257 summary, TypeScript JSDoc keeps `@param` and `@returns`.
+
+## 8. Separators
+
+```bash
+# report (exit 1 when any is left)
+python3 scripts/strip_separators.py --root . --tracked-only
+# rewrite in place
+python3 scripts/strip_separators.py --root . --tracked-only --fix
+```
+
+Full-line comments only: a label survives, the run goes, and a line with nothing else is deleted.
+Block comments are rewritten as a block, so a banner's opener is never deleted out from under its
+text. Directives, license headers, code lines and ASCII art (`+----+`) are left alone. Wire the
+check where the other comment gates run, next to `audit_comments.py`:
+
+```yaml
+# .github/workflows/ci.yml
+- run: python3 scripts/strip_separators.py --root . --tracked-only
+```
+
+In a Go-only repo without this skill, `go-architect`'s
+`assets/check-no-separator-comments.sh` is the standalone equivalent (box-drawing runs only).
