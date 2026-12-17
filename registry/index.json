@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-17T15:40:57Z",
+  "generated_at": "2026-12-17T15:42:00Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -1609,7 +1609,7 @@
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
-          "published_at": "2026-12-17T15:40:57Z",
+          "published_at": "2026-12-17T15:42:00Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/notebook-source-writer@v1.0.0/notebook-source-writer-v1.0.0.tar.gz"
         }
       }
