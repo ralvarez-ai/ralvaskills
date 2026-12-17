@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-17T04:15:31Z",
+  "generated_at": "2026-12-17T04:18:49Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -2258,7 +2258,7 @@
     "test-designer": {
       "name": "test-designer",
       "description": "Test suite design - separate logic tests (fast, in-process, deterministic) from e2e tests (few, real boundaries), ban sleep-based waits, injectable clocks, readiness polling, redundancy pruning, CPU-cost control, resource caps for parallel agents, flake triage. Use when designing, splitting, reviewing or fixing a test suite, or when tests sleep, wait fixed times, flake, eat the CPU or freeze the machine when several agents run them.",
-      "latest": "1.6.0",
+      "latest": "1.6.1",
       "versions": {
         "1.1.0": {
           "version": "1.1.0",
@@ -2289,6 +2289,11 @@
           "version": "1.6.0",
           "published_at": "2026-12-17T04:15:31Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/test-designer@v1.6.0/test-designer-v1.6.0.tar.gz"
+        },
+        "1.6.1": {
+          "version": "1.6.1",
+          "published_at": "2026-12-17T04:18:49Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/test-designer@v1.6.1/test-designer-v1.6.1.tar.gz"
         }
       }
     },
