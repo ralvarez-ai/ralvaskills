@@ -1,7 +1,7 @@
 ---
 name: skill-builder
-version: 1.2.2
-description: Scaffold a new ralvaskills skill per SPECS.md - SKILL.md skeleton, optional STACK/RECIPES, folder placement, SPECS updates. Interview-first; never guesses. Use when authoring a new skill or invoking /skill-builder.
+version: 1.3.0
+description: Scaffold a new ralvaskills skill per SPECS.md - SKILL.md skeleton, the always-on DIGEST, optional STACK/RECIPES, folder placement, SPECS updates. Interview-first; never guesses. Use when authoring a new skill or invoking /skill-builder.
 ---
 
 # Skill Builder
@@ -78,6 +78,10 @@ Skip when the skill is conceptual (catalog skills like `design-patterns`, method
 
 If unsure, write the skill first; factor recipes out when body crosses ~10 KB or a single section's code exceeds half its prose.
 
+### DIGEST.md - always
+
+Every skill gets a `DIGEST.md`: the short summary `rsk` loads when the skill is pinned, so it is paid on every turn. Keep it under 40 non-blank lines, no frontmatter, ending with `Full guide: invoke the <name> skill.` Template in [RECIPES §10](RECIPES.md#10-digestmd-template); `task lint` checks the shape.
+
 ## 7. STACK.md - when and how
 
 Check the SPECS "Which Skills Need a `STACK.md`" table keyed on parent folder. If yes (or "Depends" with version-sensitive content), generate per [RECIPES §3](RECIPES.md#3-stackmd-template). Exemption rules in [RECIPES §8](RECIPES.md#8-stackmd-exemption-rules).
@@ -100,7 +104,7 @@ If adapted from an external source (e.g. Matt Pocock, Anthropic example, communi
 
 ## 11. Validation
 
-Before declaring scaffold done, walk the full checklist in [RECIPES §7](RECIPES.md#7-validation-checklist). The name gate is part of it: `task skills:check` must pass, so an illegal, duplicated, mismatched or retired name fails here rather than at publication. If any item fails, fix before handing off.
+Before declaring scaffold done, walk the full checklist in [RECIPES §7](RECIPES.md#7-validation-checklist). The name gate is part of it: `task skills:check` must pass, so an illegal, duplicated, mismatched or retired name fails here rather than at publication. The digest gate is too: `task lint` rejects a missing or malformed `DIGEST.md`. If any item fails, fix before handing off.
 
 ## 12. Hand-off
 

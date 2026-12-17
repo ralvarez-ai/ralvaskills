@@ -146,6 +146,7 @@ Before declaring scaffold done:
 - [ ] All `.md` files in the folder use `UPPER_SNAKE_CASE` (except `SKILL.md` and `STACK.md` themselves)
 - [ ] `STACK.md` present if category requires (per SPECS table) and not exempt; or exemption noted in roadmap
 - [ ] `RECIPES.md` created if the skill will house full reference implementations; each long code block in SKILL.md replaced with a one-line pointer
+- [ ] `DIGEST.md` written (under 40 non-blank lines, no frontmatter, ends with `Full guide: invoke the <name> skill.`); `task lint` passes
 - [ ] No code block in `SKILL.md` exceeds ~15 lines unless truly load-bearing
 - [ ] All cross-skill links resolve (relative paths point to real files)
 - [ ] No emojis in `.md` files (per project convention)
@@ -187,3 +188,19 @@ Pin the footer link to the upstream commit the text was taken from, not to `main
 - add the skill to the table in the repository's `THIRD_PARTY_NOTICES.md`.
 
 Ideas credited without copied text need only the footer.
+
+## 10. DIGEST.md template
+
+Every skill ships a `DIGEST.md`: the summary `rsk` writes into a project's `.rsk/SKILLS.md` when the skill is pinned, so it loads on every turn. Keep it under 40 non-blank lines, start without frontmatter, and end with the pointer to the full guide (the skill's folder name).
+
+```markdown
+# <name> digest
+- <the rule that matters most, one line>
+- <the second rule>
+
+<optional: a short "Always-on rules" list with 3-5 bullets>
+
+Full guide: invoke the <name> skill.
+```
+
+Write rules, not a table of contents: a digest that says "see section 4" costs tokens and teaches nothing. The full body stays in `SKILL.md`; the digest is what a reader gets when the skill is not invoked.

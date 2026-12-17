@@ -294,6 +294,7 @@ Every skill is a folder containing a required `SKILL.md` and optional supporting
 ```
 skill-name/
 ├── SKILL.md          # required — frontmatter + instructions
+├── DIGEST.md         # required — the short always-on summary a pinned skill contributes
 ├── STACK.md          # required for version-sensitive skills — dependency version registry
 ├── RECIPES.md        # optional — extracted code blocks / reference implementations (keeps SKILL.md lean)
 ├── scripts/          # optional — executable scripts (bash, python)
@@ -302,6 +303,8 @@ skill-name/
 ```
 
 `RECIPES.md` is an optional side file used by code-heavy skills. The SKILL.md body keeps the rules, decisions, and one- or two-line snippets; long reference implementations (full Dockerfiles, middleware skeletons, test scaffolds, multi-file project trees) move to `RECIPES.md` and are linked from the relevant SKILL.md section. Goal: SKILL.md stays loadable and skim-friendly; the recipes load on demand when the user actually needs an implementation. Skip `RECIPES.md` for skills that are mostly conceptual prose — adding it just to split prose loses value.
+
+`DIGEST.md` is required beside every `SKILL.md`. It is the short summary a pinned skill contributes to a project's `.rsk/SKILLS.md`, so it is paid on every turn in that project: keep it under 40 non-blank lines, carry no frontmatter, and end with `Full guide: invoke the <name> skill.` `task lint` enforces the shape (`skills/meta/skill-builder/assets/check-digests.sh`).
 
 ### SKILL.md Format
 

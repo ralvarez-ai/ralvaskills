@@ -163,6 +163,7 @@ tasks:
       - golangci-lint run --config .golangci.yml ./...
       - task: lint:oneliners
       - task: lint:names
+      - task: lint:digests
       - task: lint:separators
       - task: lint:dashes
 
@@ -196,6 +197,11 @@ tasks:
     desc: Check that Go module paths and cmd/ names carry no hyphens
     cmds:
       - bash skills/languages/go-architect/assets/check-no-dash-names.sh
+
+  lint:digests:
+    desc: Check that every skill's DIGEST.md exists and has the right shape
+    cmds:
+      - bash skills/meta/skill-builder/assets/check-digests.sh
 
   lint:separators:
     desc: Check for decorative comment separators (opt-in, wired into lint)

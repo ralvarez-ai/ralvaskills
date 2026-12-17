@@ -21,6 +21,7 @@ Web frontend coverage for designing, building, extending and reviewing sites and
 - **`web-app-planner` 1.0.0:** plan before code: flows, screen map, layout direction, rendering model, framework, boundaries, state, auth, budgets, delivery order.
 - **Landing page `robots.txt` and `sitemap.xml`:** `robots.txt` on every build; the sitemap and its `Sitemap:` line only when `SITE_URL` is set, because they need the absolute origin.
 - **`web-app-reviewer` design inventory:** `scripts/inventory.py` reads the rendered type, color, radius and control variants and the source's undefined variables, raw controls and duplicates (a variable a package defines counts as defined); `RECIPES.md` §11 and `tests/test_inventory.py`.
+- **`skill-builder` 1.3.0:** `DIGEST.md` is in the specification and always scaffolded; `task lint` checks every digest (existence, 40 non-blank lines, no frontmatter, the pointer to the full guide) with `assets/check-digests.sh`.
 
 ### Changed
 - **`test-designer` 1.6.2:** RECIPES §8 and the SKILL audit procedure require the project's own typecheck script (`tsc -b` or equivalent) and lint, never a bare `tsc -p`.
