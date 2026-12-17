@@ -20,6 +20,7 @@ React 19 client standards: TypeScript strict, feature-based folders, hooks-first
 - Styling: Tailwind by default, CSS Modules for one-offs, design tokens centralized.
 - Code-split at route boundaries; virtualize lists over 100 rows.
 - Tests: Vitest, RTL queries by role/label/text, Playwright e2e, axe in tests; `tsc --noEmit` is the health gate.
+- Toolchain: Biome (not ESLint or Prettier), oxlint only for a type-aware gap, SWC or Oxc, Rspack or Rolldown, Lightning CSS, Tailwind 4; `tsc --noEmit` stays the type gate until `tsgo` reaches parity.
 
 - In an existing app, local conventions win; migrations are separate changes.
 

@@ -20,7 +20,7 @@ Python 3.14 enterprise standards: typing, immutable dataclasses, Protocol DI, as
 - Imports in three groups (stdlib, third-party, local); minimal `__init__.py` with `__all__`.
 - Exceptions: one base exception per module; chain with `raise ... from err`; handle ExceptionGroup with `except*`; no `return`/`break`/`continue` in `finally` (PEP 765).
 - Data access (recommended pattern, not mandatory): psycopg 3, raw SQL in `.sql` files loaded at import; alembic for migrations. No ORM by default; SQLAlchemy needs an ADR.
-- Tooling: uv (`uv sync --frozen` in CI), ruff, `mypy --strict`, pytest 9 + pytest-asyncio.
+- Tooling: `uv` (not pip, poetry or tox), `ruff` (not black, isort or flake8), `prek` (not pre-commit), `polars` (not pandas) when a frame is needed, pytest 9 + pytest-asyncio. `mypy --strict` is the type gate; evaluate `ty`/`pyrefly` but do not swap until they reach parity.
 - CI gates are mandatory and run separately: `ruff check`, `ruff format --check`, `mypy`. Treat warnings as errors.
 
 ## Hard constraints
