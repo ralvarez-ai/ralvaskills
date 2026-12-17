@@ -1,6 +1,6 @@
 ---
 name: notebook-source-writer
-version: 1.1.0
+version: 1.2.0
 description: Turn a repository into grounded Markdown sources for Gemini Notebook (NotebookLM) video and audio overviews - one idea per doc, pipelines, code and design ideas with path:line citations, provenance labels, glossary, narrative arc, prompt pack and a stdlib validator. Use when asked to build NotebookLM or Gemini Notebook source docs, explain a repo's pipelines or code for learning, or create a repo-to-video source pack.
 ---
 
@@ -94,9 +94,38 @@ Every non-obvious claim carries one of these labels in prose or in a short tag:
 - **Write quotable definitions and a recap sentence.** A synthesizer lifts clean sentences; give it good ones.
 - **Explain each abstraction with one concrete example** from the repository (a real request, file, record or test).
 - **Do not write the video script or scene plan here.** Prose stays narration-ready; the prompt pack steers NotebookLM, and [explainer-designer](../../frontend/explainer-designer/SKILL.md) takes over if the video is later built by hand.
-- **Default the video to the Cinematic style.** Pick `Cinematic` in the NotebookLM video overview flow for each new notebook; the style selector is the real switch and the prompt reinforces it.
+- **Default the video to the Cinematic format.** Pick `Cinematic` in the NotebookLM video overview flow and put the look in the steering prompt (section 7).
 
-## 7. NotebookLM handoff
+## 7. Formats, styles and visual steering
+
+NotebookLM's video flow has three formats and a separate visual look control. Check the current flow before a run; Google changes these options.
+
+| Format | What it is | Look control |
+|---|---|---|
+| **Cinematic** | An immersive, story-driven video with animation and rich visuals. It makes narrative, visual style and format decisions per source. | **No visual style selector.** The optional steering prompt is the only look lever. 18+, English only at launch. |
+| **Explainer** | Structured narrated video that connects the points across sources. | **Visual Style selector:** Classic, Whiteboard, Watercolor, Retro Print, Heritage, Paper-craft, Kawaii, Anime, Auto-select, or Custom with a text description. 18+ for styles. |
+| **Short** | A bite-sized overview of about 60 seconds. | No visual style selector. |
+
+- **Cinematic steering prompt steers the look; it does not pick a built-in style.** Write the visual world in plain language: medium, palette, lighting, era, motion, camera and on-screen text. Do not write `Style: Watercolor` and expect the Explainer style. To get a deterministic built-in style, generate an Explainer and choose it in the Visual Style selector (or choose Custom there and describe the look).
+- **Keep one visual world per video.** Name the medium and mood once, then name what to avoid (garbled on-screen text, anachronisms, generic stock imagery). A list of clashing styles produces drift.
+- **Style is not a fact source.** The steering prompt sets focus, tone and look; every claim still comes from the corpus docs.
+- **Describe visuals in prose, never as a shot list.** A diagram, flow or comparison in a source doc needs a paragraph that walks it; the video decides how to draw it. Source docs still carry no scene plan.
+- **Steer each visual element with source prep plus a prompt sentence.** The steering prompt can ask for a kind of visual, but it does not guarantee layout, exact framing or pixel-level control. There is no per-scene image editor; regenerate with a revised prompt or source when a visual is wrong.
+
+| Element | Steer it with | Source-doc prep | Verify |
+|---|---|---|---|
+| Images and illustrations | Subject, medium, mood and one clear visual per idea | One concrete example or analogy | Invented objects or people, style drift |
+| Diagrams and flows | Name the flow and its direction; ask for numbered steps and arrows | ASCII or Mermaid flow plus a paragraph that walks it | Reversed arrows, missing or extra boxes, misspelled labels |
+| On-screen text | Ask for short exact labels and title cards; list the exact strings | Short defined terms; avoid long sentences | Garbled or truncated text, extra copy |
+| Charts and graphs | Name the series, values and chart type; point to the table | Restate every number with unit and source in prose | Invented values, wrong axis or units, misleading scale |
+| Code and UI | Avoid unless the exact excerpt is in the source; prefer box labels | Short excerpt plus what to notice | Invented identifiers, menus or UI |
+
+- **Never ask a video for data the docs do not contain.** Every number in a chart or label must already exist in a source doc; the prompt forbids invented values.
+- **The producer notes are the review gate.** Before rendering, edit them for consistency of style, terms and arc, not just facts.
+- **Verify visuals as well as claims.** AI visuals can mangle labels, invent code or UI, drift style between scenes, and misstate a diagram. List these checks in `PROMPTS.md`.
+- **Visual error checkpoint:** wrong or garbled text, invented UI or code, style drift, wrong diagram direction, and any claim absent from the docs.
+
+## 8. NotebookLM handoff
 
 Output layout under `docs/learning/<slug>/`:
 
@@ -105,23 +134,24 @@ Output layout under `docs/learning/<slug>/`:
 
 The prompt pack (template in [RECIPES.md](RECIPES.md#6-notebooklm-prompt-pack)):
 
-- **State audience, length, style (default Cinematic), focus, tone and exclusions** in each overview prompt. Name the docs to emphasize.
+- **State format (default Cinematic), visual direction, audience, length, focus, tone and exclusions** in each overview prompt. Name the docs to emphasize.
+- **Put the look where NotebookLM reads it.** For Cinematic, that is the steering prompt; for Explainer, choose the Visual Style in the UI (or Custom with a description). See the recipes in [RECIPES.md](RECIPES.md#7-formats-styles-and-visual-steering).
 - **Ask for citations and forbids invention** in the prompt: every claim must come from a source doc, and gaps should be named.
-- **Treat the producer notes as the review gate.** NotebookLM shows draft producer notes before rendering; edit them before generating: check citations, grounded numbers, the hook-mechanism-twist-recap arc and terms defined before use.
-- **List what to verify after generation:** citations resolve, no number absent from the docs, code references match, and the arc follows the overview.
+- **Treat the producer notes as the review gate.** NotebookLM shows draft producer notes before rendering; edit them before generating: check citations, grounded numbers, the hook-mechanism-twist-recap arc, terms defined before use and consistent visual style.
+- **List what to verify after generation:** citations resolve, no number absent from the docs, code references match, the arc follows the overview, and visuals pass the error checkpoint (garbled labels, invented UI, style drift, wrong diagram direction).
 
 Do not upload the repository, README dumps or code files as sources; the corpus is the curated source. When `source_commit` changes, re-check citations and regenerate affected docs.
 
-## 8. Verify before handing over
+## 9. Verify before handing over
 
 1. Run `python3 scripts/check_corpus.py docs/learning/<slug> --repo .` from the skill folder. It checks frontmatter, headings, word budget, placeholders, `path:line` citations and relative links.
 2. Spot-check a sample of cited `path:line` references against the code at `source_commit`.
 3. Read `00-overview.md` and one topic doc aloud: terms defined, no unverified claims, recap speakable.
 4. Confirm every requested topic has a doc, each doc has one idea, and `PROMPTS.md` asks for nothing absent from the docs.
-5. When generating the video, select `Cinematic`, edit the producer notes against the checklist, and verify the result.
+5. When generating the video, select `Cinematic`, edit the producer notes against the checklist, and verify the result, including the visual error checkpoint (section 7).
 6. Report what was not verified.
 
-## 9. Anti-patterns
+## 10. Anti-patterns
 
 | Symptom | Fix |
 |---|---|
@@ -132,9 +162,12 @@ Do not upload the repository, README dumps or code files as sources; the corpus 
 | Invented numbers or benchmark results | Cite a source or remove; say "not run" |
 | One doc per source file | Group by pipeline, concept or decision |
 | Video script disguised as a source | Keep prose narration-ready; move directions to `PROMPTS.md` |
+| Built-in style name pasted into a Cinematic prompt | Describe the look in the steering prompt, or switch to Explainer for the style selector |
+| Conflicting visual styles in one video | Pick one visual world and name what to avoid |
+| Garbled labels or invented UI in a generated video | Add the visual error checkpoint to `PROMPTS.md` and verify after rendering |
 | Stale citations after a refactor | Re-run the validator and update `source_commit` |
 
-## 10. Out of scope
+## 11. Out of scope
 
 - Project docs, ADRs, plans and backlog -> [docs-architect](../docs-architect/SKILL.md)
 - Video scene plan and visual design -> [explainer-designer](../../frontend/explainer-designer/SKILL.md)
