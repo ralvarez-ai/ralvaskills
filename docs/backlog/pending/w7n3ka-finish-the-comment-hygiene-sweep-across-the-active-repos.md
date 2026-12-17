@@ -25,11 +25,11 @@ Done:
   agent-runtime-py. Worktrees were skipped on purpose.
 - Baselines/gates: ralvarez-go/lib, automation-labs-busbar, -openhands-plc, vtitan.
 
-Left:
+Left here (cross-repo tracker):
 - The separator edits in ~20 repos sit next to the operator's uncommitted work and are
   left uncommitted on purpose. Where the whole diff was the rewrite, it was committed.
-- esbmc-st-oracle: 1 move finding in `src/esbmc_st_oracle/lanes.py`, which is dirty.
-- agents4plc-harbor: its duplicated docstrings also live in -main-test, -release and the
-  harbor-datasets backup; fix the canonical repo and skip the copies at the next rebase.
+  Commit and rescan each tree when its owner work lands.
+- Moved 2026-12-17 to their repos: esbmc-st-oracle (`w7n3ka-last-comment-move`) and
+  agents4plc-harbor (`w7n3ka-dedupe-harbor-docstrings`).
 
-Done when: the dirty trees are committed and rescanned, and the last move in esbmc is handled.
+Done when: the dirty trees are committed and rescanned.

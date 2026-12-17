@@ -17,3 +17,7 @@ The lock drift is the part that matters. `ralvarez-go/corekit` was found with it
 One trap: `mise exec -- rsk` resolves the pin of the directory it runs in, so inside a consumer it still runs the old binary. Bump the pin first, or call the installed 3.7.1 by absolute path.
 
 Done when every repo that pins rsk is on 3.7.1, a bare `rsk update` in each project reports no drift, the resulting `.rsk` changes are committed with explicit pathspecs (one `chore(rsk)` commit per repo), and the eleven repos whose commits cannot be pushed are recorded in `w8nq2s` rather than retried blindly.
+
+## Outcome 2026-12-17
+
+Obsolete: the roll-out moved on to rsk 3.10/3.11 and is tracked in 9m3rtc; consumer digest budget is tracked in q7m2xd. The 3.7.1 premise is historical.

@@ -13,3 +13,7 @@ topics:
 - `CHANGELOG.md` has no entry for the release yet.
 
 Done when the index lists `docker-architect` at `v1.5.0`, the `docker-architect@v1.5.0` release exists, the token counts and changelog are updated, and the unconfirmed install and agents details are checked against the docs.
+
+## Outcome 2026-12-17
+
+Superseded: docker-architect is at 1.7.1, published and deployed on 2026-12-17; the 1.5.0 hand-publish checklist no longer applies.
