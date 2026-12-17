@@ -15,3 +15,5 @@ Action: capture the failing list, classify each failure with the flake triage (h
 Status (2026-12-12): baseline grouped by file (38 failed, 5 errors). Triage not started. Environment check: the 14 obstacles-sim failures and the navigation-node failures share a file group and should be looked at first.
 
 Progress 2026-12-17: reproduced all 38 failures in a focused run (38 failed, 198 passed, 0 errors; 258 s). Triaged and filed 13 vtitan backlog items by cause: navigator RacingState API (5), CorridorGeometry API (2), DeferredWidthBelief test (1), speed-clamp input (2), LidarLocalizer accuracy regression (2), parking stale strict xfail (4), deviation recovery budget (4), occlusion band angle (2), xacro steering limit (1), router_during_maneuver default (1), obstacles collisions/laps (6), sign re-engagement (3), blind sign discovery (5). The 5 baseline errors did not reproduce in the subset run; a full-suite rerun is still needed to group them.
+
+Update: the 13 vtitan items are committed and pushed in vtitan `e27c33a` (`docs/backlog/pending/vt-*.md`).
