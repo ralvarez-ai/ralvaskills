@@ -11,3 +11,11 @@ The publish workflow gates release creation on `dist/new-versions.json` being no
 Action: after generating, assert that every version in the new index has a tag and a release asset, and fail the job when one is missing. A second guard would be to derive the release list from the index entries new in this push rather than from the working-tree diff alone.
 
 Acceptance: a commit that bumps a skill version and the index together either publishes both or fails the workflow with the missing tag named.
+
+## Progress 2026-12-17
+
+Implemented in `2035f28` (`ci(publish): harden the index and Pages deploy`): a "Verify index entries
+have releases" step checks each `(skill, version)` in `dist/index.json` for its tag, a release on that
+tag and the `<name>-v<version>.tar.gz` asset, with whole-line exact-field matches, and fails with
+`::error::`. Checked against the live 386-entry index (exit 0) and a doctored entry (exit 1). Left open
+until one real publish run is green.
