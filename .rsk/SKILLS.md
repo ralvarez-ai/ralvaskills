@@ -147,7 +147,7 @@ Invoke the full skill when: designing or splitting a test suite, a test sleeps o
 
 Full guide: invoke the test-designer skill.
 
-## comment-hygiene v0.3.3
+## comment-hygiene v0.4.2
 
 Audit overlong comments and docstrings in Go, Python and TypeScript. Report first, edit after approval.
 
@@ -160,6 +160,7 @@ Audit overlong comments and docstrings in Go, Python and TypeScript. Report firs
 - A comment over ~2000 chars or 30 lines is a document: extract it to `docs/` or an ADR and leave a one-line pointer. Do not condense it in place; shorter findings are condensed.
 - Never move a contract: `Args`/`Returns`/`Raises`, a package doc's invariants, or a docstring a tool prints (`argparse(description=__doc__)`). Move the rationale, keep the contract.
 - Write the report to the OS temp dir as `comment-report-<timestamp>.md`, never into the repo unless asked.
+- Separators are decoration: keep the label, drop the run (`# -- x ----` -> `# x`), delete separator-only lines. `scripts/strip_separators.py` checks, `--fix` rewrites; never in directives, license headers, code or ASCII art.
 
 ### Hard constraints
 - Propose only. Editing is a separate, user-approved pass, one file at a time, tests green between files.
