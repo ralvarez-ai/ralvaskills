@@ -25,3 +25,7 @@ regeneration.
 Update 2026-11-06: the ralvaskills tree is committed (family credit, `mockup-architect`, design doc, count 60, the digests and the compaction pass, one commit per concern, no trailer); only the push is left, tracked in the release item. The other five repos are unchanged.
 
 Update 2026-11-08: the ralvaskills push is out (`e3e812d`, `backend-performance-architect` 1.0.0); its publish run and the 61-skill count gate are tracked in `b8p4rw`. The other five repos are still unchanged, so this item stays open for them.
+
+## Outcome 2026-12-17
+
+Closed: ralvafi landed earlier (`1a24ac00`); ralvadocket already had `1929fd6` and `06908e0`; ralvasend had `54402fa` and `984affe`; the remaining uncommitted halves landed today as ralvapass `c9db8bb` (preview bar across the 2026-10-18 and 2026-10-26 mockup rounds) and ralvarez-brand-kit `90b2a8e` (`CHANGELOG.md`). Each repo's backlog item closed with it.
