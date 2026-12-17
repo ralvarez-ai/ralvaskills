@@ -1,6 +1,6 @@
 ---
 name: python-architect
-version: 1.6.0
+version: 1.7.0
 description: Python 3.14 enterprise standards - modern typing (PEP 649), immutable dataclasses, Protocol-based DI, asyncio discipline, pytest 9, psycopg + .sql files via importlib.resources. Use when writing, reviewing, or scaffolding Python code.
 ---
 
@@ -113,6 +113,10 @@ Code sample and file layout: [RECIPES.md](RECIPES.md#database-access-sql-files--
   - **Beyond `--strict`:** `warn_unreachable`, `warn_redundant_casts`, `warn_unused_ignores`, `strict_equality`, `extra_checks` - catch dead branches, stale `# type: ignore` comments, and cross-type equality bugs that `--strict` alone misses.
   - **Per-module overrides:** relax `disallow_untyped_defs` under `tests.*` (fixtures and `@pytest.mark.parametrize` routinely defeat full inference); `ignore_errors` under `migrations.*` (Alembic-generated, not hand-typed); scope `ignore_missing_imports` to named untyped dependencies instead of a blanket override, which would silently swallow first-party import typos too.
   - **CI parity:** run `ruff check`, `ruff format --check`, and `mypy` as three separate, mandatory CI gates - a formatting fix should never ride along with a type fix in the same commit.
+  - **Faster native checkers:** `ty` (Astral) and `pyrefly` (Meta) are Rust checkers that run in a fraction of the time. Evaluate them on the same tree, but keep `mypy --strict` as the gate until one reaches parity: a checker that misses an error is worse than a slow one.
+- **Git hooks:** `prek` (Rust rewrite of `pre-commit`) runs the same `.pre-commit-config.yaml` much faster. Keep the hook set to the tools above (`ruff`, `ruff format`, `mypy`, `pytest` on changed files); never let a hook rewrite files silently.
+- **Data frames:** `polars` over `pandas` when a frame is genuinely needed (columnar, lazy, Rust core). Keep `numpy` for arrays and maths; do not pull a data-frame library into a service that only sums a few rows.
+- **Native extensions:** `maturin` builds Rust-backed Python packages, the pattern behind the fast cores of pydantic and polars. Reach for it only when a hot path is proven slow by a profile, not pre-emptively.
 - **Test:** `pytest-cov` coverage gate in CI (pytest 9 + `pytest-asyncio`: see §7).
 
 ## Canonical libraries

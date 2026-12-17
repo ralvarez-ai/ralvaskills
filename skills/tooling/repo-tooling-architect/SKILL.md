@@ -1,6 +1,6 @@
 ---
 name: repo-tooling-architect
-version: 1.11.1
+version: 1.12.0
 description: Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, or checking that its lint gate runs the language's modernise rules.
 ---
 
@@ -268,6 +268,27 @@ Rules:
 - Keep one configuration at the repository root; multi-module Go repositories loop the modules in `lint` and `fix:check`.
 - Do not lower a real correctness rule to `warn` to make a legacy tree pass. Warnings are for rules the codebase has not adopted yet, and each one has a follow-up; errors stay errors.
 - Templates: [`go-architect/assets/golangci.yml`](../../languages/go-architect/assets/golangci.yml), [`python-architect/assets/ruff.toml`](../../languages/python-architect/assets/ruff.toml) and [`assets/biome.json`](assets/biome.json).
+
+### Native alternatives - adopt only when measurably better
+
+Many tools above now have Rust or Go rewrites. Replace the incumbent only when the native one is faster or simpler **and** has rule parity: a faster linter that misses a rule is a downgrade.
+
+| Job | Incumbent | Native option | Substitute when |
+|---|---|---|---|
+| TS/JS lint + format | ESLint + Prettier | Biome | always for a new repo |
+| TS/JS type-aware lint | ESLint + typescript-eslint | oxlint (with tsgolint) | a type-aware rule Biome lacks is genuinely needed |
+| TS/JS transform/minify | Babel, Terser | SWC, Oxc | build time is a problem |
+| TS/JS bundle | webpack, Rollup | Rspack, Rolldown | the config is a plain app build |
+| CSS | PostCSS, Stylelint | Lightning CSS, Biome | no plugin outside the standard chain |
+| Python env/packages | pip, poetry, tox | uv | always |
+| Python types | mypy | ty, pyrefly | only after parity on this repo; mypy stays the gate until then |
+| Git hooks | pre-commit | prek | the hook set is small |
+| Markdown lint | markdownlint | rumdl | no custom rules |
+| Search/find/rewrite | grep, find, sed | ripgrep, fd, sd | interactive or scripted search |
+| Structural search | semgrep | ast-grep | the patterns fit ast-grep's syntax |
+
+- The native rewrite is not automatically the better tool: `tsc` still leads on type completeness, mypy still leads on Python, and gofmt/gopls have no rival.
+- Pin whichever you pick in `mise.toml` (section 3) and use it in both the editor and CI, so a local pass means a CI pass.
 
 ## 11. When to skip the whole thing
 
