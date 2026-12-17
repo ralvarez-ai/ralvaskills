@@ -18,6 +18,7 @@ SCRIPT = os.path.join(HERE, "..", "scripts", "strip_separators.py")
 def load_module():
     spec = importlib.util.spec_from_file_location("strip_separators", SCRIPT)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module  # dataclasses resolve annotations via sys.modules
     spec.loader.exec_module(module)
     return module
 

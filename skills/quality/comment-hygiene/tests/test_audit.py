@@ -19,6 +19,7 @@ FIXTURES = os.path.join(HERE, "testdata")
 def load_module():
     spec = importlib.util.spec_from_file_location("audit_comments", SCRIPT)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module  # dataclasses resolve annotations via sys.modules
     spec.loader.exec_module(module)
     return module
 
@@ -26,7 +27,7 @@ def load_module():
 class ScanTest(unittest.TestCase):
     def setUp(self):
         self.mod = load_module()
-        self.cfg = self.mod.Cfg(self.mod.argparse.Namespace(
+        self.cfg = self.mod.Cfg.from_args(self.mod.argparse.Namespace(
             line=100, run=4, block_lines=4, block_chars=240,
             doc_lines=4, doc_chars=240, severe_line=160, severe_run=8,
             severe_block_lines=10, severe_block_chars=800,
@@ -106,7 +107,10 @@ class ScanTest(unittest.TestCase):
 class RenderTest(unittest.TestCase):
     def test_every_format_ignores_the_fingerprint_column(self):
         mod = load_module()
-        row = ("move", "go", "run", 1, 30, 2100, "x.go", "preview", "fingerprint")
+        row = mod.Finding(
+            level=mod.Level.MOVE, lang="go", kind="run", start=1, end=30, chars=2100,
+            path="x.go", preview="preview", fingerprint="fingerprint",
+        )
         for fmt in ("text", "md", "tsv"):
             self.assertIn("x.go", mod.render([row], fmt))
 

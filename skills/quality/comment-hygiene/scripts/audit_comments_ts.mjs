@@ -35,6 +35,9 @@ const DEFAULTS = {
   moveLines: 30,
 };
 
+const LEVELS = Object.freeze({ WARN: "warn", SEVERE: "severe", MOVE: "move" });
+const LEVEL_RANK = Object.freeze({ [LEVELS.WARN]: 1, [LEVELS.SEVERE]: 2, [LEVELS.MOVE]: 3 });
+
 const EXCLUDES = new Set([
   ".git", "node_modules", ".venv", "venv", "site-packages", "dist", "build",
   ".next", ".cache", "vendor", "third-party", "generated", "gen", "coverage",
@@ -233,16 +236,16 @@ function main() {
         const chars = body.length;
         let level = null;
         if (kind !== "line" && (chars > DEFAULTS.moveChars || lines >= DEFAULTS.moveLines)) {
-          level = "move";
+          level = LEVELS.MOVE;
         } else if (kind === "line") {
-          if (chars > DEFAULTS.severeLine) level = "severe";
-          else if (chars > DEFAULTS.line) level = "warn";
+          if (chars > DEFAULTS.severeLine) level = LEVELS.SEVERE;
+          else if (chars > DEFAULTS.line) level = LEVELS.WARN;
         } else if (kind === "run") {
-          if (lines >= DEFAULTS.severeRun || chars > DEFAULTS.severeBlockChars) level = "severe";
-          else if (lines >= DEFAULTS.run || chars > DEFAULTS.blockChars) level = "warn";
+          if (lines >= DEFAULTS.severeRun || chars > DEFAULTS.severeBlockChars) level = LEVELS.SEVERE;
+          else if (lines >= DEFAULTS.run || chars > DEFAULTS.blockChars) level = LEVELS.WARN;
         } else {
-          if (lines >= DEFAULTS.severeBlockLines || chars > DEFAULTS.severeBlockChars) level = "severe";
-          else if (lines >= DEFAULTS.blockLines || chars > DEFAULTS.blockChars) level = "warn";
+          if (lines >= DEFAULTS.severeBlockLines || chars > DEFAULTS.severeBlockChars) level = LEVELS.SEVERE;
+          else if (lines >= DEFAULTS.blockLines || chars > DEFAULTS.blockChars) level = LEVELS.WARN;
         }
         if (level) {
           rows.push([level, "ts", kind, start, end, chars, file, preview(body), fingerprint(file, kind, body)]);
@@ -341,13 +344,12 @@ function main() {
   if (args.out) fs.writeFileSync(args.out, report + "\n");
   else process.stdout.write(report + "\n");
 
-  const moved = rows.filter((r) => r[0] === "move").length;
-  const severe = rows.filter((r) => r[0] === "severe").length;
+  const moved = rows.filter((r) => r[0] === LEVELS.MOVE).length;
+  const severe = rows.filter((r) => r[0] === LEVELS.SEVERE).length;
   const files = new Set(rows.map((r) => r[6])).size;
   const note = suppressed ? `, ${suppressed} baselined` : "";
   console.error(`\n${rows.length} findings (${moved} move, ${severe} severe) in ${files} files${note}`);
-  const failRank = { warn: 1, severe: 2, move: 3 };
-  if (args.failOn && rows.some((r) => failRank[r[0]] >= failRank[args.failOn])) process.exit(1);
+  if (args.failOn && rows.some((r) => LEVEL_RANK[r[0]] >= LEVEL_RANK[args.failOn])) process.exit(1);
 }
 
 main();

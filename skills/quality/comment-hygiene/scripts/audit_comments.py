@@ -21,6 +21,9 @@ import re
 import subprocess
 import sys
 import tokenize
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import NamedTuple
 
 GO_EXT = ".go"
 PY_EXT = ".py"
@@ -57,43 +60,78 @@ LICENSE = re.compile(
 )
 
 
+class Level(StrEnum):
+    """Finding severity, ordered by ``rank``."""
+
+    WARN = "warn"
+    SEVERE = "severe"
+    MOVE = "move"
+
+    @property
+    def rank(self) -> int:
+        return _RANK[self]
+
+
+_RANK: dict[Level, int] = {Level.WARN: 1, Level.SEVERE: 2, Level.MOVE: 3}
+
+
+class Finding(NamedTuple):
+    """One overlong comment, as scanned."""
+
+    level: Level
+    lang: str
+    kind: str
+    start: int
+    end: int
+    chars: int
+    path: str
+    preview: str
+    fingerprint: str
+
+
+@dataclass(frozen=True)
 class Cfg:
-    def __init__(self, args: argparse.Namespace) -> None:
-        self.line = args.line
-        self.run = args.run
-        self.block_lines = args.block_lines
-        self.block_chars = args.block_chars
-        self.doc_lines = args.doc_lines
-        self.doc_chars = args.doc_chars
-        self.severe_line = args.severe_line
-        self.severe_run = args.severe_run
-        self.severe_block_lines = args.severe_block_lines
-        self.severe_block_chars = args.severe_block_chars
-        self.move_chars = args.move_chars
-        self.move_lines = args.move_lines
+    """Thresholds, read once from the command line."""
+
+    line: int
+    run: int
+    block_lines: int
+    block_chars: int
+    doc_lines: int
+    doc_chars: int
+    severe_line: int
+    severe_run: int
+    severe_block_lines: int
+    severe_block_chars: int
+    move_chars: int
+    move_lines: int
+
+    @classmethod
+    def from_args(cls, args: argparse.Namespace) -> Cfg:
+        return cls(**{name: getattr(args, name) for name in cls.__dataclass_fields__})
 
 
-def verdict(kind: str, lines: int, chars: int, cfg: Cfg, movable: bool = True) -> str | None:
+def verdict(kind: str, lines: int, chars: int, cfg: Cfg, movable: bool = True) -> Level | None:
     if movable and kind != "line" and (chars > cfg.move_chars or lines >= cfg.move_lines):
-        return "move"
+        return Level.MOVE
     if kind == "line":
         if chars > cfg.severe_line:
-            return "severe"
-        return "warn" if chars > cfg.line else None
+            return Level.SEVERE
+        return Level.WARN if chars > cfg.line else None
     if kind == "run":
         if lines >= cfg.severe_run or chars > cfg.severe_block_chars:
-            return "severe"
+            return Level.SEVERE
         if lines >= cfg.run or chars > cfg.block_chars:
-            return "warn"
+            return Level.WARN
         return None
     if kind == "block":
         if lines >= cfg.severe_block_lines or chars > cfg.severe_block_chars:
-            return "severe"
-        return "warn" if lines >= cfg.block_lines or chars > cfg.block_chars else None
+            return Level.SEVERE
+        return Level.WARN if lines >= cfg.block_lines or chars > cfg.block_chars else None
     if kind == "docstring":
         if lines >= cfg.severe_block_lines or chars > cfg.severe_block_chars:
-            return "severe"
-        return "warn" if lines >= cfg.doc_lines or chars > cfg.doc_chars else None
+            return Level.SEVERE
+        return Level.WARN if lines >= cfg.doc_lines or chars > cfg.doc_chars else None
     return None
 
 
@@ -122,10 +160,13 @@ def load_baseline(path: str) -> set[str]:
     return known
 
 
-def write_baseline(path: str, rows) -> None:
+def write_baseline(path: str, rows: list[Finding]) -> None:
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("# comment-hygiene baseline v1\n")
-        fh.writelines(f"{r[8]}\t{r[1]}\t{r[2]}\t{r[3]}-{r[4]}\t{r[5]}\t{r[6]}\n" for r in sorted(rows, key=lambda r: (r[6], r[3])))
+        fh.writelines(
+            f"{r.fingerprint}\t{r.lang}\t{r.kind}\t{r.start}-{r.end}\t{r.chars}\t{r.path}\n"
+            for r in sorted(rows, key=lambda r: (r.path, r.start))
+        )
 
 
 def is_contract(kind: str, body: str, source: str, start: int) -> bool:
@@ -397,28 +438,35 @@ def scan_file(path: str, cfg: Cfg):
             continue
         if LICENSE.search(body):
             continue
-        out.append((level, lang, kind, start, end, chars, path, preview(body),
-                    fingerprint(path, kind, body)))
+        out.append(Finding(
+            level=level, lang=lang, kind=kind, start=start, end=end, chars=chars,
+            path=path, preview=preview(body), fingerprint=fingerprint(path, kind, body),
+        ))
     return out
 
 
-def render(rows, fmt: str) -> str:
+def render(rows: list[Finding], fmt: str) -> str:
     if fmt == "tsv":
         header = "severity\tlang\tkind\tlines\tchars\tfile\tpreview\n"
         return header + "".join(
-            f"{r[0]}\t{r[1]}\t{r[2]}\t{r[3]}-{r[4]}\t{r[5]}\t{r[6]}\t{r[7]}\n" for r in rows
+            f"{r.level}\t{r.lang}\t{r.kind}\t{r.start}-{r.end}\t{r.chars}\t{r.path}\t{r.preview}\n"
+            for r in rows
         )
     if fmt == "md":
         out = ["| severity | lang | kind | lines | chars | location | preview |",
                "|---|---|---|---|---|---|---|"]
-        for row in rows:
-            level, lang, kind, start, end, chars, path, prev = row[:8]
-            out.append(f"| {level} | {lang} | {kind} | {start}-{end} | {chars} | `{path}:{start}` | {prev.replace('|', '/')} |")
+        for r in rows:
+            out.append(
+                f"| {r.level} | {r.lang} | {r.kind} | {r.start}-{r.end} | {r.chars} | "
+                f"`{r.path}:{r.start}` | {r.preview.replace('|', '/')} |"
+            )
         return "\n".join(out) + "\n"
     out = []
-    for row in rows:
-        level, lang, kind, start, end, chars, path, prev = row[:8]
-        out.append(f"{level:6} {lang:2} {kind:9} {start:>5}-{end:<5} {chars:>6}c  {path}:{start}  {prev}")
+    for r in rows:
+        out.append(
+            f"{r.level:6} {r.lang:2} {r.kind:9} {r.start:>5}-{r.end:<5} {r.chars:>6}c  "
+            f"{r.path}:{r.start}  {r.preview}"
+        )
     return "\n".join(out) + ("\n" if out else "")
 
 
@@ -434,13 +482,13 @@ def main() -> int:
                     help="skip files whose content was already scanned")
     ap.add_argument("--format", choices=("text", "md", "tsv"), default="text")
     ap.add_argument("--out", default=None, help="write the report here instead of stdout")
-    ap.add_argument("--fail-on", choices=("move", "severe", "warn"), default=None,
+    ap.add_argument("--fail-on", choices=[level.value for level in Level], default=None,
                     help="exit 1 when a finding at or above this level exists")
     ap.add_argument("--baseline", default=None,
                     help="suppress findings whose fingerprint is listed in this file")
     ap.add_argument("--write-baseline", default=None,
                     help="write the current findings as a baseline and exit 0")
-    ap.add_argument("--baseline-min", choices=("move", "severe", "warn"), default="warn",
+    ap.add_argument("--baseline-min", choices=[level.value for level in Level], default="warn",
                     help="lowest level recorded when writing a baseline")
     ap.add_argument("--line", type=int, default=100)
     ap.add_argument("--run", type=int, default=4)
@@ -458,11 +506,11 @@ def main() -> int:
                     help="extract to docs/ at or above this many lines")
     args = ap.parse_args()
 
-    cfg = Cfg(args)
+    cfg = Cfg.from_args(args)
     roots = args.root or ["."]
     excludes = DEFAULT_EXCLUDES | set(args.exclude or [])
 
-    rows = []
+    rows: list[Finding] = []
     hashes = set()
     for path in iter_files(roots, excludes, args.tracked_only):
         if os.path.splitext(path)[1].lower() not in (GO_EXT, PY_EXT):
@@ -481,8 +529,8 @@ def main() -> int:
         rows.extend(scan_file(path, cfg))
 
     if args.write_baseline:
-        rank = {"warn": 1, "severe": 2, "move": 3}
-        rows = [r for r in rows if rank[r[0]] >= rank[args.baseline_min]]
+        floor = Level(args.baseline_min)
+        rows = [r for r in rows if r.level.rank >= floor.rank]
         write_baseline(args.write_baseline, rows)
         print(f"wrote {args.write_baseline} with {len(rows)} findings", file=sys.stderr)
         return 0
@@ -491,11 +539,10 @@ def main() -> int:
     if args.baseline:
         known = load_baseline(args.baseline)
         before = len(rows)
-        rows = [r for r in rows if r[8] not in known]
+        rows = [r for r in rows if r.fingerprint not in known]
         suppressed = before - len(rows)
 
-    order = {"move": 0, "severe": 1, "warn": 2}
-    rows.sort(key=lambda r: (order[r[0]], -r[5], r[6], r[3]))
+    rows.sort(key=lambda r: (-r.level.rank, -r.chars, r.path, r.start))
     report = render(rows, args.format)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
@@ -503,14 +550,15 @@ def main() -> int:
     else:
         sys.stdout.write(report)
 
-    severe = sum(1 for r in rows if r[0] == "severe")
-    moved = sum(1 for r in rows if r[0] == "move")
+    severe = sum(1 for r in rows if r.level is Level.SEVERE)
+    moved = sum(1 for r in rows if r.level is Level.MOVE)
     note = f", {suppressed} baselined" if suppressed else ""
     print(f"\n{len(rows)} findings ({moved} move, {severe} severe) in "
-          f"{len({r[6] for r in rows})} files{note}", file=sys.stderr)
-    rank = {"warn": 1, "severe": 2, "move": 3}
-    if args.fail_on and any(rank[r[0]] >= rank[args.fail_on] for r in rows):
-        return 1
+          f"{len({r.path for r in rows})} files{note}", file=sys.stderr)
+    if args.fail_on:
+        floor = Level(args.fail_on)
+        if any(r.level.rank >= floor.rank for r in rows):
+            return 1
     return 0
 
 
