@@ -1,6 +1,6 @@
 ---
 name: docs-architect
-version: 1.3.0
+version: 1.3.1
 description: Project documentation system - a folder-per-doc-type docs/ tree (ADRs, backlog, ideas, plans, designs, reviews, changes, guides), mandatory frontmatter, lifecycle by moving files, backlog as a queue or as one file per item, weekly/monthly routine, comments that become docs, and a stdlib linter. Scaffold, write-doc and migrate modes. Use when setting up docs/, writing a plan/design/ADR/review, triaging a backlog, or reorganizing an existing docs folder.
 ---
 
@@ -75,7 +75,7 @@ A backlog item that has not moved for 2-3 months is deleted or demoted (`Later` 
 
 ## 8. Linter
 
-`python3 scripts/docs_lint.py [docs-dir]` - stdlib only, read-only, exit code 1 on errors. Checks frontmatter schema and enums, ADR numbering and supersede symmetry, broken relative links, orphans, drafts older than 60 days, backlog size limits, and the `project.md` of the item layout. In the item layout the full item schema (ids, priorities, sections, `blocked_by`) is `rdk check --root docs/backlog` when the project has the portal's CLI. `--index` prints a generated index to stdout. Run it before declaring a docs change done and in the monthly routine.
+`python3 scripts/docs_lint.py [docs-dir]` - stdlib only, read-only, exit code 1 on errors. Checks frontmatter schema and enums, ADR numbering and supersede symmetry, broken relative links, orphans, drafts older than 60 days, backlog size limits, and the `project.md` of the item layout. In the item layout the full item schema (ids, priorities, sections, `blocked_by`) is `rbg check --root docs/backlog` when the project uses `ralvabacklog`'s CLI. `--index` prints a generated index to stdout. Run it before declaring a docs change done and in the monthly routine.
 
 ## 9. Output naming
 
