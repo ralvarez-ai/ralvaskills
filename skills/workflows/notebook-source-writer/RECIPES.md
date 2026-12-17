@@ -116,11 +116,19 @@ Pinned commit: `<sha>`.
 ## Video overview prompt
 
 Create a video overview for <audience> who want to explain <goal>.
-Length: <short | medium | long>. Tone: <clear, cinematic, technical>.
+Style: Cinematic. Length: <short | medium | long>. Tone: <clear, cinematic, technical>.
 Emphasize: <doc 1>, <doc 2>. Cover: <topic A>, <topic B>.
 Do not invent facts, numbers or code references; every claim must cite a source doc.
 If the sources do not cover a question, say so instead of guessing.
 Explain the pipeline in order, then the non-obvious details, then the design trade-offs.
+
+## Producer notes review
+
+Before generating, read the draft producer notes and fix:
+- [ ] Every claim traces to a source doc; no invented numbers or code references.
+- [ ] The arc matches `00-overview.md`: hook, mechanism, twist, recap.
+- [ ] Terms are defined before use; no jargon skipped the glossary.
+- [ ] Excluded subsystems stay out.
 
 ## Audio overview prompt
 

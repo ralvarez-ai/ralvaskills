@@ -1,6 +1,6 @@
 ---
 name: notebook-source-writer
-version: 1.0.0
+version: 1.1.0
 description: Turn a repository into grounded Markdown sources for Gemini Notebook (NotebookLM) video and audio overviews - one idea per doc, pipelines, code and design ideas with path:line citations, provenance labels, glossary, narrative arc, prompt pack and a stdlib validator. Use when asked to build NotebookLM or Gemini Notebook source docs, explain a repo's pipelines or code for learning, or create a repo-to-video source pack.
 ---
 
@@ -94,6 +94,7 @@ Every non-obvious claim carries one of these labels in prose or in a short tag:
 - **Write quotable definitions and a recap sentence.** A synthesizer lifts clean sentences; give it good ones.
 - **Explain each abstraction with one concrete example** from the repository (a real request, file, record or test).
 - **Do not write the video script or scene plan here.** Prose stays narration-ready; the prompt pack steers NotebookLM, and [explainer-designer](../../frontend/explainer-designer/SKILL.md) takes over if the video is later built by hand.
+- **Default the video to the Cinematic style.** Pick `Cinematic` in the NotebookLM video overview flow for each new notebook; the style selector is the real switch and the prompt reinforces it.
 
 ## 7. NotebookLM handoff
 
@@ -104,8 +105,9 @@ Output layout under `docs/learning/<slug>/`:
 
 The prompt pack (template in [RECIPES.md](RECIPES.md#6-notebooklm-prompt-pack)):
 
-- **State audience, length, focus, tone and exclusions** in each overview prompt. Name the docs to emphasize.
+- **State audience, length, style (default Cinematic), focus, tone and exclusions** in each overview prompt. Name the docs to emphasize.
 - **Ask for citations and forbids invention** in the prompt: every claim must come from a source doc, and gaps should be named.
+- **Treat the producer notes as the review gate.** NotebookLM shows draft producer notes before rendering; edit them before generating: check citations, grounded numbers, the hook-mechanism-twist-recap arc and terms defined before use.
 - **List what to verify after generation:** citations resolve, no number absent from the docs, code references match, and the arc follows the overview.
 
 Do not upload the repository, README dumps or code files as sources; the corpus is the curated source. When `source_commit` changes, re-check citations and regenerate affected docs.
@@ -116,7 +118,8 @@ Do not upload the repository, README dumps or code files as sources; the corpus 
 2. Spot-check a sample of cited `path:line` references against the code at `source_commit`.
 3. Read `00-overview.md` and one topic doc aloud: terms defined, no unverified claims, recap speakable.
 4. Confirm every requested topic has a doc, each doc has one idea, and `PROMPTS.md` asks for nothing absent from the docs.
-5. Report what was not verified.
+5. When generating the video, select `Cinematic`, edit the producer notes against the checklist, and verify the result.
+6. Report what was not verified.
 
 ## 9. Anti-patterns
 
