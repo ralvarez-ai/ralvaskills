@@ -1,0 +1,140 @@
+---
+name: notebook-source-writer
+version: 1.0.0
+description: Turn a repository into grounded Markdown sources for Gemini Notebook (NotebookLM) video and audio overviews - one idea per doc, pipelines, code and design ideas with path:line citations, provenance labels, glossary, narrative arc, prompt pack and a stdlib validator. Use when asked to build NotebookLM or Gemini Notebook source docs, explain a repo's pipelines or code for learning, or create a repo-to-video source pack.
+---
+
+# Notebook Source Writer
+
+Turns a repository into a small corpus of Markdown source documents that teach its pipelines, code and ideas, and that Gemini Notebook (NotebookLM) can turn into a thorough video or audio overview. It produces the corpus and the prompt pack, not the video itself.
+
+NotebookLM answers and cites only from the uploaded sources: a vague source produces a generic video, a grounded corpus a specific one. Source design comes first, prose second.
+
+Related skills: [explainer-designer](../../frontend/explainer-designer/SKILL.md) designs a video scene plan, [narration-writer](../../frontend/narration-writer/SKILL.md) writes controlled narration, [docs-architect](../docs-architect/SKILL.md) owns project docs, [study-artifact-builder](../../academic/study-artifact-builder/SKILL.md) builds an interactive HTML study file. Templates, prompt pack and validator reference are in [RECIPES.md](RECIPES.md); the checker is `scripts/check_corpus.py`.
+
+## 1. Mental model
+
+- **The corpus is the ceiling.** NotebookLM cannot explain a mechanism that no source states, and it will not cite a claim that no source makes. Every fact the video should contain must exist in a doc.
+- **One doc, one idea.** One pipeline, one subsystem, one concept or one design decision per doc. NotebookLM chunks, retrieves and cites per doc; a mega-doc produces shallow coverage and vague citations.
+- **Each doc stands alone.** Any paragraph may be quoted without its neighbours. Never rely on "as shown above" or a bare "this"; name the subject again.
+- **Ground every claim.** Cite `path:line` for code, a doc path for docs, and a command for a measured result. Label what is observed, designed, inferred or invented.
+- **A video is an arc, not an inventory.** Each doc carries a hook, a mechanism, a non-obvious detail and a recap sentence a narrator can say out loud.
+
+## 2. Interview first
+
+Ask in order and wait for each answer. Skip a question only when the user already stated it.
+
+1. **Goal and audience.** Who learns from this, and what should they be able to explain afterwards? This sets depth and vocabulary.
+2. **Scope.** Which repository, subsystem, branch or commit? Pin the commit hash before writing.
+3. **Topics.** Pipelines, code walkthroughs, ideas and decisions, or all three? Ask which pipeline or idea matters most.
+4. **Depth.** Orientation (3-5 docs), working knowledge (5-8), or deep (8-12). Fewer deep docs beat many thin ones.
+5. **Language.** The corpus language follows the user; keep code identifiers in their original form.
+6. **Output location.** Default `docs/learning/<slug>/`.
+7. **NotebookLM output.** Video overview, audio overview, study guide or several? This shapes `PROMPTS.md`.
+
+State the corpus plan (doc list with one line each) and get approval before writing bodies.
+
+## 3. Build the corpus plan
+
+1. **Inventory from the code, not the README.** Find entry points, pipelines, core packages and ADRs or design docs. Trace each pipeline end to end: input, steps, outputs, failure paths.
+2. **Choose the doc set.** Start from `00-overview.md` (the anchor: what the repo does, the three ideas worth a video, a map of the other docs). Add one doc per pipeline, per core concept or decision, and optionally one "how to read this code" orientation doc.
+3. **Split until each doc has one idea.** If a doc needs "and also", it is two docs.
+4. **Order from why to how.** Overview, purpose and vocabulary, pipeline, internals, non-obvious behavior, decisions and trade-offs.
+5. **Budget.** Aim for 800-2500 words per doc, 5-9 sections, and 5-12 docs per corpus. Split a doc that grows past the budget instead of shrinking its explanations. Keep the whole corpus within NotebookLM's per-notebook source limit; check the current limit before planning.
+6. **List what is excluded.** Note subsystems that are out of scope and why, so the video does not imply they were covered.
+
+## 4. The source-doc shape
+
+Every source doc uses the same skeleton (template in [RECIPES.md](RECIPES.md#3-source-doc-template)):
+
+| Part | Job |
+|---|---|
+| Frontmatter | `title`, `order`, `source_commit`, optional `topic`, `related` |
+| Why it matters | The hook, in plain language, before any jargon |
+| Glossary | Only terms the doc uses, one sentence each |
+| The idea | The mental model in one paragraph, plus an honest analogy if it helps |
+| How it works | Numbered steps: input, action, output, each cited |
+| Walk through the code | 1-3 short excerpts, each with what to notice and why it matters |
+| Non-obvious details | Surprises, edge cases, failure modes and limits, each cited |
+| A worked example | A real trace, test or run; label a constructed one |
+| What we did not verify | Explicit gaps |
+| Recap | Three to five sentences a narrator can say aloud |
+
+Rules for the prose:
+
+- **Define a term before using it.** First use names it, the glossary repeats it.
+- **Concrete nouns, active verbs, short sentences.** Prefer the controlled register of [narration-writer](../../frontend/narration-writer/SKILL.md).
+- **Explain why before how.** A step list without a reason is a transcript, not a lesson.
+- **Show only decisive code.** Short excerpts, never whole files or functions; say what to notice before the excerpt and what it means after it.
+- **Numbers carry a unit, a base and a source.** No unsourced benchmarks or counts.
+- **Restate tables in prose.** Video and audio cannot read a table; a table may summarize, never stand alone.
+- **Diagrams are text plus prose.** An ASCII or Mermaid flow needs a paragraph that walks it.
+- **Avoid time-sensitive words.** Say "at commit `<sha>`" or "in version X", not "currently".
+- **Strip secrets and personal data.** No tokens, credentials, customer records or internal URLs; NotebookLM is a cloud service.
+
+## 5. Provenance and grounding
+
+Every non-obvious claim carries one of these labels in prose or in a short tag:
+
+| Label | Meaning |
+|---|---|
+| OBSERVED | Read in the code, config or a command you actually ran |
+| DESIGNED | A doc or ADR states the intent; the code may differ |
+| INFERRED | Reasoned from code you read; say what the reasoning rests on |
+| ILLUSTRATION | A made-up example that shows an idea; say so next to it |
+
+- **Code claims cite `path:line` or `path:start-end`** in backticks, relative to the repository root, valid at `source_commit`.
+- **When code and docs disagree, report both.** Say which one is OBSERVED and which is DESIGNED.
+- **Never invent command output, test results or numbers.** If you did not run it, write "not run".
+- **A gap is a finding.** "What we did not verify" is required, even when it says only that the code was read and not executed.
+
+## 6. Write for video and audio
+
+- **Give each doc an arc:** hook, mechanism, twist, consequence, recap. The twist is the non-obvious detail that makes the video worth watching.
+- **Write quotable definitions and a recap sentence.** A synthesizer lifts clean sentences; give it good ones.
+- **Explain each abstraction with one concrete example** from the repository (a real request, file, record or test).
+- **Do not write the video script or scene plan here.** Prose stays narration-ready; the prompt pack steers NotebookLM, and [explainer-designer](../../frontend/explainer-designer/SKILL.md) takes over if the video is later built by hand.
+
+## 7. NotebookLM handoff
+
+Output layout under `docs/learning/<slug>/`:
+
+- `00-overview.md` plus numbered topic docs (`01-<slug>.md`, ...): the uploadable sources.
+- `PROMPTS.md`: not a source, never upload it. It holds the upload order, a video overview prompt, an audio overview prompt, study questions and a post-generation verification checklist.
+
+The prompt pack (template in [RECIPES.md](RECIPES.md#6-notebooklm-prompt-pack)):
+
+- **State audience, length, focus, tone and exclusions** in each overview prompt. Name the docs to emphasize.
+- **Ask for citations and forbids invention** in the prompt: every claim must come from a source doc, and gaps should be named.
+- **List what to verify after generation:** citations resolve, no number absent from the docs, code references match, and the arc follows the overview.
+
+Do not upload the repository, README dumps or code files as sources; the corpus is the curated source. When `source_commit` changes, re-check citations and regenerate affected docs.
+
+## 8. Verify before handing over
+
+1. Run `python3 scripts/check_corpus.py docs/learning/<slug> --repo .` from the skill folder. It checks frontmatter, headings, word budget, placeholders, `path:line` citations and relative links.
+2. Spot-check a sample of cited `path:line` references against the code at `source_commit`.
+3. Read `00-overview.md` and one topic doc aloud: terms defined, no unverified claims, recap speakable.
+4. Confirm every requested topic has a doc, each doc has one idea, and `PROMPTS.md` asks for nothing absent from the docs.
+5. Report what was not verified.
+
+## 9. Anti-patterns
+
+| Symptom | Fix |
+|---|---|
+| One mega-doc or a README paste | Split by idea; link from `00-overview.md` |
+| Planned behavior described as built | Label DESIGNED; check the code; report disagreement |
+| Jargon before definition | Add the glossary and define at first use |
+| Line-by-line code narration | Keep the decisive lines; explain why they exist |
+| Invented numbers or benchmark results | Cite a source or remove; say "not run" |
+| One doc per source file | Group by pipeline, concept or decision |
+| Video script disguised as a source | Keep prose narration-ready; move directions to `PROMPTS.md` |
+| Stale citations after a refactor | Re-run the validator and update `source_commit` |
+
+## 10. Out of scope
+
+- Project docs, ADRs, plans and backlog -> [docs-architect](../docs-architect/SKILL.md)
+- Video scene plan and visual design -> [explainer-designer](../../frontend/explainer-designer/SKILL.md)
+- Narration script and voiceover wording -> [narration-writer](../../frontend/narration-writer/SKILL.md)
+- Interactive HTML study artifact -> [study-artifact-builder](../../academic/study-artifact-builder/SKILL.md)
+- Slide decks -> [demo-deck-designer](../../frontend/demo-deck-designer/SKILL.md)

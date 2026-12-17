@@ -11,6 +11,7 @@ Web frontend coverage for designing, building, extending and reviewing sites and
 - **Default tools stated once each:** `ui-ux-architect` 1.3.0 (testing and visual regression), `web-app-reviewer` 1.1.0 (Playwright CLI for flows, MSW for states), `mockup-architect` 1.2.0 (which mockup method).
 
 ### Added
+- **`notebook-source-writer` 1.0.0:** turns a repository into a small corpus of grounded Markdown source documents for Gemini Notebook (NotebookLM) video and audio overviews: one idea per doc, fixed source-doc shape, `path:line` citations, provenance labels, narrative arc for narration, `PROMPTS.md` prompt pack and `scripts/check_corpus.py` validator.
 - **`openui-architect` 0.1.0:** OpenUI 1.x Generative UI integration standards: Zod component libraries over the app design system, spec-driven system prompts with drift gating, streamed OpenUI Lang rendering, agent-side vs UI-side tools, typed action round-trips, trust boundaries and eval coverage.
 - **`repo-tooling-architect` 1.9.0:** a per-language linter policy (§10: golangci-lint `modernize` + `go fix`, ruff `UP`/`FURB`, Biome or oxlint; `tsc` is not lint), a polyglot task set (§4.1), and `assets/biome.json`.
 - **`web-app-reviewer` 1.0.0:** end-to-end audit of a running site or web app (capture, flows, layout, visual, motion, accessibility, performance, SEO, security surface, structure) with a ranked report; proposes only.
@@ -19,6 +20,7 @@ Web frontend coverage for designing, building, extending and reviewing sites and
 - **`web-app-reviewer` design inventory:** `scripts/inventory.py` reads the rendered type, color, radius and control variants and the source's undefined variables, raw controls and duplicates (a variable a package defines counts as defined); `RECIPES.md` §11 and `tests/test_inventory.py`.
 
 ### Changed
+- **`docker-architect` 1.7.1:** Compose files are `compose.yaml` / `compose.override.yaml` (the ecosystem standard), not `docker-compose.yaml`.
 - **`go-architect` 1.24.1:** refreshed the SPA-directory data from the 2026-12 survey of 42 active Go repos (`web/` is the default, `site/` as the deployed landing page beside it), an explicit `go.work` commit policy, `<pkg>test` test doubles, and the standard root files (`mise.toml`, `opencode.json`, `.mcp.json`).
 - **`repo-tooling-architect` 1.11.1:** `opencode.json` and `.mcp.json` are committed root tool config and carry no secrets.
 - **`rest-api-architect` 1.2.5:** §16 covers serving a single backend + SPA from the API process versus a reverse proxy, with static caching, SPA fallback, API 404s and migration rules; the digest gains the default.

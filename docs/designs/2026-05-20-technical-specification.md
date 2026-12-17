@@ -201,7 +201,8 @@ ralvaskills/                          # current state — (📋) marks planned a
 │   │   ├── grill-with-docs/          # ✅ exists (formerly grill-me; absorbed ubiquitous-language)
 │   │   ├── feature-planner/          # ✅ exists (v1.0.0 — requirement → constraints → design → vertical-slice tasks)
 │   │   ├── docs-architect/           # ✅ exists (v1.0.0 — docs/ tree convention: folder-per-type, mandatory frontmatter, ADR supersede mechanics, backlog rules, migrate mode, stdlib linter in scripts/; no STACK.md)
-│   │   └── guardrail-builder/        # ✅ exists (v1.0.0 — turns repeated agent mistakes into enforcement: architecture, types, lint, test, docs last; adapted from pstack)
+│   │   ├── guardrail-builder/        # ✅ exists (v1.0.0 — turns repeated agent mistakes into enforcement: architecture, types, lint, test, docs last; adapted from pstack)
+│   │   └── notebook-source-writer/   # ✅ exists (v1.0.0 — grounded Markdown source corpus for Gemini Notebook (NotebookLM) video/audio overviews: one idea per doc, path:line citations, provenance labels, prompt pack, stdlib validator in scripts/; no STACK.md)
 │   ├── refactoring/                  # ✅ category — code cleanup ladder (expression → design → system) plus pattern catalog
 │   │   ├── logic-cleaner/            # ✅ exists (expression-level rung)
 │   │   ├── code-design-refactor/     # ✅ exists (v1.0.0 — design-level rung; sits between logic-cleaner and improve-codebase-architecture)
@@ -1305,6 +1306,7 @@ Status legend: ✅ exists · 🔨 in progress · 📋 planned
 | `feature-planner` | ✅ | v1.0.0 — upstream planning pipeline. Requirement → constraints → design outline → vertical-slice task breakdown ordered by risk (tracer bullet first, riskiest assumption next). Hands off to `grill-with-docs` and `tdd`. When NOT to plan: trivial changes, spikes, bug fixes with reproductions |
 | `docs-architect` | ✅ | v1.0.0 — project documentation system. Folder is the doc type, frontmatter `status` is the state, moving a file changes state. Lazy folder creation; ADRs reuse `grill-with-docs/ADR_FORMAT.md` for the threshold and add mandatory frontmatter + supersede symmetry (body immutable, only `status`/`superseded_by` change); relative markdown links; backlog with Doing/Next limits and monthly pruning; scaffold / write-doc / migrate modes (propose-then-move, evidence-based backlog cleanup); `scripts/docs_lint.py` (stdlib) checks schema, links, orphans, stale drafts. Standalone (not in a bundle yet); no STACK.md |
 | `guardrail-builder` | ✅ | v1.0.0 — turns a repeated agent mistake into enforcement in order: architecture, types, lint whose error names the fix, test, docs last; keeps a rule-to-enforcer table in `AGENTS.md`. Adapted from pstack (MIT) |
+| `notebook-source-writer` | ✅ | v1.0.0 — turns a repository into a small corpus of grounded Markdown sources for Gemini Notebook (NotebookLM) video and audio overviews: one idea per doc, fixed source-doc shape, `path:line` citations, OBSERVED/DESIGNED/INFERRED/ILLUSTRATION provenance, narrative arc for narration, `docs/learning/<slug>/` layout, `PROMPTS.md` prompt pack and `scripts/check_corpus.py` (stdlib) validator. Standalone (not in a bundle yet); no STACK.md |
 
 #### Refactoring
 | Skill | Status | Notes |
