@@ -9,4 +9,6 @@ task = "3.54.0"
 
 [env]
 # Private modules: skip the public proxy and checksum DB (implies GONOPROXY and GONOSUMDB).
+# go.ralva.dev is public on purpose: do not add it here, or the kit modules stop
+# resolving through the proxy on a clean machine.
 GOPRIVATE = "github.com/ralvarezdev/*"

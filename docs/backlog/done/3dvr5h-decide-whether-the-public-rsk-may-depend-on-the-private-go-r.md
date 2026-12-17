@@ -22,3 +22,4 @@ Decide one of:
 Then fix `mise.toml` (name `go.ralva.dev/*`, or remove the line if the modules are public).
 
 Done when the choice is recorded, `task deps:check` passes from an empty cache on a machine with no global `GOPRIVATE`, and the license story matches the choice. Origin: layout and reuse review 2026-12-17.
+**2026-12-17: decided - keep rsk public; the kits are already public.** With no `go.ralva.dev` entry in `GOPRIVATE`, `task deps:check` resolves every module from an empty cache, and the three kit modules come from `proxy.golang.org` with sumdb verification, so an outsider can build the binary and the GPL Corresponding Source is available. `mise.toml` keeps `github.com/ralvarezdev/*` (private GitHub modules) and now documents why `go.ralva.dev` must not be added.
