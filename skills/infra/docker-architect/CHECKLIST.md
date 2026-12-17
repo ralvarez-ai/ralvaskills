@@ -1,6 +1,6 @@
 # New Project Docker Checklist
 
-Use this checklist when scaffolding a new project with Docker and Compose. Answer each question before creating your Dockerfile or docker-compose.yaml.
+Use this checklist when scaffolding a new project with Docker and Compose. Answer each question before creating your Dockerfile or compose.yaml.
 
 ## Dockerfile & Base Image
 
@@ -20,8 +20,8 @@ Use this checklist when scaffolding a new project with Docker and Compose. Answe
 ## Compose & Services
 
 - [ ] **File names correct?**
-  - [ ] `docker-compose.yaml` (production baseline)
-  - [ ] `docker-compose.override.yaml` (dev-only, auto-merged)
+  - [ ] `compose.yaml` (production baseline)
+  - [ ] `compose.override.yaml` (dev-only, auto-merged)
 - [ ] **No `version:` key** in Compose file (v2 ignores it)
 - [ ] **`depends_on` with `condition: service_healthy`** for ordered startup?
   - Requires `healthcheck` on all service dependencies
@@ -66,11 +66,11 @@ Use this checklist when scaffolding a new project with Docker and Compose. Answe
 
 ## Dev vs Prod
 
-- [ ] **`docker-compose.yaml`** = production-shaped baseline?
+- [ ] **`compose.yaml`** = production-shaped baseline?
   - Digest-pinned images, no source bind mounts, prod env defaults
-- [ ] **`docker-compose.override.yaml`** = dev-only additions?
+- [ ] **`compose.override.yaml`** = dev-only additions?
   - Bind-mount source for hot reload, expose debugger ports, `.env.local` for secrets
-- [ ] **Test: `docker compose -f docker-compose.yaml up`** skips override and runs prod-only?
+- [ ] **Test: `docker compose -f compose.yaml up`** skips override and runs prod-only?
 
 ## Agent sandboxes (if running coding agents)
 

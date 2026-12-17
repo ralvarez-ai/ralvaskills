@@ -1,12 +1,12 @@
 ---
 name: docker-architect
-version: 1.7.0
+version: 1.7.1
 description: Docker standards - multi-stage builds, per-language base defaults (distroless Go, slim Python/Node), BuildKit cache mounts, non-root, multi-arch amd64+arm64, digest-pinned bases, Trivy scanning, Compose v2, port publishing (loopback, dynamic, ephemeral range), Docker Sandboxes (sbx) for isolated coding agents. Use when writing or reviewing Dockerfiles or Compose files, or running an agent in a sandbox.
 ---
 
 # Docker Architecture & Container Standards
 
-Targets **Docker Engine 29**, **Compose v2**, **BuildKit** (default). Commands use `docker compose` (v2 plugin, no hyphen). File names use `docker-compose.yaml`. Per-language Dockerfiles and BuildKit/multi-arch/Trivy commands in [RECIPES.md](RECIPES.md); pinned tool versions in [STACK.md](STACK.md).
+Targets **Docker Engine 29**, **Compose v2**, **BuildKit** (default). Commands use `docker compose` (v2 plugin, no hyphen). File names use `compose.yaml`. Per-language Dockerfiles and BuildKit/multi-arch/Trivy commands in [RECIPES.md](RECIPES.md); pinned tool versions in [STACK.md](STACK.md).
 
 ## 1. Dockerfile fundamentals
 
@@ -48,7 +48,7 @@ Always build `linux/amd64` + `linux/arm64`. Cloud is largely arm64-friendly now 
 
 ## 6. Compose patterns (v2)
 
-- **File name:** `docker-compose.yaml` (long extension), with `docker-compose.override.yaml` for dev-only additions. Compose auto-merges them.
+- **File name:** `compose.yaml` (long extension), with `compose.override.yaml` for dev-only additions. Compose auto-merges them.
 - **Command:** `docker compose up` (v2 plugin, integrated). The legacy `docker-compose` standalone binary is deprecated - don't use it.
 - **No `version:` key.** Compose v2 ignores it; remove from any file you touch.
 - **`depends_on` with conditions** (example in [RECIPES.md](RECIPES.md#compose-depends_on-with-conditions)) requires `db` to define a working `healthcheck`. `depends_on` without `condition:` only orders startup - doesn't wait for readiness.
@@ -67,9 +67,9 @@ Always build `linux/amd64` + `linux/arm64`. Cloud is largely arm64-friendly now 
 
 ## 8. Dev vs prod
 
-- `docker-compose.yaml` - production-shaped baseline (images by digest, no source bind mounts, prod env defaults).
-- `docker-compose.override.yaml` - dev-only additions: bind-mount source for hot reload, expose ports for debuggers, pull secrets from `.env.local`.
-- Compose loads both automatically with `docker compose up`. To run *prod-only*, use `docker compose -f docker-compose.yaml up` (skip the override).
+- `compose.yaml` - production-shaped baseline (images by digest, no source bind mounts, prod env defaults).
+- `compose.override.yaml` - dev-only additions: bind-mount source for hot reload, expose ports for debuggers, pull secrets from `.env.local`.
+- Compose loads both automatically with `docker compose up`. To run *prod-only*, use `docker compose -f compose.yaml up` (skip the override).
 - **Never bake dev conveniences into the main file.** That's how mounting `./` into prod ships.
 
 ## 9. Registry & tagging

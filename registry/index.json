@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-17T19:06:27Z",
+  "generated_at": "2026-12-17T20:54:01Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -556,7 +556,7 @@
     "docker-architect": {
       "name": "docker-architect",
       "description": "Docker standards - multi-stage builds, per-language base defaults (distroless Go, slim Python/Node), BuildKit cache mounts, non-root, multi-arch amd64+arm64, digest-pinned bases, Trivy scanning, Compose v2, port publishing (loopback, dynamic, ephemeral range), Docker Sandboxes (sbx) for isolated coding agents. Use when writing or reviewing Dockerfiles or Compose files, or running an agent in a sandbox.",
-      "latest": "1.7.0",
+      "latest": "1.7.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -597,6 +597,11 @@
           "version": "1.7.0",
           "published_at": "2026-12-14T15:55:57Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/docker-architect@v1.7.0/docker-architect-v1.7.0.tar.gz"
+        },
+        "1.7.1": {
+          "version": "1.7.1",
+          "published_at": "2026-12-17T20:54:01Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/docker-architect@v1.7.1/docker-architect-v1.7.1.tar.gz"
         }
       }
     },
@@ -1352,7 +1357,7 @@
     "mcp-architect": {
       "name": "mcp-architect",
       "description": "MCP (Model Context Protocol) 2026-07-28 server standards - tools, resources, prompts, stateless core (no initialize handshake, no Mcp-Session-Id), Mcp-Method/Mcp-Name routing, MRTR for elicitation/sampling, cacheable lists (ttlMs/cacheScope), OAuth 2.1 (RFC 8707 resources, RFC 9207 issuer), annotations, structured output, JSON-RPC errors, injection/SSRF defenses, Inspector testing. Tool-surface economy: the token budget of the tool list, merging reads, endpoint splits, resources for read-mostly data. Python (FastMCP) and Go (official SDK) recipes. Use when designing, reviewing or scaffolding an MCP server, or when its tool list has grown too large. Go schema-driven contracts - JSON Schemas as the source of truth, types via atombender/go-jsonschema, enums in $defs, and the traps (SDK OutputSchema with no loader; generator ignores $ref). MCP Apps panels only add to a complete text result.",
-      "latest": "2.6.0",
+      "latest": "2.6.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1413,6 +1418,11 @@
           "version": "2.6.0",
           "published_at": "2026-11-26T16:32:49Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/mcp-architect@v2.6.0/mcp-architect-v2.6.0.tar.gz"
+        },
+        "2.6.1": {
+          "version": "2.6.1",
+          "published_at": "2026-12-17T20:54:01Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/mcp-architect@v2.6.1/mcp-architect-v2.6.1.tar.gz"
         }
       }
     },
@@ -2300,7 +2310,7 @@
     "test-designer": {
       "name": "test-designer",
       "description": "Test suite design - separate logic tests (fast, in-process, deterministic) from e2e tests (few, real boundaries), ban sleep-based waits, injectable clocks, readiness polling, redundancy pruning, CPU-cost control, resource caps for parallel agents, flake triage. Use when designing, splitting, reviewing or fixing a test suite, or when tests sleep, wait fixed times, flake, eat the CPU or freeze the machine when several agents run them.",
-      "latest": "1.6.1",
+      "latest": "1.6.2",
       "versions": {
         "1.1.0": {
           "version": "1.1.0",
@@ -2336,6 +2346,11 @@
           "version": "1.6.1",
           "published_at": "2026-12-17T04:18:49Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/test-designer@v1.6.1/test-designer-v1.6.1.tar.gz"
+        },
+        "1.6.2": {
+          "version": "1.6.2",
+          "published_at": "2026-12-17T20:54:01Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/test-designer@v1.6.2/test-designer-v1.6.2.tar.gz"
         }
       }
     },

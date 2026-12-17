@@ -1,6 +1,6 @@
 ---
 name: test-designer
-version: 1.6.1
+version: 1.6.2
 description: Test suite design - separate logic tests (fast, in-process, deterministic) from e2e tests (few, real boundaries), ban sleep-based waits, injectable clocks, readiness polling, redundancy pruning, CPU-cost control, resource caps for parallel agents, flake triage. Use when designing, splitting, reviewing or fixing a test suite, or when tests sleep, wait fixed times, flake, eat the CPU or freeze the machine when several agents run them.
 ---
 
@@ -129,6 +129,7 @@ Procedure:
 4. For each top offender (at most 15 per signal), decide keep, merge, move tier, or delete.
 5. Delete mirror tests first (lowest risk), then move tiers, then merge duplicates.
 6. Measure again: case count, call-count asserts, slowest-tier runtime. Keep each change set green per file.
+7. Verify each change set with the project's own scripts ([RECIPES.md](RECIPES.md) section 8): the project's typecheck script (`tsc -b` or the repo's typecheck task, never a bare `tsc -p`), lint on the touched files, and the touched tests. A lint-level parse error can slip past a permissive typecheck. Full suite and full lint once at the end.
 
 ## 11. Review checklist
 
@@ -141,6 +142,7 @@ Procedure:
 - [ ] Logic and e2e run as separate commands and CI jobs.
 - [ ] No duplicate, tautological or implementation-mirroring tests; each rule is proven once, at the lowest tier.
 - [ ] No retry or raised timeout is hiding an undiagnosed flake.
+- [ ] Changes were verified with the project's own typecheck script (`tsc -b` or equivalent) and lint, not a bare `tsc -p`.
 
 ## 12. Resource limits
 

@@ -23,6 +23,8 @@ Web frontend coverage for designing, building, extending and reviewing sites and
 - **`web-app-reviewer` design inventory:** `scripts/inventory.py` reads the rendered type, color, radius and control variants and the source's undefined variables, raw controls and duplicates (a variable a package defines counts as defined); `RECIPES.md` §11 and `tests/test_inventory.py`.
 
 ### Changed
+- **`test-designer` 1.6.2:** RECIPES §8 and the SKILL audit procedure require the project's own typecheck script (`tsc -b` or equivalent) and lint, never a bare `tsc -p`.
+- **`mcp-architect` 2.6.1:** batch writes by default: the tool takes a list (`items: [...]`), the plural name replaces the singular in place, per-item results report failures, and the list is capped.
 - **`docker-architect` 1.7.1:** Compose files are `compose.yaml` / `compose.override.yaml` (the ecosystem standard), not `docker-compose.yaml`.
 - **`go-architect` 1.24.1:** refreshed the SPA-directory data from the 2026-12 survey of 42 active Go repos (`web/` is the default, `site/` as the deployed landing page beside it), an explicit `go.work` commit policy, `<pkg>test` test doubles, and the standard root files (`mise.toml`, `opencode.json`, `.mcp.json`).
 - **`repo-tooling-architect` 1.11.1:** `opencode.json` and `.mcp.json` are committed root tool config and carry no secrets.
@@ -38,6 +40,7 @@ Web frontend coverage for designing, building, extending and reviewing sites and
 - **`ui-ux-architect` 1.4.0:** who owns a look in a shared component library (section 3b): a library proposal with a count, a documented app look, an app bug, or a contract question.
 
 ### Fixed
+- **MCP registration rollback:** a write failure after preflight restores every touched client config (including `CLAUDE.md`), instead of leaving a partial registration; OpenCode edge cases (modified removal, legacy/v2 conflict, symlinked config) are tested and alternate-config refusal is documented.
 - Next.js 16 names (`proxy.ts`, `preload`, `revalidateTag` arguments, `nodejs` runtime), Astro sessions and `isInputError`, React Compiler being opt-in, and a Tailwind `@theme` example nested in a media query.
 - **`web-app-reviewer` false findings:** the ground rules say to wait past transitions and retries before reading state, to confirm focus claims with a screenshot, and to check the code before reporting a bug (also in `DIGEST.md`).
 - **`web-app-reviewer` capture:** overflow is checked by element edge as well as page width (a `body` with `overflow-x: clip` no longer hides it), `reduced_motion` is a manifest option (default `reduce`), a missed `ready` selector is named, `--axe` works under a page's CSP, and a pending font request no longer hangs a capture; `tests/test_capture.py`.

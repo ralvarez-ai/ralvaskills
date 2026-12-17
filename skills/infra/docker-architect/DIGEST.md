@@ -12,7 +12,7 @@ Docker Engine 29, Compose v2 and BuildKit standards for writing or reviewing Doc
 - Pin bases by digest in production; Renovate refreshes them.
 - BuildKit: cache, secret and bind mounts; here-docs for multi-line scripts. Build secrets come from the environment.
 - Build `linux/amd64` and `linux/arm64`.
-- Compose: `docker-compose.yaml` plus `docker-compose.override.yaml` for dev; `docker compose` (v2); no `version:` key; `depends_on` with `condition: service_healthy`, which needs a working healthcheck.
+- Compose: `compose.yaml` plus `compose.override.yaml` for dev; `docker compose` (v2); no `version:` key; `depends_on` with `condition: service_healthy`, which needs a working healthcheck.
 - Named volumes for state; explicit networks; resource limits on every service.
 - Restart `unless-stopped` for long-running, `no` for batch. `init: true` when the app spawns children. `TZ=Etc/UTC` in the image.
 - Logs: json-file with size and count rotation, or journald on Linux hosts.
@@ -27,7 +27,7 @@ Docker Engine 29, Compose v2 and BuildKit standards for writing or reviewing Doc
 - Never ship the toolchain in the runtime image.
 - Never bake secrets into layers. Build-time: `--mount=type=secret`. Runtime: orchestrator.
 - Never run as root in the final stage.
-- Never bake dev conveniences into `docker-compose.yaml`.
+- Never bake dev conveniences into `compose.yaml`.
 - Don't use the legacy `docker-compose` binary.
 - Avoid alpine for Python (musl breaks scientific wheels).
 - Never silent allowlists in Trivy.

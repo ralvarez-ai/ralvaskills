@@ -125,3 +125,18 @@ done | cut -f2 | sort | uniq -c | awk '$1>1' | sort -rn | head -10
 ```
 
 Read the output, then open only the top offenders. Counts of titles repeated across files are a floor for duplication: a rule re-proved with different wording will not show up here.
+
+## 8. Verify with the project's own scripts
+
+Run the repo's declared scripts, not an ad-hoc invocation. A bare `tsc --noEmit -p .` can exit 0 while checking almost nothing when the root config references other projects without `files`.
+
+```bash
+# TypeScript: the project's build-mode typecheck (checks referenced projects)
+pnpm typecheck        # or: tsc -b, task typecheck
+# never: tsc -p . / tsc --noEmit -p .
+
+# Lint once on the touched files, then the repo's full lint at the end
+pnpm lint             # or: task lint, ruff check .
+```
+
+Lint catches parse-level errors that a permissive typecheck misses. Then run the touched tests per change set and the full suite once at the end; a mutation check (revert one change at a time and confirm the test fails) proves a new test can actually fail.

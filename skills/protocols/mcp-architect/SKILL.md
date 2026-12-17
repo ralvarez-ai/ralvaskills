@@ -1,6 +1,6 @@
 ---
 name: mcp-architect
-version: 2.6.0
+version: 2.6.1
 description: MCP (Model Context Protocol) 2026-07-28 server standards - tools, resources, prompts, stateless core (no initialize handshake, no Mcp-Session-Id), Mcp-Method/Mcp-Name routing, MRTR for elicitation/sampling, cacheable lists (ttlMs/cacheScope), OAuth 2.1 (RFC 8707 resources, RFC 9207 issuer), annotations, structured output, JSON-RPC errors, injection/SSRF defenses, Inspector testing. Tool-surface economy: the token budget of the tool list, merging reads, endpoint splits, resources for read-mostly data. Python (FastMCP) and Go (official SDK) recipes. Use when designing, reviewing or scaffolding an MCP server, or when its tool list has grown too large. Go schema-driven contracts - JSON Schemas as the source of truth, types via atombender/go-jsonschema, enums in $defs, and the traps (SDK OutputSchema with no loader; generator ignores $ref). MCP Apps panels only add to a complete text result.
 ---
 
@@ -56,6 +56,7 @@ Tools are the primary surface and the primary risk. Treat them like API endpoint
 - **A tool schema is a curated surface, not an endpoint mirror.** It may omit fields the API has and add ones the API has no place for. Author MCP enums separately from API enums - a schema listing values the tool rejects is worse than useless to the model. Past ~10 tools, author JSON Schema and generate the Go types; [RECIPES §12](RECIPES.md#12-schema-driven-tool-contracts-go) has the pipeline and the three SDK/generator traps.
 - **Tool annotations are hints, not guarantees** (see [§4](#4-tool-annotations-and-safety-hints)). They drive client UX (confirm vs auto-approve) but never enforce policy server-side. Validate on the server regardless of what the client claims.
 - **Tool-level failures return `isError: true` in the result**, not as JSON-RPC errors (protocol failures only) - so the model can read and adapt. See [§10](#10-error-handling).
+- **Batch by default for writes: the tool takes a list, and the singular name goes.** Every tool schema is loaded into every session, and every write is a round trip, so a create or update of N rows is one call with `items: [...]`, not N calls. Name it plural (`create_movements`, `update_sales`) and change the existing tool in place; do not add a parallel batch tool beside the singular one, which doubles the schema cost. Each update item carries its `id` and a version (`updated_at`), so an edit replaces the stored row and a stale item is refused. Report per item (`created`, `updated`, `failed` with the reason), not all-or-nothing, unless the items must succeed together; state which in the description. Cap the list (about 50) so one call cannot flood the write path. Deletes batch the same way but keep their destructive hint and confirmation. Read tools stay singular for lookups by id and take a list only where the model filters by many ids at once.
 
 ### 3a. Tool output - unstructured `content[]` vs `structuredContent`
 
