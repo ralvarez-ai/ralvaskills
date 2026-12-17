@@ -10,7 +10,7 @@ Two layouts. Both keep one source of truth per item; pick one per repo by size a
 | Transition | move the line | rename the file (`git mv`); `git log --follow` keeps the thread |
 | Order | the section order | priority, then git creation date |
 | Two branches adding items | conflict line by line | no conflict: new file each |
-| Checked by | the linter's size limits (`Doing` 2, `Next` 5) | `rbg check` (schema, ids, references) |
+| Checked by | the linter's size limits (`Doing` 2, `Next` 5) | `docs_lint.py` links & `project.md`, plus an optional backlog CLI (schema, ids, references) |
 
 A repo that carries a list next to `project.md` has two sources of truth: convert one or delete the other.
 
@@ -159,7 +159,7 @@ Mechanical, one commit, and the text is not rewritten:
 
 1. State mapping: `Doing` → `active/`; `Next`, `Later`, `Someday`, blocked and parked → `pending/` (priority from the line: P1 → `p1`, and so on, P0 if the project uses it); `Done` or a ticked box → `done/` (a ticked box outside a `Done` heading is an error to fix first); `Dropped` → `archive/` with `resolution: dropped`.
 2. A tracker in table form is not a backlog: move it to `docs/plans/` with `git mv` and frontmatter (`status`, `project`, `date`, `related`), and convert only the bullet items. A row that is a pointer to another repo's queue stays in the tracker.
-3. With `ralvabacklog`'s `rbg`: `rbg migrate docs/backlog/<project>.md --project <slug> --root docs/backlog`, then `git rm` the list and `rbg check --root docs/backlog` until it prints `ok`. Without it, write the files by hand in the same shape: the id can be any unused six characters from the alphabet.
+3. Write one file per item in the shape above (the id can be any unused six characters from the alphabet), or run the project's backlog CLI migration command if one is configured, then `git rm` the old list file.
 4. Item files sit one level deeper than the list did: every relative link gains a `../`.
 5. Report the text the conversion changed: a title split into title and body, a dropped table, a hashtag turned into a section.
 
@@ -167,8 +167,8 @@ The reverse move (items back to a list) is not supported: a list cannot hold ids
 
 ### Validation
 
-- With `ralvabacklog`'s `rbg`: `rbg check --root docs/backlog` validates the schema, the ids, the section names, the `blocked_by` references and the root entries. It exits non-zero and names the file.
-- Without it: the linter in this skill ([`scripts/docs_lint.py`](scripts/docs_lint.py)) checks the links inside the backlog and that `project.md` carries `slug`, `name` and `sections`; the rest of the schema is a review item, not a lint item.
+- The linter in this skill ([`scripts/docs_lint.py`](scripts/docs_lint.py)) checks the links inside the backlog and that `project.md` carries `slug`, `name` and `sections`.
+- If the project uses a backlog CLI for the item layout, run its schema check to validate ids, section names, `blocked_by` references and root entries; otherwise enforce those rules during review.
 
 ## Both layouts
 

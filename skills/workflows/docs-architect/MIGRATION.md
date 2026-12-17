@@ -68,7 +68,7 @@ The conversion is mechanical and loses no text:
 
 1. Map the sections: `Doing` → `active/`; `Next`, `Later`, `Someday`, blocked and parked → `pending/`; `Done` or a ticked box → `done/`; `Dropped` → `archive/` with `resolution: dropped`. A ticked box under `Next` is a state to settle first, not a conversion detail.
 2. Tables are not items: `git mv` a tracker to `docs/plans/` with frontmatter and convert only the bullet items; a row that points at another repo's queue stays in the tracker.
-3. With `ralvabacklog`'s CLI: `rbg migrate docs/backlog/<project>.md --project <slug> --root docs/backlog`, then `git rm` the list and `rbg check --root docs/backlog` until it prints `ok`.
+3. Write one item file per bullet in the shape defined in [BACKLOG.md](BACKLOG.md#item-file) (or run the project's backlog CLI migration tool if one is configured), then `git rm` the old list file and validate the tree.
 4. Item files are one level deeper: every relative link gains a `../`.
 5. Report what the conversion changed - a title split into title and body, a dropped prose block, a hashtag turned into a section - in the commit message.
 

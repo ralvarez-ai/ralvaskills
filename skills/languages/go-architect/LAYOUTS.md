@@ -305,7 +305,7 @@ Docker, docs) and changes no behaviour.
    from the module root, and never let the Go module reach into the SPA's sources.
 9. **Name the binaries for the process**, not for the repo: `server`, `api`, `worker`, `mcp`,
    `<tool>`. A CLI called `app` beside a server called `app-server` costs a paragraph in every doc;
-   `server` + `finance` + `mcp` needs none. Task namespaces (`bench:*`, `devtrack:*`) may name the
+   `server` + `finance` + `mcp` needs none. Task namespaces (`bench:*`, `sync:*`) may name the
    runs; the executable takes the process name.
 10. **Keep the directories that must exist.** `//go:embed` fails at compile time on a missing
     directory, and Docker creates a root-owned bind mount from one, so track the directory and
