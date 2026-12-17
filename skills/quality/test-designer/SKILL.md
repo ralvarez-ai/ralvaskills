@@ -1,7 +1,7 @@
 ---
 name: test-designer
-version: 1.4.0
-description: Test suite design - separate logic tests (fast, in-process, deterministic) from e2e tests (few, real boundaries), ban sleep-based waits, injectable clocks, readiness polling, redundancy pruning, CPU-cost control, flake triage. Use when designing, splitting, reviewing or fixing a test suite, or when tests sleep, wait fixed times, flake or eat the CPU.
+version: 1.5.0
+description: Test suite design - separate logic tests (fast, in-process, deterministic) from e2e tests (few, real boundaries), ban sleep-based waits, injectable clocks, readiness polling, redundancy pruning, CPU-cost control, resource caps for parallel agents, flake triage. Use when designing, splitting, reviewing or fixing a test suite, or when tests sleep, wait fixed times, flake, eat the CPU or freeze the machine when several agents run them.
 ---
 
 # Test Designer
@@ -142,7 +142,30 @@ Procedure:
 - [ ] No duplicate, tautological or implementation-mirroring tests; each rule is proven once, at the lowest tier.
 - [ ] No retry or raised timeout is hiding an undiagnosed flake.
 
-## 12. Out of scope
+## 12. Resource limits
+
+Several agents share one machine. A suite that is fine alone becomes an OOM
+when four run at once, so every test command carries its own ceiling.
+
+- **Cap workers per invocation, not per machine.** `pytest -n ${TEST_WORKERS:-4}`
+  (never `-n auto` in a repo agents run in: auto reads the host's cores and N
+  agents each take them all), `go test -p 2 -parallel 2`, `GOMAXPROCS=2`.
+- **Cap memory, not just CPU.** Run the suite in a scope with a hard limit:
+  `systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=1G -p CPUQuota=200% -- task test`.
+  Without it the kernel OOM-killer picks a victim (often the editor or another
+  agent), or the machine thrashes on swap and freezes.
+- **A timeout per test and per tier.** `pytest-timeout --timeout=120`,
+  `go test -timeout 5m`, `timeout 10m` around the whole command. A hung test
+  holds its memory forever.
+- **Serialise the heavy ones.** A marker with `-m "not heavy"` in the fast lane
+  and a single-worker lane for the rest (`@pytest.mark.serial`, `-n0`). A test
+  that starts its own pool inside an already-parallel suite multiplies workers
+  twice.
+- **Measure once, then cap above it.** `/usr/bin/time -v task test` or the CI
+  memory graph gives peak RSS; a cap with no measurement is a guess. Re-measure
+  when the suite grows.
+
+## 13. Out of scope
 
 - **Red-green-refactor workflow and test-first discipline** → [tdd](../../workflows/tdd/SKILL.md).
 - **Runner, mocking-library and fixture specifics per language** → the matching `*-architect` skill (e.g. [go-architect](../../languages/go-architect/SKILL.md), [python-architect](../../languages/python-architect/SKILL.md), [react-architect](../../frameworks/react-architect/SKILL.md)).

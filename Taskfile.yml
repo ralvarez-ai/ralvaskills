@@ -241,11 +241,15 @@ tasks:
   test:unit:
     desc: Logic tests; no network, no Docker and no binary build
     cmds:
-      - go test -short ./...
+      - go test -short -p 2 -parallel 2 -timeout 5m ./...
   test:e2e:
     desc: CLI journeys against the built binary in temporary directories
     cmds:
-      - go test ./e2e/
+      - go test -p 1 -timeout 10m ./e2e/
+  test:capped:
+    desc: Run every tier under a memory, swap and CPU ceiling (systemd-run)
+    cmds:
+      - systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=1G -p CPUQuota=200% -- task test
 
   skills:check:
     desc: "Fail if a skill name is illegal, duplicated, mismatched with its directory, or retired"
