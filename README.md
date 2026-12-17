@@ -205,6 +205,8 @@ The server provides `project_profile`, `search_skills`, and the `rsk://catalog` 
 
 The client launches the server, so **`rsk` must be on PATH** on every machine that opens the project — `rsk new` warns and skips registration when it is not. Re-run `rsk new` to (re)register; it never overwrites other MCP servers. `rsk destroy` removes the registration and the pointer.
 
+OpenCode keeps its MCP entry in `opencode.json` (either the v1 `mcp.rsk` or the v2 `mcp.servers.rsk` layout; rsk preserves whichever the project already uses). rsk refuses to write when an alternate OpenCode config exists (`opencode.jsonc`, `.opencode/opencode.json`, `.opencode/opencode.jsonc`), because OpenCode may resolve it ahead of `opencode.json`; edit or remove the alternate and retry. Every selected client's config is checked before anything is written, and a failure during registration restores the files it touched.
+
 ### Interactive mode
 
 Running `rsk` with no arguments and a real terminal opens the interactive session instead of printing help: a flat picker over the command tree (type `/` to filter, `↑`/`↓` to move, `?` for the help overlay), where any command that takes flags or positional arguments shows a typed form and the run's table, chart, or raw output opens as a paged result. Result rows offer their own actions (`i` install, `u` uninstall, `a`/`d`/`x` allow/deny/remove), so you can act on a row without leaving it. Recently used commands float to the top, and the theme, history, and last-used form values are remembered between runs. Non-interactive contexts (pipes, CI) fall back to the plain `--help` output.

@@ -5,6 +5,7 @@ package project
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os/exec"
 	"path/filepath"
@@ -87,7 +88,7 @@ func Setup(ctx context.Context, cwd string, opts SetupOptions) (SetupResult, err
 		res.Notices = append(res.Notices, notes...)
 		if mcpErr != nil {
 			return res, fmt.Errorf(
-				"MCP registration incomplete; previously written project configuration was retained: %w",
+				"MCP registration failed; project MCP configuration was restored: %w",
 				mcpErr,
 			)
 		}
@@ -149,22 +150,33 @@ func RegisterMCP(cwd string, tools []tool.ID) ([]Notice, error) {
 			"first, or the client will fail to launch the server."}}, nil
 	}
 
+	snapshots, err := snapshotMCPConfigs(cwd, tools)
+	if err != nil {
+		return nil, err
+	}
+	rollback := func(cause error) ([]Notice, error) {
+		if restoreErr := restore(snapshots); restoreErr != nil {
+			return nil, errors.Join(cause, fmt.Errorf("rollback failed: %w", restoreErr))
+		}
+		return nil, cause
+	}
+
 	paths := make([]string, 0, len(tools))
 	for _, id := range tools {
 		t, ok := tool.Get(id)
 		if !ok {
 			continue
 		}
-		path, err := t.RegisterMCP(cwd)
-		if err != nil {
-			return nil, err
+		path, regErr := t.RegisterMCP(cwd)
+		if regErr != nil {
+			return rollback(regErr)
 		}
 		paths = append(paths, path)
 	}
 
 	if slices.Contains(tools, tool.ClaudeID) {
-		if err := tool.WriteMCPPointer(cwd); err != nil {
-			return nil, err
+		if pointerErr := tool.WriteMCPPointer(cwd); pointerErr != nil {
+			return rollback(pointerErr)
 		}
 	}
 

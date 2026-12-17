@@ -159,6 +159,16 @@ func mcpConfigName(projectDir string, id ID) (string, error) {
 	return "", fmt.Errorf("MCP preflight is not implemented for %q", id)
 }
 
+// MCPConfigPath returns the absolute path of the project MCP config file for
+// id, so callers can snapshot it before registration and restore it on failure.
+func MCPConfigPath(projectDir string, id ID) (string, error) {
+	name, err := mcpConfigName(projectDir, id)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(projectDir, filepath.FromSlash(name)), nil
+}
+
 // matchesAny reports whether v equals one of the accepted legacy shapes. A
 // client that changed its server entry passes the old shape here, so the
 // generic writer stays ignorant of which client needed it.
