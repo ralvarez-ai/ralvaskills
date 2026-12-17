@@ -245,7 +245,7 @@ tasks:
   test:e2e:
     desc: CLI journeys against the built binary in temporary directories
     cmds:
-      - go test -p 1 -timeout 10m ./e2e/
+      - go test -p 1 -timeout 10m ./e2e/ -parallel 2
   test:capped:
     desc: Run every tier under a ceiling; PROFILE=light|standard|heavy, or MEM/SWAP/CPU
     cmds:
@@ -265,7 +265,7 @@ tasks:
   skills:check:
     desc: "Fail if a skill name is illegal, duplicated, mismatched with its directory, or retired"
     cmds:
-      - go test ./internal/skill/ -v
+      - go test ./internal/skill/ -v -p 2 -parallel 2
 
   # Local CI: runs a real workflow file in Docker with act, so the gate that
   # guards a pull request can run here first. Scoped with -W on purpose:
