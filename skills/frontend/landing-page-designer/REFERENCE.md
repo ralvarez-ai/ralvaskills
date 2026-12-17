@@ -32,3 +32,15 @@ Lookup material moved out of SKILL.md.
 ```
 
 Generators carry hard-coded paths from the session that made them; fix `sys.path` and output paths before running. `verify.js` expects `axe-core@4.10` installed in a sibling `verify/node_modules`.
+
+## Ship bar (SKILL.md section 8)
+
+What a review of built proposals found, in generic terms. Each line is a check, not an anecdote.
+
+- **Final hero state in the HTML.** A hero that types its h1 character by character and fills its artefact after first paint measured 2.3 s desktop LCP. The accessible name read once, so the cost was motion on the LCP element, not a double read. Render the settled hero as plain HTML and let motion enhance it.
+- **Performance budgets.** LCP at most 1.5 s and CLS at most 0.1, measured on the built page in Chromium, desktop and 390 px, light and dark. A landing that is otherwise clean can still blow the budget on one late element.
+- **Mobile section nav.** Under 900 px the section links were unreachable on two of five landings (one showed only logo, theme and CTA). Either keep a compact nav or a menu, and test it at 390 px.
+- **Share metadata and links.** Every page carries `og:image`, `og:title` and `twitter:card`; relative or missing values mean the deploy forgot `SITE_URL`. Run a link check over the rendered page, not just a visual pass.
+- **Claims bound to code.** Counts, tool names and field lists in the copy must be re-read from code; a documented count drifts from the real one.
+- **One hue per product.** Sibling products can pick accents a hue apart and read as the same product. Choose per product, and record the decision instead of letting each round re-pick it.
+- **Number only sequences.** Eyebrows and numbered sections on non-sequential content are the templated tell. Keep a number where it is a real step or status; fold the rest into the heading.

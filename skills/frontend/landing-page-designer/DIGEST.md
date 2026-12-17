@@ -15,6 +15,10 @@ Designs landing-page proposals as self-contained HTML grounded in product code, 
 - Motion: content visible by default. Opacity only in one-shot reveals. Scroll-linked effects animate transform, clip-path or stroke only.
 - Captures: from the running product only, cropped with intent, both themes, separate phone crops. Crop out stale branding.
 - Work in rounds: 3 small directions per product, owner feedback, one recommendation with its reason.
+- Hero: the final state is in the HTML. Motion enhances it; never type the h1 or fill the hero late (that is the LCP element).
+- Budgets on the built page: LCP at most 1.5 s, CLS at most 0.1, and a section nav reachable under 900 px.
+- Share tags complete (og:image, og:title, twitter:card) and every link checked, not just rendered.
+- One hue per product; claims bound to code; number sections only when they are a real sequence.
 
 ## Hard constraints
 

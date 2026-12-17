@@ -1,6 +1,6 @@
 ---
 name: landing-page-designer
-version: 1.1.2
+version: 1.2.0
 description: Design landing-page proposals for a product as self-contained HTML grounded in its code, real captures and brand - one memorable device per page, a choreographed hero film, an accessibility and verification bar (axe x8, parser check, smoke test). Use when asked to draw, propose or improve a product's public/landing page, compare directions, or "make it more attractive / more dynamic". Not for porting a chosen design into the app (later job); upstream concept work is website-concept-designer.
 ---
 
@@ -101,6 +101,7 @@ Checks (all must pass before showing anyone):
 3. **Smoke test** per page: click every control at 1440 and 390, fail on `pageerror`, run axe again in interactive end states (dialogs open, after apply).
 4. **Screenshots:** settled film and reduced motion, both themes, both widths. Look at them and iterate at least twice as a harsh art director.
 5. **Say what is not covered:** screen reader, Safari/Firefox, real devices, user testing of the five-second claim.
+6. **Ship bar:** the hero's final state, the LCP/CLS budgets, the mobile nav, share tags and link check, code-bound claims, one hue per product and numbering only real sequences are in [REFERENCE.md](REFERENCE.md#ship-bar-skillmd-section-8).
 
 ## 9. Traps (each cost time once)
 
