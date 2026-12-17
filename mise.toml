@@ -1,4 +1,6 @@
 [tools]
+# The separator lint runs python3 directly.
+python = "3.14.6"
 "go:golang.org/x/tools/cmd/goimports" = "0.53.0"
 "github:ralvarez-ai/ralvaskills" = "3.11.0"
 act = "0.2.98"
