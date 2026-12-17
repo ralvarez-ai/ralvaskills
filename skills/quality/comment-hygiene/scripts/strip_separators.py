@@ -122,6 +122,11 @@ def _delimiters(family: Family) -> tuple[str, str]:
     return ("/*", "*/") if family == Family.SLASH else ("<!--", "-->")
 
 
+def _block_delimiters(block: Sequence[str]) -> tuple[str, str]:
+    """An HTML file can hold CSS and JS comments inside its style/script tags."""
+    return ("<!--", "-->") if block[0].lstrip().startswith("<!--") else ("/*", "*/")
+
+
 def family(path: str) -> Family | None:
     ext = os.path.splitext(path)[1].lower()
     if ext in HASH_EXTENSIONS:
@@ -184,14 +189,14 @@ def rewrite_line(line: str, family: str | Family) -> str | None:
         label = label_of(body)
         return f"{indent}{marker} {label}\n" if label else None
     match = re.match(r"^(\s*)/\*(.*)\*/\s*$", raw)
-    if match and family == Family.SLASH:
+    if match and family in (Family.SLASH, Family.HTML):
         indent, body = match.groups()
         if is_decoration(body):
             label = label_of(body)
             return f"{indent}/* {label} */\n" if label else None
         return line
     match = re.match(r"^(\s*)<!--(.*)-->\s*$", raw)
-    if match and family == Family.HTML:
+    if match and family in (Family.SLASH, Family.HTML):
         indent, body = match.groups()
         if is_decoration(body):
             label = label_of(body)
@@ -206,7 +211,7 @@ def rewrite_block(block: Sequence[str], family: Family) -> list[str] | None:
     Returns the new lines, or None when the block has no separator and must be
     left untouched. Lines without a separator stay byte-identical.
     """
-    opener, closer = _delimiters(family)
+    opener, closer = _block_delimiters(block)
     parsed = [ParsedLine.parse(raw, i, len(block), family) for i, raw in enumerate(block)]
     if not any(is_decoration(p.body) for p in parsed):
         return None
@@ -248,12 +253,12 @@ def process(text: str, family: Family) -> tuple[str, list[Finding]]:
     while i < len(lines):
         line = lines[i]
         stripped = line.lstrip()
-        block_open = (
-            (family == Family.SLASH and stripped.startswith("/*") and "*/" not in stripped)
-            or (family == Family.HTML and stripped.startswith("<!--") and "-->" not in stripped)
+        block_open = family in (Family.SLASH, Family.HTML) and (
+            (stripped.startswith("/*") and "*/" not in stripped)
+            or (stripped.startswith("<!--") and "-->" not in stripped)
         )
         if block_open:
-            closer = _delimiters(family)[1]
+            closer = "*/" if stripped.startswith("/*") else "-->"
             j = i + 1
             while j < len(lines) and closer not in lines[j]:
                 j += 1

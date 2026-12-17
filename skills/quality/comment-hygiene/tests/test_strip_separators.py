@@ -48,6 +48,9 @@ class LineTest(unittest.TestCase):
     def test_single_line_html(self):
         self.assertEqual(self.rewrite("<!-- ======== MOTOR ======== -->", "html"), "<!-- MOTOR -->\n")
 
+    def test_css_comment_inside_html(self):
+        self.assertEqual(self.rewrite("/* ---------- Fonts ---------- */", "html"), "/* Fonts */\n")
+
     def test_directive_untouched(self):
         for line in ("#!/bin/bash", "# noqa: E501", "# type: ignore", "//go:build linux",
                      "//nolint:errcheck", "// @ts-expect-error"):
