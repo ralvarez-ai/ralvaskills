@@ -9,6 +9,14 @@ on:
       - "cmd/registrygen/**"
       - "internal/**"
 
+# Serialize publish runs: overlapping runs race when committing the index back
+# to main (the loser takes a non-fast-forward push and the run stays red even
+# though its releases exist), while a queued run picks up the index the first
+# one committed and only refreshes Pages.
+concurrency:
+  group: publish-registry
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -16,6 +24,7 @@ jobs:
       contents: write # gh release create + git push index
       pages: write # deploy registry index to GitHub Pages
       id-token: write # OIDC token used by actions/deploy-pages
+      actions: read # list this run's artifacts while waiting for the Pages upload
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -71,6 +80,44 @@ jobs:
               || echo "Release $tag already exists — skipped."
           done
 
+      # Guard: every version in the index about to be published must have a
+      # GitHub release carrying its tarball. Release creation above only covers
+      # versions new against the committed index, so an index committed with
+      # bumped versions (e.g. `task registry:sync-index` plus a manual commit)
+      # would otherwise deploy entries whose archive 404s for `rsk update`
+      # consumers. Fail naming each missing tag or asset; repair the index (or
+      # drop the entry with `task registry:remove`) and re-run.
+      - name: Verify index entries have releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          jq -r '.skills | to_entries[] | .key as $name | .value.versions[]
+                 | [$name, .version] | @tsv' dist/index.json > /tmp/index-entries.tsv
+          gh api "repos/${{ github.repository }}/tags?per_page=100" --paginate \
+            --jq '.[].name' | sort -u > /tmp/index-tags.txt
+          gh api "repos/${{ github.repository }}/releases?per_page=100" --paginate \
+            --jq '.[] | .tag_name as $t | [$t, ([.assets[].name] | join(","))] | @tsv' \
+            | sort -u > /tmp/index-releases.tsv
+          fail=0
+          while IFS=$'\t' read -r name ver; do
+            tag="${name}@v${ver}"
+            asset="${name}-v${ver}.tar.gz"
+            if ! grep -qxF "$tag" /tmp/index-tags.txt; then
+              echo "::error::index entry $name v$ver has no tag $tag"
+              fail=1
+            fi
+            assets=$(awk -F '\t' -v t="$tag" '$1 == t { print $2; exit }' /tmp/index-releases.tsv)
+            if [ -z "$assets" ]; then
+              echo "::error::index entry $name v$ver has no release $tag"
+              fail=1
+            elif ! printf '%s\n' "$assets" | tr ',' '\n' | grep -qxF "$asset"; then
+              echo "::error::release $tag has no asset $asset"
+              fail=1
+            fi
+          done < /tmp/index-entries.tsv
+          exit "$fail"
+
       # Backup: private R2
 
       - name: Back up tarballs to R2
@@ -99,10 +146,25 @@ jobs:
           cp dist/index.json registry/index.json
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add registry/index.json
-          git diff --staged --quiet \
-            || git commit -m "chore(registry): update index [skip ci]"
-          git push
+          # Re-base onto the latest main before committing: re-runs check out
+          # the original commit, so a previous attempt's index commit may
+          # already be on main and a push from the stale checkout would be
+          # rejected as non-fast-forward (what kept attempt 2 of run
+          # 45275217475 red). The concurrency group keeps other publish runs
+          # from racing here.
+          git fetch origin main
+          git reset origin/main
+          # Idempotent: if origin/main already carries the same versions
+          # (ignoring generated_at), there is nothing to commit.
+          if git show origin/main:registry/index.json \
+            | jq -S 'del(.generated_at)' \
+            | diff -q - <(jq -S 'del(.generated_at)' dist/index.json) > /dev/null; then
+            echo "origin/main already carries this index — nothing to commit."
+          else
+            git add registry/index.json
+            git commit -m "chore(registry): update index [skip ci]"
+            git push origin HEAD:main
+          fi
 
       # Publish registry/index.json to GitHub Pages
       #
@@ -118,6 +180,30 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: registry
+
+      # deploy-pages resolves the artifact through an internal API that can lag
+      # the upload by tens of seconds (actions/deploy-pages#451), failing with
+      # "No artifacts named github-pages were found" even though the upload
+      # step succeeded. Poll the run's artifact list until the upload is
+      # visible, bounded so a truly missing artifact still fails fast; re-runs
+      # recover because the commit step no longer blocks them.
+      - name: Wait for Pages artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 24); do
+            count=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?per_page=100" \
+              --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length' \
+              || echo 0)
+            if [ "$count" -ge 1 ]; then
+              echo "github-pages artifact is visible for run ${{ github.run_id }}."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::artifact github-pages not visible for run ${{ github.run_id }} after 120s; re-run the workflow"
+          exit 1
 
       - name: Deploy to Pages
         id: deployment
