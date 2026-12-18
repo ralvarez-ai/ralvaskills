@@ -275,3 +275,18 @@ func TestSyncLayers_withOnlyPrivatePinsWritesNoCommittedFile(t *testing.T) {
 		t.Errorf("no local digest: %v", err)
 	}
 }
+
+func TestBudget(t *testing.T) {
+	t.Setenv(BudgetEnv, "")
+	if got := Budget(); got != BudgetTokens {
+		t.Errorf("Budget() = %d, want the default %d", got, BudgetTokens)
+	}
+	t.Setenv(BudgetEnv, "10000")
+	if got := Budget(); got != 10000 {
+		t.Errorf("Budget() = %d, want 10000", got)
+	}
+	t.Setenv(BudgetEnv, "not a number")
+	if got := Budget(); got != BudgetTokens {
+		t.Errorf("Budget() with a bad value = %d, want the default", got)
+	}
+}

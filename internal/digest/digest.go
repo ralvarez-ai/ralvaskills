@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 
 	"go.ralva.dev/ralvaskills/v3/internal"
@@ -135,9 +136,25 @@ type Size struct {
 	Largest []EntrySize
 }
 
-// OverBudget reports whether the estimate passes BudgetTokens.
+// OverBudget reports whether the estimate passes Budget.
 func (s Size) OverBudget() bool {
-	return s.Tokens > BudgetTokens
+	return s.Tokens > Budget()
+}
+
+// BudgetEnv names the environment variable that overrides BudgetTokens, so a
+// machine or project can raise the budget without a code change.
+const BudgetEnv = "RSK_DIGEST_BUDGET"
+
+// Budget is the estimated size above which the generated file warns:
+// BudgetTokens unless BudgetEnv holds a positive number.
+func Budget() int {
+	if raw := strings.TrimSpace(os.Getenv(BudgetEnv)); raw != "" {
+		if n, err := strconv.Atoi(raw); err == nil && n > 0 {
+			return n
+		}
+	}
+
+	return BudgetTokens
 }
 
 // loadEntries reads one Entry per pinned skill from the project's linked

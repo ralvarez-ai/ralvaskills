@@ -16,7 +16,7 @@ const largestShown = 3
 // appended once the estimate passes the budget.
 func skillsIndexLine(size digest.Size) string {
 	line := fmt.Sprintf(".rsk/%s ~%d tokens of the %d-token budget",
-		digest.IndexFileName, size.Tokens, digest.BudgetTokens)
+		digest.IndexFileName, size.Tokens, digest.Budget())
 	if !size.OverBudget() {
 		return line
 	}
@@ -32,7 +32,7 @@ func skillsIndexLine(size digest.Size) string {
 }
 
 // warnSkillsIndexBudget writes one warning to errOut when the project's
-// .rsk/SKILLS.md estimate passes digest.BudgetTokens. It goes to stderr so a
+// .rsk/SKILLS.md estimate passes digest.Budget. It goes to stderr so a
 // JSON run of the same command stays clean, and it is a no-op with nothing
 // pinned.
 func warnSkillsIndexBudget(errOut io.Writer, projectDir string, pinned []string) {
