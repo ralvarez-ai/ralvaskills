@@ -140,3 +140,31 @@ pnpm lint             # or: task lint, ruff check .
 ```
 
 Lint catches parse-level errors that a permissive typecheck misses. Then run the touched tests per change set and the full suite once at the end; a mutation check (revert one change at a time and confirm the test fails) proves a new test can actually fail.
+
+## 9. Speed techniques by language
+
+The runner's defaults are rarely the fast path. Measure first (the runner's own duration line, `/usr/bin/time`, `go test -v` timings), change one thing, measure again.
+
+### pytest
+- Distribute deliberately. `-n auto` stays banned (several agents share one machine), but the strategy still matters: `--dist loadfile` keeps a file's tests on one worker when they share data, `loadscope` groups by module or class.
+- Unique data per test file. Parallel runs collide when two files reuse the same constant entity: give each file its own ids, schema or tenant, and keep shared entities in a session fixture.
+- Build expensive fixtures by scope (session, package, module), not per test, and restore a canonical state in a nightly job instead of inside each test.
+- Replace `sleep` with a `wait_*` helper backed by a retry loop (see 1).
+
+### go test
+- `go test -short ./...` for the local loop when a test has a long lane; gate the long part on `testing.Short()`.
+- Go caches test results: a second run shows `[cached]`. Use `-count=1` when you need a real run, and `-count=10` to shake out an intermittent test.
+- Narrow with `-run` while iterating.
+- `TestMain` for one setup and teardown per package (containers, temp dirs, seeded data) instead of a fixture per test.
+- `-p` caps packages in parallel and `-parallel` caps tests within a package; keep both set on a shared machine.
+
+### e2e (Playwright)
+- Set `workers` explicitly, sized to the machine, not left at the default.
+- Parallelise inside a file only when the tests are independent: `test.describe.parallel`, or `test.describe.configure({ mode: "parallel" })`.
+- Reuse the browser and context where the tests allow it, and give each worker its own data.
+- Readiness-gate the app (see 4): a worker that starts before the server is ready measures the warm-up, not the test.
+
+### TypeScript
+- Pin inferred types with type tests (`expectTypeOf` from Vitest) before optimising a generic type: they catch a quiet `{ a: string }` to `{ a?: string }`.
+- Type-check cost is type instantiations, not seconds: profile with `tsc --generateTrace` before rewriting a type, then compare the instantiation count.
+- Reuse one environment across test files where the runner allows it: `pool: "vmThreads"` in Vitest avoided creating jsdom 77 times and halved one suite (9.16 s to 4.40 s).

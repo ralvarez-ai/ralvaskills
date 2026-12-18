@@ -24,6 +24,7 @@ Web frontend coverage for designing, building, extending and reviewing sites and
 - **`skill-builder` 1.3.0:** `DIGEST.md` is in the specification and always scaffolded; `task lint` checks every digest (existence, 40 non-blank lines, no frontmatter, the pointer to the full guide) with `assets/check-digests.sh`.
 
 ### Changed
+- **`test-designer` 1.7.0:** RECIPES §9 collects the per-language speed techniques: pytest-xdist distribution and unique data per file, Go `-short`/cache/`TestMain`, explicit Playwright workers and within-file parallelism, and type-instantiation measurement with `vmThreads` environment reuse.
 - **`test-designer` 1.6.2:** RECIPES §8 and the SKILL audit procedure require the project's own typecheck script (`tsc -b` or equivalent) and lint, never a bare `tsc -p`.
 - **`mcp-architect` 2.6.1:** batch writes by default: the tool takes a list (`items: [...]`), the plural name replaces the singular in place, per-item results report failures, and the list is capped.
 - **`docker-architect` 1.7.1:** Compose files are `compose.yaml` / `compose.override.yaml` (the ecosystem standard), not `docker-compose.yaml`.
