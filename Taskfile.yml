@@ -347,3 +347,13 @@ tasks:
     desc: "Deprecated - use deps:update"
     cmds:
       - task: deps:update
+
+  scan:
+    desc: Run every vulnerability scan this repository has wired
+    cmds:
+      - task: scan:go
+
+  scan:go:
+    desc: Report known vulnerabilities reachable from called code (govulncheck)
+    cmds:
+      - go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
