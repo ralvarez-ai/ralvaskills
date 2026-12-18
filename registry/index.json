@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-18T18:15:40Z",
+  "generated_at": "2026-12-18T21:10:30Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -37,6 +37,18 @@
           "version": "1.0.3",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/adhd-mode@v1.0.3/adhd-mode-v1.0.3.tar.gz"
+        }
+      }
+    },
+    "android-architect": {
+      "name": "android-architect",
+      "description": "Native Android and Jetpack Compose standards - AGP 9 built-in Kotlin, Compose BOM and SDK pairing, core library desugaring, Room with SQLCipher and schema export, Keystore AES-GCM and Tink (no EncryptedSharedPreferences), OIDC PKCE and Credential Manager passkeys, WorkManager, Glance widgets, Play Vitals and GlitchTip, Roborazzi matrix and TalkBack accessibility. Use when scaffolding, writing, or reviewing native Android Kotlin apps.",
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "version": "1.0.0",
+          "published_at": "2026-12-18T21:10:30Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/android-architect@v1.0.0/android-architect-v1.0.0.tar.gz"
         }
       }
     },
@@ -1280,12 +1292,17 @@
     "kotlin-architect": {
       "name": "kotlin-architect",
       "description": "Kotlin 2.5 language and toolchain standards - K2 compiler, explicit API and null safety, sealed errors, structured concurrency and Flow, kotlinx.serialization, Gradle Kotlin DSL and version catalogs, KSP, ktlint and detekt, KMP seams. Use when writing, reviewing or scaffolding Kotlin JVM or multiplatform code.",
-      "latest": "1.1.0",
+      "latest": "1.2.0",
       "versions": {
         "1.1.0": {
           "version": "1.1.0",
           "published_at": "2026-12-18T13:50:16Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/kotlin-architect@v1.1.0/kotlin-architect-v1.1.0.tar.gz"
+        },
+        "1.2.0": {
+          "version": "1.2.0",
+          "published_at": "2026-12-18T21:10:30Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/kotlin-architect@v1.2.0/kotlin-architect-v1.2.0.tar.gz"
         }
       }
     },
