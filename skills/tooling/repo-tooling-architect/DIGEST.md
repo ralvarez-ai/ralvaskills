@@ -11,6 +11,7 @@ Repo-root tooling: `.editorconfig`, `.gitignore`, version pins, task runner, min
 - Skip a task runner for single-language projects; add one for multi-language, multi-service or many multi-step commands. Task (`Taskfile.yml`) is the default, just (`justfile`) the alternative, one per repo.
 - Task names: `module[:submodule...]:verb[:target|mode]`, verb after the module, env and service as targets, unprefixed only for repo-wide entry points (grammar in `TASKFILE.md`). Stay flat until a module has 5+ tasks.
 - One modernise linter per language, committed at the root and run by `lint` and CI: golangci-lint with `modernize` plus `go fix -diff`, ruff with `UP`/`FURB`, Biome or oxlint for TS/JS. `tsc --noEmit` is `typecheck`, never `lint`.
+- One dependency vulnerability scanner per ecosystem, wired into CI and scheduled runs: trivy fs for breadth, govulncheck for Go (reachable-only, pin >= 1.10), pip-audit or osv-scanner for Python, pnpm audit for Node. A repo with dependency manifests and no scanner is a gap.
 - Prefer the native rewrite when it has rule parity: Biome over ESLint + Prettier, ruff over black/isort/flake8, uv over pip/poetry/tox, prek over pre-commit, ripgrep/fd/sd over grep/find/sed. A faster tool that misses a rule is a downgrade.
 - Pre-commit stays minimal: whitespace, EOF, large files, merge conflicts, YAML/JSON, gitleaks; language linters run in the editor and CI.
 - Non-secret config: committed `.env` plus ignored `.env.local`, loaded by Task `dotenv:`. Real secrets come from an external manager. `.gitignore` includes `.env.local`; audit every `.env*` pattern. No `direnv` unless you need auto-activation on `cd`.
@@ -27,6 +28,6 @@ Repo-root tooling: `.editorconfig`, `.gitignore`, version pins, task runner, min
 - Don't reimplement the pipeline as shell scripts; run the real workflow file with `act`.
 - Never publish from an `act` run in the working checkout: a release task clones the tag and runs `act --bind` from the clone.
 
-Invoke the full skill when: scaffolding or auditing a repo's tooling layer, choosing pins, task runner, hooks, env files or Renovate, writing `AGENTS.md`/`CLAUDE.md`, or naming Taskfile tasks.
+Invoke the full skill when: scaffolding or auditing a repo's tooling layer, choosing pins, task runner, hooks, env files, Renovate or dependency scanners, writing `AGENTS.md`/`CLAUDE.md`, or naming Taskfile tasks.
 
 Full guide: invoke the repo-tooling-architect skill.

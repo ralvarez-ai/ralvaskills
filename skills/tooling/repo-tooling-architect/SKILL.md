@@ -1,7 +1,7 @@
 ---
 name: repo-tooling-architect
-version: 1.12.0
-description: Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, or checking that its lint gate runs the language's modernise rules.
+version: 1.13.0
+description: Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, dependency vulnerability scanning (govulncheck, pip-audit, pnpm audit), AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, wiring dependency scanners, or checking that its lint gate runs the language's modernise rules.
 ---
 
 # Repo Tooling Architecture
@@ -84,6 +84,7 @@ task = "3.51"
 golangci-lint = "2.12"
 buf = "1.69"
 trivy = "0.70"
+"go:golang.org/x/vuln/cmd/govulncheck" = "1.10.0"
 ```
 
 ```bash
@@ -197,6 +198,19 @@ Sample `renovate.json`: [RECIPES.md](RECIPES.md#7-renovatejson).
 ### Acceptable: Dependabot
 
 For tiny single-language repos where Renovate's flexibility is overkill, GitHub's built-in Dependabot is fine. Same pattern (security immediate, minor grouped, major labeled).
+
+### Scan dependencies between updates
+
+Updaters move versions; scanners say what is exposed **now**. Every repository with a dependency manifest wires one scanner per ecosystem and runs it in CI and a scheduled scan - a repo with manifests and no scanner is a gap, the same as one with no linter. The `scan:` task family in [TASKFILE.md](TASKFILE.md) names them:
+
+| Ecosystem | Scanner | What it adds |
+|---|---|---|
+| any (manifests + lockfiles) | `scan:fs` (trivy) | breadth against the Trivy database |
+| Go | `scan:go` (govulncheck) | depth: reports only vulnerabilities reachable from called code |
+| Python | `scan:python` (pip-audit, or osv-scanner) | lockfile audit incl. transitive pins |
+| Node | `scan:web` (pnpm audit) | registry advisories at a severity threshold |
+
+Container images get `trivy image` in the build pipeline (docker-architect); `syft` + `grype` enter later only when an SBOM or a second opinion on images is a real requirement.
 
 ## 8. CI - GitHub Actions (default), act for local/free runs
 

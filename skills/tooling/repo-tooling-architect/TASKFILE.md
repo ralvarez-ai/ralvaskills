@@ -73,8 +73,9 @@ Include keys use the **full** module name (`backend`, not `be`).
 
 ## 4. Canonical Go-library task set
 
-Copy from `ralvaskills/skills/personal/go-library-builder/assets/Taskfile.yml`.
-Every ralvarezdev Go library carries exactly these tasks:
+The `go-library-builder` asset Taskfile carries the same set (it lives in the
+private skills source); this table is the source of truth. Every ralvarezdev
+Go library carries exactly these tasks:
 
 | Task | Runs |
 |---|---|
@@ -93,6 +94,8 @@ Every ralvarezdev Go library carries exactly these tasks:
 | `scan` | delegates to `scan:fs` + `scan:secrets` |
 | `scan:fs` | `trivy fs --scanners vuln .` |
 | `scan:secrets` | `trivy fs --scanners secret .` |
+| `scan:config` | `trivy config .` (IaC and Dockerfile misconfiguration) |
+| `scan:go` | `govulncheck ./...` per module (mise pin >= 1.10; older releases pull an `x/tools` SSA builder that panics on Go 1.27 syntax) |
 | `deps:check` | `go mod download` from an empty module cache |
 | `tag` | validate semver, `git tag`, `git push origin` |
 | `check` | `fmt` → `align:fix` → `lint` → `scan` |
@@ -113,8 +116,12 @@ A repository with Python or TypeScript keeps the same names and adds the languag
 | `lint:fix` | the linter's fixer (`ruff check --fix`, `biome check --write`, `golangci-lint run --fix`) |
 | `fix:check` | `go fix -diff ./...` in every Go module |
 | `modernize` | `go fix ./...` |
+| `scan:python` | `pip-audit` (or `osv-scanner` against the lockfile) |
+| `scan:web` | `pnpm audit --audit-level high` (`npm audit` without pnpm) |
 
 `check` keeps its meaning: the aggregate that runs the linter, the type checker, the tests and the scans this repository has adopted.
+
+The `scan:` family is where those adopted scans live: the trivy modes match manifests, lockfiles and config against advisory databases, and the ecosystem tasks add depth - `scan:go` reports only reachable Go vulnerabilities, `scan:python` audits Python lockfiles, `scan:web` checks the Node registry. They need network and a database, so wire them into CI and a scheduled scan rather than the default `scan` aggregate; the inner loop stays fast.
 
 ## 5. Aggregate vs atomic
 
