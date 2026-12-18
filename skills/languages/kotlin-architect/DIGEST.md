@@ -1,0 +1,28 @@
+# kotlin-architect (digest)
+
+Kotlin 2.5 language and toolchain standards for JVM and multiplatform code.
+
+## Always-on rules
+- K2 compiler only; Kotlin 2.5 on Gradle 9; JDK 17+ to run the compiler, toolchain pinned to the deployment target (21 or 25 LTS).
+- `val` first, immutable collections, `data class` for value carriers, `sealed interface` for closed hierarchies with exhaustive `when`, `enum entries` not `values()`.
+- `@JvmInline value class` for domain ids and units with validating factories.
+- `require`/`check`/`error` for preconditions; sealed results or typed errors for expected failures; exceptions only for bugs.
+- No `!!` without a checked invariant; no platform types across Java boundaries.
+- Structured concurrency: own the `CoroutineScope`, never `GlobalScope`, inject dispatchers, `runBlocking` only at entry points and tests.
+- `Flow` cold, `StateFlow` state, `SharedFlow` events; `flowOn` affects upstream only; no sleeping in tests.
+- kotlinx.serialization DTOs at the edge only; configure `Json` explicitly; no Gson/Jackson in new Kotlin.
+- Package by feature; pure domain without framework imports; constructor injection, DI only at the composition root; `internal` for module internals.
+- Gradle Kotlin DSL with version catalogs and `build-logic` convention plugins; no dynamic versions; KSP over KAPT; `allWarningsAsErrors`.
+- `explicitApi()` for libraries; `kotlin.test` + JUnit 5, `runTest`, Turbine; fakes over mocks.
+- KMP only with a second real target; pure `commonMain`; interfaces over `expect`/`actual`; keep `expect`/`actual` as thin bindings.
+
+## Hard constraints
+- Never `GlobalScope`, `runCatching` over suspending work without rethrowing cancellation, or `delay` as synchronization.
+- Never `!!` to silence a nullable without a checked invariant.
+- Never annotate domain entities with serialization or DI annotations.
+- Never a framework or Android import in a domain package.
+- Never hardcoded or dynamic dependency versions in Gradle build files.
+
+Invoke the full skill when: writing, reviewing or scaffolding Kotlin JVM or multiplatform code, or configuring its Gradle, KSP, ktlint or detekt setup.
+
+Full guide: invoke the kotlin-architect skill.

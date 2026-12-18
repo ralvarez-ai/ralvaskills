@@ -23,6 +23,7 @@ Web frontend coverage for designing, building, extending and reviewing sites and
 - **`web-app-reviewer` design inventory:** `scripts/inventory.py` reads the rendered type, color, radius and control variants and the source's undefined variables, raw controls and duplicates (a variable a package defines counts as defined); `RECIPES.md` §11 and `tests/test_inventory.py`.
 - **`skill-builder` 1.3.0:** `DIGEST.md` is in the specification and always scaffolded; `task lint` checks every digest (existence, 40 non-blank lines, no frontmatter, the pointer to the full guide) with `assets/check-digests.sh`.
 - **`typescript-architect` 1.0.0:** the TypeScript 7 language rules split out of `react-architect`: strict compiler flags, discriminated unions and `satisfies` over casts, `unknown` at boundaries, type-only imports and ESM exports maps, type-cost measurement with `--generateTrace`, and the Biome/Vitest toolchain.
+- **`kotlin-architect` 1.0.0:** Kotlin 2.5 language and toolchain standards: K2 compiler, explicit API and null safety, sealed results, structured concurrency and Flow, edge-only kotlinx.serialization, Gradle Kotlin DSL with version catalogs and convention plugins, KSP over KAPT, ktlint/detekt gates, Java interop and Kotlin Multiplatform seams.
 - **A configurable pinned-digest budget:** `RSK_DIGEST_BUDGET` overrides the 4000-token default that `.rsk/SKILLS.md` is measured against; `rsk-guide` 0.6.0 documents it.
 
 ### Changed
