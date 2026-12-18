@@ -16,3 +16,10 @@ The owner approved this on 2026-11-22 ("go ahead with the 4 items"), but the age
 
 Add after 1g (2026-11-22): `rsk source add --private`, `--include private`, `--shared`, the local layers (`rsk.local.mod`, `rsk.local.lock`, `SKILLS.local.md`, `CLAUDE.local.md`, all gitignored through `.git/info/exclude`), and that the MCP server never sees a private source.
 
+
+Status 2026-12-18: the registry already publishes `rsk-guide 0.6.0` (bumped by a separate
+change - every consumer lock resolves to it), but `SKILL.md` still carries none of the content
+this item asks for: no Skill sources section, no `rsk resolve` /
+`source list|scan|add|trust|test|remove`, no `--trust` / `--from` / `--private` / `--shared`
+rules, no local layers (`rsk.local.*`), no source tools in the MCP table. The version half is
+stale-done; the content work remains open.

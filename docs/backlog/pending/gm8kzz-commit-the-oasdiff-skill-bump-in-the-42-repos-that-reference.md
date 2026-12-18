@@ -20,3 +20,9 @@ pinned) in `.rsk/rsk.lock`, all clean. Left: one dirty lock in the nested third-
 `automation-labs-coding-agents-benchmarks/third-party/openhands-plc/.rsk/rsk.lock` — the parent repo carries ~85
 dirty files from another session, so the nested repo was not touched. Close once that settles or the nested lock is
 committed separately.
+
+Status 2026-12-18: the estate `.rsk` sweep committed 114 refreshed locks GPG-signed, but this
+nested checkout was not among them - `third-party/openhands-plc/.rsk/rsk.lock` is still dirty,
+now showing a v1 -> v2 lock-format migration (source `@ralvarez-ai/ralvaskills` + transport)
+on a detached HEAD, and the parent still carries another session's dirt. Remains open: settle
+the detached HEAD or commit the nested lock separately.
