@@ -1,6 +1,6 @@
 ---
 name: mockup-architect
-version: 1.4.0
+version: 1.5.0
 description: Standards for UI mockups as self-contained HTML - dated folders, a gallery index, tokens as CSS variables, a fixed preview bar that flips palette, corners, accent and mark variants, versioned shared assets, lifecycle and verification, native/desktop screenshot baselines. Ships pv-bar, a snapshot script that freezes a live screen so a proposal is a CSS diff, and a static checker for links, galleries, duplicates and size. Use when drawing, comparing, retrofitting or cleaning up mockups or UI proposals. Landing-page content is landing-page-designer.
 ---
 
@@ -103,6 +103,17 @@ Keep each axis to what the owner can actually choose; a bar with ten axes decide
 | New component in a shared library | a story in the library's workbench (Storybook or its equivalent) |
 
 Do not add a mockup framework or a build step for pages that will be thrown away. For native and desktop, map CSS tokens to the platform theme roles and keep device frames at real platform sizes; see [PLATFORMS.md](../ui-ux-architect/PLATFORMS.md). `snapshot.py` needs a URL, so native screens use screenshots (`adb exec-out screencap -p` for Android, `xcrun simctl io booted screenshot` for iOS, OS window capture for desktop) and `capture.py` contact sheets instead of HTML diffs.
+
+## 2b. Native mockup checklist
+
+Check a native screen or round before judging it:
+
+- [ ] Sheet, dialog, FAB, card, chip, field, button and icon-button shapes follow the platform component defaults (Android Material 3 scale: sheet/dialog 28, FAB 16, card 12, chip 8, field 4 or the product's token, button full pill); no all-square interactive layer unless flattening is a written decision.
+- [ ] Brand sharpness stays on the brand layer (mark, wordmark, chart plots, hairlines, editorial type); interactive surfaces take platform shapes.
+- [ ] Touch targets are platform-sized (48 dp Android, 44 pt iOS), with pressed/ripple or state-layer feedback and no hover-only affordance.
+- [ ] Device frames use real platform corner radii (20-32 dp phone corners), insets/safe areas and platform chrome; never fake OS dialogs, pickers, keyboards or notifications.
+- [ ] Type roles map to the platform scale (for example Material 3 type scale roles), not desktop CSS sizes shrunk into a phone frame.
+- [ ] Overlays use platform elevation/shadow levels with a scrim, and surface tone separates cards from canvas.
 
 ## Proposals for a screen that already exists
 

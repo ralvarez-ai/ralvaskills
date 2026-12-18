@@ -8,6 +8,7 @@ Hierarchy, type, color, depth, icons, imagery and consistency. Part of [SKILL.md
 - **An existing brand or design system wins.** Extend it; do not restyle it in passing.
 - **One memorable device** per product (a type treatment, a color move, a layout signature). The rest stays quiet.
 - **Avoid the stock-kit look**: default radius, default shadow, default accent and a centered hero with three cards. If the screen could belong to any product, it is not designed yet.
+- **Zero radius everywhere is as much a stock default as one radius on everything.** Use a shape hierarchy by surface size and role, and match platform surface shapes on native targets.
 
 ## 2. Hierarchy
 

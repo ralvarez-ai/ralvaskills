@@ -5,7 +5,7 @@ Plan a website or web app before building: flows, screens and layout, rendering 
 ## Always-on rules
 
 - User flows and screen map come before architecture.
-- Decide the target matrix first: web phone/tablet/desktop, Android, iOS/iPadOS, macOS, Windows/Linux or cross-platform; map tokens to platform roles.
+- Decide the target matrix first: web phone/tablet/desktop, Android, iOS/iPadOS, macOS, Windows/Linux or cross-platform; map colour, type, shape and elevation tokens to platform roles.
 - Start static; move to server or client rendering only when a requirement forces it.
 - Set the agentic loop in the plan: grading criteria, generator/evaluator split and context; a generator never approves its own screen.
 - In an existing app, existing choices stand unless a requirement breaks them.

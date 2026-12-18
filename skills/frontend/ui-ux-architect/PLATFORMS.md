@@ -41,7 +41,8 @@ List every surface the product must support, its input methods and its system co
 
 - **Use the DTCG design-token format** for the source of truth: `$type`, `$value`, aliases such as `{color.surface}`, and composite tokens for typography, shadow and border. Keep three tiers: primitive values, semantic roles, component aliases.
 - **Map semantic roles per platform:** CSS custom properties on the web, `MaterialTheme.colorScheme`, `typography`, `shapes` and density in Compose, `Color`/`TextStyle`/`ShapeStyle` in SwiftUI, Fluent tokens on Windows. Name the mapping in one table; never copy raw palette values into screens.
-- **Shared brand, native controls.** Brand colour, type direction, motion principles and spacing can be shared; navigation, pickers, dialogs, focus rings and accessibility semantics should still match each platform.
+- **Shape and elevation map per platform.** Shape and elevation are tokens like colour and type, not one global radius. On Android use the Material 3 shape scale (none 0, extra-small 4, small 8, medium 12, large 16, extra-large 28 dp) and the platform's component defaults (bottom sheet and dialog 28, FAB 16, card 12, chip 8, field 4, filled button full pill; menus and extended FABs follow the component defaults). Use Material elevation levels with tonal surfaces for overlays, and map cards, fields, chips, buttons, sheets and FABs to platform shapes. Apple and Windows/Fluent map to their own corner and material/shadow systems instead of copying Android numbers. A sharp or editorial brand keeps its marks, charts, hairlines and type direction on the brand layer, but every surface a finger presses, drags or opens takes the platform's shape and elevation unless flattening is a written, scoped decision. Never zero `MaterialTheme.shapes` or a platform's default component shapes by default.
+- **Shared brand, native controls.** Brand colour, type direction, motion principles and spacing can be shared; navigation, pickers, dialogs, focus rings and accessibility semantics should still match each platform. An editorial sharp/hairline system is a brand layer: translate it to the platform's surface shapes before porting it to touch.
 - **Modern CSS layout defaults:** CSS Grid for two dimensions and Flexbox for one, `subgrid` when nested children must align to a parent's tracks, `grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr))` for card grids, `container-type: inline-size` with `@container` for component shapes, `clamp()` with a `rem` term for fluid type, logical properties (`margin-inline-start`) for RTL, and `dvh`/`svh` with safe-area insets for mobile chrome.
 
 ## 5. Platform conformance checks
@@ -55,6 +56,7 @@ List every surface the product must support, its input methods and its system co
 | Platform chrome and system surfaces stay native | Inspect navigation, permissions, pickers, dialogs, keyboard and window controls |
 | Font scale and contrast settings hold up | 200% text scale, dark/light, increased contrast, RTL, reduced motion |
 | Tokens map to platform roles | Compare one semantic token in CSS, Compose/SwiftUI/Fluent; no raw palette values in screens |
+| Shapes and elevation read as platform-native | Compare one sheet, FAB, dialog, chip and field against the platform's shape and elevation defaults; brand overrides are documented |
 
 ## Sources
 
