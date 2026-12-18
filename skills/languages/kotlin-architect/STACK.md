@@ -25,4 +25,4 @@
 - **ktlint and detekt run in the editor and CI gates**, not in commit hooks (per [repo-tooling-architect](../../tooling/repo-tooling-architect/SKILL.md)).
 
 _Last reviewed: 2026-12-18_
-_Skill version at last review: 1.0.0_
+_Skill version at last review: 1.1.0_

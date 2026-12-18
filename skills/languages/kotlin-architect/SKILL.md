@@ -1,6 +1,6 @@
 ---
 name: kotlin-architect
-version: 1.0.0
+version: 1.1.0
 description: Kotlin 2.5 language and toolchain standards - K2 compiler, explicit API and null safety, sealed errors, structured concurrency and Flow, kotlinx.serialization, Gradle Kotlin DSL and version catalogs, KSP, ktlint and detekt, KMP seams. Use when writing, reviewing or scaffolding Kotlin JVM or multiplatform code.
 ---
 
@@ -104,7 +104,22 @@ Language and toolchain conventions for Kotlin services, CLIs, libraries and mult
 - **Use the default hierarchy template** and declare only deltas per target. Kotlin 2.5 publishes libraries in the Kotlin Archive (KAR) format; consumers on older toolchains may need the compatibility publication until they upgrade.
 - **Swift export is Beta in 2.5**, not a default consumer contract; keep Objective-C/Swift interop behind a narrow facade.
 
-## 11. Out of scope
+## 11. UI mockups and redesign limits
+
+- **Mockups use the HTML workflow** in [mockup-architect](../../frontend/mockup-architect/SKILL.md): dated round, self-contained pages with tokens, `pv-bar` axes for palette, corners, accent, type scale and theme, one question per page. The mockup never imports app code.
+- **Mirror Compose theme roles as tokens.** Map CSS variables to `MaterialTheme.colorScheme`, `typography`, `shapes` and density so the chosen option maps directly to Compose changes. Phone frames use 360dp Android and 390 iOS widths; desktop uses 1440px.
+- **Existing screens are captured, not redrawn.** `snapshot.py` expects a URL; for Android use an emulator/device screenshot (`adb exec-out screencap -p`), for Compose Desktop capture the window, for Compose for Web/Wasm use the URL flow. Modify only the structural changes on top of the baseline.
+- **Component catalogues use Compose previews**, `@Preview` plus Paparazzi or Roborazzi screenshot tests, not HTML. HTML decides the design; Compose previews prove implementation.
+- **Verify every variant** for WCAG 2.2 AA, light/dark, 200% font scaling, RTL, long strings, insets and gesture navigation before approval.
+- **Redesign room is layered:**
+  - App content drawn with Compose or Views: full control over layout, colour, typography, shape, spacing, motion and custom drawing. Prefer Compose over XML Views for substantial redesigns.
+  - Material 3 components: restyle through theme tokens or replace with Compose components; replacements must keep accessibility semantics, text scaling, RTL, focus and tests.
+  - System bars and splash: edge-to-edge and bar icon appearance only; Android 12+ restricts splash to icon, background and branding.
+  - Notifications, widgets, Quick Settings, share sheet and permission dialogs: OS templates and `RemoteViews` subsets, limited to supported fields and assets.
+  - Keyboard, system dialogs, gesture navigation chrome and launcher icon masking: fixed, adapt rather than redesign.
+  - Compose Multiplatform: full control inside Compose content; window chrome, status bar, keyboard and native pickers stay platform-owned. Kotlin/Native non-UI components have no visual mockup; use API and state specs instead.
+
+## 12. Out of scope
 
 - **Android UI, Jetpack Compose and lifecycle** → framework-specific guidance; keep domain and data modules free of `android.*`.
 - **HTTP frameworks (Ktor, Spring) and persistence (Exposed, JDBC)** → use [rest-api-architect](../../protocols/rest-api-architect/SKILL.md), [grpc-architect](../../protocols/grpc-architect/SKILL.md) and [sql-architect](../../databases/sql-architect/SKILL.md) for the contract; this skill covers the Kotlin layer.

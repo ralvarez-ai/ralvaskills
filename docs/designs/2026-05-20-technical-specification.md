@@ -136,7 +136,7 @@ ralvaskills/                          # current state — (📋) marks planned a
 │   │   ├── go-architect/             # ✅ exists — Go 1.26 audit complete (v1.0.0); has STACK.md
 │   │   ├── python-architect/         # ✅ exists — Python 3.14 audit complete (v1.0.0); has STACK.md
 │   │   ├── typescript-architect/     # ✅ exists (v1.0.0 — TS 7 native compiler, strict flags, unions and satisfies, ESM exports maps, type-cost measurement); has STACK.md
-│   │   ├── kotlin-architect/         # ✅ exists (v1.0.0 — Kotlin 2.5 K2, explicit API, sealed errors, structured concurrency, kotlinx.serialization, Gradle DSL, KSP, ktlint/detekt, KMP seams); has STACK.md
+│   │   ├── kotlin-architect/         # ✅ exists (v1.1.0 — Kotlin 2.5 K2, explicit API, sealed errors, structured concurrency, kotlinx.serialization, Gradle DSL, KSP, ktlint/detekt, KMP seams, UI mockups and redesign limits); has STACK.md
 │   │   └── latex-architect/          # ✅ exists (v1.0.0 — TeX Live 2026, latexmk-only builds, package-order discipline, biblatex+biber with natbib carve-out, cleveref/siunitx/booktabs, chktex+latexindent gates); has STACK.md
 │   ├── databases/
 │   │   └── sql-architect/            # ✅ exists (v1.0.0 — PG 18 primary, MySQL/SQLite notes)
@@ -1203,7 +1203,7 @@ Status legend: ✅ exists · 🔨 in progress · 📋 planned
 | `go-architect` | ✅ | v1.0.0 — Go 1.26 audit complete; `STACK.md` pinned (viper, validator, cobra, gin, sqlx, grpc, protobuf-go, testify, fx, migrate, buf); enforces `sqlx + //go:embed` over ORM, `log/slog` over zap |
 | `latex-architect` | ✅ | v1.0.0 — TeX Live 2026, pdfLaTeX default (LuaLaTeX switch criterion), **`latexmk` as the only build entry point** with committed `.latexmkrc`, one-file-per-section layout, load-bearing package order (`mathtools` after `amsmath`, `hyperref` second-to-last, `cleveref` last), semantic markup (`\cref` over hand-written `Figure~\ref`, `siunitx`, `booktabs`, `\label` after `\caption`), **`biblatex`+`biber` default with an explicit `natbib` carve-out for venue templates**, `chktex`+`latexindent` gates, one-sentence-per-line source, banned-construct table (`$$`, `eqnarray`, `\hline`, `subfigure`, `\bf`, `\sloppy`). Beamer explicitly out of scope. `STACK.md` pinned (latexmk 4.88, biber 2.21, biblatex 3.21, tectonic 0.17.0, latexindent 4.0.2, chktex 1.7.10) |
 | `python-architect` | ✅ | v1.0.0 — Python 3.14 audit complete; `STACK.md` pinned (pydantic, fastapi, uvicorn, httpx, pytest 9, mypy 2, ruff, uv, typer, psycopg 3, alembic); enforces `psycopg + .sql files via importlib.resources` over ORM, `mypy --strict` baseline |
-| `kotlin-architect` | ✅ | v1.0.0 — Kotlin 2.5.0 K2, Gradle 9 and JDK 17+ compiler; `STACK.md` pinned (kotlinx-coroutines, kotlinx-serialization, kotlinx-datetime, KSP, ktlint, detekt, kotest, mockk, turbine, koin); enforces explicit API, sealed results, structured concurrency and Flow discipline, edge-only kotlinx.serialization, version catalogs and build-logic, KSP over KAPT, and narrow KMP seams |
+| `kotlin-architect` | ✅ | v1.1.0 — Kotlin 2.5.0 K2, Gradle 9 and JDK 17+ compiler; `STACK.md` pinned (kotlinx-coroutines, kotlinx-serialization, kotlinx-datetime, KSP, ktlint, detekt, kotest, mockk, turbine, koin); enforces explicit API, sealed results, structured concurrency and Flow discipline, edge-only kotlinx.serialization, version catalogs and build-logic, KSP over KAPT, narrow KMP seams, and HTML mockups with Compose token roles and layered redesign limits |
 
 #### Databases
 | Skill | Status | Notes |

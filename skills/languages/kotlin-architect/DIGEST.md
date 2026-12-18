@@ -15,6 +15,8 @@ Kotlin 2.5 language and toolchain standards for JVM and multiplatform code.
 - Gradle Kotlin DSL with version catalogs and `build-logic` convention plugins; no dynamic versions; KSP over KAPT; `allWarningsAsErrors`.
 - `explicitApi()` for libraries; `kotlin.test` + JUnit 5, `runTest`, Turbine; fakes over mocks.
 - KMP only with a second real target; pure `commonMain`; interfaces over `expect`/`actual`; keep `expect`/`actual` as thin bindings.
+- Kotlin UI mockups use the HTML mockup round with tokens mapped to `MaterialTheme` roles; capture existing Android/desktop screens instead of redrawing; Compose `@Preview` plus Paparazzi/Roborazzi for component catalogues.
+- Redesign scope is layered: custom app content is fully redrawable, Material 3 is themeable or replaceable, system bars/splash are limited, and notifications, widgets, keyboard and system dialogs follow OS templates.
 
 ## Hard constraints
 - Never `GlobalScope`, `runCatching` over suspending work without rethrowing cancellation, or `delay` as synchronization.
