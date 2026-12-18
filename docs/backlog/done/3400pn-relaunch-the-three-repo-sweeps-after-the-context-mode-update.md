@@ -5,7 +5,6 @@ section: test-sweep
 topics:
     - agents
     - sweep
-status: done
 ---
 Outcome: the launch check passed (context-mode 2.2.14; the one-word agent arrived unchanged). The sweeps ran in parallel. plc-workbench and ralvafi reported and their changes are committed. vtitan is blocked on pixi install approval and scope; it is now tracked in its own item.
 

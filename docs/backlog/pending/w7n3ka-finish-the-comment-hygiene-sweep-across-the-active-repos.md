@@ -1,7 +1,7 @@
 ---
 title: Finish the comment-hygiene sweep across the active repos
 priority: p2
-section: comment-hygiene
+section: ralvaskills
 topics:
     - comments
     - cleanup
