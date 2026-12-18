@@ -1,6 +1,6 @@
 ---
 name: repo-tooling-architect
-version: 1.14.0
+version: 1.14.1
 description: Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, dependency vulnerability scanning (govulncheck, pip-audit, pnpm audit), AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, wiring dependency scanners, or checking that its lint gate runs the language's modernise rules.
 ---
 
@@ -253,7 +253,7 @@ Files that brief coding agents on the repo. Add them once the repo has commands 
 What belongs, in this order:
 
 1. One-paragraph purpose of the repo.
-2. **Commands** - build, test, lint, run, using the task runner names from section 4. List the `scan:` family and its cadence (before every release and at least daily), and map each test tier to its task so an agent runs only the tier a change needs (tier model: `test-designer`).
+2. **Commands** - build, test, lint, run, using the task runner names from section 4. List the `scan:` family and its cadence (before every release and at least daily), and map each test tier to its task so an agent runs only the tier a change needs (tier model: `test-designer`). Type the repo's real commands by hand: anything beyond these families - deploy, codegen, database, fixtures - gets its own line, so an agent never guesses.
 3. **Layout** - top-level directories and what each owns.
 4. **Conventions that are non-obvious** - what a good engineer would still get wrong.
 5. **Boundaries** - always (run `scan:` before publishing) / ask first / never (publishing, migrations, secrets, generated files).

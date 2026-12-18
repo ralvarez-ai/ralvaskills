@@ -1,6 +1,6 @@
 ---
 name: test-designer
-version: 1.8.0
+version: 1.8.1
 description: Test suite design - separate logic tests (fast, in-process, deterministic) from e2e tests (few, real boundaries), ban sleep-based waits, injectable clocks, readiness polling, redundancy pruning, CPU-cost control, resource caps for parallel agents, flake triage. Use when designing, splitting, reviewing or fixing a test suite, or when tests sleep, wait fixed times, flake, eat the CPU or freeze the machine when several agents run them.
 ---
 
@@ -123,7 +123,7 @@ Thresholds are judgement. Thousands of distinct logic cases are not waste by cou
 
 Procedure:
 
-1. Map tiers by path and runner config; record the command and CI job for each tier, and the tier-to-task map in the repo's `AGENTS.md` so an agent runs only the tier a change needs (format: `repo-tooling-architect`).
+1. Map tiers by path and runner config; record the command and CI job for each tier, and the tier-to-task map in the repo's `AGENTS.md` so an agent runs only the tier a change needs (format: `repo-tooling-architect`). Test commands beyond the tiers get typed into the map by hand.
 2. Count cases per tier, not files.
 3. Run the signal scan (RECIPES section 7).
 4. For each top offender (at most 15 per signal), decide keep, merge, move tier, or delete.

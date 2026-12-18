@@ -17,7 +17,7 @@ Repo-root tooling: `.editorconfig`, `.gitignore`, version pins, task runner, min
 - Non-secret config: committed `.env` plus ignored `.env.local`, loaded by Task `dotenv:`. Real secrets come from an external manager. `.gitignore` includes `.env.local`; audit every `.env*` pattern. No `direnv` unless you need auto-activation on `cd`.
 - Renovate by default: minor and patch grouped weekly, security immediate, major bumps labeled and never auto-merged; Dependabot suits tiny single-language repos.
 - CI defaults to GitHub Actions; `act` is an opt-in local runner wired as one `ci:local` task with a gitignored `.secrets`.
-- `AGENTS.md` is the single source; `CLAUDE.md` stays thin (`@AGENTS.md` plus Claude-only lines); a nested `AGENTS.md` only when that package has its own commands. It lists the `scan:` family and its cadence (before release, at least daily) and maps each test tier to its task. Aim under ~150 lines.
+- `AGENTS.md` is the single source; `CLAUDE.md` stays thin (`@AGENTS.md` plus Claude-only lines); a nested `AGENTS.md` only when that package has its own commands. It lists the `scan:` family and its cadence (before release, at least daily), maps each test tier to its task, and carries the repo's own extra commands typed by hand. Aim under ~150 lines.
 
 ## Hard constraints
 - Never copy a whole `.gitignore` default for languages you don't use.
