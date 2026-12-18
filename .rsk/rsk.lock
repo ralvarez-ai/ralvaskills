@@ -119,3 +119,8 @@ version = 1
   name = "typescript-architect"
   version = "1.0.0"
   source = "registry"
+
+[[skills]]
+  name = "seo-reviewer"
+  version = "1.0.1"
+  source = "registry"
