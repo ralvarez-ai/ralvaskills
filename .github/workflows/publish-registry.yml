@@ -30,7 +30,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - uses: 11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # Full history not needed, but we need to push back to main.
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -176,10 +176,10 @@ jobs:
       # index is served at https://skills.ralva.dev/index.json.
 
       - name: Configure Pages
-        uses: 45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
 
       - name: Upload Pages artifact
-        uses: 184611a949513b20f61dfa428290541c8711cfdf # v5
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: registry
 
@@ -209,4 +209,4 @@ jobs:
 
       - name: Deploy to Pages
         id: deployment
-        uses: 368f82528645a54fb793d4d04e342629a3f51346 # v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
