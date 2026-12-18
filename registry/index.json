@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-18T14:36:50Z",
+  "generated_at": "2026-12-18T14:40:39Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -1926,7 +1926,7 @@
     "repo-tooling-architect": {
       "name": "repo-tooling-architect",
       "description": "Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, dependency vulnerability scanning (govulncheck, pip-audit, pnpm audit), AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, wiring dependency scanners, or checking that its lint gate runs the language's modernise rules.",
-      "latest": "1.14.0",
+      "latest": "1.14.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1967,6 +1967,11 @@
           "version": "1.14.0",
           "published_at": "2026-12-18T14:36:50Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/repo-tooling-architect@v1.14.0/repo-tooling-architect-v1.14.0.tar.gz"
+        },
+        "1.14.1": {
+          "version": "1.14.1",
+          "published_at": "2026-12-18T14:40:39Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/repo-tooling-architect@v1.14.1/repo-tooling-architect-v1.14.1.tar.gz"
         },
         "1.2.0": {
           "version": "1.2.0",
@@ -2398,7 +2403,7 @@
     "test-designer": {
       "name": "test-designer",
       "description": "Test suite design - separate logic tests (fast, in-process, deterministic) from e2e tests (few, real boundaries), ban sleep-based waits, injectable clocks, readiness polling, redundancy pruning, CPU-cost control, resource caps for parallel agents, flake triage. Use when designing, splitting, reviewing or fixing a test suite, or when tests sleep, wait fixed times, flake, eat the CPU or freeze the machine when several agents run them.",
-      "latest": "1.8.0",
+      "latest": "1.8.1",
       "versions": {
         "1.1.0": {
           "version": "1.1.0",
@@ -2449,6 +2454,11 @@
           "version": "1.8.0",
           "published_at": "2026-12-18T14:36:50Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/test-designer@v1.8.0/test-designer-v1.8.0.tar.gz"
+        },
+        "1.8.1": {
+          "version": "1.8.1",
+          "published_at": "2026-12-18T14:40:39Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/test-designer@v1.8.1/test-designer-v1.8.1.tar.gz"
         }
       }
     },
