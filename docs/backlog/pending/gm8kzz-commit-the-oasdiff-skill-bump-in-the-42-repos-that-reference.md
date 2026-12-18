@@ -11,3 +11,12 @@ topics:
 Only `private-repo` pins `rest-api-architect`, so it is the only digest that gained the oasdiff rule.
 
 Action: commit the lock (and digest) per repo with a `chore(rsk): bump rest-api-architect to 1.2.4` message, after reviewing that no repo picked up unrelated manifest changes. Do not fold other working-tree changes into those commits.
+
+## Progress 2026-12-17
+
+The estate `.rsk` sweep (49 GPG-signed commits, `.rsk`-only) committed the refreshed locks and digests, oasdiff
+bump included. Verified: 23 repos now resolve `rest-api-architect 1.2.4` (and `api-contract-reviewer 1.2.0` where
+pinned) in `.rsk/rsk.lock`, all clean. Left: one dirty lock in the nested third-party checkout
+`automation-labs-coding-agents-benchmarks/third-party/openhands-plc/.rsk/rsk.lock` — the parent repo carries ~85
+dirty files from another session, so the nested repo was not touched. Close once that settles or the nested lock is
+committed separately.

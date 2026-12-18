@@ -21,3 +21,5 @@ Note 2026-11-22 (batch 1): `ralvarez-ts/ui`, `ralvagym`, `ralvafi` and `private-
 Note 2026-11-22 (private skills): `ralvarez-go/ports` has no upstream, so its rsk commit (`ad51377`) stays local.
 
 Note 2026-11-22 (archived): `ralvarezdev/strucgo` and `ralvarezdev/strucgo-runtime` are archived on GitHub, so pushes are refused; their local `main` carries the roll-out commits (`18ac193`, `b1a679a`) plus 12 and 13 older unpushed commits. They live outside `archived/` in the tree, so the sweep filter missed them. Declare them local-only or unarchive, push and re-archive. `ralvarez-go/ports` still has no upstream (commit `ad51377`).
+
+Note 2026-12-17 (estate sweep): a second sweep added ~90 more local GPG-signed commits that have not been pushed — 49 `.rsk` pin refreshes, 38 `chore(mise): bump tool pins` and 2 `perf(tests)` adoptions (charts `7a0a816`, iec-diagrams `eb24b5b`). They stack on top of the unpushed mass above; whatever push plan is chosen for the eleven repos now carries these too. One `.rsk` commit landed on a feature branch instead of main: wro-fe-2027 `afb50a5` on `feat/rapier-physics`.
