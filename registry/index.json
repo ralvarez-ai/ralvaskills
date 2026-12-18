@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-18T15:15:08Z",
+  "generated_at": "2026-12-18T15:30:35Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -2285,12 +2285,17 @@
     "seo-reviewer": {
       "name": "seo-reviewer",
       "description": "SEO audit of static and marketing sites on the built dist - title and description, canonical, Open Graph and Twitter cards, structured data, robots.txt, sitemap, h1 text and image alts, live probes, ranked report with sources. Propose-only. Use when asked to audit a site's SEO, search visibility or social preview; not for copywriting or off-page work.",
-      "latest": "1.0.0",
+      "latest": "1.0.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
           "published_at": "2026-12-18T15:15:08Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/seo-reviewer@v1.0.0/seo-reviewer-v1.0.0.tar.gz"
+        },
+        "1.0.1": {
+          "version": "1.0.1",
+          "published_at": "2026-12-18T15:30:35Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/seo-reviewer@v1.0.1/seo-reviewer-v1.0.1.tar.gz"
         }
       }
     },
