@@ -116,7 +116,7 @@ A repository with Python or TypeScript keeps the same names and adds the languag
 | `lint:fix` | the linter's fixer (`ruff check --fix`, `biome check --write`, `golangci-lint run --fix`) |
 | `fix:check` | `go fix -diff ./...` in every Go module |
 | `modernize` | `go fix ./...` |
-| `scan:python` | `pip-audit` (or `osv-scanner` against the lockfile) |
+| `scan:python` | `uv audit --frozen` (uv-managed repos), else `pip-audit` or `osv-scanner` against the lockfile |
 | `scan:web` | `pnpm audit --audit-level high` (`npm audit` without pnpm) |
 
 `check` keeps its meaning: the aggregate that runs the linter, the type checker, the tests and the scans this repository has adopted.

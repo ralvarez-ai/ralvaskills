@@ -1,6 +1,6 @@
 ---
 name: repo-tooling-architect
-version: 1.13.0
+version: 1.14.0
 description: Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, dependency vulnerability scanning (govulncheck, pip-audit, pnpm audit), AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, wiring dependency scanners, or checking that its lint gate runs the language's modernise rules.
 ---
 
@@ -201,13 +201,13 @@ For tiny single-language repos where Renovate's flexibility is overkill, GitHub'
 
 ### Scan dependencies between updates
 
-Updaters move versions; scanners say what is exposed **now**. Every repository with a dependency manifest wires one scanner per ecosystem and runs it in CI and a scheduled scan - a repo with manifests and no scanner is a gap, the same as one with no linter. The `scan:` task family in [TASKFILE.md](TASKFILE.md) names them:
+Updaters move versions; scanners say what is exposed **now**. Every repository with a dependency manifest wires one scanner per ecosystem and runs it in CI and on a schedule that fires at least daily, and always before a release - a repo with manifests and no scanner is a gap, the same as one with no linter. The `scan:` task family in [TASKFILE.md](TASKFILE.md) names them:
 
 | Ecosystem | Scanner | What it adds |
 |---|---|---|
 | any (manifests + lockfiles) | `scan:fs` (trivy) | breadth against the Trivy database |
 | Go | `scan:go` (govulncheck) | depth: reports only vulnerabilities reachable from called code |
-| Python | `scan:python` (pip-audit, or osv-scanner) | lockfile audit incl. transitive pins |
+| Python | `scan:python` (uv audit --frozen for uv-managed repos, else pip-audit or osv-scanner) | lockfile audit incl. transitive pins |
 | Node | `scan:web` (pnpm audit) | registry advisories at a severity threshold |
 
 Container images get `trivy image` in the build pipeline (docker-architect); `syft` + `grype` enter later only when an SBOM or a second opinion on images is a real requirement.
@@ -253,10 +253,10 @@ Files that brief coding agents on the repo. Add them once the repo has commands 
 What belongs, in this order:
 
 1. One-paragraph purpose of the repo.
-2. **Commands** - build, test, lint, run, using the task runner names from section 4.
+2. **Commands** - build, test, lint, run, using the task runner names from section 4. List the `scan:` family and its cadence (before every release and at least daily), and map each test tier to its task so an agent runs only the tier a change needs (tier model: `test-designer`).
 3. **Layout** - top-level directories and what each owns.
 4. **Conventions that are non-obvious** - what a good engineer would still get wrong.
-5. **Boundaries** - always / ask first / never (publishing, migrations, secrets, generated files).
+5. **Boundaries** - always (run `scan:` before publishing) / ask first / never (publishing, migrations, secrets, generated files).
 6. **Pointers** to `docs/` (ADRs, backlog) instead of copying them; see `docs-architect` for the snippet.
 
 What does not belong: anything derivable from the code or `git log`, tutorials, full API docs, secrets, private details of other projects.

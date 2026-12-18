@@ -19,34 +19,34 @@ Description tokens hit **every turn** for installed skills. Body tokens are paid
 
 | What | When loaded | Estimated tokens |
 |---|---|---:|
-| All `SKILL.md` bodies | Only when invoked | ~184736 |
-| All side files (`STACK` + `RECIPES` + topic files) | On-demand only | ~214741 |
-| All `description:` fields (every skill) | Every turn, if all installed | ~8694 |
+| All `SKILL.md` bodies | Only when invoked | ~185133 |
+| All side files (`STACK` + `RECIPES` + topic files) | On-demand only | ~215267 |
+| All `description:` fields (every skill) | Every turn, if all installed | ~8728 |
 
 ## Session profiles
 
 Budgets: **global ≤ 1500** desc tokens (paid by every project), **session ≤ 2200** desc tokens (global + one project bundle). Status: `ok` < 90% · `warn` ≥ 90% · `OVER` ≥ 100%.
 
-**Global baseline** (`rsk install global --global`): 18 skills · ~1398 / 1500 desc tokens every turn (`warn`) · ~33367 body tokens if all invoked.
+**Global baseline** (`rsk install global --global`): 18 skills · ~1432 / 1500 desc tokens every turn (`warn`) · ~33704 body tokens if all invoked.
 
 Per-project bundle additions on top of the global baseline:
 
 | Bundle | Skills | + Desc tkns / turn | Session total | Budget | Status |
 |---|---:|---:|---:|---:|---:|
-| `docs` *(+5 external)* | 1 | +94 | ~1492 | 2200 | `ok` |
-| `observability` | 2 | +150 | ~1548 | 2200 | `ok` |
-| `event-driven` | 2 | +165 | ~1563 | 2200 | `ok` |
-| `python-cli` | 3 | +305 | ~1703 | 2200 | `ok` |
-| `ros2` | 3 | +318 | ~1716 | 2200 | `ok` |
-| `design` *(+1 external)* | 3 | +344 | ~1742 | 2200 | `ok` |
-| `code-review` | 4 | +360 | ~1758 | 2200 | `ok` |
-| `llm-app` *(+2 missing)* | 4 | +404 | ~1802 | 2200 | `ok` |
-| `go-cli` | 3 | +460 | ~1858 | 2200 | `ok` |
-| `python-grpc` | 5 | +490 | ~1888 | 2200 | `ok` |
-| `fastapi` | 5 | +558 | ~1956 | 2200 | `ok` |
-| `go-grpc` | 5 | +645 | ~2043 | 2200 | `warn` |
-| `gin` | 5 | +701 | ~2099 | 2200 | `warn` |
-| `nethttp` | 5 | +712 | ~2110 | 2200 | `warn` |
+| `docs` *(+5 external)* | 1 | +94 | ~1526 | 2200 | `ok` |
+| `observability` | 2 | +150 | ~1582 | 2200 | `ok` |
+| `event-driven` | 2 | +165 | ~1597 | 2200 | `ok` |
+| `python-cli` | 3 | +305 | ~1737 | 2200 | `ok` |
+| `ros2` | 3 | +318 | ~1750 | 2200 | `ok` |
+| `design` *(+1 external)* | 3 | +344 | ~1776 | 2200 | `ok` |
+| `code-review` | 4 | +360 | ~1792 | 2200 | `ok` |
+| `llm-app` *(+2 missing)* | 4 | +404 | ~1836 | 2200 | `ok` |
+| `go-cli` | 3 | +460 | ~1892 | 2200 | `ok` |
+| `python-grpc` | 5 | +490 | ~1922 | 2200 | `ok` |
+| `fastapi` | 5 | +558 | ~1990 | 2200 | `warn` |
+| `go-grpc` | 5 | +645 | ~2077 | 2200 | `warn` |
+| `gin` | 5 | +701 | ~2133 | 2200 | `warn` |
+| `nethttp` | 5 | +712 | ~2144 | 2200 | `warn` |
 
 ## Personal / unbundled skills
 
@@ -68,7 +68,7 @@ These skills are not part of any bundle. They are installed individually with `r
 | `app-planner` | frontend | ~1313 | ~147 | ~443 |
 | `traefik-architect` | infra | ~2166 | ~146 | ~1780 |
 | `ci-cd-architect` | infra | ~3061 | ~145 | ~4739 |
-| `test-designer` | quality | ~3906 | ~145 | ~3924 |
+| `test-designer` | quality | ~3966 | ~145 | ~3955 |
 | `notebook-source-writer` | workflows | ~4514 | ~140 | ~5150 |
 | `app-reviewer` | quality | ~1954 | ~138 | ~2554 |
 | `jupyter-architect` | tooling | ~2552 | ~137 | ~2502 |
@@ -95,12 +95,12 @@ These skills are not part of any bundle. They are installed individually with `r
 |---|---:|---:|---:|---:|
 | frameworks | 12 | ~31687 | ~1522 | ~41238 |
 | frontend | 9 | ~21038 | ~1369 | ~30795 |
-| quality | 9 | ~20234 | ~1048 | ~17778 |
+| quality | 9 | ~20294 | ~1048 | ~17809 |
 | languages | 5 | ~19299 | ~654 | ~18982 |
 | protocols | 4 | ~17832 | ~694 | ~25066 |
 | infra | 6 | ~14804 | ~707 | ~14655 |
 | workflows | 7 | ~12254 | ~679 | ~15979 |
-| tooling | 4 | ~11406 | ~507 | ~11251 |
+| tooling | 4 | ~11743 | ~541 | ~11746 |
 | meta | 6 | ~10777 | ~461 | ~9011 |
 | refactoring | 4 | ~6600 | ~276 | ~8092 |
 | academic | 2 | ~5083 | ~270 | ~9473 |
@@ -116,7 +116,7 @@ Catalog from `internal/config/catalog.toml`. `External` are `source = "official"
 
 | Bundle | Local | External | Missing | ~Body tkns (local) | ~Desc tkns (local) |
 |---|---:|---:|---:|---:|---:|
-| `global` | 18 | 0 | 0 | ~33367 | ~1398 |
+| `global` | 18 | 0 | 0 | ~33704 | ~1432 |
 | `docs` | 1 | 5 | 0 | ~780 | ~94 |
 | `design` | 3 | 1 | 0 | ~9412 | ~344 |
 | `go-grpc` | 5 | 0 | 0 | ~17151 | ~645 |
@@ -138,9 +138,9 @@ Catalog from `internal/config/catalog.toml`. `External` are `source = "official"
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | 1 | `mcp-architect` | protocols | 35971 | ~8993 | ~300 | ~1586 | ~11108 | ~977 |
 | 2 | `go-architect` | languages | 31666 | ~7917 | ~233 | ~630 | ~4455 | ~7992 |
-| 3 | `repo-tooling-architect` | tooling | 18301 | ~4638 | ~143 | ~759 | ~1849 | ~3114 |
+| 3 | `repo-tooling-architect` | tooling | 19632 | ~4975 | ~177 | ~908 | ~1849 | ~3460 |
 | 4 | `notebook-source-writer` | workflows | 18056 | ~4514 | ~140 | ~0 | ~4208 | ~942 |
-| 5 | `test-designer` | quality | 15623 | ~3906 | ~145 | ~0 | ~1893 | ~2031 |
+| 5 | `test-designer` | quality | 15862 | ~3966 | ~145 | ~0 | ~1893 | ~2062 |
 | 6 | `kotlin-architect` | languages | 14791 | ~3698 | ~104 | ~440 | ~0 | ~659 |
 | 7 | `python-architect` | languages | 14280 | ~3570 | ~78 | ~536 | ~203 | ~820 |
 | 8 | `backend-performance-architect` | quality | 13570 | ~3393 | ~202 | ~0 | ~2742 | ~750 |
@@ -211,7 +211,7 @@ Catalog from `internal/config/catalog.toml`. `External` are `source = "official"
 | 73 | `logic-cleaner` | refactoring | 2340 | ~585 | ~93 | ~0 | ~0 | ~405 |
 | 74 | `caveman` | meta | 1825 | ~457 | ~71 | ~0 | ~0 | ~272 |
 
-**Totals:** 735466 body bytes · ~184736 body tokens · ~8694 desc tokens · ~214741 side tokens
+**Totals:** 737036 body bytes · ~185133 body tokens · ~8728 desc tokens · ~215267 side tokens
 
 ## Topic files
 
@@ -254,13 +254,13 @@ Side files in a skill directory other than `STACK.md` and `RECIPES.md` — typic
 - `demo-deck-designer` (~4248 tokens total):
   - `LAYOUTS.md` — ~3728 tokens
   - `DIGEST.md` — ~520 tokens
+- `repo-tooling-architect` (~3460 tokens total):
+  - `TASKFILE.md` — ~2384 tokens
+  - `DIGEST.md` — ~1076 tokens
 - `manim-architect` (~3414 tokens total):
   - `TRAPS.md` — ~1724 tokens
   - `FRAMEWORK.md` — ~1061 tokens
   - `DIGEST.md` — ~629 tokens
-- `repo-tooling-architect` (~3114 tokens total):
-  - `TASKFILE.md` — ~2156 tokens
-  - `DIGEST.md` — ~958 tokens
 - `design-patterns` (~2638 tokens total):
   - `PATTERNS.md` — ~2122 tokens
   - `DIGEST.md` — ~516 tokens
@@ -275,9 +275,9 @@ Side files in a skill directory other than `STACK.md` and `RECIPES.md` — typic
   - `GUARDRAILS.md` — ~961 tokens
   - `TOOLS.md` — ~656 tokens
   - `DIGEST.md` — ~575 tokens
-- `test-designer` (~2031 tokens total):
+- `test-designer` (~2062 tokens total):
   - `LANGUAGES.md` — ~1452 tokens
-  - `DIGEST.md` — ~579 tokens
+  - `DIGEST.md` — ~610 tokens
 - `grill-with-docs` (~1947 tokens total):
   - `CONTEXT_FORMAT.md` — ~853 tokens
   - `ADR_FORMAT.md` — ~686 tokens
@@ -423,9 +423,9 @@ Body > 2500 tokens — consider moving examples to `RECIPES.md` or topic files:
 
 - `mcp-architect` (~8993 body tokens)
 - `go-architect` (~7917 body tokens)
-- `repo-tooling-architect` (~4638 body tokens)
+- `repo-tooling-architect` (~4975 body tokens)
 - `notebook-source-writer` (~4514 body tokens)
-- `test-designer` (~3906 body tokens)
+- `test-designer` (~3966 body tokens)
 - `kotlin-architect` (~3698 body tokens)
 - `python-architect` (~3570 body tokens)
 - `backend-performance-architect` (~3393 body tokens)
@@ -465,10 +465,10 @@ Heaviest 10 descriptions — each desc token is paid every turn for any session 
 - `go-architect` (~233 desc tokens)
 - `backend-performance-architect` (~202 desc tokens)
 - `mockup-architect` (~184 desc tokens)
+- `repo-tooling-architect` (~177 desc tokens)
 - `narration-writer` (~167 desc tokens)
 - `landing-page-designer` (~165 desc tokens)
 - `remotion-architect` (~154 desc tokens)
-- `connectrpc-architect` (~153 desc tokens)
 
 ## Notes
 

@@ -1,6 +1,6 @@
 ---
 name: test-designer
-version: 1.7.0
+version: 1.8.0
 description: Test suite design - separate logic tests (fast, in-process, deterministic) from e2e tests (few, real boundaries), ban sleep-based waits, injectable clocks, readiness polling, redundancy pruning, CPU-cost control, resource caps for parallel agents, flake triage. Use when designing, splitting, reviewing or fixing a test suite, or when tests sleep, wait fixed times, flake, eat the CPU or freeze the machine when several agents run them.
 ---
 
@@ -123,7 +123,7 @@ Thresholds are judgement. Thousands of distinct logic cases are not waste by cou
 
 Procedure:
 
-1. Map tiers by path and runner config; record the command and CI job for each tier.
+1. Map tiers by path and runner config; record the command and CI job for each tier, and the tier-to-task map in the repo's `AGENTS.md` so an agent runs only the tier a change needs (format: `repo-tooling-architect`).
 2. Count cases per tier, not files.
 3. Run the signal scan (RECIPES section 7).
 4. For each top offender (at most 15 per signal), decide keep, merge, move tier, or delete.
@@ -140,6 +140,7 @@ Procedure:
 - [ ] Logic tier has no network, real clock or shared state.
 - [ ] E2E tests are readiness-gated, own their data and run in parallel safely.
 - [ ] Logic and e2e run as separate commands and CI jobs.
+- [ ] The repo's `AGENTS.md` maps each test tier to its task, so agents run only the tier a change needs.
 - [ ] No duplicate, tautological or implementation-mirroring tests; each rule is proven once, at the lowest tier.
 - [ ] No retry or raised timeout is hiding an undiagnosed flake.
 - [ ] Changes were verified with the project's own typecheck script (`tsc -b` or equivalent) and lint, not a bare `tsc -p`.
