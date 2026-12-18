@@ -3,14 +3,14 @@
 python = "3.14.6"
 "go:golang.org/x/tools/cmd/goimports" = "0.53.0"
 "github:ralvarez-ai/ralvaskills" = "3.11.0"
-act = "0.2.98"
+act = "0.2.99"
 "go:golang.org/x/tools/cmd/deadcode" = "0.53.0"
-go = "1.27.4"
+go = "1.27.5"
 golangci-lint = "2.15.0"
 # The site tasks run pnpm; the site's packageManager field pins the pnpm major.
-node = "26.15.0"
+node = "26.15.1"
 pnpm = "11.11.0"
-task = "3.54.0"
+task = "3.55.0"
 
 [env]
 # Private modules: skip the public proxy and checksum DB (implies GONOPROXY and GONOSUMDB).
