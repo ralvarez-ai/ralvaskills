@@ -20,3 +20,9 @@ Pick one:
 
 Symlinks into a machine-local cache should never be committable; a consumer
 that commits them breaks on the next machine.
+
+Status 2026-12-18: the estate rsk sweep committed 114 refreshed `.rsk` locks (GPG) but did
+not change `rsk` itself, so the tool-side fix is still open: `rsk install`/`new` should ensure
+an ignore entry next to the symlinks it writes. Consumer state is clean - the seven repos from
+the November pass were ignored by hand, and none of the repos the 2026-12-18 sweep skipped
+carry untracked `.opencode`/`.claude` symlink dirt.
