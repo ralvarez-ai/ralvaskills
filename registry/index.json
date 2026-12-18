@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-18T00:30:15Z",
+  "generated_at": "2026-12-18T13:50:16Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -8,6 +8,8 @@
     "hexagonal-arch": "hexagonal-architecture",
     "ml-conference-paper-architect": "ml-paper-format",
     "narration-architect": "narration-writer",
+    "web-app-planner": "app-planner",
+    "web-app-reviewer": "app-reviewer",
     "website-concept-architect": "website-concept-designer"
   },
   "skills": {
@@ -67,6 +69,30 @@
           "version": "1.2.0",
           "published_at": "2026-11-24T20:56:31Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/api-contract-reviewer@v1.2.0/api-contract-reviewer-v1.2.0.tar.gz"
+        }
+      }
+    },
+    "app-planner": {
+      "name": "app-planner",
+      "description": "Plan a website, web app or native app before building it - requirements, top flows, screen map, target platform and form-factor matrix, layouts, static vs SSR vs SPA, framework choice, boundaries, data and state, auth, quality budgets, delivery order, agentic design loop. Use when starting a new site, web or native app, or adding a new set of screens to one. One feature is feature-planner; a portfolio concept is website-concept-designer.",
+      "latest": "2.0.0",
+      "versions": {
+        "2.0.0": {
+          "version": "2.0.0",
+          "published_at": "2026-12-18T13:50:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/app-planner@v2.0.0/app-planner-v2.0.0.tar.gz"
+        }
+      }
+    },
+    "app-reviewer": {
+      "name": "app-reviewer",
+      "description": "End-to-end audit of an existing website, web app or native app - run it, capture real screens, walk the top flows, judge layout, visual design, motion, platform conformance, accessibility, performance, SEO, security and structure, then report ranked findings. Proposes, never edits. Use when asked to review, audit or critique a running site or web or native app; not for polishing one component or backend latency.",
+      "latest": "2.0.0",
+      "versions": {
+        "2.0.0": {
+          "version": "2.0.0",
+          "published_at": "2026-12-18T13:50:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/app-reviewer@v2.0.0/app-reviewer-v2.0.0.tar.gz"
         }
       }
     },
@@ -1241,6 +1267,18 @@
         }
       }
     },
+    "kotlin-architect": {
+      "name": "kotlin-architect",
+      "description": "Kotlin 2.5 language and toolchain standards - K2 compiler, explicit API and null safety, sealed errors, structured concurrency and Flow, kotlinx.serialization, Gradle Kotlin DSL and version catalogs, KSP, ktlint and detekt, KMP seams. Use when writing, reviewing or scaffolding Kotlin JVM or multiplatform code.",
+      "latest": "1.1.0",
+      "versions": {
+        "1.1.0": {
+          "version": "1.1.0",
+          "published_at": "2026-12-18T13:50:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/kotlin-architect@v1.1.0/kotlin-architect-v1.1.0.tar.gz"
+        }
+      }
+    },
     "landing-page-designer": {
       "name": "landing-page-designer",
       "description": "Design landing-page proposals for a product as self-contained HTML grounded in its code, real captures and brand - one memorable device per page, a choreographed hero film, an accessibility and verification bar (axe x8, parser check, smoke test). Use when asked to draw, propose or improve a product's public/landing page, compare directions, or \"make it more attractive / more dynamic\". Not for porting a chosen design into the app (later job); upstream concept work is website-concept-designer.",
@@ -1468,8 +1506,8 @@
     },
     "mockup-architect": {
       "name": "mockup-architect",
-      "description": "Standards for UI mockups as self-contained HTML - dated folders, a gallery index, tokens as CSS variables, a fixed preview bar that flips palette, corners, accent and mark variants, versioned shared assets, lifecycle and verification. Ships pv-bar, a snapshot script that freezes a live screen so a proposal is a CSS diff, and a static checker for links, galleries, duplicates and size. Use when drawing, comparing, retrofitting or cleaning up mockups or UI proposals. Landing-page content is landing-page-designer.",
-      "latest": "1.3.0",
+      "description": "Standards for UI mockups as self-contained HTML - dated folders, a gallery index, tokens as CSS variables, a fixed preview bar that flips palette, corners, accent and mark variants, versioned shared assets, lifecycle and verification, native/desktop screenshot baselines. Ships pv-bar, a snapshot script that freezes a live screen so a proposal is a CSS diff, and a static checker for links, galleries, duplicates and size. Use when drawing, comparing, retrofitting or cleaning up mockups or UI proposals. Landing-page content is landing-page-designer.",
+      "latest": "1.4.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1500,6 +1538,11 @@
           "version": "1.3.0",
           "published_at": "2026-12-14T19:29:21Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/mockup-architect@v1.3.0/mockup-architect-v1.3.0.tar.gz"
+        },
+        "1.4.0": {
+          "version": "1.4.0",
+          "published_at": "2026-12-18T13:50:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/mockup-architect@v1.4.0/mockup-architect-v1.4.0.tar.gz"
         }
       }
     },
@@ -2452,8 +2495,8 @@
     },
     "ui-ux-architect": {
       "name": "ui-ux-architect",
-      "description": "UI/UX standards - layout, visual hierarchy, user flows, motion and smoothness, WCAG 2.2 AA, Radix + Tailwind 4 + shadcn/ui, design tokens, loading/error/empty/success states, responsive, keyboard parity. Use when designing or building screens, flows or components, or a design system. To audit a running app use web-app-reviewer.",
-      "latest": "1.4.0",
+      "description": "UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, cross-platform token mapping, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.",
+      "latest": "1.5.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2489,6 +2532,11 @@
           "version": "1.4.0",
           "published_at": "2026-12-10T12:14:50Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.4.0/ui-ux-architect-v1.4.0.tar.gz"
+        },
+        "1.5.0": {
+          "version": "1.5.0",
+          "published_at": "2026-12-18T13:50:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.5.0/ui-ux-architect-v1.5.0.tar.gz"
         }
       }
     },
@@ -2534,6 +2582,7 @@
     "web-app-planner": {
       "name": "web-app-planner",
       "description": "Plan a website or web app before building it - requirements, top flows, screen map and layouts, static vs SSR vs SPA, framework choice, boundaries, data and state, auth, quality budgets, delivery order. Use when starting a new site or web app, or adding a new set of screens to one. One feature is feature-planner; a portfolio concept is website-concept-designer.",
+      "deprecated": true,
       "latest": "1.0.0",
       "versions": {
         "1.0.0": {
@@ -2546,6 +2595,7 @@
     "web-app-reviewer": {
       "name": "web-app-reviewer",
       "description": "End-to-end audit of an existing website or web app - run it, capture real screens, walk the top flows, judge layout, visual design, motion, accessibility, performance, SEO, security and structure, then report ranked findings. Proposes, never edits. Use when asked to review, audit or critique a running site or web app; not for polishing one component or backend latency.",
+      "deprecated": true,
       "latest": "1.2.0",
       "versions": {
         "1.0.0": {
