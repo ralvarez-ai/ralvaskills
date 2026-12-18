@@ -12,7 +12,7 @@
 | kotlinx-datetime | 0.8.0 | Common time types for KMP; `java.time` on JVM |
 | ksp | 2.3.16 | Symbol processing (replaces KAPT) |
 | ktlint | 1.8.0 | Format and lint gate (Gradle plugin 15.0.1) |
-| detekt | 1.23.8 | Static analysis |
+| detekt | 2.0.0-alpha.8 (1.23.8 on older toolchains) | Static analysis (`dev.detekt` for Kotlin 2.5 + Gradle 9) |
 | kotest | 6.3.0 | Optional assertion and test framework |
 | mockk | 1.14.13 | Boundary mocks when a fake is impractical |
 | turbine | 1.2.1 | Flow test assertions |
@@ -24,5 +24,7 @@
 - **KSP versions move independently** of the Kotlin plugin; use the latest stable line and keep annotation processors out of the domain.
 - **ktlint and detekt run in the editor and CI gates**, not in commit hooks (per [repo-tooling-architect](../../tooling/repo-tooling-architect/SKILL.md)).
 
+- **Android-only dependencies** (AGP, Compose BOM, Room, SQLCipher, `desugar_jdk_libs`) are pinned in [android-architect](../../frameworks/android-architect/STACK.md).
+
 _Last reviewed: 2026-12-18_
-_Skill version at last review: 1.1.0_
+_Skill version at last review: 1.2.0_

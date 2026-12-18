@@ -1,6 +1,6 @@
 ---
 name: kotlin-architect
-version: 1.1.0
+version: 1.2.0
 description: Kotlin 2.5 language and toolchain standards - K2 compiler, explicit API and null safety, sealed errors, structured concurrency and Flow, kotlinx.serialization, Gradle Kotlin DSL and version catalogs, KSP, ktlint and detekt, KMP seams. Use when writing, reviewing or scaffolding Kotlin JVM or multiplatform code.
 ---
 
@@ -17,7 +17,8 @@ Language and toolchain conventions for Kotlin services, CLIs, libraries and mult
 - **`@JvmInline value class` for domain ids and units** (for example `UserId`, `DurationMs`), with one factory that validates. Experimental full value classes (`-Xfull-value-classes`) are not production defaults.
 - **Context parameters** are stable since 2.4. Use them for cross-cutting receivers; keep required dependencies as explicit parameters on public APIs.
 - **Name-based destructuring** uses `(val x, val y)` and is stable in `only-syntax` mode; positional `val (x, y)` keeps position semantics. Prefer component names that match property names.
-- **Keep the unused return value checker on** (default in `check` mode since 2.5): a call whose non-`Unit` result is discarded is a warning, not an invitation to add `also {}`.
+- **Keep the unused return value checker on** (default in `check` mode since 2.5): a call whose non-`Unit` result is discarded is a warning, not an invitation to add `also {}`. In `when` branches, use an empty block (`null -> {}`), never bare `Unit` (`null -> { Unit }`), which fails under `-Werror` as an unused expression.
+- **Type discriminators instead of ints or raw strings:** use `enum class` or named `object` constants for tab indexes, picker sheets, status filters, wire field keys, and deep-link hosts rather than `Int` offsets or repeated string literals.
 - **Explicit API mode for libraries** (`explicitApi()`): every public declaration states its visibility and return type. Applications may leave it off.
 - **Expression bodies for single expressions**, block bodies for anything with more than one statement. Name arguments when a call has three or more parameters of the same type.
 - **Named parameters at call sites**, trailing commas, 4-space indent, one statement per line. Public declarations carry KDoc; private helpers rarely do.
@@ -51,6 +52,9 @@ Language and toolchain conventions for Kotlin services, CLIs, libraries and mult
 - **Sealed polymorphism** uses a stable class discriminator (`@JsonClassDiscriminator`) and only sealed/object or registered subclasses. Avoid open polymorphism unless a custom module is required.
 - **No Gson, Jackson or Moshi in new Kotlin code** (reflection and null-platform leaks); keep them only for Java-interop modules already using them.
 - **Value classes need a serializer** when they appear in DTOs; give the id type one serializer module rather than unwrapping it across the boundary.
+- **OpenAPI Generator Kotlin clients:** guard `Serializer.kotlinxSerializationJsonConfiguration` with an `AtomicBoolean` (setting it twice throws `IllegalStateException`); pass `enumPropertyNaming = UPPERCASE` (prevents `"value"` colliding with `val value: String`) and map `AnyType -> JsonElement` (prevents serialization ICEs). Isolate generated code in its own module and disable `explicitApi` / `allWarningsAsErrors` strictly there if generator templates emit JDK deprecations (such as `URLAdapter.kt`).
+- **R8 keep rules for `kotlinx.serialization`:** keep `**$$serializer`, `Companion`, and `serializer(...)` for both generated DTOs and internal `@Serializable` cache/local-persistence models, or release builds silently break serialization.
+- **Escape tabular exports:** when writing CSV/TSV without a library, quote fields per RFC 4180 (commas, quotes, CR/LF) and share column headers as constants.
 
 ## 5. Structure and dependencies
 
@@ -69,8 +73,10 @@ Language and toolchain conventions for Kotlin services, CLIs, libraries and mult
 - **Repositories in `settings.gradle.kts`** under `dependencyResolutionManagement` with `FAIL_ON_PROJECT_REPOS`; plugin repositories in `pluginManagement`.
 - **Convention plugins in an included `build-logic` build** instead of `subprojects {}` or copy-pasted blocks. Keep modules small; share configuration, not source.
 - **KSP over KAPT.** KAPT is legacy; migrate annotation processors to KSP and version it independently of the Kotlin plugin (see [STACK.md](STACK.md)).
-- **Turn on `allWarningsAsErrors = true`** and configuration cache; opt in to experimental compiler features per declaration with `@OptIn`, not with repo-wide `-opt-in`.
-- **Compose compiler is a Kotlin plugin** (`org.jetbrains.kotlin.plugin.compose`, 2.0+), not a separate compiler version; Android/Compose UI rules are out of scope here.
+- **Gradle 9 + codegen ordering:** OpenAPI Generator 7.28+ takes a `DirectoryProperty` for `outputDir`; wire `mustRunAfter(syncTask)` (or invoke codegen and `check` separately) so Gradle 9 does not fail on implicit input/output dependencies.
+- **Default-parameter visibility under `-Werror`:** when a public constructor parameter defaults to a type from an `implementation` dependency (for example `CookieJar.NO_COOKIES`), caller modules hit `-Werror` warnings unless the dependency is exposed as `api` or declared in callers.
+- **Turn on `allWarningsAsErrors = true`** and configuration cache; opt in to experimental compiler features per declaration with `@OptIn`, not with repo-wide `-opt-in`. Check R8/AGP compatibility before advancing Kotlin ahead of bundled R8 (newer Kotlin triggers R8 metadata warnings).
+- **Compose compiler is a Kotlin plugin** (`org.jetbrains.kotlin.plugin.compose`, 2.0+), not a separate compiler version; Android/Compose UI rules live in [android-architect](../../frameworks/android-architect/SKILL.md).
 - **Applications pin and verify dependencies** (`dependencyLocking` and/or Gradle verification metadata); libraries publish with explicit API and Dokka-generated docs.
 
 ## 7. Testing
@@ -78,12 +84,13 @@ Language and toolchain conventions for Kotlin services, CLIs, libraries and mult
 - **`kotlin.test` with JUnit 5** (or Kotest 6 when the team already uses it). Put shared test fixtures in a test-only module or `testFixtures`, not in `main`.
 - **Coroutine tests use `runTest`** with injected `TestDispatcher`s. `delay` is virtual; never add wall-clock sleeps to wait for a coroutine.
 - **Flow assertions with Turbine** (`test { awaitItem() ... awaitComplete() }`) instead of collecting into a list and polling.
-- **Fakes over mocks at boundaries.** MockK only for interfaces or final classes you cannot fake; never mock data classes or value objects.
+- **Fakes over mocks at boundaries.** MockK only for interfaces or final classes you cannot fake; never mock data classes or value objects. For HTTP repository tests on JVM without extra dependencies, JDK `com.sun.net.httpserver.HttpServer` works well as a loopback fake inside `runTest`.
 - **Integration tests own their data** and use Testcontainers or a temporary directory; no shared mutable database. See [test-designer](../../quality/test-designer/SKILL.md) for tiering and parallelism.
 
 ## 8. Tooling and gates
 
-- **Format with ktlint**, lint with detekt; both run in the editor and in CI, not in commit hooks. Commit the config files (`.editorconfig`, `detekt.yml`).
+- **Format with ktlint**, lint with detekt; both run in the editor and in CI, not in commit hooks. Commit the config files (`.editorconfig`, `detekt.yml`). On Kotlin 2.5 + Gradle 9, Detekt 2.x (`dev.detekt`) replaces 1.x: use `config.validation: true`, `LongMethod.allowedLines` (not `threshold`), drop the legacy `build:` block, and place `@file:Suppress("MatchingDeclarationName")` at file scope (class-level suppression is ignored).
+- **Watch ktlint vs Detekt length:** ktlint wrapping long named-argument calls easily pushes functions past Detekt's 80-line `LongMethod` limit; decompose sub-helpers early. For Roborazzi on Gradle 9+, set `separateOutputDirs.set(true)` to avoid task-input collisions.
 - **CI runs `./gradlew check`** (compile with warnings as errors, tests, ktlint, detekt) as separate jobs or distinct steps; pass `--no-daemon` in containers and keep the Gradle cache warm.
 - **Pin the toolchain with mise or wrapper**: Gradle wrapper checked in, JDK version in `mise.toml` (see [repo-tooling-architect](../../tooling/repo-tooling-architect/SKILL.md)).
 - **`explicitApi()` and `-Xexplicit-api=strict`** for published libraries; consumers should never need reflection to discover the public surface.
@@ -121,6 +128,6 @@ Language and toolchain conventions for Kotlin services, CLIs, libraries and mult
 
 ## 12. Out of scope
 
-- **Android UI, Jetpack Compose and lifecycle** → framework-specific guidance; keep domain and data modules free of `android.*`.
+- **Android UI, Jetpack Compose, storage, auth and lifecycle** → see [android-architect](../../frameworks/android-architect/SKILL.md); keep domain and data modules free of `android.*`.
 - **HTTP frameworks (Ktor, Spring) and persistence (Exposed, JDBC)** → use [rest-api-architect](../../protocols/rest-api-architect/SKILL.md), [grpc-architect](../../protocols/grpc-architect/SKILL.md) and [sql-architect](../../databases/sql-architect/SKILL.md) for the contract; this skill covers the Kotlin layer.
 - **Gradle internals and publishing pipelines** → [repo-tooling-architect](../../tooling/repo-tooling-architect/SKILL.md); **container images** → [docker-architect](../../infra/docker-architect/SKILL.md).
