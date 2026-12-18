@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-18T15:30:35Z",
+  "generated_at": "2026-12-18T18:15:40Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -75,12 +75,17 @@
     "app-planner": {
       "name": "app-planner",
       "description": "Plan a website, web app or native app before building it - requirements, top flows, screen map, target platform and form-factor matrix, layouts, static vs SSR vs SPA, framework choice, boundaries, data and state, auth, quality budgets, delivery order, agentic design loop. Use when starting a new site, web or native app, or adding a new set of screens to one. One feature is feature-planner; a portfolio concept is website-concept-designer.",
-      "latest": "2.0.0",
+      "latest": "2.1.0",
       "versions": {
         "2.0.0": {
           "version": "2.0.0",
           "published_at": "2026-12-18T13:50:16Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/app-planner@v2.0.0/app-planner-v2.0.0.tar.gz"
+        },
+        "2.1.0": {
+          "version": "2.1.0",
+          "published_at": "2026-12-18T18:15:40Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/app-planner@v2.1.0/app-planner-v2.1.0.tar.gz"
         }
       }
     },
@@ -1512,7 +1517,7 @@
     "mockup-architect": {
       "name": "mockup-architect",
       "description": "Standards for UI mockups as self-contained HTML - dated folders, a gallery index, tokens as CSS variables, a fixed preview bar that flips palette, corners, accent and mark variants, versioned shared assets, lifecycle and verification, native/desktop screenshot baselines. Ships pv-bar, a snapshot script that freezes a live screen so a proposal is a CSS diff, and a static checker for links, galleries, duplicates and size. Use when drawing, comparing, retrofitting or cleaning up mockups or UI proposals. Landing-page content is landing-page-designer.",
-      "latest": "1.4.0",
+      "latest": "1.5.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1548,6 +1553,11 @@
           "version": "1.4.0",
           "published_at": "2026-12-18T13:50:16Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/mockup-architect@v1.4.0/mockup-architect-v1.4.0.tar.gz"
+        },
+        "1.5.0": {
+          "version": "1.5.0",
+          "published_at": "2026-12-18T18:15:40Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/mockup-architect@v1.5.0/mockup-architect-v1.5.0.tar.gz"
         }
       }
     },
@@ -1930,8 +1940,8 @@
     },
     "repo-tooling-architect": {
       "name": "repo-tooling-architect",
-      "description": "Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, dependency vulnerability scanning (govulncheck, pip-audit, pnpm audit), AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, wiring dependency scanners, or checking that its lint gate runs the language's modernise rules.",
-      "latest": "1.14.1",
+      "description": "Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, dependency vulnerability scanning (osv-scanner, govulncheck, pip-audit, pnpm audit), AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, wiring dependency scanners, or checking that its lint gate runs the language's modernise rules.",
+      "latest": "1.15.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1977,6 +1987,11 @@
           "version": "1.14.1",
           "published_at": "2026-12-18T14:40:39Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/repo-tooling-architect@v1.14.1/repo-tooling-architect-v1.14.1.tar.gz"
+        },
+        "1.15.0": {
+          "version": "1.15.0",
+          "published_at": "2026-12-18T18:15:40Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/repo-tooling-architect@v1.15.0/repo-tooling-architect-v1.15.0.tar.gz"
         },
         "1.2.0": {
           "version": "1.2.0",
@@ -2543,7 +2558,7 @@
     "ui-ux-architect": {
       "name": "ui-ux-architect",
       "description": "UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, cross-platform token mapping, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.",
-      "latest": "1.5.0",
+      "latest": "1.6.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2584,6 +2599,11 @@
           "version": "1.5.0",
           "published_at": "2026-12-18T13:50:16Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.5.0/ui-ux-architect-v1.5.0.tar.gz"
+        },
+        "1.6.0": {
+          "version": "1.6.0",
+          "published_at": "2026-12-18T18:15:40Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.6.0/ui-ux-architect-v1.6.0.tar.gz"
         }
       }
     },
