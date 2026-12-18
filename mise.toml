@@ -1,4 +1,6 @@
 [tools]
+# Cross-ecosystem lockfile vulnerability scan (task scan:deps).
+osv-scanner = "2.8.0"
 # The separator lint runs python3 directly.
 python = "3.14.6"
 "go:golang.org/x/tools/cmd/goimports" = "0.54.0"

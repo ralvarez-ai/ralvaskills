@@ -24,6 +24,7 @@ is the `rsk mcp` server; `registry/` is the generated index served at
   `publish-registry.yml` with it
 
 Run `task lint` (and the registry/token checks when those areas change) before declaring done.
+- `task scan:deps` — osv-scanner over every lockfile, all ecosystems (advisory; needs network).
 
 ## Landing page (`site/`)
 
