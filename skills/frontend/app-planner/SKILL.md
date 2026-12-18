@@ -1,10 +1,10 @@
 ---
-name: web-app-planner
-version: 1.0.0
-description: Plan a website or web app before building it - requirements, top flows, screen map and layouts, static vs SSR vs SPA, framework choice, boundaries, data and state, auth, quality budgets, delivery order. Use when starting a new site or web app, or adding a new set of screens to one. One feature is feature-planner; a portfolio concept is website-concept-designer.
+name: app-planner
+version: 2.0.0
+description: Plan a website, web app or native app before building it - requirements, top flows, screen map, target platform and form-factor matrix, layouts, static vs SSR vs SPA, framework choice, boundaries, data and state, auth, quality budgets, delivery order, agentic design loop. Use when starting a new site, web or native app, or adding a new set of screens to one. One feature is feature-planner; a portfolio concept is website-concept-designer.
 ---
 
-# Web App Planner
+# App Planner
 
 Turns an idea into a one-document plan that fixes the user experience first and the architecture second. Framework rules live in [react](../../frameworks/react-architect/SKILL.md), [nextjs](../../frameworks/nextjs-architect/SKILL.md) and [astro](../../frameworks/astro-architect/SKILL.md); design rules in [ui-ux-architect](../ui-ux-architect/SKILL.md). Document skeleton in [RECIPES.md](RECIPES.md).
 
@@ -27,7 +27,9 @@ Write the top flows with their unhappy branches ([FLOW §1](../ui-ux-architect/F
 
 ## 3. Layout and visual direction
 
-Decide the shell, navigation, narrow-screen behavior and density, then the character, type, color roles and themes ([VISUAL](../ui-ux-architect/VISUAL.md)). Draw the two or three hardest screens with real content before any code ([mockup-architect](../mockup-architect/SKILL.md)). State where motion earns its place ([MOTION §2](../ui-ux-architect/MOTION.md#2-when-to-animate)).
+Decide the target matrix first: web phone/tablet/desktop, Android, iOS/iPadOS, macOS, Windows/Linux or a cross-platform framework ([PLATFORMS §1](../ui-ux-architect/PLATFORMS.md#1-decide-the-target-matrix-first)). Then decide the shell, navigation, size-class and narrow-screen behavior, insets and density, then the character, type, color roles and themes ([VISUAL](../ui-ux-architect/VISUAL.md)), and map shared tokens to the platform roles ([PLATFORMS §4](../ui-ux-architect/PLATFORMS.md#4-shared-tokens-native-expression)). Draw the two or three hardest screens with real content before any code ([mockup-architect](../mockup-architect/SKILL.md)). State where motion earns its place ([MOTION §2](../ui-ux-architect/MOTION.md#2-when-to-animate)).
+
+Set the agentic design loop now: criteria to grade against, who generates and who evaluates, and what context the agent receives ([AGENTIC_DESIGN](../ui-ux-architect/AGENTIC_DESIGN.md)). A generator never approves its own screen.
 
 ## 4. Rendering model
 
@@ -68,4 +70,4 @@ Set them now, with the check that enforces each: Web Vitals ([MOTION §1](../ui-
 
 Order by risk: first a thin slice of the hardest flow through every layer, deployed; then the shell and tokens; then flows by value. Each step ends in something that can be opened and judged. List open questions and the decisions expensive to reverse; record those as ADRs per [docs-architect](../../workflows/docs-architect/SKILL.md).
 
-Task breakdown beyond this is [feature-planner](../../workflows/feature-planner/SKILL.md); review the result with [web-app-reviewer](../../quality/web-app-reviewer/SKILL.md).
+Task breakdown beyond this is [feature-planner](../../workflows/feature-planner/SKILL.md); review the result with [app-reviewer](../../quality/app-reviewer/SKILL.md) and run the generator/evaluator loop in [AGENTIC_DESIGN](../ui-ux-architect/AGENTIC_DESIGN.md).

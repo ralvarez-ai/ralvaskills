@@ -25,5 +25,5 @@ pinned = ["rsk-guide", "token-economy", "commit-author", "repo-tooling-architect
   typescript-architect = "*"
   ui-ux-architect = "*"
   unslop = "*"
-  web-app-planner = "*"
-  web-app-reviewer = "*"
+  app-planner = "*"
+  app-reviewer = "*"

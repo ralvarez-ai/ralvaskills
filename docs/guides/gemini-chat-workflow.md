@@ -42,7 +42,7 @@ OpenCode coding sessions keep their context and prompt cache focused on reposito
 ## 3. Mirroring Generic `SKILL.md` Skills Safely
 
 - **Public generic skills (`ralvaskills/skills/**`):** skills with zero private business, client,
-  or infrastructure details (such as `feature-planner`, `ui-ux-architect`, `web-app-planner`,
+  or infrastructure details (such as `feature-planner`, `ui-ux-architect`, `app-planner`,
   `unslop`, `demo-script-designer`, `ml-explainer`) can be mirrored directly into Gemini Chat Gems /
   Skills alongside `rsk` installs.
 - **Private skills (`@ralvarezdev/skills`, `@repuestos-edge/skills`):** keep private estate workflows

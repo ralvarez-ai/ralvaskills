@@ -1,7 +1,7 @@
 ---
 name: ui-ux-architect
-version: 1.4.0
-description: UI/UX standards - layout, visual hierarchy, user flows, motion and smoothness, WCAG 2.2 AA, Radix + Tailwind 4 + shadcn/ui, design tokens, loading/error/empty/success states, responsive, keyboard parity. Use when designing or building screens, flows or components, or a design system. To audit a running app use web-app-reviewer.
+version: 1.5.0
+description: UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, cross-platform token mapping, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.
 ---
 
 # UI / UX Architecture
@@ -20,8 +20,10 @@ Each ends with review checks. For a whole screen, read all four.
 | Look: hierarchy, type, color, depth, imagery, states, interface wording | [VISUAL.md](VISUAL.md) |
 | Task flows: information architecture, navigation, forms, feedback, recovery | [FLOW.md](FLOW.md) |
 | Feel: motion, responsiveness, perceived speed, scrolling, transitions | [MOTION.md](MOTION.md) |
+| Platform and form factor: web phone/tablet/desktop, Android, iOS/iPadOS, macOS, Windows/Linux, cross-platform; size classes, insets, input, token mapping | [PLATFORMS.md](PLATFORMS.md) |
+| Agentic loop: separate generator and evaluator, criteria, context, build/review/improve | [AGENTIC_DESIGN.md](AGENTIC_DESIGN.md) |
 
-To audit an existing site or app end to end, use [web-app-reviewer](../../quality/web-app-reviewer/SKILL.md); to plan a new one, [web-app-planner](../web-app-planner/SKILL.md).
+To audit an existing site or app end to end, use [app-reviewer](../../quality/app-reviewer/SKILL.md); to plan a new one, [app-planner](../app-planner/SKILL.md).
 
 ## 1. Accessibility floor - WCAG 2.2 AA
 
@@ -75,7 +77,11 @@ library token live in one token file, once, with a comment.
 
 ## 4. Responsive - mobile-first, container queries when shape matters
 
-Rules in [LAYOUT §6](LAYOUT.md#6-responsive). Mobile-first; touch targets 44×44 px on coarse pointers, 24×24 minimum everywhere.
+Rules in [LAYOUT §6](LAYOUT.md#6-responsive). Mobile-first; touch targets 44×44 px on coarse pointers, 24×24 minimum everywhere. Across web phone/tablet/desktop, Android, Apple and desktop platforms, choose layout from available space or size class, not device or orientation, and map shared tokens to native roles: [PLATFORMS.md](PLATFORMS.md).
+
+## 4b. Agentic design loop
+
+Define criteria before generating, keep generation and evaluation in separate roles, give the agent the product's flows, platform matrix, tokens and real content as context, and evaluate the running product with screenshots and flows rather than source claims: [AGENTIC_DESIGN.md](AGENTIC_DESIGN.md).
 
 ## 5. The four required states - loading, error, empty, success
 
@@ -135,7 +141,9 @@ Screenshot baselines are rendered in one pinned environment (fonts and browser b
 
 Test scaffolds (Vitest + Playwright) in [RECIPES §5](RECIPES.md#5-accessibility-testing-setup).
 
-## 11. Design system maturity ladder
+## 11. Design system maturity ladder and platform matrix
+
+Where a project sits informs how much investment is justified. Five levels from ad-hoc Tailwind to a documented system with visual regression tests - full ladder in [RECIPES §4](RECIPES.md#4-design-system-maturity-ladder). A product on more than one form factor also keeps a target matrix (`PLATFORMS.md` §1) and checks platform conformance (`PLATFORMS.md` §5) before calling a screen done.
 
 Where a project sits informs how much investment is justified. Five levels from ad-hoc Tailwind to a documented system with visual regression tests - full ladder in [RECIPES §4](RECIPES.md#4-design-system-maturity-ladder).
 
@@ -145,6 +153,9 @@ Where a project sits informs how much investment is justified. Five levels from 
 
 ## 12. Cross-skill ties
 
+- [kotlin-architect](../../languages/kotlin-architect/SKILL.md#11-ui-mockups-and-redesign-limits) - Compose token mapping, Android mockups and redesign limits.
+- [mockup-architect](../mockup-architect/SKILL.md) - mockup rounds, native screenshot baselines and verification.
+- [app-planner](../app-planner/SKILL.md) and [app-reviewer](../../quality/app-reviewer/SKILL.md) - planning and the evaluation/review loop.
 - [react-architect](../../frameworks/react-architect/SKILL.md) - client component patterns, hooks, state. This skill is what they render.
 - [nextjs-architect](../../frameworks/nextjs-architect/SKILL.md) - server-component shells, server actions, image / font / metadata APIs.
 - [rest-api-architect §7](../../protocols/rest-api-architect/SKILL.md#7-error-contracts--rfc-9457-problem-details) - error contracts the UI consumes; correlation IDs surfaced in error states.

@@ -1,7 +1,7 @@
 ---
 name: mockup-architect
-version: 1.3.0
-description: Standards for UI mockups as self-contained HTML - dated folders, a gallery index, tokens as CSS variables, a fixed preview bar that flips palette, corners, accent and mark variants, versioned shared assets, lifecycle and verification. Ships pv-bar, a snapshot script that freezes a live screen so a proposal is a CSS diff, and a static checker for links, galleries, duplicates and size. Use when drawing, comparing, retrofitting or cleaning up mockups or UI proposals. Landing-page content is landing-page-designer.
+version: 1.4.0
+description: Standards for UI mockups as self-contained HTML - dated folders, a gallery index, tokens as CSS variables, a fixed preview bar that flips palette, corners, accent and mark variants, versioned shared assets, lifecycle and verification, native/desktop screenshot baselines. Ships pv-bar, a snapshot script that freezes a live screen so a proposal is a CSS diff, and a static checker for links, galleries, duplicates and size. Use when drawing, comparing, retrofitting or cleaning up mockups or UI proposals. Landing-page content is landing-page-designer.
 ---
 
 # Mockup architect
@@ -97,11 +97,12 @@ Keep each axis to what the owner can actually choose; a bar with ten axes decide
 
 | Case | Method |
 |---|---|
-| Changing an existing screen | snapshot plus `proposal.css` (below) |
+| Changing an existing web screen | snapshot plus `proposal.css` (below) |
+| Changing an existing native or desktop screen | capture the screen from simulator, emulator, device or window as the baseline image, then draw only the proposed delta beside it |
 | New screen in a product | HTML on the app's own tokens, reusing the shared mockup library |
 | New component in a shared library | a story in the library's workbench (Storybook or its equivalent) |
 
-Do not add a mockup framework or a build step for pages that will be thrown away.
+Do not add a mockup framework or a build step for pages that will be thrown away. For native and desktop, map CSS tokens to the platform theme roles and keep device frames at real platform sizes; see [PLATFORMS.md](../ui-ux-architect/PLATFORMS.md). `snapshot.py` needs a URL, so native screens use screenshots (`adb exec-out screencap -p` for Android, `xcrun simctl io booted screenshot` for iOS, OS window capture for desktop) and `capture.py` contact sheets instead of HTML diffs.
 
 ## Proposals for a screen that already exists
 
@@ -109,7 +110,7 @@ Do not redraw it by hand. Freeze the rendered page and write only the difference
 
 1. `python3 scripts/snapshot.py <url> mockups/<collection>/<date> --ready <selector>` writes `baseline.html` (scripts removed, styles and images inlined) and `proposal.css`.
 2. Write each option in `proposal.css` as `:root[data-v="a"] ...`, token overrides first. Find selectors by searching `baseline.html`; do not read it whole.
-3. Compare `baseline.html`, `?v=a`, `?v=b` on one contact sheet with [web-app-reviewer's capture script](../../quality/web-app-reviewer/scripts/capture.py).
+3. Compare `baseline.html`, `?v=a`, `?v=b` on one contact sheet with [app-reviewer's capture script](../../quality/app-reviewer/scripts/capture.py).
 4. A change of structure CSS cannot express is a small edit to a copy of the baseline; a new screen or flow is drawn by hand with the snapshot's tokens.
 
 Whatever was on screen is in the file: snapshot mock or demo data only. For options the owner flips between, add the preview bar with a `v` axis.

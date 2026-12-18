@@ -9,7 +9,7 @@ Self-contained HTML UI mockups: dated folders, gallery index, token variables, a
 - Round folders hold page HTML, round CSS and reference images only; no duplicated stock CSS/fonts.
 - Lifecycle statuses: proposal, decided, shipped, superseded, dropped. Archive only rounds docs still link; prune unlinked rounds and unreferenced capture folders. Add capture dirs to `mockups/.gitignore`; compress large images; review at 50 MB.
 - Colours, radii, fonts are CSS variables on `:root`; variants are `:root[data-<axis>=<value>]`. Reuse the app's token names (`--bg --card --text --muted --line --line-strong --accent --btn-bg --btn-fg --shadow`).
-- For an existing screen, snapshot it with `scripts/snapshot.py` (mock or demo data) and write only `proposal.css`.
+- For an existing web screen, snapshot it with `scripts/snapshot.py` (mock or demo data) and write only `proposal.css`. Native and desktop screens use simulator, emulator, device or window screenshots as baselines and map tokens to platform theme roles.
 - One question per page; a page offering options says what is decided and recommends one. Numbers are real or marked sample.
 - Pages that offer options use pv-bar.css and pv-bar.js (shared or copied). Axes go in `pv-config` JSON before pv-bar.js. State: `<html data-*>`, `localStorage pv-*`, `?key=value` (query wins, not persisted). Add class `pv-clear` to the last section.
 - Axes only for what the owner can choose (palette, corners, accent, logo mark, density, theme). Check contrast of every variant, not only the default.

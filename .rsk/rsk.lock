@@ -86,12 +86,12 @@ version = 1
   source = "registry"
 
 [[skills]]
-  name = "web-app-reviewer"
+  name = "app-reviewer"
   version = "1.2.0"
   source = "registry"
 
 [[skills]]
-  name = "web-app-planner"
+  name = "app-planner"
   version = "1.0.0"
   source = "registry"
 

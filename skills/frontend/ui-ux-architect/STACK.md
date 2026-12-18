@@ -23,5 +23,5 @@
 - **No MUI/Mantine/Chakra** - they ship more JS and constrain visual design; headless + Tailwind is the better trade in 2026.
 - **Inherits the `react-architect` stack** for client patterns.
 
-_Last reviewed: 2026-05-21_
-_Skill version at last review: 1.0.0_
+_Last reviewed: 2026-12-18_
+_Skill version at last review: 1.5.0_

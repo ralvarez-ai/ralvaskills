@@ -1,10 +1,10 @@
 ---
-name: web-app-reviewer
-version: 1.2.0
-description: End-to-end audit of an existing website or web app - run it, capture real screens, walk the top flows, judge layout, visual design, motion, accessibility, performance, SEO, security and structure, then report ranked findings. Proposes, never edits. Use when asked to review, audit or critique a running site or web app; not for polishing one component or backend latency.
+name: app-reviewer
+version: 2.0.0
+description: End-to-end audit of an existing website, web app or native app - run it, capture real screens, walk the top flows, judge layout, visual design, motion, platform conformance, accessibility, performance, SEO, security and structure, then report ranked findings. Proposes, never edits. Use when asked to review, audit or critique a running site or web or native app; not for polishing one component or backend latency.
 ---
 
-# Web App Reviewer
+# App Reviewer
 
 Reviews a running product, not only its code. The design rules it judges against live in [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md); this skill is the procedure and the report. Report format and measurement snippets in [RECIPES.md](RECIPES.md).
 
@@ -22,13 +22,15 @@ Reviews a running product, not only its code. The design rules it judges against
 
 Agree on three things, asking only what the repository cannot answer: which product and environment, which users and top tasks, and what prompted the review.
 
-Then inventory: routes and their archetypes ([LAYOUT §2](../../frontend/ui-ux-architect/LAYOUT.md#2-page-archetypes)), framework and rendering mode per route, design system, roles and auth, languages, themes, supported devices.
+Then inventory: routes and their archetypes ([LAYOUT §2](../../frontend/ui-ux-architect/LAYOUT.md#2-page-archetypes)), framework and rendering mode per route, design system, roles and auth, languages, themes, supported devices, and the target platform/form-factor matrix ([PLATFORMS §1](../../frontend/ui-ux-architect/PLATFORMS.md#1-decide-the-target-matrix-first)).
 
 On a large app, review the top tasks and one screen per archetype, and list what was sampled out.
 
 ## 3. Run it and capture
 
 Start the app on mock or demo data when it has it, write one manifest (routes, widths, themes, sign-in, a `ready` selector per route) and run [scripts/capture.py](scripts/capture.py). Widths 390 and 1440 first; add 320, 768 and 1920 for screens that raise doubt. Manifest and options in [RECIPES §3](RECIPES.md#3-capture).
+
+For native apps, capture the same manifest from the simulator, emulator or device (Android `adb exec-out screencap -p`, iOS `xcrun simctl io booted screenshot`, desktop window capture), plus the platform's accessibility inspector and keyboard/pointer pass. Do not claim a native screen from source alone.
 
 **Spend tokens in this order:**
 
@@ -44,7 +46,7 @@ Walk each top task three times: mouse, keyboard only, phone-sized touch. Apply [
 
 ## 5. Layout and visual design
 
-Apply [LAYOUT review checks](../../frontend/ui-ux-architect/LAYOUT.md#review-checks) and [VISUAL review checks](../../frontend/ui-ux-architect/VISUAL.md#review-checks) to the captures. Compare sibling screens side by side: inconsistency is only visible together. Name the problem and its effect on the user, not "looks dated". For the type, color, radius and control inventory of a design system, run [scripts/inventory.py](scripts/inventory.py) ([RECIPES §11](RECIPES.md#11-design-inventory)).
+Apply [LAYOUT review checks](../../frontend/ui-ux-architect/LAYOUT.md#review-checks), [VISUAL review checks](../../frontend/ui-ux-architect/VISUAL.md#review-checks) and [PLATFORMS conformance checks](../../frontend/ui-ux-architect/PLATFORMS.md#5-platform-conformance-checks) to the captures. Compare sibling screens side by side: inconsistency is only visible together. Name the problem and its effect on the user, not "looks dated". For the type, color, radius and control inventory of a design system, run [scripts/inventory.py](scripts/inventory.py) ([RECIPES §11](RECIPES.md#11-design-inventory)).
 
 ## 6. Motion and smoothness
 
@@ -82,3 +84,4 @@ Format and severity rubric in [RECIPES §1](RECIPES.md#1-report-format). Rules:
 - **Each finding**: severity, area, where, evidence, effect, fix, rough effort.
 - **Include what works**, so a fix does not remove it.
 - **Order the fixes**: quick wins, then shared causes (tokens, components), then structural work.
+- **Run the evaluator loop when iterating:** separate review from generation, grade each iteration against the written criteria, send detailed failing evidence to the change task, and re-capture after fixes ([AGENTIC_DESIGN](../../frontend/ui-ux-architect/AGENTIC_DESIGN.md)).

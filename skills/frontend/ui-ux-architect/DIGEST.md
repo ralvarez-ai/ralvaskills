@@ -13,7 +13,11 @@ Implementation standards for accessible, consistent, responsive frontends: WCAG 
 - A shared library is never patched from an app: each look is a library proposal (with a count), a documented app look, an app bug, or a contract question.
 - Use Radix primitives, Tailwind 4, and shadcn/ui recipes. Components live in your repo.
 - Centralize visual decisions as semantic design tokens (OKLCH colors, 4 px spacing scale).
-- Mobile-first; container queries when layout depends on the container; touch targets 44×44 px.
+- Mobile-first; container queries when layout depends on the container; touch targets 44×44 px, 24×24 minimum (WCAG 2.5.8).
+- Choose layout from size class or container width, never device type or orientation. Android: compact/medium one pane, expanded list-detail or supporting panes, large and extra-large for desktop. Apple: compact/regular on both axes. Replace layout components, do not stretch them.
+- Test every target surface: web at 320, 375, 768, 1280 and 1920 px; Android compact to extra-large; Apple both size classes; 200% text scale, dark/light, high contrast, RTL, keyboard, touch, pointer and reduced motion.
+- Map semantic tokens to platform roles (CSS, Compose `MaterialTheme`, SwiftUI, Fluent); share brand and navigation model, keep system controls, gestures, pickers and chrome native.
+- Agentic design separates generator and evaluator: write criteria first, give context, evaluate the running product with screenshots and flows, fix root causes and re-grade. A generator never approves its own screen.
 - Every surface that touches data has loading, error, empty and success states.
 - Error UI: plain language, retry, visible correlation ID, no stack traces.
 - Forms: validate on blur; errors below the input via `aria-describedby`; disable submit with `aria-disabled`.

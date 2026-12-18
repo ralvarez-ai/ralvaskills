@@ -1,4 +1,4 @@
-# web-app-reviewer (digest)
+# app-reviewer (digest)
 
 End-to-end audit of an existing website or web app: run it, capture, walk the flows, judge design and engineering, report.
 
@@ -10,6 +10,9 @@ End-to-end audit of an existing website or web app: run it, capture, walk the fl
 - Check the code before reporting a bug; deliberate behaviour is not a defect.
 - State what was not checked.
 - The product's own design system is the first standard.
+- Check every target surface against the platform matrix: size classes, safe areas and insets, system back gestures, native chrome, touch/pointer/keyboard, font scale, dark/high contrast and reduced motion.
+- Native apps are captured from simulator, emulator or device screenshots and platform accessibility inspectors; never judged from source alone.
+- When iterating, keep generation and review separate and grade each round against written criteria with evidence.
 
 ## Hard constraints
 
@@ -18,4 +21,4 @@ End-to-end audit of an existing website or web app: run it, capture, walk the fl
 
 Invoke the full skill when: asked to review, audit or critique a site or web app, or to explain why it feels off or slow.
 
-Full guide: invoke the web-app-reviewer skill.
+Full guide: invoke the app-reviewer skill.
