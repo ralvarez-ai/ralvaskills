@@ -39,7 +39,16 @@ The global chezmoi pins (node 26.14→26.15.1, pnpm 11→12, uv 0.12→0.13) awa
 2) `st-corpus` — set a golangci-lint version in `mise.toml` (shim unset); 3) `uns-platform` — repin terraform off
 the 404-ing 1.15.8 (bump patch saved); 4) `ui` — fix `ChartDataTable.tsx:29,32` then land pnpm 12; 5) get the
 pending calls: chezmoi global pins, homelab, ruff 0.17. Test-restructuring follow-ups from this sweep are tracked
-separately: commit0-harbor#2kmhgd, vtitan#g2tqx1, finance#x4hk72, ralvaledger#kb8bj9 (all pending, none started).
+separately: commit0-harbor#2kmhgd, vtitan#g2tqx1, finance#x4hk72, ralvaledger#kb8bj9 (all
+closed or dropped 2026-12-18; see HANDOFF-PROMPT.md).
+
+**Update 2026-12-18 (dependency-sweep session):** resume step 1 partially done — four repos'
+dirty mise.toml rows landed via `chore(deps)` commits (the dirt was the bump itself, now
+settled): plc-platform `7fe1b2a6` (go 1.27.5, golangci-lint 2.16.0, node 26.15.1, pnpm 12.29.0,
+python 3.15.3, task 3.55.0 + 7 more), openplc `e311b16` (go/task/golangci-lint/buf + ci.yml
+version match), autoplc-harbor `12f8447` (uv 0.13.17, harbor 0.28.0, task 3.55.0),
+iec-diagrams `b501d6e` (node 26.15.1, pnpm 12.29.0, task 3.55.0). The `@pnpm/exe` +27
+lockfile deltas found alongside are pnpm metadata, not dependency updates — left alone.
 
 Lists: `~/Dev/major-sweep-2026-12-18/refreshed-defer.json` (52 rows / 26 dirs) and
 `~/Dev/sweep-2026-12-17/mise-bump-plan-v2.json` key `defer` (original 277). Done when each family has a
