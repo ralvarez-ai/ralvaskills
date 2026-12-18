@@ -18,7 +18,7 @@ jobs:
       contents: write # create the GitHub Release and upload assets
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: 11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0 # goreleaser needs full history to build the changelog
           ref: ${{ inputs.tag || github.ref }}
@@ -34,7 +34,7 @@ jobs:
         with:
           token: ${{ secrets.GH_PRIVATE_MODULES_TOKEN }}
 
-      - uses: goreleaser/goreleaser-action@v6
+      - uses: e435ccd777264be153ace6237001ef4d979d3a7a # v6
         with:
           version: "~> v2"
           args: release --clean
