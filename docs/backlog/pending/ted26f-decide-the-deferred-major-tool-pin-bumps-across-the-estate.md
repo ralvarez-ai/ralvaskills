@@ -35,6 +35,12 @@ gosec calls stay open per repo: G125 `ralvapass internal/probe/probe.go:82`, G30
 `converter.go:153`, `native.go:60`, G302 `ralvaskills internal/manifest/exclude.go:55`, `internal/tool/claude.go:211`.
 The global chezmoi pins (node 26.14→26.15.1, pnpm 11→12, uv 0.12→0.13) await the same calls.
 
+**Resume (2026-12-18), in order:** 1) re-check the 37 dirty repos for settled WIP and land their deferred rows;
+2) `st-corpus` — set a golangci-lint version in `mise.toml` (shim unset); 3) `uns-platform` — repin terraform off
+the 404-ing 1.15.8 (bump patch saved); 4) `ui` — fix `ChartDataTable.tsx:29,32` then land pnpm 12; 5) get the
+pending calls: chezmoi global pins, homelab, ruff 0.17. Test-restructuring follow-ups from this sweep are tracked
+separately: commit0-harbor#2kmhgd, vtitan#g2tqx1, finance#x4hk72, ralvaledger#kb8bj9 (all pending, none started).
+
 Lists: `~/Dev/major-sweep-2026-12-18/refreshed-defer.json` (52 rows / 26 dirs) and
 `~/Dev/sweep-2026-12-17/mise-bump-plan-v2.json` key `defer` (original 277). Done when each family has a
 keep-or-adopt decision recorded here and the adopted ones are applied repo by repo with the usual `task check` gate.
