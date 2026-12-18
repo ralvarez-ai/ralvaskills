@@ -57,6 +57,7 @@ Web frontend coverage for designing, building, extending and reviewing sites and
 - **`ui-ux-architect` 1.4.0:** who owns a look in a shared component library (section 3b): a library proposal with a count, a documented app look, an app bug, or a contract question.
 
 ### Fixed
+- **`seo-reviewer` 1.0.1:** `h1-run-on` fires only on a missing space after terminal punctuation ("asks.You"); a bare lowercase-to-uppercase junction no longer flags, so camelCase brand names in an h1 stay clean. Joined-span run-ons remain covered by `h1-joined-elements`; regression test in `tests/test_audit_seo.py`.
 - **MCP registration rollback:** a write failure after preflight restores every touched client config (including `CLAUDE.md`), instead of leaving a partial registration; OpenCode edge cases (modified removal, legacy/v2 conflict, symlinked config) are tested and alternate-config refusal is documented.
 - Next.js 16 names (`proxy.ts`, `preload`, `revalidateTag` arguments, `nodejs` runtime), Astro sessions and `isInputError`, React Compiler being opt-in, and a Tailwind `@theme` example nested in a media query.
 - **`web-app-reviewer` false findings:** the ground rules say to wait past transitions and retries before reading state, to confirm focus claims with a screenshot, and to check the code before reporting a bug (also in `DIGEST.md`).

@@ -75,7 +75,7 @@ def audit(site_dir):
         html = f.read()
     out = {"site": os.path.abspath(site_dir)}
 
-    # --- head metadata -------------------------------------------------
+    # head metadata
     title = _first(r"<title[^>]*>(.*?)</title>", html)
     out["title"] = title
     out["title_len"] = len(title) if title else 0
@@ -102,7 +102,7 @@ def audit(site_dir):
     if not out["viewport"]:
         flag("warn", "viewport-missing", "no viewport meta")
 
-    # --- canonical -------------------------------------------------------
+    # canonical
     canonical = _first(r'<link[^>]*rel="canonical"[^>]*href="([^"]*)"', html)
     out["canonical"] = canonical
     if not canonical:
@@ -114,7 +114,7 @@ def audit(site_dir):
         flag("defect", "canonical-placeholder",
              f"canonical points at a placeholder host: {canonical}")
 
-    # --- Open Graph ------------------------------------------------------
+    # Open Graph
     og = {prop: _meta(html, "property", prop) for prop in OG_REQUIRED + OG_EXTRA}
     out["og"] = {k.replace(":", "_"): v for k, v in og.items()}
     for prop in OG_REQUIRED:
@@ -129,12 +129,12 @@ def audit(site_dir):
              "og:image:width/height declared but no og:image; the pair is "
              "meaningless and no social preview renders")
 
-    # --- Twitter card ----------------------------------------------------
+    # Twitter card
     out["twitter_card"] = _meta(html, "name", "twitter:card")
     if not out["twitter_card"]:
         flag("warn", "twitter-card-missing", "no twitter:card meta")
 
-    # --- structured data --------------------------------------------------
+    # structured data
     jsonld_types = []
     invalid = 0
     blocks = re.findall(
@@ -156,7 +156,7 @@ def audit(site_dir):
     out["jsonld_types"] = jsonld_types
     out["jsonld_invalid"] = invalid
 
-    # --- headings and images ---------------------------------------------
+    # headings and images
     h1_raw = re.findall(r"<h1[^>]*>(.*?)</h1>", html, re.S)
     h1_text = [re.sub(r"<[^>]+>", "", h).strip() for h in h1_raw]
     out["h1_count"] = len(h1_raw)
@@ -169,12 +169,13 @@ def audit(site_dir):
             flag("warn", "h1-joined-elements",
                  f"h1 #{i + 1} joins inline elements with no whitespace; verify "
                  f"the text reads with spaces (extracted: {h1_text[i][:60]!r})")
-        # A run-on shows as a lowercase-to-uppercase junction, directly
-        # ("whatYou") or across punctuation with no space ("asks.You").
-        if re.search(r"[a-z][A-Z]|[a-z][.,!?;:][A-Z]", h1_text[i]):
+        # A run-on across a sentence junction: missing space after terminal
+        # punctuation ("asks.You"). A bare lowercase-to-uppercase junction is
+        # not evidence: camelCase words (RalvaSend, macOS) produce it.
+        if re.search(r"[a-z][.,!?;:][A-Z]", h1_text[i]):
             flag("warn", "h1-run-on",
-                 f"h1 #{i + 1} has a lowercase-to-uppercase junction, likely a "
-                 f"missing space: {h1_text[i][:60]!r}")
+                 f"h1 #{i + 1} runs sentences together with no space after "
+                 f"the punctuation: {h1_text[i][:60]!r}")
 
     imgs = re.findall(r"<img[^>]*>", html)
     out["img_count"] = len(imgs)
@@ -183,7 +184,7 @@ def audit(site_dir):
         flag("warn", f"img-missing-alt:{out['img_missing_alt']}",
              f"{out['img_missing_alt']} of {len(imgs)} img tags have no alt attribute")
 
-    # --- robots.txt -------------------------------------------------------
+    # robots.txt
     robots_path = os.path.join(site_dir, "robots.txt")
     robots = {"present": os.path.isfile(robots_path), "sitemap_line": False,
               "html": False, "content_head": None}
@@ -205,7 +206,7 @@ def audit(site_dir):
         flag("warn", "robots-no-sitemap-line",
              "robots.txt has no Sitemap: line naming sitemap.xml")
 
-    # --- sitemap.xml -------------------------------------------------------
+    # sitemap.xml
     sitemap_path = os.path.join(site_dir, "sitemap.xml")
     sitemap = {"present": os.path.isfile(sitemap_path), "url_count": 0, "hosts": []}
     if sitemap["present"]:

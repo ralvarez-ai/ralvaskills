@@ -1,6 +1,6 @@
 ---
 name: seo-reviewer
-version: 1.0.0
+version: 1.0.1
 description: SEO audit of static and marketing sites on the built dist - title and description, canonical, Open Graph and Twitter cards, structured data, robots.txt, sitemap, h1 text and image alts, live probes, ranked report with sources. Propose-only. Use when asked to audit a site's SEO, search visibility or social preview; not for copywriting or off-page work.
 ---
 # SEO Reviewer

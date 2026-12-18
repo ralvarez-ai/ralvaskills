@@ -136,6 +136,14 @@ class AuditTest(unittest.TestCase):
         self.assertNotIn("h1-joined-elements", codes(report))
         self.assertNotIn("h1-run-on", codes(report))
 
+    def test_h1_camelcase_brand_is_not_run_on(self):
+        camel = ('<h1 id="h1">Your app decides when. '
+                 '<span>RalvaSend makes it arrive.</span></h1>')
+        report = audit_seo.audit(self.site(
+            head=GOOD_HEAD.replace("<h1>Widgets for harsh sites</h1>", camel)))
+        self.assertNotIn("h1-joined-elements", codes(report))
+        self.assertNotIn("h1-run-on", codes(report))
+
     def test_missing_alt_warns(self):
         head = GOOD_HEAD.replace('alt="A widget in the snow"', "")
         report = audit_seo.audit(self.site(head=head))
