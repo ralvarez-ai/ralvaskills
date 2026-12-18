@@ -1,7 +1,7 @@
 ---
 name: repo-tooling-architect
-version: 1.14.1
-description: Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, dependency vulnerability scanning (govulncheck, pip-audit, pnpm audit), AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, wiring dependency scanners, or checking that its lint gate runs the language's modernise rules.
+version: 1.15.0
+description: Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, dependency vulnerability scanning (osv-scanner, govulncheck, pip-audit, pnpm audit), AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, wiring dependency scanners, or checking that its lint gate runs the language's modernise rules.
 ---
 
 # Repo Tooling Architecture
@@ -84,6 +84,7 @@ task = "3.51"
 golangci-lint = "2.12"
 buf = "1.69"
 trivy = "0.70"
+osv-scanner = "2.8"
 "go:golang.org/x/vuln/cmd/govulncheck" = "1.10.0"
 ```
 
@@ -205,10 +206,13 @@ Updaters move versions; scanners say what is exposed **now**. Every repository w
 
 | Ecosystem | Scanner | What it adds |
 |---|---|---|
+| any (every lockfile, all ecosystems) | `scan:deps` (osv-scanner) | breadth: one pass over Go, Python, Node and the rest against the OSV database, with fix-version guidance; Go findings drop code the call analysis marks unreachable |
 | any (manifests + lockfiles) | `scan:fs` (trivy) | breadth against the Trivy database |
 | Go | `scan:go` (govulncheck) | depth: reports only vulnerabilities reachable from called code |
 | Python | `scan:python` (uv audit --frozen for uv-managed repos, else pip-audit or osv-scanner) | lockfile audit incl. transitive pins |
 | Node | `scan:web` (pnpm audit) | registry advisories at a severity threshold |
+
+The division of labour: `scan:deps` is the cross-ecosystem lockfile sweep - one tool for every manifest ecosystem, fix-version hints, exit code 1 on findings so it gates CI; govulncheck keeps Go reachability depth; trivy keeps secrets, images and IaC; `pnpm audit` / `uv audit` keep working where already wired. `scan:deps` needs network (the OSV database), so it runs in CI and on the schedule, not in an offline gate.
 
 Container images get `trivy image` in the build pipeline (docker-architect); `syft` + `grype` enter later only when an SBOM or a second opinion on images is a real requirement.
 

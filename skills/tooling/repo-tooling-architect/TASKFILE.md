@@ -95,6 +95,7 @@ Go library carries exactly these tasks:
 | `scan:fs` | `trivy fs --scanners vuln .` |
 | `scan:secrets` | `trivy fs --scanners secret .` |
 | `scan:config` | `trivy config .` (IaC and Dockerfile misconfiguration) |
+| `scan:deps` | `osv-scanner scan source -r .` (every lockfile, all ecosystems; needs network, so it stays out of an offline gate) |
 | `scan:go` | `govulncheck ./...` per module (mise pin >= 1.10; older releases pull an `x/tools` SSA builder that panics on Go 1.27 syntax) |
 | `deps:check` | `go mod download` from an empty module cache |
 | `tag` | validate semver, `git tag`, `git push origin` |
@@ -121,7 +122,7 @@ A repository with Python or TypeScript keeps the same names and adds the languag
 
 `check` keeps its meaning: the aggregate that runs the linter, the type checker, the tests and the scans this repository has adopted.
 
-The `scan:` family is where those adopted scans live: the trivy modes match manifests, lockfiles and config against advisory databases, and the ecosystem tasks add depth - `scan:go` reports only reachable Go vulnerabilities, `scan:python` audits Python lockfiles, `scan:web` checks the Node registry. They need network and a database, so wire them into CI and a scheduled scan rather than the default `scan` aggregate; the inner loop stays fast.
+The `scan:` family is where those adopted scans live: the trivy modes match manifests, lockfiles and config against advisory databases, and the ecosystem tasks add depth - `scan:deps` (osv-scanner) sweeps every lockfile in all ecosystems with fix-version guidance, `scan:go` reports only reachable Go vulnerabilities, `scan:python` audits Python lockfiles, `scan:web` checks the Node registry. They need network and a database, so wire them into CI and a scheduled scan rather than the default `scan` aggregate; the inner loop stays fast.
 
 ## 5. Aggregate vs atomic
 
