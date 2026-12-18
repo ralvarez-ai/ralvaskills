@@ -1,6 +1,6 @@
 ---
 name: app-reviewer
-version: 2.0.0
+version: 2.0.1
 description: End-to-end audit of an existing website, web app or native app - run it, capture real screens, walk the top flows, judge layout, visual design, motion, platform conformance, accessibility, performance, SEO, security and structure, then report ranked findings. Proposes, never edits. Use when asked to review, audit or critique a running site or web or native app; not for polishing one component or backend latency.
 ---
 
@@ -65,7 +65,7 @@ Run axe on every captured screen and theme, then do by hand what it cannot: keyb
 
 ## 9. Discoverability (public pages only)
 
-Title and description per page, one `h1`, canonical URL, `robots` and sitemap, social preview tags, structured data where it applies, content present without client JavaScript for pages meant to be indexed, real 404 status. Skip for apps behind sign-in and say so.
+Title and description per page, one `h1`, canonical URL, `robots` and sitemap, social preview tags, structured data where it applies, content present without client JavaScript for pages meant to be indexed, real 404 status. Skip for apps behind sign-in and say so. For the deep procedure - scripted extraction on the built dist, live probes, and the sourced checklist - use [seo-reviewer](../seo-reviewer/SKILL.md).
 
 ## 10. Security surface
 

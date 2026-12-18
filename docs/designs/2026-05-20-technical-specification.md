@@ -185,8 +185,9 @@ ralvaskills/                          # current state — (📋) marks planned a
 │   │   ├── performance-reviewer/     # ✅ exists (v1.0.0 — N+1, blocking I/O, allocation hot paths; measurement-grounded)
 │   │   ├── test-designer/            # ✅ exists (v1.1.0 — logic vs e2e test tiers, no sleep-based waits, injectable clocks, redundancy pruning, flake triage)
 │   │   ├── blast-radius-reviewer/    # ✅ exists (v1.0.0 — what a change breaks elsewhere; five-level proof ladder, proves the one safety fact; adapted from pstack)
-│   │   └── codebase-hygiene-reviewer/ # ✅ exists (v1.0.0 — dead code, unused exports, duplication, size; propose-only, evidence-based)
-│   │   └── app-reviewer/         # ✅ exists (v2.0.0 - renamed from web-app-reviewer; end-to-end web and native app audit, platform conformance, propose-only)
+│   │   ├── codebase-hygiene-reviewer/ # ✅ exists (v1.0.0 — dead code, unused exports, duplication, size; propose-only, evidence-based)
+│   │   ├── app-reviewer/         # ✅ exists (v2.0.0 - renamed from web-app-reviewer; end-to-end web and native app audit, platform conformance, propose-only)
+│   │   └── seo-reviewer/         # ✅ exists (v1.0.0 — dist-level SEO audit: title/description, canonical, Open Graph, structured data, robots.txt, sitemap, h1 and alt; scripted extraction + live probes; propose-only)
 │   ├── frontend/
 │   │   ├── ui-ux-architect/          # ✅ exists (v1.5.0 — layout, visual, flow, motion, PLATFORMS and AGENTIC_DESIGN references; WCAG 2.2 AA, design tokens)
 │   │   ├── app-planner/          # ✅ exists (v2.0.0 - renamed from web-app-planner; flows, screens, platform/form-factor matrix, rendering model, boundaries, budgets, agentic loop)
@@ -1286,6 +1287,7 @@ Status legend: ✅ exists · 🔨 in progress · 📋 planned
 | `blast-radius-reviewer` | ✅ | v1.0.0 — what a change breaks somewhere else. Five-level proof ladder (claimed, cited, reasoned, ran, reproduced); finds and proves the one fact the change is safe because of. Adapted from pstack (MIT) |
 | `codebase-hygiene-reviewer` | ✅ | v1.0.0 — evidence-based declutter audit. Dead code, unused exports (per-consumer for shared libraries), duplication, oversized files/functions, split candidates. Uses `deadcode -test`/`-filter`, `go list -deps`, `knip`, `tsc --noEmit`. Propose-only; report written to the temp dir. Executing splits is `code-design-refactor` |
 | `app-reviewer` | ✅ | v2.0.0 (renamed from `web-app-reviewer`) - end-to-end audit of a site, web app or native app: capture, flows, design, platform conformance, accessibility, performance, SEO, security surface, structure; native screenshots from simulator/emulator/device; ranked report. Propose-only. Standalone; `quality/`, exempt from STACK.md |
+| `seo-reviewer` | ✅ | v1.0.0 — dist-level SEO audit of static and marketing sites. Title/description against pixel-proxy windows, self-referencing canonical, the four required Open Graph properties, JSON-LD against the search gallery, robots.txt (5xx pauses crawling; HTML fallback shadows it), sitemap (canonical URLs only, 50k/50MB), h1 text and alts. `scripts/audit_seo.py` extraction + live probes, ranked report, every rule sourced. Propose-only. Standalone; `quality/`, exempt from STACK.md |
 
 #### Frontend
 | Skill | Status | Notes |
