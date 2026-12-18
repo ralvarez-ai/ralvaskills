@@ -135,6 +135,7 @@ ralvaskills/                          # current state — (📋) marks planned a
 │   ├── languages/
 │   │   ├── go-architect/             # ✅ exists — Go 1.26 audit complete (v1.0.0); has STACK.md
 │   │   ├── python-architect/         # ✅ exists — Python 3.14 audit complete (v1.0.0); has STACK.md
+│   │   ├── typescript-architect/     # ✅ exists (v1.0.0 — TS 7 native compiler, strict flags, unions and satisfies, ESM exports maps, type-cost measurement); has STACK.md
 │   │   └── latex-architect/          # ✅ exists (v1.0.0 — TeX Live 2026, latexmk-only builds, package-order discipline, biblatex+biber with natbib carve-out, cleveref/siunitx/booktabs, chktex+latexindent gates); has STACK.md
 │   ├── databases/
 │   │   └── sql-architect/            # ✅ exists (v1.0.0 — PG 18 primary, MySQL/SQLite notes)

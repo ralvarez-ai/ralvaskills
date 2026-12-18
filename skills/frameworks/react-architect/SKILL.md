@@ -1,12 +1,12 @@
 ---
 name: react-architect
-version: 1.4.0
+version: 1.5.0
 description: React 19 standards - TypeScript strict, feature-based components, hooks-first composition, TanStack Query for server state, zustand for cross-tree client state, Suspense + ErrorBoundary at every async boundary, Radix for a11y. Use when writing or reviewing React components, hooks, or client-side state.
 ---
 
 # React Architecture
 
-Targets **React 19** with **TypeScript strict**. Component library defaults to Radix primitives + Tailwind (covered deeply in [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md)). When this skill applies to Next.js apps, server-side concerns live in [nextjs-architect](../nextjs-architect/SKILL.md). See [STACK.md](STACK.md) for pinned dependencies.
+Targets **React 19** with **TypeScript strict**. Type-level, module and tooling rules live in [typescript-architect](../../languages/typescript-architect/SKILL.md); this skill keeps the React ones. Component library defaults to Radix primitives + Tailwind (covered deeply in [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md)). When this skill applies to Next.js apps, server-side concerns live in [nextjs-architect](../nextjs-architect/SKILL.md). See [STACK.md](STACK.md) for pinned dependencies.
 
 ## 1. TypeScript posture - strict, always
 
@@ -146,7 +146,7 @@ Route components live in `src/routes/` (or framework-specific path); they orches
 - **`axe-core` for accessibility tests** in unit + e2e - see [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md).
 - **Test what users do**, not what implementation does. `screen.getByRole("button", { name: /submit/i })` over `container.querySelector("[data-testid=submit]")`.
 - **Static checks:** `tsc --noEmit` is the health gate. `knip` finds unused files, exports and dependencies; exclude generated output (`*.gen.ts`, `schema.d.ts`) in its config. For a full audit, see [codebase-hygiene-reviewer](../../quality/codebase-hygiene-reviewer/SKILL.md).
-- **Native toolchain by default:** Biome for lint + format (one binary, replaces ESLint + Prettier), `oxlint` when a type-aware rule is genuinely needed, SWC or Oxc for transform and minify, Rspack or Rolldown for bundling, Lightning CSS for styles, and Tailwind 4 (the Oxide engine). Keep `tsc --noEmit` as the type gate until the native `tsgo` reaches parity.
+- **Native toolchain by default:** Biome for lint + format (one binary, replaces ESLint + Prettier), `oxlint` when a type-aware rule is genuinely needed, SWC or Oxc for transform and minify, Rspack or Rolldown for bundling, Lightning CSS for styles, and Tailwind 4 (the Oxide engine). `tsc --noEmit` is the type gate; TypeScript 7 is already the native compiler.
 
 ## 11. Performance
 
