@@ -1,6 +1,6 @@
 ---
 name: landing-page-designer
-version: 1.2.0
+version: 1.3.0
 description: Design landing-page proposals for a product as self-contained HTML grounded in its code, real captures and brand - one memorable device per page, a choreographed hero film, an accessibility and verification bar (axe x8, parser check, smoke test). Use when asked to draw, propose or improve a product's public/landing page, compare directions, or "make it more attractive / more dynamic". Not for porting a chosen design into the app (later job); upstream concept work is website-concept-designer.
 ---
 
@@ -77,6 +77,7 @@ One choreographed sequence per product that tells the product in 4 to 8 seconds 
 - **Gate:** content visible by default; a head script adds `html.anim` only when `prefers-reduced-motion` allows; every hide or animate rule sits under `.anim`.
 - **Opacity only in one-shot reveals** (IntersectionObserver, ends at 1). Scroll-linked effects (`animation-timeline: view()/scroll()`, sticky scrubbing) animate **transform, clip-path or stroke only**: a half-transparent text state fails contrast in axe.
 - Allowed: CSS scroll-driven animations with static fallback, View Transitions for the theme switch (circular wipe from the toggle), CSS `linear()` springs, variable-weight animation, count-ups that write the final text when motion is off.
+- **Motion library:** dependency-free CSS/WAAPI is the default. When one device genuinely needs a timeline, shared-element or scroll orchestration, allow **one** inlined or bundled library per page and count its bytes in the 200 KB budget. Where each excels: Motion (`motion/react`) at React declarative UI, layout/shared-element transitions, exits and gestures; GSAP at timeline sequencing, ScrollTrigger, SplitText, Flip and SVG morphing; anime.js at lightweight vanilla/SVG/Canvas timelines. No CDN; the page and its final state still work if the library fails to load, and the gate, opacity and transform rules above still apply.
 - Auto-moving content (tickers, auto-play) needs a pause control and pauses on hover/focus.
 - Measure layout shift; reserve space for counters and typed text.
 
@@ -91,7 +92,7 @@ One choreographed sequence per product that tells the product in 4 to 8 seconds 
 ## 8. Hard requirements and verification bar
 
 Every page:
-- Self-contained HTML, inline CSS and SVG, **no CDN**, only the product's fonts; under **200 KB** excluding captures.
+- Self-contained HTML, inline CSS and SVG, **no CDN**, only the product's fonts; under **200 KB** excluding captures. An optional inlined/bundled motion library (one per page) counts toward this budget.
 - Light and dark via `data-theme` with a toggle (stored preference, system default).
 - Landmarks, one `h1`, heading order without gaps, skip link, focus-visible, 44 px targets, forced-colors fallback.
 

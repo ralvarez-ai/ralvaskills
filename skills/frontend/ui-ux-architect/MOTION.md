@@ -75,6 +75,21 @@ Animate to **explain a change**: where something came from, where it went, what 
 
 `prefers-reduced-motion: reduce` removes movement, zoom, parallax and autoplay. A short opacity change may stay. Autoplaying motion is muted, and anything moving longer than 5 s can be paused (WCAG 2.2.2). Information must not depend on the animation having played, and nothing flashes more than three times a second.
 
+## 9. Motion libraries
+
+Start with the browser: CSS transitions, keyframes, scroll-driven CSS, the View Transitions API and WAAPI cover state changes, reveals and simple shared-element moves. Reach for a JavaScript library only when you need a multi-step sequence, coordinated shared layout or exits, gestures, or scroll-linked storytelling. One motion library per project, never two for the same job.
+
+| Library | License | Excels at | Use for |
+|---|---|---|---|
+| **Motion** (`motion/react`) | MIT | First-class React 19: declarative `motion`/`m` components, `AnimatePresence` exits, `layout`/`layoutId` shared elements, gestures and drag, springs, `useScroll`/`useTransform`, `MotionConfig reducedMotion="user"`; also vanilla `animate()` and Vue. | Default for React sites and apps: item and list transitions, dialogs and sheets with enter/exit, shared-element moves, drag and layout changes. |
+| **GSAP** (`gsap`) | GreenSock standard no-charge license (free for commercial use, not OSI) | Imperative timeline sequencing, `ScrollTrigger` scroll choreography, `SplitText`, `Flip`, `MorphSVG`, `MotionPath`; framework-agnostic; `@gsap/react` provides `useGSAP()`. Stable v3 today; v4 is in beta. | Bespoke landing-page hero films, scroll-driven stories and SVG morphing where the timeline itself is the point. Not for ordinary app UI states. |
+| **anime.js** (`animejs`) | MIT | Lightweight vanilla engine with a small API: CSS/SVG/HTML/Canvas/WebGL/WebGPU, timelines, stagger, SVG drawing and a visual editor. No React layer. v5 shipped in December 2026 with breaking changes from v4. | Vanilla, SVG and creative demos or self-contained HTML when you can track the major. Wait for v5 to settle before betting on it. |
+
+- **Final state first:** the markup carries the settled state; motion enhances it. Gate every hide or animate rule behind a motion class or a `motionAllowed()` check.
+- **Reduced motion:** honor `prefers-reduced-motion` with `MotionConfig reducedMotion="user"` or `useReducedMotion()`, `gsap.matchMedia()`, or an equivalent gate. Movement, zoom, parallax and autoplay go away; a short opacity change may stay.
+- **Load and cleanup:** lazy-load the library below the fold or per route and keep it out of the entry chunk and off the LCP element; tree-shake named imports; dispose on unmount (`useGSAP()`, effect cleanup); measure the added gzip bytes against the page budget.
+- **Behavior:** no scroll-jacking or altered wheel speed; animate `transform` and `opacity`; do not animate keyboard-driven actions that should feel instant.
+
 ## Review checks
 
 | Check | How |

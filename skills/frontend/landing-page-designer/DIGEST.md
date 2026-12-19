@@ -13,6 +13,7 @@ Designs landing-page proposals as self-contained HTML grounded in product code, 
 - Pick a personality before layout. Avoid the default skeleton (eyebrow, h1, lede, two buttons, trust list, glow).
 - Hero film: 4-8 s, plays once, settles on a static final state that is plain HTML. Visible Pause/Replay. Plot only real behaviour.
 - Motion: content visible by default. Opacity only in one-shot reveals. Scroll-linked effects animate transform, clip-path or stroke only.
+- Motion libraries: dependency-free CSS/WAAPI default; allow one inlined/bundled library only when a device needs it (Motion for React layout/exits/gestures, GSAP for timelines/ScrollTrigger/SVG, anime.js for vanilla/SVG), no CDN, counted in the 200 KB budget.
 - Captures: from the running product only, cropped with intent, both themes, separate phone crops. Crop out stale branding.
 - Work in rounds: 3 small directions per product, owner feedback, one recommendation with its reason.
 - Hero: the final state is in the HTML. Motion enhances it; never type the h1 or fill the hero late (that is the LCP element).
@@ -23,7 +24,7 @@ Designs landing-page proposals as self-contained HTML grounded in product code, 
 ## Hard constraints
 
 - Forbidden: stock photography, purple gradients, bento grids of grey cards with an icon each, "Trusted by 10,000 teams", invented testimonials, fake metrics.
-- Each page: self-contained HTML, inline CSS and SVG, no CDN, under 200 KB excluding captures.
+- Each page: self-contained HTML, inline CSS and SVG, no CDN, under 200 KB excluding captures (one optional inlined/bundled motion library counts toward the 200 KB).
 - Light and dark via `data-theme` with a toggle. One h1, skip link, focus-visible, 44 px targets.
 - Before showing anyone: `verify.js` axe x8 (390x844 and 1440x800, light and dark, motion and reduced) zero violations; HTML parser check; smoke test; look at the screenshots.
 - State what is not covered: screen readers, Safari/Firefox, real devices, user testing.

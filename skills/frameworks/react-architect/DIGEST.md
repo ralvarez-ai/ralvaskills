@@ -19,6 +19,7 @@ React 19 client standards: TypeScript strict, feature-based folders, hooks-first
 - Forms: controlled inputs, Zod on submit, block double submit while pending.
 - Styling: Tailwind by default, CSS Modules for one-offs, design tokens centralized.
 - Code-split at route boundaries; virtualize lists over 100 rows.
+- Motion: CSS/WAAPI first; Motion (`motion/react`) for React layout, exits, gestures, springs and scroll; `m` + `LazyMotion` trims bundle; `MotionConfig reducedMotion="user"`; GSAP only for bespoke timelines/ScrollTrigger/SVG; one motion library per project.
 - Tests: Vitest, RTL queries by role/label/text, Playwright e2e, axe in tests; `tsc --noEmit` is the health gate.
 - Toolchain: Biome (not ESLint or Prettier), oxlint only for a type-aware gap, SWC or Oxc, Rspack or Rolldown, Lightning CSS, Tailwind 4; `tsc --noEmit` is the type gate (TypeScript 7 is the native compiler).
 

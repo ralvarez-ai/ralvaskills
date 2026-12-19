@@ -1,6 +1,6 @@
 ---
 name: react-architect
-version: 1.5.0
+version: 1.6.0
 description: React 19 standards - TypeScript strict, feature-based components, hooks-first composition, TanStack Query for server state, zustand for cross-tree client state, Suspense + ErrorBoundary at every async boundary, Radix for a11y. Use when writing or reviewing React components, hooks, or client-side state.
 ---
 
@@ -156,6 +156,16 @@ Route components live in `src/routes/` (or framework-specific path); they orches
 - **Image discipline** - `<img loading="lazy">`, explicit `width`/`height` to prevent layout shift, modern formats (WebP/AVIF). Next's `<Image>` handles this; non-Next apps use the same primitives manually.
 - **Profile with React DevTools profiler** before optimizing.
 
+## 12. Motion
+
+Motion rules and budgets live in [ui-ux-architect MOTION](../../frontend/ui-ux-architect/MOTION.md), including the [library comparison](../../frontend/ui-ux-architect/MOTION.md#9-motion-libraries). In React:
+
+- **CSS/WAAPI first** for hover, press, toggles and simple reveals. Reach for a library only for orchestrated sequences, exits, shared layout, gestures or scroll-linked choreography.
+- **Motion (`motion/react`) is the default**: it excels at declarative React animations, `AnimatePresence` exits, `layout`/`layoutId` shared elements, drag and gestures, springs and `useScroll`/`useTransform`.
+- **Trim the bundle:** import `m` with `LazyMotion` + `domAnimation` when cost matters, lazy-load below the fold or per route, keep it off the LCP element, and clean up effect-driven animations on unmount.
+- **Reduced motion:** `MotionConfig reducedMotion="user"` or `useReducedMotion()`, and the first paint or server render carries the final state.
+- **Other libraries:** GSAP (`@gsap/react` `useGSAP()`) only for a timeline-heavy landing set piece (ScrollTrigger, SplitText, Flip, SVG morphing); anime.js only for vanilla/SVG, not React UI. One motion system per project.
+
 ## In an existing app
 
 The rules above are the default for new code. In a codebase that already made other choices:
@@ -166,7 +176,7 @@ The rules above are the default for new code. In a codebase that already made ot
 - **Migrate as its own change**, one feature or pattern at a time, with a test pinning behavior first: server data out of `useState` and effects into a query library, class components when they must change anyway, `strict` flags by ratchet.
 - **Reuse before adding**: search for the component, hook or helper before writing a new one.
 
-## 12. Cross-skill ties
+## 13. Cross-skill ties
 
 - [nextjs-architect](../nextjs-architect/SKILL.md) - RSC, server actions, app router.
 - [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md) - accessibility, component primitives (Radix), design tokens, loading/error/empty state design.

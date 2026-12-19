@@ -1,6 +1,6 @@
 ---
 name: ui-ux-architect
-version: 1.6.0
+version: 1.7.0
 description: UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, cross-platform token mapping, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.
 ---
 
@@ -100,7 +100,7 @@ Rules in [FLOW §5](FLOW.md#5-forms-and-input).
 
 ## 7. Motion
 
-Rules, timings and performance budgets in [MOTION.md](MOTION.md).
+Rules, timings and performance budgets in [MOTION.md](MOTION.md). Motion libraries and when each earns its place: [MOTION §9](MOTION.md#9-motion-libraries).
 
 ## 8. Icons
 

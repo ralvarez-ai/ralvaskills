@@ -13,6 +13,9 @@
 | @axe-core/playwright | latest | Accessibility violations in end-to-end tests (`jest-axe` or `vitest-axe` for component tests) |
 | @testing-library/react | 16.3 | Component tests by role/label/text (see [react-architect](../../frameworks/react-architect/STACK.md)) |
 | @playwright/test | 1.60 | End-to-end a11y + interaction tests |
+| motion | 15.0 | MIT. Default React motion layer (`motion/react`): layout, exits, shared elements, gestures, springs, scroll |
+| gsap | 3.15 | Timelines, ScrollTrigger, SplitText, Flip, SVG morphing; free for commercial under GreenSock's no-charge license (not OSI) |
+| animejs | 5.1 | MIT. Vanilla/SVG/Canvas engine; v5 is a fresh breaking major, no React layer |
 
 ## Notes
 
@@ -21,7 +24,8 @@
 - **One icon set per project** (Lucide default). Never icon fonts.
 - **Container queries (`@container`)** for components that adapt to their parent, not the viewport.
 - **No MUI/Mantine/Chakra** - they ship more JS and constrain visual design; headless + Tailwind is the better trade in 2026.
+- **Motion:** CSS and WAAPI first. If a library is needed, Motion (`motion/react`) is the React default, GSAP only for timeline-heavy set pieces (ScrollTrigger, SplitText, Flip, SVG), anime.js only for vanilla/SVG once stable. Keep the library lazy, honor reduced motion, one motion system per project. See [MOTION.md](MOTION.md#9-motion-libraries).
 - **Inherits the `react-architect` stack** for client patterns.
 
-_Last reviewed: 2026-12-18_
-_Skill version at last review: 1.5.0_
+_Last reviewed: 2026-12-19_
+_Skill version at last review: 1.7.0_
