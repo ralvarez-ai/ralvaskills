@@ -86,6 +86,7 @@ func NewServer(deps Deps) *sdk.Server {
 	srv.AddReceivingMiddleware(mcpserver.RecoverWith(mcpserver.RecoverConfig{Logger: deps.Logger}))
 	registerTools(srv, deps)
 	registerCatalogResource(srv, deps)
+	registerSourcesResource(srv, deps)
 	return srv
 }
 

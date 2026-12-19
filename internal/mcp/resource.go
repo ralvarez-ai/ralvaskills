@@ -6,10 +6,13 @@ import (
 	"fmt"
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"go.ralva.dev/ralvaskills/v3/internal/sourceops"
 )
 
 const (
 	catalogURI          = "rsk://catalog"
+	sourcesURI          = "rsk://sources"
 	catalogMIME         = "application/json"
 	descriptionLimit    = 200
 	descriptionEllipsis = "…"
@@ -62,6 +65,35 @@ func catalogHandler(deps Deps) sdk.ResourceHandler {
 			Text:     string(data),
 		}}}, nil
 	}
+}
+
+// registerSourcesResource exposes the same source inventory as list_sources as
+// a resource, so a client that supports resources can read it without a tool
+// call. Private sources stay hidden, as everywhere in the server.
+func registerSourcesResource(srv *sdk.Server, deps Deps) {
+	srv.AddResource(&sdk.Resource{
+		URI:   sourcesURI,
+		Name:  "rsk-sources",
+		Title: "rsk sources",
+		Description: "Skill sources on this machine (built-in and declared) and whether each is " +
+			"trusted. Private sources are hidden.",
+		MIMEType: catalogMIME,
+	}, func(_ context.Context, _ *sdk.ReadResourceRequest) (*sdk.ReadResourceResult, error) {
+		views, err := sourceops.List(deps.sourceEnv())
+		if err != nil {
+			return nil, fmt.Errorf("list sources: %w", err)
+		}
+		data, err := json.Marshal(ListSourcesOut{Sources: views})
+		if err != nil {
+			return nil, fmt.Errorf("marshal sources: %w", err)
+		}
+
+		return &sdk.ReadResourceResult{Contents: []*sdk.ResourceContents{{
+			URI:      sourcesURI,
+			MIMEType: catalogMIME,
+			Text:     string(data),
+		}}}, nil
+	})
 }
 
 // truncate caps s at limit runes, appending an ellipsis when it cuts. It counts

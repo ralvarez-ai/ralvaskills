@@ -508,3 +508,38 @@ func TestProjectProfileLeavesThePrivatePinsOut(t *testing.T) {
 		t.Errorf("profile = %+v %+v", out.Manifest, out.Installed)
 	}
 }
+
+func TestSourcesResourceMirrorsListSources(t *testing.T) {
+	t.Parallel()
+	w := newSourcesWorld(t, false)
+
+	if res := w.call(t, "add_source", map[string]any{"target": "@acme/skills"}, nil); res.IsError {
+		t.Fatalf("add_source: %s", errorText(res))
+	}
+
+	read, err := w.session.ReadResource(t.Context(), &sdk.ReadResourceParams{URI: "rsk://sources"})
+	if err != nil {
+		t.Fatalf("ReadResource: %v", err)
+	}
+	if len(read.Contents) != 1 {
+		t.Fatalf("contents = %+v", read.Contents)
+	}
+	var out mcp.ListSourcesOut
+	if err = json.Unmarshal([]byte(read.Contents[0].Text), &out); err != nil {
+		t.Fatalf("decode sources resource: %v", err)
+	}
+
+	found := false
+	for _, s := range out.Sources {
+		if s.ID != "@acme/skills" {
+			continue
+		}
+		found = true
+		if s.Trust != sourceops.TrustNone {
+			t.Errorf("trust = %q, want %q", s.Trust, sourceops.TrustNone)
+		}
+	}
+	if !found {
+		t.Fatalf("sources = %+v, want @acme/skills", out.Sources)
+	}
+}
