@@ -1,7 +1,7 @@
 ---
 name: kotlin-architect
-version: 1.2.0
-description: Kotlin 2.5 language and toolchain standards - K2 compiler, explicit API and null safety, sealed errors, structured concurrency and Flow, kotlinx.serialization, Gradle Kotlin DSL and version catalogs, KSP, ktlint and detekt, KMP seams. Use when writing, reviewing or scaffolding Kotlin JVM or multiplatform code.
+version: 1.3.0
+description: Kotlin 2.5 language and toolchain standards - K2 compiler, explicit API and null safety, sealed errors, structured concurrency and Flow, kotlinx.serialization, Gradle Kotlin DSL and version catalogs, KSP, ktlint and detekt, KMP-ready day-one library choices and seams. Use when writing, reviewing or scaffolding Kotlin JVM or multiplatform code.
 ---
 
 # Kotlin Architect
@@ -60,7 +60,7 @@ Language and toolchain conventions for Kotlin services, CLIs, libraries and mult
 
 - **Package by feature, then by layer inside a feature.** A pure domain package has no framework imports and no annotations from DI, serialization or transport.
 - **Ports are interfaces declared where consumed** (see [hexagonal-architecture](../../design/hexagonal-architecture/SKILL.md) and [ddd-architect](../../design/ddd-architect/SKILL.md)); adapters implement them with technology names.
-- **Constructor injection over service locators.** If a DI framework is required (Koin 4.x, Hilt for Android), use it only at the composition root; no DI annotations in the domain.
+- **Constructor injection over service locators.** Prefer **Koin 4 or manual DI** in any code that may later share a Kotlin Multiplatform module; treat Hilt/Dagger as Android/JVM-only adapters pinned to the platform edge, never in the domain.
 - **`internal` for module internals.** A published library exposes only its public API; do not rely on `@PublishedApi`.
 - **Singletons are `object` only when stateless and side-effect free on class load.** Stateful singletons are injected instances.
 - **No `utils`/`common` dumping ground.** Top-level functions are fine for stateless extensions in the owning package; move shared behaviour to a named type once it has dependencies or meaning.
@@ -105,6 +105,10 @@ Language and toolchain conventions for Kotlin services, CLIs, libraries and mult
 
 ## 10. Kotlin Multiplatform
 
+- **Pick KMP-compatible libraries on day one, even in a single-target app.** It is cheap now and a rewrite later: Ktor over Retrofit/OkHttp for shared networking; `kotlinx.serialization` over Gson/Moshi; Koin or manual DI over Hilt/Dagger; Room with its KMP-compatible setup or SQLDelight over Android-only Room patterns; `kotlinx-datetime` over `java.time`/`java.util.Date`; `Long` minor units or a pure-Kotlin/KMP decimal library (for example `ionspin/bignum`) over `java.math.BigDecimal`; DataStore over `SharedPreferences`; AndroidX `ViewModel` over `AndroidViewModel`.
+- **Never pass `android.content.Context` into repositories, API clients or ViewModels.** Keep Android-only APIs (Keystore, BiometricPrompt, Glance, WorkManager) behind small interfaces implemented in the platform module so the domain and common code only see the port.
+- **Keep platform-only types at the edge.** If a hard JVM/Android requirement forces `java.time`, `BigDecimal`, an OkHttp-specific type or a platform storage API, wrap it in a domain-owned type or interface; `commonMain` must not import `java.*` or `android.*`.
+- **Refactor shape:** create `:shared` with `commonMain`, `androidMain` and `iosMain`; move models, networking, persistence ports, repositories and ViewModels into `commonMain`; implement platform interfaces in each platform source set. Keep Compose in the Android app for a SwiftUI iOS path, or move Compose screens into `commonMain` for Compose Multiplatform.
 - **Do not start multiplatform without a second real target.** Share a pure `commonMain` domain module first; keep platform code in `jvmMain`/`iosMain`/`androidMain`.
 - **`commonMain` uses Kotlin stdlib and `kotlinx` libraries only** (`kotlinx-coroutines`, `kotlinx-serialization`, `kotlinx-datetime`), not `java.*`.
 - **Prefer interfaces plus injected platform implementations over `expect`/`actual`.** Reserve `expect`/`actual` for thin platform bindings with no sensible common abstraction; keep them in `platform/` packages.

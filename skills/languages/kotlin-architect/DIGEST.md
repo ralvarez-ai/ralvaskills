@@ -15,6 +15,7 @@ Kotlin 2.5 language and toolchain standards for JVM and multiplatform code.
 - Gradle Kotlin DSL with version catalogs and `build-logic` convention plugins; no dynamic versions; KSP over KAPT; `allWarningsAsErrors`; Detekt 2 (`dev.detekt`, `allowedLines`, `@file:Suppress`) on Kotlin 2.5 + Gradle 9.
 - `explicitApi()` for libraries; `kotlin.test` + JUnit 5, `runTest`, Turbine; fakes over mocks.
 - KMP only with a second real target; pure `commonMain`; interfaces over `expect`/`actual`; keep `expect`/`actual` as thin bindings.
+- KMP-ready day one: Ktor, kotlinx.serialization, Koin/manual DI, KMP Room or SQLDelight, kotlinx-datetime, Long minor units or a KMP decimal library, DataStore, AndroidX ViewModel; never pass `Context` into repositories, API clients or ViewModels; isolate Keystore, BiometricPrompt, Glance and WorkManager behind edge interfaces.
 - Kotlin UI mockups use the HTML mockup round with tokens mapped to `MaterialTheme` roles; capture existing Android/desktop screens instead of redrawing; Compose `@Preview` plus Paparazzi/Roborazzi for component catalogues.
 - Redesign scope is layered: custom app content is fully redrawable, Material 3 is themeable or replaceable, system bars/splash are limited, and notifications, widgets, keyboard and system dialogs follow OS templates.
 
@@ -24,6 +25,7 @@ Kotlin 2.5 language and toolchain standards for JVM and multiplatform code.
 - Never annotate domain entities with serialization or DI annotations.
 - Never a framework or Android import in a domain package.
 - Never hardcoded or dynamic dependency versions in Gradle build files.
+- Never put Hilt/Dagger, `java.math.BigDecimal`, `java.time`, platform storage types or `android.*` in code that may move to `commonMain`; isolate them behind edge interfaces.
 
 Invoke the full skill when: writing, reviewing or scaffolding Kotlin JVM or multiplatform code, or configuring its Gradle, KSP, ktlint or detekt setup.
 

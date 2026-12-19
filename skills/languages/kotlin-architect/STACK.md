@@ -24,7 +24,8 @@
 - **KSP versions move independently** of the Kotlin plugin; use the latest stable line and keep annotation processors out of the domain.
 - **ktlint and detekt run in the editor and CI gates**, not in commit hooks (per [repo-tooling-architect](../../tooling/repo-tooling-architect/SKILL.md)).
 
+- **KMP-ready defaults from day one:** Ktor 3+ for HTTP, Koin 4 or manual DI, Room KMP-compatible setup or SQLDelight, `kotlinx-datetime`, `Long` minor units or a pure-Kotlin decimal library, DataStore, AndroidX `ViewModel`. Pin the chosen version in the project catalog; keep platform-only libraries behind edge interfaces.
 - **Android-only dependencies** (AGP, Compose BOM, Room, SQLCipher, `desugar_jdk_libs`) are pinned in [android-architect](../../frameworks/android-architect/STACK.md).
 
 _Last reviewed: 2026-12-18_
-_Skill version at last review: 1.2.0_
+_Skill version at last review: 1.3.0_

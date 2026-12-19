@@ -26,8 +26,9 @@
 ## Notes
 
 - **Inherits base Kotlin toolchain versions** (Kotlin 2.5.0, Gradle 9, JDK 21, KSP, ktlint, detekt, Koin, kotlinx.*) from [kotlin-architect](../../languages/kotlin-architect/STACK.md).
+- **KMP-ready defaults:** prefer Ktor 3+ (OkHttp engine on Android), `kotlinx.serialization`, Koin or manual DI, Room KMP-compatible setup or SQLDelight, `kotlinx-datetime`, `Long` minor units or a KMP decimal library, DataStore, AndroidX `ViewModel`; pin versions in the project catalog and keep Android-only libraries behind edge interfaces.
 - **Never use deprecated libraries:** `androidx.security:security-crypto` (`EncryptedSharedPreferences` / `MasterKeys`) and `net.zetetic:android-database-sqlcipher` are retired; use direct Android Keystore AES-GCM (or DataStore + Tink) and `net.zetetic:sqlcipher-android`.
 - **Compose BOM `2026.08.00+`** requires `compileSdk 37` and AGP `9.1.0`; keep BOM, `compileSdk`, and AGP aligned.
 
 _Last reviewed: 2026-12-18_
-_Skill version at last review: 1.0.0_
+_Skill version at last review: 1.1.0_
