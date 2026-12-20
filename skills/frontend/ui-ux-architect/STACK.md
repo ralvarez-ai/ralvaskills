@@ -27,5 +27,5 @@
 - **Motion:** CSS and WAAPI first. If a library is needed, Motion (`motion/react`) is the React default, GSAP only for timeline-heavy set pieces (ScrollTrigger, SplitText, Flip, SVG), anime.js only for vanilla/SVG once stable. Keep the library lazy, honor reduced motion, one motion system per project. See [MOTION.md](MOTION.md#9-motion-libraries).
 - **Inherits the `react-architect` stack** for client patterns.
 
-_Last reviewed: 2026-12-19_
-_Skill version at last review: 1.7.0_
+_Last reviewed: 2026-12-20_
+_Skill version at last review: 1.8.0_

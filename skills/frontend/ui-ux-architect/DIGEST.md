@@ -1,6 +1,6 @@
 # ui-ux-architect (digest)
 
-Implementation standards for accessible, consistent, responsive frontends: WCAG 2.2 AA, Radix + Tailwind 4 + shadcn/ui, design tokens, four UI states, forms, motion, icons, testing.
+Implementation standards for accessible, consistent, responsive frontends: WCAG 2.2 AA, Radix + Tailwind 4 + shadcn/ui, design tokens, four UI states, forms, motion, icons, mobile and native app craft, testing.
 
 ## Always-on rules
 
@@ -15,6 +15,7 @@ Implementation standards for accessible, consistent, responsive frontends: WCAG 
 - Use Radix primitives, Tailwind 4, and shadcn/ui recipes. Components live in your repo.
 - Centralize visual decisions as semantic design tokens (OKLCH colors, 4 px spacing scale).
 - Mobile-first; container queries when layout depends on the container; touch targets 44×44 px, 24×24 minimum (WCAG 2.5.8).
+- On a phone: three to five primary destinations in a bottom or tab bar, primary actions in the bottom third, every gesture has a tap equivalent, sheets for tasks and dialogs for decisions, the keyboard covers neither the focused field nor the submit, and offline and retry exist on every data surface.
 - Choose layout from size class or container width, never device type or orientation. Android: compact/medium one pane, expanded list-detail or supporting panes, large and extra-large for desktop. Apple: compact/regular on both axes. Replace layout components, do not stretch them.
 - Test every target surface: web at 320, 375, 768, 1280 and 1920 px; Android compact to extra-large; Apple both size classes; 200% text scale, dark/light, high contrast, RTL, keyboard, touch, pointer and reduced motion.
 - Map semantic tokens to platform roles (CSS, Compose `MaterialTheme` including `shapes`, SwiftUI, Fluent); share brand and navigation model, keep system controls, gestures, pickers and chrome native.
@@ -40,6 +41,6 @@ Implementation standards for accessible, consistent, responsive frontends: WCAG 
 - Never use icon fonts.
 - Never use the `disabled` attribute on a pending submit button; use `aria-disabled="true"`.
 
-Invoke the full skill when: designing or building screens, flows, components or a design system; need LAYOUT, VISUAL, FLOW or MOTION, the component recipes, token template or test setup.
+Invoke the full skill when: designing or building screens, flows, components or a design system; need LAYOUT, VISUAL, FLOW, MOTION or MOBILE, the component recipes, token template or test setup.
 
 Full guide: invoke the ui-ux-architect skill.

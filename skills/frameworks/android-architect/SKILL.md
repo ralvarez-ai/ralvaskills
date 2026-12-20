@@ -1,6 +1,6 @@
 ---
 name: android-architect
-version: 1.1.0
+version: 1.1.1
 description: Native Android and Jetpack Compose standards - AGP 9 built-in Kotlin, Compose BOM and SDK pairing, core library desugaring, KMP-ready day-one library choices and platform boundaries, Room with SQLCipher and schema export, Keystore AES-GCM and Tink (no EncryptedSharedPreferences), OIDC PKCE and Credential Manager passkeys, WorkManager, Glance widgets, Play Vitals and GlitchTip, Roborazzi matrix and TalkBack accessibility. Use when scaffolding, writing, or reviewing native Android Kotlin apps.
 ---
 
@@ -73,7 +73,9 @@ Even if the app ships Android-only today, choose libraries that do not make a la
 
 ## 8. Accessibility, theming and screenshot matrix
 
-- **No dynamic color** when the app enforces an intentional brand palette; map light/dark brand tokens once in `:core:designsystem` and ban raw `Color(0x...)` in `:feature:*`.
+Design rules for a mobile screen (navigation model, reach, gestures, surfaces, phone forms, keyboard, offline states) are [ui-ux-architect MOBILE.md](../../frontend/ui-ux-architect/MOBILE.md); this section is the Compose mechanics that implement them.
+
+- **Brand palette over dynamic color:** when the app enforces an intentional brand palette, map light and dark brand tokens once in `:core:designsystem` and ban raw `Color(0x...)` in `:feature:*`.
 - **TalkBack parity:** attach `Role.Tab` + `selected` on tabs and nav items, `Role.Button` / `Role.RadioButton` / `Role.Checkbox` + `toggleableState` on custom rows, `heading()` on top-bar/sheet/section titles, summary `contentDescription` on Canvas charts and heatmaps, explicit `contentDescription` on icon buttons and FABs, and `clearAndSetSemantics {}` on decorative glyphs and chevrons.
 - **Roborazzi matrix (mandatory before UI sign-off):** capture `320x568` (small phone), `390x844` light and dark, `720x900` (medium), `1160x960` (expanded), and `390x844` at **200% font scale** (`LocalDensity` override). On Gradle 9+, set `separateOutputDirs.set(true)` in the `roborazzi {}` block.
 - **Visually inspect every PNG:** verify no double horizontal insets inside padded cards (`horizontalPaddingDp = 0` when nested), `maxLines = 1, softWrap = false` on status pills, `heightIn(min = ...)` on chart callouts, `weight(1f)` + ellipsis between ranked-bar labels and values, and single-column KPI stacking when `fontScale >= 1.5f`.

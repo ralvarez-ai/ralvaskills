@@ -1,7 +1,7 @@
 ---
 name: ui-ux-architect
-version: 1.7.0
-description: UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, cross-platform token mapping, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.
+version: 1.8.0
+description: UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, mobile app craft (navigation, gestures, reach, keyboards, offline), cross-platform token mapping, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.
 ---
 
 # UI / UX Architecture
@@ -12,7 +12,7 @@ Implementation-level standards for accessible, consistent, responsive frontends.
 
 ## Design craft - read the file that matches the work
 
-Each ends with review checks. For a whole screen, read all four.
+Each ends with review checks. For a whole screen, read every file the work touches.
 
 | Work | File |
 |---|---|
@@ -20,6 +20,7 @@ Each ends with review checks. For a whole screen, read all four.
 | Look: hierarchy, type, color, depth, imagery, states, interface wording | [VISUAL.md](VISUAL.md) |
 | Task flows: information architecture, navigation, forms, feedback, recovery | [FLOW.md](FLOW.md) |
 | Feel: motion, responsiveness, perceived speed, scrolling, transitions | [MOTION.md](MOTION.md) |
+| Mobile and native app craft: navigation model, thumb reach, gestures, sheets, phone forms, keyboard, offline states, mobile accessibility, device verification | [MOBILE.md](MOBILE.md) |
 | Platform and form factor: web phone/tablet/desktop, Android, iOS/iPadOS, macOS, Windows/Linux, cross-platform; size classes, insets, input, token mapping | [PLATFORMS.md](PLATFORMS.md) |
 | Agentic loop: separate generator and evaluator, criteria, context, build/review/improve | [AGENTIC_DESIGN.md](AGENTIC_DESIGN.md) |
 
@@ -77,7 +78,7 @@ library token live in one token file, once, with a comment.
 
 ## 4. Responsive - mobile-first, container queries when shape matters
 
-Rules in [LAYOUT §6](LAYOUT.md#6-responsive). Mobile-first; touch targets 44×44 px on coarse pointers, 24×24 minimum everywhere. Across web phone/tablet/desktop, Android, Apple and desktop platforms, choose layout from available space or size class, not device or orientation, and map shared tokens to native roles: [PLATFORMS.md](PLATFORMS.md).
+Rules in [LAYOUT §6](LAYOUT.md#6-responsive). Mobile-first; touch targets 44×44 px on coarse pointers, 24×24 minimum everywhere. Across web phone/tablet/desktop, Android, Apple and desktop platforms, choose layout from available space or size class, not device or orientation, and map shared tokens to native roles: [PLATFORMS.md](PLATFORMS.md). For a native or mobile web app, the touch craft (navigation model, gestures, reach, keyboard, offline) is [MOBILE.md](MOBILE.md).
 
 ## 4b. Agentic design loop
 
@@ -125,6 +126,7 @@ Use what the project already has; these are the defaults when it has none.
 | End-to-end on top flows | Playwright Test |
 | Accessibility rules | `@axe-core/playwright` |
 | Visual regression, shared components and key screens only | Playwright `toHaveScreenshot`, or Vitest browser mode `toMatchScreenshot` |
+| Native app screens | Roborazzi for Compose ([android-architect §8](../../frameworks/android-architect/SKILL.md#8-accessibility-theming-and-screenshot-matrix)), platform snapshot tests, and a real-device pass ([MOBILE.md §9](MOBILE.md#9-verification-on-a-device)) |
 | API mocking | MSW, adopted when the project next needs mocks |
 | Performance, public pages | Lighthouse on a production build |
 
@@ -153,7 +155,8 @@ Where a project sits informs how much investment is justified. Five levels from 
 
 ## 12. Cross-skill ties
 
-- [kotlin-architect](../../languages/kotlin-architect/SKILL.md#11-ui-mockups-and-redesign-limits) - Compose token mapping, Android mockups and redesign limits.
+- [kotlin-architect](../../languages/kotlin-architect/SKILL.md#11-ui-mockups-and-redesign-limits) - Compose token mapping, Android mockups and redesign limits. Design rules live here ([MOBILE.md](MOBILE.md)); that section keeps the mockup workflow.
+- [android-architect](../../frameworks/android-architect/SKILL.md) - Compose mechanics, theming APIs, TalkBack semantics and the Roborazzi matrix that implement the rules in [MOBILE.md](MOBILE.md) and [PLATFORMS.md](PLATFORMS.md).
 - [mockup-architect](../mockup-architect/SKILL.md) - mockup rounds, native screenshot baselines and verification.
 - [app-planner](../app-planner/SKILL.md) and [app-reviewer](../../quality/app-reviewer/SKILL.md) - planning and the evaluation/review loop.
 - [react-architect](../../frameworks/react-architect/SKILL.md) - client component patterns, hooks, state. This skill is what they render.

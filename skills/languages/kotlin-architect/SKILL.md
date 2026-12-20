@@ -1,6 +1,6 @@
 ---
 name: kotlin-architect
-version: 1.3.0
+version: 1.3.1
 description: Kotlin 2.5 language and toolchain standards - K2 compiler, explicit API and null safety, sealed errors, structured concurrency and Flow, kotlinx.serialization, Gradle Kotlin DSL and version catalogs, KSP, ktlint and detekt, KMP-ready day-one library choices and seams. Use when writing, reviewing or scaffolding Kotlin JVM or multiplatform code.
 ---
 
@@ -116,6 +116,8 @@ Language and toolchain conventions for Kotlin services, CLIs, libraries and mult
 - **Swift export is Beta in 2.5**, not a default consumer contract; keep Objective-C/Swift interop behind a narrow facade.
 
 ## 11. UI mockups and redesign limits
+
+The design rules themselves (navigation, reach, gestures, surfaces, keyboard, mobile accessibility) are [ui-ux-architect MOBILE.md](../../frontend/ui-ux-architect/MOBILE.md); this section is only the mockup workflow and what a redesign may touch.
 
 - **Mockups use the HTML workflow** in [mockup-architect](../../frontend/mockup-architect/SKILL.md): dated round, self-contained pages with tokens, `pv-bar` axes for palette, corners, accent, type scale and theme, one question per page. The mockup never imports app code.
 - **Mirror Compose theme roles as tokens.** Map CSS variables to `MaterialTheme.colorScheme`, `typography`, `shapes` and density so the chosen option maps directly to Compose changes. Phone frames use 360dp Android and 390 iOS widths; desktop uses 1440px.
