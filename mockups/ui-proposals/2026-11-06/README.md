@@ -1,5 +1,7 @@
 # Palette round 2 (2026-11-06)
 
+- **status:** proposal
+
 **Decides:** which colour direction replaces Ember (warm paper, vermilion) on the landing page.
 
 Open `palettes-round-2.html` from `file://`. The bar at the bottom switches the palette; the page's own
