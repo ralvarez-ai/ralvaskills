@@ -17,4 +17,6 @@ Checker 2026-12-20: mockup-architect 1.6.0 adds the root README check and `--bas
 
 Root indexes 2026-12-20: added where missing (ralvaskills, esbmc-iec-oracle, plc-workbench) and backfilled the unlisted rounds in ralvafi plus the oauth round in ralvapass. The checker still does not enforce the root README.
 
-Remaining: roll the `.check-baseline` support past blackboard or accept the drift; the vendored checker copies need re-copying on a skill bump; teach the checker the root README (skill change and re-pin); archive/drop decisions for the superseded rounds; insiders shared-asset consolidation; browser sweep since 12-14; nothing is pushed.
+Browser sweep 2026-12-20: 18 active rounds across 6 repos with Playwright + axe, 302 checks. Every December round is clean (ralvafi 12-15/16/18/19, ralvasend 11-03/04/05, ralvapass 11-03/04, ralvagym 11-12, ralvadocket 11-21, benchmarks 11-13/16). Legacy October rounds still fail: ralvagym 10-24 (26 axe, 1 console, 166 px overflow), ralvafi claude-design 10-23 (2 axe), benchmarks 10-16 (1 console, 68 px overflow), ralvasend and ralvapass claude-design 11-04 (1 console each).
+
+Remaining: archive/drop decisions for the superseded rounds; insiders shared-asset consolidation; the legacy-round browser findings if they are worth fixing; nothing is pushed.
