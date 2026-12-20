@@ -1,6 +1,6 @@
 ---
 name: ui-ux-architect
-version: 1.8.0
+version: 1.9.0
 description: UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, mobile app craft (navigation, gestures, reach, keyboards, offline), cross-platform token mapping, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.
 ---
 
@@ -147,11 +147,9 @@ Test scaffolds (Vitest + Playwright) in [RECIPES §5](RECIPES.md#5-accessibility
 
 Where a project sits informs how much investment is justified. Five levels from ad-hoc Tailwind to a documented system with visual regression tests - full ladder in [RECIPES §4](RECIPES.md#4-design-system-maturity-ladder). A product on more than one form factor also keeps a target matrix (`PLATFORMS.md` §1) and checks platform conformance (`PLATFORMS.md` §5) before calling a screen done.
 
-Where a project sits informs how much investment is justified. Five levels from ad-hoc Tailwind to a documented system with visual regression tests - full ladder in [RECIPES §4](RECIPES.md#4-design-system-maturity-ladder).
-
 - **Start at Level 1** (shared primitives in `components/ui/`) for any non-throwaway project.
 - **Climb to Level 2** (centralized tokens) when more than one developer touches styles.
-- **Level 4** (Storybook + Chromatic) earns its place when there's a real design system team or many product teams consuming the same components.
+- **Level 4 has two tiers:** a **Library Storybook / `:catalog`** for every shared UI kit (web or Compose), and an **App Storybook / `:catalog`** for multi-route apps to unify kit primitives, domain components, states, and live style/shell comparisons instead of proliferating HTML mockups ([mockup-architect](../mockup-architect/SKILL.md)).
 
 ## 12. Cross-skill ties
 

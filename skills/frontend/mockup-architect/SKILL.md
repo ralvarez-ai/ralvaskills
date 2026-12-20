@@ -1,6 +1,6 @@
 ---
 name: mockup-architect
-version: 1.6.0
+version: 1.7.0
 description: Standards for UI mockups as self-contained HTML - dated folders, a gallery index, tokens as CSS variables, a fixed preview bar that flips palette, corners, accent and mark variants, versioned shared assets, lifecycle and verification, native/desktop screenshot baselines. Ships pv-bar, a snapshot script that freezes a live screen so a proposal is a CSS diff, and a static checker for links, galleries, duplicates and size. Use when drawing, comparing, retrofitting or cleaning up mockups or UI proposals. Landing-page content is landing-page-designer.
 ---
 
@@ -97,12 +97,14 @@ Keep each axis to what the owner can actually choose; a bar with ten axes decide
 
 | Case | Method |
 |---|---|
-| Changing an existing web screen | snapshot plus `proposal.css` (below) |
-| Changing an existing native or desktop screen | capture the screen from simulator, emulator, device or window as the baseline image, then draw only the proposed delta beside it |
-| New screen in a product | HTML on the app's own tokens, reusing the shared mockup library |
-| New component in a shared library | a story in the library's workbench (Storybook or its equivalent) |
+| New component in a shared library | a story in the library's workbench (Storybook for web kits, debug `:catalog` + `@Preview` + Roborazzi for Compose kits) |
+| Changing an existing web screen, shell, or style layer in an app with Storybook | a story in the app's Storybook (real tokens + components + live toolbar switchers for theme, style, palette, density and viewport) |
+| Changing an existing web screen in an app without Storybook | snapshot plus `proposal.css` (below) |
+| Existing native screen with Compose code | `@Preview` multipreviews + debug `:catalog` + Roborazzi baselines (`android-architect` §8) |
+| Pre-code native or desktop exploration (no screen exists yet) | capture simulator/emulator/window baseline if present, then draw only the proposed delta beside it |
+| New greenfield screen, brand, or landing pitch (no React/Compose shell yet) | HTML on the app's own tokens, reusing the shared mockup library |
 
-Do not add a mockup framework or a build step for pages that will be thrown away. For native and desktop, map CSS tokens to the platform theme roles and keep device frames at real platform sizes; see [PLATFORMS.md](../ui-ux-architect/PLATFORMS.md). `snapshot.py` needs a URL, so native screens use screenshots (`adb exec-out screencap -p` for Android, `xcrun simctl io booted screenshot` for iOS, OS window capture for desktop) and `capture.py` contact sheets instead of HTML diffs.
+**Anti-clutter / sunset rule:** once a web app adopts Storybook (or an Android app adopts `:catalog` + Roborazzi), new UI proposals go there rather than into `mockups/`. Keep permanent stories/catalog screens only for shipped components and required states; **delete losing proposal stories/screens after the decision lands** (Git keeps history). Mark shipped HTML rounds as `shipped`/`superseded` in `mockups/README.md` and prune unreferenced captures. Do not add a mockup framework or a build step for throwaway brand/landing pitches. For native and desktop, map CSS tokens to the platform theme roles and keep device frames at real platform sizes; see [PLATFORMS.md](../ui-ux-architect/PLATFORMS.md). `snapshot.py` needs a URL, so native screens use screenshots (`adb exec-out screencap -p` for Android, `xcrun simctl io booted screenshot` for iOS, OS window capture for desktop) and `capture.py` contact sheets instead of HTML diffs.
 
 ## 2b. Native mockup checklist
 
