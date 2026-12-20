@@ -178,6 +178,8 @@ go.ralva.dev/lib/lifecycle v0.7.0 h1:PPVcob67KDw0tltDRZkJY63qbu7BF+VpbouaVUHmWY0
 go.ralva.dev/lib/lifecycle v0.7.0/go.mod h1:7dMyzLZ5djuSJJP2pou6Lik+Z8XQ24lP/DfI9I5zVms=
 go.ralva.dev/lib/mcpserver v0.18.0 h1:exNOror0u8h2WsR+p9FMmmodk8N3r7GRM5RccWQho8E=
 go.ralva.dev/lib/mcpserver v0.18.0/go.mod h1:zanp8ne9uSWFCsjFEFktJOxD+HlBBX3+AQAVVHqI/H8=
+go.ralva.dev/lib/mcpserver v0.19.0 h1:ruwmzD3syoSTrSpSFFrfA8f9zjn+7AGxYqPGvH6mWeM=
+go.ralva.dev/lib/mcpserver v0.19.0/go.mod h1:svlae3Ew+JsrQLH//jFEl2rQ6NEJ/zW5rI6K8GLuYwA=
 go.ralva.dev/lib/resilience v0.5.1 h1:iRVtylcsHWdh607s9x+t56/yOgKcE5u61kMU3JqQc7E=
 go.ralva.dev/lib/resilience v0.5.1/go.mod h1:QBP2if4xaUKXz6wk5qmsZfi8fpG83OHoacvYDUfV09Q=
 go.ralva.dev/lib/term v0.74.1 h1:irigZ/xbhCicdLNizsv/VYJxnACyr13VFfBKh/QtU+Q=

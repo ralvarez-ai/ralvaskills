@@ -1,61 +1,24 @@
 package mcp
 
 import (
-	"errors"
+	"go.ralva.dev/lib/mcpserver"
 )
 
-// BatchItemResult is one entry in a batch tool result, in input order.
-type BatchItemResult[T any] struct {
-	Value *T     `json:"value,omitempty"`
-	Error string `json:"error,omitempty"`
-	Index int    `json:"index"`
-	OK    bool   `json:"ok"`
-}
-
-// BatchResult is returned by a tool called with items instead of its
-// single-item fields. A failed entry does not abort the remaining ones.
-type BatchResult[T any] struct {
-	Results   []BatchItemResult[T] `json:"results"`
-	Succeeded int                  `json:"succeeded"`
-	Failed    int                  `json:"failed"`
-}
-
-// errBothForms and errNoForm are the union violations every batchable tool
-// reports, named after its two forms.
-var (
-	errBothForms = errors.New("pass either the single-item fields or items, not both")
-	errNoForm    = errors.New("pass the single-item fields or a non-empty items array")
+// The batch envelope and helpers are the shared mcpserver ones: one item's
+// fields or an items array, ordered per-item results, no abort on failure.
+type (
+	// BatchItemResult is one entry of a batch tool result.
+	BatchItemResult[T any] = mcpserver.ItemResult[T]
+	// BatchResult is the envelope of a tool called with items.
+	BatchResult[T any] = mcpserver.BatchResult[T]
 )
 
 // checkForms validates the exactly-one-form rule of a batchable tool.
 func checkForms(hasSingle bool, items int) error {
-	switch {
-	case hasSingle && items > 0:
-		return errBothForms
-	case !hasSingle && items == 0:
-		return errNoForm
-	default:
-		return nil
-	}
+	return mcpserver.CheckForms(hasSingle, items)
 }
 
-// runBatch calls fn once per item and keeps per-item errors without aborting
-// the rest.
+// runBatch calls fn once per item, keeping per-item errors.
 func runBatch[Item, Out any](items []Item, fn func(Item) (Out, error)) BatchResult[Out] {
-	out := BatchResult[Out]{Results: make([]BatchItemResult[Out], 0, len(items))}
-	for index, item := range items {
-		value, err := fn(item)
-		if err != nil {
-			out.Failed++
-			out.Results = append(out.Results, BatchItemResult[Out]{
-				Index: index,
-				Error: err.Error(),
-			})
-			continue
-		}
-		out.Succeeded++
-		out.Results = append(out.Results, BatchItemResult[Out]{Index: index, OK: true, Value: &value})
-	}
-
-	return out
+	return mcpserver.RunBatch(items, fn)
 }

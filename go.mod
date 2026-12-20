@@ -1,6 +1,7 @@
 module go.ralva.dev/ralvaskills/v3
 
 go 1.27.4
+
 require (
 	github.com/BurntSushi/toml v1.6.0
 	github.com/adrg/xdg v0.5.3
@@ -13,7 +14,7 @@ require (
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/spf13/cobra v1.10.2
 	go.ralva.dev/lib/fileio v0.2.0
-	go.ralva.dev/lib/mcpserver v0.18.0
+	go.ralva.dev/lib/mcpserver v0.19.0
 	go.ralva.dev/lib/term v0.74.1
 )
 
