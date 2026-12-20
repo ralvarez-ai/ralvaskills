@@ -170,9 +170,9 @@ func registerSourceWriters(srv *sdk.Server, deps Deps) {
 	add := &sdk.Tool{
 		Name:  "add_source",
 		Title: "Add a source",
-		Description: "Register a skill source on this machine, untrusted. Nothing is contacted: the user trusts it " +
-			"themselves in a terminal with 'rsk source trust <id>' before any skill can be installed from it. " +
-			"Use dry_run to preview. Approval depends on the client configuration.",
+		Description: "Register a skill source on this machine, untrusted; nothing is contacted. " +
+			"The user trusts it in a terminal with 'rsk source trust <id>'. Use dry_run to preview. " +
+			"Approval depends on the client configuration.",
 		Annotations: mcpserver.WriteAnnotations("Add a source", true, false, false),
 	}
 	add.Meta = sdk.Meta{requiresUserInteractionKey: true}

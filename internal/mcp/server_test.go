@@ -320,3 +320,54 @@ func TestInstallSkillsRefusesAnUnregisteredSourceAndNeverContactsIt(t *testing.T
 		t.Errorf("a refused install linked %v, %v", entries, err)
 	}
 }
+
+// TestSetupProjectPrompt guards the one prompt: it profiles first, installs
+// last, and defaults the path to the current directory.
+func TestSetupProjectPrompt(t *testing.T) {
+	t.Parallel()
+
+	session := newSession(t, mcp.Deps{
+		Cfg:     config.Config{RepoPath: t.TempDir()},
+		Logger:  slog.New(slog.DiscardHandler),
+		Version: "test",
+	})
+
+	prompts, err := session.ListPrompts(t.Context(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(prompts.Prompts) != 1 || prompts.Prompts[0].Name != "setup-project" {
+		t.Fatalf("prompts = %+v", prompts.Prompts)
+	}
+
+	got, err := session.GetPrompt(t.Context(), &sdk.GetPromptParams{
+		Name:      "setup-project",
+		Arguments: map[string]string{"path": "/work/demo"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Messages) != 1 {
+		t.Fatalf("messages = %+v", got.Messages)
+	}
+	text, ok := got.Messages[0].Content.(*sdk.TextContent)
+	if !ok {
+		t.Fatalf("content = %T, want text", got.Messages[0].Content)
+	}
+	if !strings.Contains(text.Text, "/work/demo") {
+		t.Errorf("prompt does not name the path: %q", text.Text)
+	}
+	profile := strings.Index(text.Text, "project_profile")
+	install := strings.Index(text.Text, "install_skills")
+	if profile < 0 || install < profile {
+		t.Errorf("prompt must profile before it installs: %q", text.Text)
+	}
+
+	got, err = session.GetPrompt(t.Context(), &sdk.GetPromptParams{Name: "setup-project"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if text, ok = got.Messages[0].Content.(*sdk.TextContent); !ok || !strings.Contains(text.Text, `path "."`) {
+		t.Errorf("default path = %+v, want the current directory", got.Messages[0].Content)
+	}
+}
