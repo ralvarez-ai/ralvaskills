@@ -19,6 +19,6 @@ Root indexes 2026-12-20: added where missing (ralvaskills, esbmc-iec-oracle, plc
 
 Browser sweep 2026-12-20: 18 active rounds across 6 repos with Playwright + axe, 302 checks. Every December round is clean (ralvafi 12-15/16/18/19, ralvasend 11-03/04/05, ralvapass 11-03/04, ralvagym 11-12, ralvadocket 11-21, benchmarks 11-13/16). Legacy October rounds still fail: ralvagym 10-24 (26 axe, 1 console, 166 px overflow), ralvafi claude-design 10-23 (2 axe), benchmarks 10-16 (1 console, 68 px overflow), ralvasend and ralvapass claude-design 11-04 (1 console each).
 
-Accepted 2026-12-20: the legacy browser findings are recorded in `docs/reviews/2026-12-20-legacy-mockup-browser-findings.md` and will not be fixed; the four canvas export zips were deleted (git history keeps them).
+Accepted 2026-12-20: the legacy browser findings are recorded in each affected round README and will not be fixed; the four canvas export zips were deleted (git history keeps them).
 
 Remaining: archive/drop decisions for the superseded rounds; insiders shared-asset consolidation; nothing is pushed.
