@@ -13,6 +13,8 @@ Lifecycle 2026-12-20: the nine round READMEs that lacked a status got one (ralva
 
 Archives 2026-12-20: the nine superseded rounds left in place were moved to `mockups/archive/` (ralvasend 4, ralvadocket 2, ralvapass 1, openhands-plc 1, benchmarks 1), with the root indexes and doc links updated; ralvasend 10-20 gained its missing notifier gallery. All touches gates pass.
 
+Checker 2026-12-20: mockup-architect 1.6.0 adds the root README check and `--baseline` (auto-reads `<root>/.check-baseline`). The 19 vendored copies are updated and every gate passes; the re-pin waits on publishing 1.6.0.
+
 Root indexes 2026-12-20: added where missing (ralvaskills, esbmc-iec-oracle, plc-workbench) and backfilled the unlisted rounds in ralvafi plus the oauth round in ralvapass. The checker still does not enforce the root README.
 
 Remaining: roll the `.check-baseline` support past blackboard or accept the drift; the vendored checker copies need re-copying on a skill bump; teach the checker the root README (skill change and re-pin); archive/drop decisions for the superseded rounds; insiders shared-asset consolidation; browser sweep since 12-14; nothing is pushed.
