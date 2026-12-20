@@ -21,4 +21,6 @@ Browser sweep 2026-12-20: 18 active rounds across 6 repos with Playwright + axe,
 
 Accepted 2026-12-20: the legacy browser findings are recorded in each affected round README and will not be fixed; the four canvas export zips were deleted (git history keeps them).
 
-Remaining: archive/drop decisions for the superseded rounds; insiders shared-asset consolidation; nothing is pushed.
+Archive/drop 2026-12-20: every archived round is still referenced by docs, so the decision is keep; a drop needs an owner call.
+
+Closed: the remaining per-repo work (insiders shared-asset consolidation) is filed in repuestos-edge-insiders. Nothing is pushed.
