@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rsk landing directions and palettes - 2026-11-04</title>
+<style>
+:root{
+  --bg:#f7f5f0; --card:#ffffff; --text:#1b1a17; --muted:#6b675f;
+  --line:#e2ddd2; --accent:#b3360c; --shadow:0 1px 2px rgba(27,26,23,.06),0 8px 24px rgba(27,26,23,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header,main{max-width:960px;margin:0 auto;padding:0 24px}
+header{padding-top:56px;padding-bottom:8px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 8px}
+p.lead{color:var(--muted);max-width:65ch;margin:0}
+section{margin-top:40px}
+h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+li a{display:block;height:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;text-decoration:none;color:inherit;box-shadow:var(--shadow)}
+li a:hover{border-color:var(--accent)}
+li a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.name{font-weight:600;display:block;margin-bottom:4px}
+.note{color:var(--muted);font-size:14px}
+footer{max-width:960px;margin:48px auto 0;padding:24px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <h1>rsk landing directions and palettes</h1>
+  <p class="lead">Round of 2026-11-04: three landing directions, a combined page, and six palette options. Direction 4 was approved; the palette comparison continues in the 2026-11-06 round.</p>
+</header>
+<main>
+  <section>
+    <h2>Directions</h2>
+    <ul>
+      <li><a href="direction-1.html"><span class="name">A - go.mod for your agent's skills</span><span class="note">The skills manifest angle.</span></a></li>
+      <li><a href="direction-2.html"><span class="name">B - 58 skills for your coding agent</span><span class="note">The catalogue-count angle.</span></a></li>
+      <li><a href="direction-3.html"><span class="name">C - your agent asks, you approve, rsk installs</span><span class="note">The approval-flow angle.</span></a></li>
+      <li><a href="direction-4-combined.html"><span class="name">Combined page (approved)</span><span class="note">The chosen mix of the three.</span></a></li>
+    </ul>
+  </section>
+  <section>
+    <h2>Palettes</h2>
+    <ul>
+      <li><a href="palette-current.html"><span class="name">Current</span><span class="note">The palette in use at the time.</span></a></li>
+      <li><a href="palette-ember.html"><span class="name">Ember</span><span class="note">Warm paper, vermilion.</span></a></li>
+      <li><a href="palette-ember-duo.html"><span class="name">Ember + counterpoint</span><span class="note">Ember with a second hue.</span></a></li>
+      <li><a href="palette-aurora.html"><span class="name">Aurora</span><span class="note">Violet-leaning option.</span></a></li>
+      <li><a href="palette-signal.html"><span class="name">Signal</span><span class="note">Electric lime option.</span></a></li>
+      <li><a href="palette-viewer.html"><span class="name">Palette viewer</span><span class="note">All palettes side by side.</span></a></li>
+    </ul>
+  </section>
+</main>
+<footer>README and generators: <code>README.md</code>, <code>_tools/</code>. The pages are standalone and open from <code>file://</code>.</footer>
+</body>
+</html>
