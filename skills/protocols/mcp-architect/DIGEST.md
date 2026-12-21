@@ -20,7 +20,7 @@ Design and review MCP servers on spec 2026-07-28: tools, resources, prompts over
 - Mid-call input: MRTR (`InputRequiredResult`, `inputRequests`, `requestState`), not server push.
 - Cross-call state: explicit-handle pattern (tool returns an ID the model passes back).
 - OAuth 2.1 resource server: Authorization Code + PKCE, RFC 8707 `resource`, validate `aud` and RFC 9207 `iss`; CIMD over DCR.
-- stdio: no auth; stderr for logs.
+- Transport per feature: stdio when it needs the host (files, devices, env), HTTP for a shared backend; never a host-touching feature over HTTP. stdio: no auth; stderr for logs.
 - MCP Apps panels only add to a complete text result; every capability stays reachable by a model-visible tool.
 - Test: MCP Inspector, in-process transports, MRTR round trips, negative tests for URL, path and injection inputs.
 

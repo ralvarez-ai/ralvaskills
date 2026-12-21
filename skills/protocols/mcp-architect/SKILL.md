@@ -1,6 +1,6 @@
 ---
 name: mcp-architect
-version: 2.8.2
+version: 2.9.0
 description: MCP (Model Context Protocol) 2026-07-28 server standards - tools, resources, prompts, stateless core (no initialize handshake, no Mcp-Session-Id), Mcp-Method/Mcp-Name routing, MRTR for elicitation/sampling, cacheable lists (ttlMs/cacheScope), OAuth 2.1 (RFC 8707 resources, RFC 9207 issuer), annotations, structured output, JSON-RPC errors, injection/SSRF defenses, Inspector testing. Tool-surface economy: the token budget of the tool list, merging reads, endpoint splits, resources for read-mostly data, Code Mode (search + execute behind a sandbox). Python (FastMCP) and Go (official SDK) recipes. Use when designing, reviewing or scaffolding an MCP server, or when its tool list has grown too large. Go schema-driven contracts - JSON Schemas as the source of truth, types via atombender/go-jsonschema, enums in $defs, and the traps (SDK OutputSchema with no loader; generator ignores $ref). MCP Apps panels only add to a complete text result.
 ---
 
@@ -172,6 +172,16 @@ Prompts are *user-invoked* templates surfaced as slash commands in clients that 
 ## 7. Transport - Streamable HTTP first
 
 Two transports matter in practice. **stdio** for local subprocess servers; **Streamable HTTP** for remote. Legacy HTTP+SSE is deprecated as of spec 2026-07-28 (twelve-month offramp) - don't build new servers on it; it was already discouraged since 2025-03-26.
+
+### Choosing the transport per feature
+
+The transport is a property of what a feature touches, not of the product.
+
+- **stdio when the feature needs the host:** filesystem paths, local sockets or devices, the user's environment or keychain, a long-lived process, or the launcher's identity. The client spawns it; there is no OAuth (trust is the process), one client per process, logs on stderr.
+- **Streamable HTTP when the feature is a backend operation shared by many clients:** no host-local resource, and it needs OAuth 2.1, rate limits, audit or horizontal scaling.
+- **A feature that does both** (reads a local file, then calls the backend) is stdio: it runs where the file is and reaches the backend with a token from the environment.
+- **Never serve a host-touching feature over HTTP:** a remote caller would operate the server's filesystem.
+- **Split the surface, not the process:** a principal HTTP endpoint plus a local stdio entry for host features, each family in exactly one.
 
 ### Streamable HTTP (the default for networked servers)
 
