@@ -20,3 +20,5 @@ Current MCP surface: 9 tools plus the `rsk://catalog` resource in `internal/mcp`
 - [ ] Code Mode (`search` + `execute`) only if after all that it is still past ~35k tokens or the agent chains steps habitually: sandbox with no ambient network or filesystem, hard limits, proxy bindings carrying the caller scopes and every call audited.
 Reference: `mcp-architect` SURFACES.md (endpoint families, per-connection surface selection, Code Mode).
 Exit: a measured decision (keep, split, Code Mode) recorded here with the numbers.
+
+Medido 2026-12-21 en modo completo: **9 tools, 14.132 B (~3,5k tokens)**; las mutantes (`add_source`, `remove_source`, `install_skills`) suman ~5k sobre las 6 de read-only. Decisión: mantener. No hay fusión clara: cada mutante tiene su propio gate y ninguna read se subsume en otra.
