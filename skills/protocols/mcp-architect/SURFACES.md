@@ -1,0 +1,93 @@
+# MCP surface layouts
+
+Companion to [§3c](SKILL.md#3c-tool-surface-economy--the-loaded-cost-of-a-tool-list). The tool list is a budget, and there is more than one shape to spend it on. Pick the shape by four numbers: how many operations you have, how large the responses are, how often the agent chains steps, and what your hosts can render. Then read the Code Mode section below if the first three are large.
+
+## The shapes
+
+| Layout | What the client sees | Fixed context cost | Good when | Main cost |
+|---|---|---|---|---|
+| Direct tool list | N named tools with schemas | ~1k tokens per tool with real schemas | Up to ~20 narrow operations | Selection accuracy falls as names accumulate |
+| Catalog + defer | A minimal set, more via `tools/list_changed` | Small until a workflow loads more | A cold session needs few tools | Only pays off in clients that re-list |
+| Split endpoints | One MCP endpoint per domain | A budget per endpoint | Past ~30 tools or ~35k tokens on one surface | One caller-keyed state store across endpoints |
+| Resource-first | Resources plus a few tools | Tens of tokens per listing | Small, read-mostly, unfiltered data | Some hosts surface only attached resources |
+| Search + execute (Code Mode) | Two tools: `search`, `execute` | ~1k tokens total | >15-20 operations, large responses, chained steps | You now own a sandbox |
+| Apps panel | A tool plus a `ui://` resource | One resource URI per tool | The result benefits from a visual | Uneven host support; the text path still must be complete |
+| Thin proxy | A curated subset of a REST/gRPC API | Depends on the curation | You already have the API and a client | Curating for LLM safety is the work |
+
+The shapes compose. A common mature server is split endpoints, a catalog with tests, a handful of direct tools for the hot paths, and `search` + `execute` over the long tail.
+
+## Code Mode - `search` + `execute`
+
+Instead of exposing every operation as its own tool, expose two:
+
+- `search` - a read tool over the operation catalog (OpenAPI, proto, an internal registry). It returns compact signatures, not full JSON Schemas.
+- `execute` - takes a short script (normally TypeScript or JavaScript), runs it in a sandbox where the only capabilities are injected, already-authenticated proxy functions, and returns the script's final value.
+
+The model discovers only the operations it needs, chains calls, loops, filters and aggregates inside the sandbox, and puts only the clean result into context. Cloudflare popularised it as Code Mode (running the script in a Dynamic Worker V8 isolate), and Anthropic proposed the same shape in parallel as code execution with MCP. It is a server-side pattern built from ordinary tools: no protocol version defines a code-execution primitive, so it works on any spec revision and in any host that can render a tool result. The panel caveat from [§3b](SKILL.md#3b-mcp-apps-panels--an-addition-never-the-only-path) does not apply for the same reason: the sandbox runs on your server, not in the host.
+
+Why it wins:
+
+- **Fixed context cost.** Two tools cost about 1k tokens, however many operations sit behind them. A hundred-tool surface costs about 100k before the first action.
+- **Model accuracy.** LLMs are trained on far more code than on filled-in JSON schemas; a short script with a loop usually beats five speculative tool calls.
+- **Work happens off-context.** Filtering, pagination and aggregation run in the sandbox, so gigabytes of intermediate payload never enter the model's window.
+- **Fewer turns.** A five-step chain is one call.
+
+### The `search` contract
+
+- Input: `query` (natural language or a name fragment), optional `group`, `limit`, `cursor`.
+- Output per hit: `name`, a one-line `summary`, and a compact signature (`interface CustomerOps { getCustomer(id: string): Promise<Customer>; listOrders(filter: OrderFilter): Promise<Page<Order>> }`), with shared types emitted once.
+- Cap the hits, paginate with a cursor, keep a deterministic order, and answer a miss with did-you-mean candidates: the model mistypes names constantly and a blind retry costs a round trip.
+- Never return full input schemas or descriptions from `search`. Prose belongs in the operation's one-line summary; the signature carries the types.
+
+### The `execute` contract
+
+- Input: `code`, optional `timeoutMs` (the server clamps it to its own maximum), optional `description`.
+- Output: the script's final value. Declare a small `outputSchema` such as `{ result: <any>, logs: string[] }`, populate `structuredContent`, and emit the JSON text copy in `content[]` (see [§3a](SKILL.md#3a-tool-output--unstructured-content-vs-structuredcontent)).
+- Cap the returned bytes and the log lines. A script that prints a 40 MB page is the same failure as a chatty tool, only worse.
+- A script error is a tool error (`isError: true`) with the message and the last lines of the script's stderr, so the model can repair the script. A sandbox limit hit (timeout, memory, call cap) is also a tool error, named as such.
+- Annotations: `destructiveHint: true`, `openWorldHint: true`, never `readOnlyHint`, whatever most scripts do. `execute` can do anything the proxy can, and the client cannot inspect the code.
+- Describe the available bindings in the tool description, or return them from `search`: the model cannot call what it cannot see.
+
+### The sandbox
+
+The script is untrusted input. The model wrote it, and earlier tool results may have steered it, so treat it with the same suspicion as a URL argument in [§11b](SKILL.md#b-ssrf-in-url-taking-tools).
+
+- **No ambient anything.** No network, no filesystem, no environment variables, no child processes. The only capability is the injected binding.
+- **Hard limits.** Wall time, CPU, memory, output bytes and proxied calls per execution. Enforced by the parent process, not only by the runtime's flags.
+- **Fresh instance per call.** Nothing survives into the next execution; cross-call state uses the explicit-handle pattern ([§8](SKILL.md#8-request-model--the-stateless-core)).
+- **No credentials in the sandbox.** The binding is a proxy to your backend that enforces RBAC and scopes and audits every call. The script never sees a token, and cannot ask for more scope than the caller already had.
+- **Attribute everything.** Log the script source, the correlation ID, and every proxied call with its arguments summary. A code-execution tool without an audit trail is a blind spot.
+- **The proxy decides, not the script.** Content the script reads from one call may carry injected instructions for the next. The proxy checks each call against the caller's scopes regardless of what the script believes it is doing.
+
+### Runtime options
+
+| Runtime | Script language | Isolation | Notes |
+|---|---|---|---|
+| Deno | TS/JS | Separate process, permissions denied unless granted | Simplest to ship: grant nothing, cap memory, let the parent enforce the timeout |
+| QuickJS / WASM | JS | In-process WASM | Tiny and deterministic; you write the host bridge for bindings |
+| `isolated-vm` | JS | V8 isolate | Node.js; per-isolate memory limit |
+| Starlark | Starlark (Python-like) | In-process, no I/O unless injected | Deterministic and small, idiomatic for a Go server; no JS ecosystem |
+| Yaegi | Go | In-process Go interpreter | Restrict imports; slow; not a security boundary by itself |
+| Ephemeral container | Anything | The strongest boundary | Slowest start; needs a container runtime on the server |
+
+In-process interpreters (Starlark, Yaegi, plain QuickJS) are a resource-limit boundary first. Since the code is adversarial, prefer a process or VM boundary for the security one.
+
+```sh
+# No --allow-* flags: net, read, write, env and run stay denied.
+# The parent sets the timeout, the cwd and the prelude that injects the bindings.
+timeout 10 deno run --no-config --no-npm --no-remote --cached-only \
+  --v8-flags=--max-old-space-size=64 /srv/sandbox/main.ts
+```
+
+### When to adopt it
+
+- **Yes:** more than 15-20 operations, responses that need filtering before the model reads them, habitual multi-step chains, or a tool list already past ~20k tokens.
+- **No:** three to five narrow tools, or no owner for the sandbox. The overhead is a whole execution environment with limits, logs and tests.
+- **Migration:** keep the hot tools direct, add `search` and `execute` over the long tail, and measure token cost and task success before and after. Do not flip the whole surface at once.
+
+### Testing it
+
+- A fake proxy that records calls, and golden scripts for search, filter, chain and error.
+- Adversarial scripts: `while (true) {}`, a huge allocation, a huge output, a `fetch`, a file read, an attempt to print the binding's internals. Each must fail inside the sandbox with a tool error, not crash the server.
+- Assert that the timeout, the memory cap, the output cap and the call cap each fire.
+- Run the suite with no network on the machine: the sandbox must not need it.

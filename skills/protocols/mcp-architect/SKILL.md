@@ -1,7 +1,7 @@
 ---
 name: mcp-architect
-version: 2.7.0
-description: MCP (Model Context Protocol) 2026-07-28 server standards - tools, resources, prompts, stateless core (no initialize handshake, no Mcp-Session-Id), Mcp-Method/Mcp-Name routing, MRTR for elicitation/sampling, cacheable lists (ttlMs/cacheScope), OAuth 2.1 (RFC 8707 resources, RFC 9207 issuer), annotations, structured output, JSON-RPC errors, injection/SSRF defenses, Inspector testing. Tool-surface economy: the token budget of the tool list, merging reads, endpoint splits, resources for read-mostly data. Python (FastMCP) and Go (official SDK) recipes. Use when designing, reviewing or scaffolding an MCP server, or when its tool list has grown too large. Go schema-driven contracts - JSON Schemas as the source of truth, types via atombender/go-jsonschema, enums in $defs, and the traps (SDK OutputSchema with no loader; generator ignores $ref). MCP Apps panels only add to a complete text result.
+version: 2.8.0
+description: MCP (Model Context Protocol) 2026-07-28 server standards - tools, resources, prompts, stateless core (no initialize handshake, no Mcp-Session-Id), Mcp-Method/Mcp-Name routing, MRTR for elicitation/sampling, cacheable lists (ttlMs/cacheScope), OAuth 2.1 (RFC 8707 resources, RFC 9207 issuer), annotations, structured output, JSON-RPC errors, injection/SSRF defenses, Inspector testing. Tool-surface economy: the token budget of the tool list, merging reads, endpoint splits, resources for read-mostly data, Code Mode (search + execute behind a sandbox). Python (FastMCP) and Go (official SDK) recipes. Use when designing, reviewing or scaffolding an MCP server, or when its tool list has grown too large. Go schema-driven contracts - JSON Schemas as the source of truth, types via atombender/go-jsonschema, enums in $defs, and the traps (SDK OutputSchema with no loader; generator ignores $ref). MCP Apps panels only add to a complete text result.
 ---
 
 # MCP Architecture
@@ -115,6 +115,19 @@ Every tool definition - name, description, input schema, output schema, annotati
 - **Catalog and invariants.** One file names the tools per group. Tests assert group == catalog, groups are disjoint, every tool declares its hints, and each endpoint's instructions cite only its own tools. Docs quote the catalog, never a hand-written count.
 
 Audit procedure, merge checklist and Go skeleton: [RECIPES §14](RECIPES.md#14-tool-surface-audit).
+
+### 3d. Code Mode - `search` + `execute` instead of a long tool list
+
+When the catalog outgrows the budget above, the next move is not a smaller schema but a different interface: two generic tools, `search` (discover operations from your OpenAPI, proto or internal catalog) and `execute` (run a short script that chains them inside a sandbox). The model pays ~1k tokens for the interface instead of one schema per operation, chains, loops and filters in the sandbox, and returns only the final value. Cloudflare popularised the pattern as Code Mode (V8 isolates); Anthropic proposed the same shape in parallel. No spec version defines it - it is ordinary tools you host.
+
+- **`search` returns signatures, not schemas.** Name, a one-line summary and a compact signature per hit, shared types once, with `limit` and a cursor. A miss returns did-you-mean candidates: the model mistypes names constantly.
+- **`execute` returns the script's final value** under a small `outputSchema` (`{ result, logs }`), with capped bytes and log lines. A script error is `isError: true` carrying the message and the stderr tail, so the model can repair the script. Sandbox limits (timeout, memory, call cap) are named as such.
+- **The sandbox is the security boundary.** No network, filesystem, environment or child processes; hard time, CPU, memory, output and call caps enforced by the parent; a fresh instance per call (cross-call state is an explicit handle, [§8](#8-request-model--the-stateless-core)).
+- **The script never holds credentials.** It gets proxy functions that enforce the caller's scopes, validate every call and audit the script plus each call under a correlation ID. Data returned by one call may carry injected instructions for the next - the proxy decides, not the script.
+- **Annotate `execute` as destructive and open-world, never read-only**, whatever most scripts do: it can do anything the proxy can, and the client cannot inspect the code.
+- **Adopt it past ~15-20 operations**, large responses that need filtering, or habitual chaining. Not for three to five narrow tools, and not without an owner for the sandbox.
+
+Contracts, runtime table, Deno invocation, migration path and tests: [SURFACES.md](SURFACES.md).
 
 ## 4. Tool annotations and safety hints
 
