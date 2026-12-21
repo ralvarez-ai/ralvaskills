@@ -1,7 +1,7 @@
 ---
 name: ui-ux-architect
-version: 1.9.0
-description: UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, mobile app craft (navigation, gestures, reach, keyboards, offline), cross-platform token mapping, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.
+version: 1.10.0
+description: UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, mobile app craft (navigation, gestures, reach, keyboards, offline), cross-platform token mapping, agentic AI interfaces, browser IDEs, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.
 ---
 
 # UI / UX Architecture
@@ -23,6 +23,8 @@ Each ends with review checks. For a whole screen, read every file the work touch
 | Mobile and native app craft: navigation model, thumb reach, gestures, sheets, phone forms, keyboard, offline states, mobile accessibility, device verification | [MOBILE.md](MOBILE.md) |
 | Platform and form factor: web phone/tablet/desktop, Android, iOS/iPadOS, macOS, Windows/Linux, cross-platform; size classes, insets, input, token mapping | [PLATFORMS.md](PLATFORMS.md) |
 | Agentic loop: separate generator and evaluator, criteria, context, build/review/improve | [AGENTIC_DESIGN.md](AGENTIC_DESIGN.md) |
+| Agentic AI product UX: supervision over chat, modes, autonomy dial, HITL checkpoints, steering, rewind, context chips, streaming scroll | [AI_UX.md](AI_UX.md) |
+| Browser IDE and file-editor craft: engine choice, multi-pane shell, safety signaling, Tab focus-trap escape, optimistic merge, inline diffs, forced-colors | [IDE.md](IDE.md) |
 
 To audit an existing site or app end to end, use [app-reviewer](../../quality/app-reviewer/SKILL.md); to plan a new one, [app-planner](../app-planner/SKILL.md).
 
@@ -82,7 +84,7 @@ Rules in [LAYOUT §6](LAYOUT.md#6-responsive). Mobile-first; touch targets 44×4
 
 ## 4b. Agentic design loop
 
-Define criteria before generating, keep generation and evaluation in separate roles, give the agent the product's flows, platform matrix, tokens and real content as context, and evaluate the running product with screenshots and flows rather than source claims: [AGENTIC_DESIGN.md](AGENTIC_DESIGN.md).
+Define criteria before generating, keep generation and evaluation in separate roles, give the agent the product's flows, platform matrix, tokens and real content as context, and evaluate the running product with screenshots and flows rather than source claims: [AGENTIC_DESIGN.md](AGENTIC_DESIGN.md). `AGENTIC_DESIGN.md` governs *designing with agents*; for *interfaces inside agentic products*, read [AI_UX.md](AI_UX.md), and for *browser IDEs and file-editor craft*, read [IDE.md](IDE.md).
 
 ## 5. The four required states - loading, error, empty, success
 

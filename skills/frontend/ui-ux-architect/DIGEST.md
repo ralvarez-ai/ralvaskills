@@ -21,6 +21,7 @@ Implementation standards for accessible, consistent, responsive frontends: WCAG 
 - Map semantic tokens to platform roles (CSS, Compose `MaterialTheme` including `shapes`, SwiftUI, Fluent); share brand and navigation model, keep system controls, gestures, pickers and chrome native.
 - Shape and elevation are platform tokens: use the platform scale and component defaults (Material 3: sheet/dialog 28, FAB 16, card 12, chip 8, field 4, full-pill buttons). Sharp brand marks/charts/hairlines stay on the brand layer; interactive surfaces take platform shapes. Never zero platform component shapes by default.
 - Agentic design separates generator and evaluator: write criteria first, give context, evaluate the running product with screenshots and flows, fix root causes and re-grade. A generator never approves its own screen.
+- Agentic AI UX favors supervision over raw chat (plan previews, risk-tiered HITL gates with editable payloads, steering and Stop, turn rewind, collapsible tool traces, non-hijacking scroll, removable context chips); browser IDEs add Tab-trap escape (`Esc`/`Ctrl+M`), `inert` modals, `412` conflict merge, and `forced-colors` fallbacks.
 - Every surface that touches data has loading, error, empty and success states.
 - Error UI: plain language, retry, visible correlation ID, no stack traces.
 - Forms: validate on blur; errors below the input via `aria-describedby`; disable submit with `aria-disabled`.
@@ -41,6 +42,6 @@ Implementation standards for accessible, consistent, responsive frontends: WCAG 
 - Never use icon fonts.
 - Never use the `disabled` attribute on a pending submit button; use `aria-disabled="true"`.
 
-Invoke the full skill when: designing or building screens, flows, components or a design system; need LAYOUT, VISUAL, FLOW, MOTION or MOBILE, the component recipes, token template or test setup.
+Invoke the full skill when: designing or building screens, flows, components or a design system; need LAYOUT, VISUAL, FLOW, MOTION, MOBILE, AI_UX or IDE, the component recipes, token template or test setup.
 
 Full guide: invoke the ui-ux-architect skill.
