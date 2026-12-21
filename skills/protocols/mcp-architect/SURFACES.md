@@ -26,6 +26,17 @@ The surfaces can share one endpoint and one catalog, with the surface chosen whe
 - **A proxy in front may pin the URL.** When an MCP gateway forwards to one granted URL, the client cannot append a query; the surface becomes a deployment setting, so document both URLs.
 - **Document the flag in `instructions`** of both surfaces, and test both against the same catalog: same scopes, same audit, same tool results.
 
+## Endpoint families - one principal server, optional focused ones
+
+The other axis of splitting is by capability family, not by size: a complete principal endpoint plus focused endpoints that a client connects only when it needs them (documentation, browser automation, sandbox containers, monitoring, SaaS posture checks). Each connection pays only for the tools of its endpoint, and each family gets the risk model, scopes and release cadence it deserves.
+
+- **The principal stays complete.** A focused endpoint is a subset or a disjoint family, never the only path to a capability.
+- **One catalog, many endpoints.** One catalog file with an owner per group; tests assert groups are disjoint and that no tool name is served by two endpoints.
+- **Each URL is its own OAuth resource** (RFC 8707): same issuer, distinct audience per endpoint. A token for the principal is refused by the browser endpoint. Declare scopes per endpoint, and give the one with network egress stricter limits than a read-only docs endpoint.
+- **The client selects by URL**, so nothing is stored per session, and an MCP proxy that forwards to one granted URL already supports the split: the operator grants the subset.
+- **Budget and measure each endpoint separately.** One endpoint's tool count never justifies another's.
+- **Combine it with the surface flag**: the family decides who connects, the flag decides what surface that connection renders.
+
 ## Code Mode - `search` + `execute`
 
 Instead of exposing every operation as its own tool, expose two:
