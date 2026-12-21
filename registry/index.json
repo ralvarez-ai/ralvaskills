@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-21T17:49:38Z",
+  "generated_at": "2026-12-21T19:48:55Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -2644,8 +2644,8 @@
     },
     "ui-ux-architect": {
       "name": "ui-ux-architect",
-      "description": "UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, mobile app craft (navigation, gestures, reach, keyboards, offline), cross-platform token mapping, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.",
-      "latest": "1.9.0",
+      "description": "UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, mobile app craft (navigation, gestures, reach, keyboards, offline), cross-platform token mapping, agentic AI interfaces, browser IDEs, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.",
+      "latest": "1.10.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2666,6 +2666,11 @@
           "version": "1.1.1",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.1.1/ui-ux-architect-v1.1.1.tar.gz"
+        },
+        "1.10.0": {
+          "version": "1.10.0",
+          "published_at": "2026-12-21T19:48:55Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.10.0/ui-ux-architect-v1.10.0.tar.gz"
         },
         "1.2.0": {
           "version": "1.2.0",
