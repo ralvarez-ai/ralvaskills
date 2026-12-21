@@ -16,6 +16,16 @@ Companion to [§3c](SKILL.md#3c-tool-surface-economy--the-loaded-cost-of-a-tool-
 
 The shapes compose. A common mature server is split endpoints, a catalog with tests, a handful of direct tools for the hot paths, and `search` + `execute` over the long tail.
 
+## Choosing the surface per connection
+
+The surfaces can share one endpoint and one catalog, with the surface chosen when the client connects: a query flag (`/mcp` for `search` + `execute`, `/mcp?codemode=false` for the 1:1 tool list), a header, or a field in `_meta`. Cloudflare's MCP server does exactly this across its roughly 2,500 API endpoints: the default connection costs about 1k tokens, and the flag serves one tool per endpoint (about 244k tokens, as Cloudflare reports it) for clients that implement their own code mode.
+
+- **One catalog, two renderings.** Both surfaces read the same operation registry, scope checks and audit trail. Never fork the catalog, and never fork authorization: the OAuth audience is the endpoint, not the surface.
+- **Default to the lean surface.** The 1:1 mode is an escape hatch for a host that already runs code mode itself or cannot run code, not the default.
+- **The selector is connection configuration, not session state.** With the stateless core nothing is stored per session, so the flag can ride on every request or on the URL the client was configured with.
+- **A proxy in front may pin the URL.** When an MCP gateway forwards to one granted URL, the client cannot append a query; the surface becomes a deployment setting, so document both URLs.
+- **Document the flag in `instructions`** of both surfaces, and test both against the same catalog: same scopes, same audit, same tool results.
+
 ## Code Mode - `search` + `execute`
 
 Instead of exposing every operation as its own tool, expose two:
