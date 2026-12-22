@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-21T19:48:55Z",
+  "generated_at": "2026-12-22T17:44:15Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -206,6 +206,18 @@
           "version": "1.0.0",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/blast-radius-reviewer@v1.0.0/blast-radius-reviewer-v1.0.0.tar.gz"
+        }
+      }
+    },
+    "brand-identity-designer": {
+      "name": "brand-identity-designer",
+      "description": "Visual identity and logo system design in dated proposal rounds - audit legacy assets, define palette, type and shape tokens, iterate lockups and short marks at real small sizes, test contrast, clear space and rights, export vector masters and record ADRs. Use when auditing a brand, creating or refining a logo, lockup or short mark, choosing a brand palette or type system, or writing identity usage rules; not for app or site UI (ui-ux-architect) or landing pages (landing-page-designer).",
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "version": "1.0.0",
+          "published_at": "2026-12-22T17:44:15Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/brand-identity-designer@v1.0.0/brand-identity-designer-v1.0.0.tar.gz"
         }
       }
     },
@@ -2435,6 +2447,18 @@
           "version": "1.3.0",
           "published_at": "2026-12-17T23:27:22Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/skill-builder@v1.3.0/skill-builder-v1.3.0.tar.gz"
+        }
+      }
+    },
+    "social-post-designer": {
+      "name": "social-post-designer",
+      "description": "Spec-driven social media posts (Instagram and similar), carousels, stories and reels at volume - format and safe-zone rules, series rhythm, YAML or JSON specs rendered by HTML and CSS tokens, automated checks, critique rubric, captions, alt text and an approval queue. Use when designing social templates or a content system, planning or reviewing a feed, rendering posts, carousels, stories or reels, or turning catalog data into posts; not for brand identity (brand-identity-designer) or frame-accurate motion design (remotion-architect).",
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "version": "1.0.0",
+          "published_at": "2026-12-22T17:44:15Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/social-post-designer@v1.0.0/social-post-designer-v1.0.0.tar.gz"
         }
       }
     },
