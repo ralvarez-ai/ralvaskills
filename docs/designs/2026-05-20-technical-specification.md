@@ -191,6 +191,8 @@ ralvaskills/                          # current state — (📋) marks planned a
 │   │   └── seo-reviewer/         # ✅ exists (v1.0.0 — dist-level SEO audit: title/description, canonical, Open Graph, structured data, robots.txt, sitemap, h1 and alt; scripted extraction + live probes; propose-only)
 │   ├── frontend/
 │   │   ├── ui-ux-architect/          # ✅ exists (v1.5.0 — layout, visual, flow, motion, PLATFORMS and AGENTIC_DESIGN references; WCAG 2.2 AA, design tokens)
+│   │   ├── brand-identity-designer/  # ✅ exists (v1.0.0 - visual identity and logo systems: audit, tokens, dated logo rounds, contrast and rights checks, vector masters, ADR handoff; stdlib contrast script; no STACK.md)
+│   │   ├── social-post-designer/     # ✅ exists (v1.0.0 - spec-driven social posts, carousels, stories and reels: format and safe zones, series rhythm, HTML/CSS tokens, automated checks, rubric, captions and queue; stdlib image check; no STACK.md)
 │   │   ├── app-planner/          # ✅ exists (v2.0.0 - renamed from web-app-planner; flows, screens, platform/form-factor matrix, rendering model, boundaries, budgets, agentic loop)
 │   │   ├── demo-script-designer/     # ✅ exists (moved from workflows/, then out of personal/ once generic)
 │   │   ├── narration-writer/         # ✅ exists (v1.1.0 — measured speech rate and the lint script's rate report; explainer-video narration in a controlled STE-style English: sentence limits, glossary and spoken forms, per-scene word budgets, audio-length gate, stdlib lint script in scripts/; no STACK.md)
@@ -931,6 +933,8 @@ UI/UX and frontend design skills.
 | `react-architect` | local | Component structure, hooks, state, performance |
 | `nextjs-architect` | local | App router, server/client boundaries, data fetching |
 | `ui-ux-architect` | local | Accessibility, responsive layout, interaction feedback |
+| `brand-identity-designer` | local | Brand identity and logo systems, tokens, masters and ADRs |
+| `social-post-designer` | local | Spec-driven social posts, carousels, stories and reels with checks |
 
 ---
 
@@ -1301,6 +1305,8 @@ Status legend: ✅ exists · 🔨 in progress · 📋 planned
 | `manim-architect` | ✅ | v1.0.0 — Manim Community 0.22 (Python 3.13+, uv). Scenes for formal objects that change shape; a base class times each scene from the narration (`max(animation, words / rate + lead-in + tail)`) and writes a sections file; a cue helper raises when its phrase is gone; LaTeX helpers fitted to the frame; audio muxed per scene; draft and 1080p renders with output to a log. `STACK.md` pins 0.22.1 |
 | `explainer-designer` | ✅ | v2.1.0 — adds RECIPES section 5 for videos of recorded runs (pick by rule, rebuild numbers from the primary record, recorded against inferred, matched-subset comparisons, caveats); engine-independent design of teaching videos: the drawing teaches and the formula sits beside it, one idea per scene, drawings cued to narration phrases, origin chips (source, textbook, derived, real run, illustration), a content file with sources, v1/v2 and A/B versions that never overwrite a render, a contact-sheet look check. Standalone; no STACK.md |
 | `demo-deck-designer` | ✅ | v1.1.0 — slide-deck spec authoring (`.md` output only). Interview-first (language → main info). Cross-slide content distribution (slide budget, fixed slots, 5 narrative arcs, splitting + repetition discipline) and within-slide organization (takeaway-led titles, ordering by layout family, body word budgets). 14-layout catalog in `LAYOUTS.md` with primitive blocks, decision flow, and deck-wide design conventions; reference HTML exemplar in the skill folder. Presenter-centric demo scripts; no longer personal (moved to frontend/) |
+| `brand-identity-designer` | ✅ | v1.0.0 — visual identity and logo system design in dated proposal rounds. Evidence audit, palette/type/shape tokens, four logo roles (vertical lockup, horizontal, short mark, one-colour), real-pixel small-size tests, WCAG 2.2 contrast checks, clear-space and rights checklists, SVG master hygiene, ADR handoff; 8-line rubric in `references/LOGO_CHECKS.md`; stdlib `scripts/contrast.py`. Standalone; no STACK.md (process skill, no library versions) |
+| `social-post-designer` | ✅ | v1.0.0 — spec-driven social posts, carousels, stories and reels. Format and safe-zone matrix (feed 1080x1350, centre 3:4 crop, stories/reels 1080x1920 with 250/340 px safe bands), series rhythm, YAML/JSON specs and HTML/CSS token templates, headless render contract, blocking checks (contrast, sizes, crop, alpha, spelling, sample data, caption/alt), 10-line rubric in `references/RUBRIC.md`, captions/alt text and publishing queue; stdlib `scripts/check_images.py`. Supersedes the private generic social-post-architect draft. Standalone; no STACK.md |
 
 #### Academic
 | Skill | Status | Notes |

@@ -61,4 +61,5 @@ Check: `python3 <skill>/scripts/docs_lint.py docs`
 |---|---|---|
 | 2026-11-06 | [Skill digests and compaction](reviews/2026-11-06-skill-digests-and-compaction.md) | active |
 | 2026-11-11 | [Skill naming review — all 67 names](reviews/2026-11-11-skill-naming-review.md) | active |
+| 2026-12-22 | [Review: brand-identity-designer and social-post-designer](reviews/2026-12-22-brand-identity-and-social-post-skills.md) | done |
 

@@ -47,6 +47,8 @@ skills = [
   { name = "react-architect",  source = "local"    },
   { name = "nextjs-architect", source = "local"    },
   { name = "ui-ux-architect",  source = "local"    },
+  { name = "brand-identity-designer", source = "local" },
+  { name = "social-post-designer", source = "local" },
 ]
 
 [[bundle]]

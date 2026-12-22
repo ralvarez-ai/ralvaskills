@@ -1,7 +1,7 @@
 ---
 status: active
 project: ralvaskills
-date: 2026-12-18
+date: 2026-12-22
 related: []
 ---
 
@@ -11,7 +11,7 @@ related: []
 >
 > Estimate: ~4 bytes/token for bodies, ~3 bytes/token for descriptions (Claude tokenizer). Actual range ±15%.
 
-_Last updated: 2026-12-18 · 74 skills · 15 bundles_
+_Last updated: 2026-12-22 · 78 skills · 15 bundles_
 
 ## Load model
 
@@ -19,34 +19,34 @@ Description tokens hit **every turn** for installed skills. Body tokens are paid
 
 | What | When loaded | Estimated tokens |
 |---|---|---:|
-| All `SKILL.md` bodies | Only when invoked | ~185188 |
-| All side files (`STACK` + `RECIPES` + topic files) | On-demand only | ~215293 |
-| All `description:` fields (every skill) | Every turn, if all installed | ~8728 |
+| All `SKILL.md` bodies | Only when invoked | ~197817 |
+| All side files (`STACK` + `RECIPES` + topic files) | On-demand only | ~231293 |
+| All `description:` fields (every skill) | Every turn, if all installed | ~9420 |
 
 ## Session profiles
 
 Budgets: **global ≤ 1500** desc tokens (paid by every project), **session ≤ 2200** desc tokens (global + one project bundle). Status: `ok` < 90% · `warn` ≥ 90% · `OVER` ≥ 100%.
 
-**Global baseline** (`rsk install global --global`): 18 skills · ~1432 / 1500 desc tokens every turn (`warn`) · ~33743 body tokens if all invoked.
+**Global baseline** (`rsk install global --global`): 18 skills · ~1436 / 1500 desc tokens every turn (`warn`) · ~33914 body tokens if all invoked.
 
 Per-project bundle additions on top of the global baseline:
 
 | Bundle | Skills | + Desc tkns / turn | Session total | Budget | Status |
 |---|---:|---:|---:|---:|---:|
-| `docs` *(+5 external)* | 1 | +94 | ~1526 | 2200 | `ok` |
-| `observability` | 2 | +150 | ~1582 | 2200 | `ok` |
-| `event-driven` | 2 | +165 | ~1597 | 2200 | `ok` |
-| `python-cli` | 3 | +305 | ~1737 | 2200 | `ok` |
-| `ros2` | 3 | +318 | ~1750 | 2200 | `ok` |
-| `design` *(+1 external)* | 3 | +344 | ~1776 | 2200 | `ok` |
-| `code-review` | 4 | +360 | ~1792 | 2200 | `ok` |
-| `llm-app` *(+2 missing)* | 4 | +404 | ~1836 | 2200 | `ok` |
-| `go-cli` | 3 | +460 | ~1892 | 2200 | `ok` |
-| `python-grpc` | 5 | +490 | ~1922 | 2200 | `ok` |
-| `fastapi` | 5 | +558 | ~1990 | 2200 | `warn` |
-| `go-grpc` | 5 | +645 | ~2077 | 2200 | `warn` |
-| `gin` | 5 | +701 | ~2133 | 2200 | `warn` |
-| `nethttp` | 5 | +712 | ~2144 | 2200 | `warn` |
+| `docs` *(+5 external)* | 1 | +94 | ~1530 | 2200 | `ok` |
+| `observability` | 2 | +150 | ~1586 | 2200 | `ok` |
+| `event-driven` | 2 | +165 | ~1601 | 2200 | `ok` |
+| `python-cli` | 3 | +305 | ~1741 | 2200 | `ok` |
+| `ros2` | 3 | +318 | ~1754 | 2200 | `ok` |
+| `code-review` | 4 | +360 | ~1796 | 2200 | `ok` |
+| `llm-app` *(+2 missing)* | 4 | +404 | ~1840 | 2200 | `ok` |
+| `go-cli` | 3 | +460 | ~1896 | 2200 | `ok` |
+| `python-grpc` | 5 | +490 | ~1926 | 2200 | `ok` |
+| `fastapi` | 5 | +558 | ~1994 | 2200 | `warn` |
+| `go-grpc` | 5 | +645 | ~2081 | 2200 | `warn` |
+| `gin` | 5 | +701 | ~2137 | 2200 | `warn` |
+| `nethttp` | 5 | +712 | ~2148 | 2200 | `warn` |
+| `design` *(+1 external)* | 5 | +723 | ~2159 | 2200 | `warn` |
 
 ## Personal / unbundled skills
 
@@ -54,23 +54,24 @@ These skills are not part of any bundle. They are installed individually with `r
 
 | Skill | Category | ~Body tkns | ~Desc tkns | ~Side tkns |
 |---|---|---:|---:|---:|
-| `mcp-architect` | protocols | ~8993 | ~300 | ~13671 |
+| `mcp-architect` | protocols | ~9974 | ~315 | ~16722 |
 | `manim-architect` | frameworks | ~2555 | ~260 | ~6543 |
 | `explainer-designer` | frontend | ~2638 | ~244 | ~4291 |
 | `backend-performance-architect` | quality | ~3393 | ~202 | ~3492 |
-| `mockup-architect` | frontend | ~2430 | ~184 | ~827 |
+| `mockup-architect` | frontend | ~2939 | ~184 | ~898 |
 | `narration-writer` | frontend | ~3148 | ~167 | ~3267 |
-| `landing-page-designer` | frontend | ~3117 | ~165 | ~1645 |
+| `landing-page-designer` | frontend | ~3297 | ~165 | ~1728 |
+| `android-architect` | frameworks | ~3293 | ~165 | ~1523 |
 | `remotion-architect` | frameworks | ~3310 | ~154 | ~5428 |
 | `connectrpc-architect` | protocols | ~3028 | ~153 | ~3822 |
 | `docs-architect` | workflows | ~2005 | ~152 | ~5789 |
 | `study-artifact-builder` | academic | ~2546 | ~149 | ~7193 |
-| `app-planner` | frontend | ~1313 | ~147 | ~443 |
+| `app-planner` | frontend | ~1328 | ~147 | ~451 |
 | `traefik-architect` | infra | ~2166 | ~146 | ~1780 |
 | `ci-cd-architect` | infra | ~3061 | ~145 | ~4739 |
 | `test-designer` | quality | ~3982 | ~145 | ~3968 |
 | `notebook-source-writer` | workflows | ~4514 | ~140 | ~5150 |
-| `app-reviewer` | quality | ~1954 | ~138 | ~2554 |
+| `app-reviewer` | quality | ~1992 | ~138 | ~2554 |
 | `jupyter-architect` | tooling | ~2552 | ~137 | ~2502 |
 | `notify-on-finish` | tooling | ~1443 | ~135 | ~488 |
 | `secrets-architect` | infra | ~2550 | ~131 | ~558 |
@@ -78,12 +79,13 @@ These skills are not part of any bundle. They are installed individually with `r
 | `website-concept-designer` | frontend | ~2278 | ~130 | ~1197 |
 | `typescript-architect` | languages | ~1105 | ~124 | ~457 |
 | `ml-paper-format` | academic | ~2537 | ~121 | ~2280 |
+| `seo-reviewer` | quality | ~1267 | ~118 | ~2238 |
 | `wails-architect` | frameworks | ~2481 | ~117 | ~4669 |
+| `kotlin-architect` | languages | ~4829 | ~115 | ~1475 |
 | `latex-architect` | languages | ~3009 | ~115 | ~2790 |
 | `comment-hygiene` | quality | ~1922 | ~114 | ~1903 |
 | `hugo-architect` | frameworks | ~2695 | ~106 | ~1907 |
 | `openui-architect` | frameworks | ~3242 | ~106 | ~3701 |
-| `kotlin-architect` | languages | ~3698 | ~104 | ~1099 |
 | `demo-deck-designer` | frontend | ~2221 | ~101 | ~6015 |
 | `demo-script-designer` | frontend | ~937 | ~95 | ~793 |
 | `reveal-js-architect` | frameworks | ~2443 | ~93 | ~1803 |
@@ -93,14 +95,14 @@ These skills are not part of any bundle. They are installed individually with `r
 
 | Category | Skills | ~Body tkns | ~Desc tkns | ~Side tkns |
 |---|---:|---:|---:|---:|
-| frameworks | 12 | ~31687 | ~1522 | ~41238 |
-| frontend | 9 | ~21038 | ~1369 | ~30795 |
-| quality | 9 | ~20310 | ~1048 | ~17822 |
-| languages | 5 | ~19299 | ~654 | ~18982 |
-| protocols | 4 | ~17832 | ~694 | ~25066 |
+| frameworks | 13 | ~35278 | ~1687 | ~42928 |
+| frontend | 11 | ~26488 | ~1748 | ~39298 |
+| quality | 10 | ~21615 | ~1166 | ~20060 |
+| languages | 5 | ~20430 | ~665 | ~19358 |
+| protocols | 4 | ~18813 | ~709 | ~28117 |
 | infra | 6 | ~14804 | ~707 | ~14655 |
 | workflows | 7 | ~12254 | ~679 | ~15979 |
-| tooling | 4 | ~11782 | ~541 | ~11759 |
+| tooling | 4 | ~11953 | ~545 | ~11901 |
 | meta | 6 | ~10777 | ~461 | ~9011 |
 | refactoring | 4 | ~6600 | ~276 | ~8092 |
 | academic | 2 | ~5083 | ~270 | ~9473 |
@@ -116,9 +118,9 @@ Catalog from `internal/config/catalog.toml`. `External` are `source = "official"
 
 | Bundle | Local | External | Missing | ~Body tkns (local) | ~Desc tkns (local) |
 |---|---:|---:|---:|---:|---:|
-| `global` | 18 | 0 | 0 | ~33743 | ~1432 |
+| `global` | 18 | 0 | 0 | ~33914 | ~1436 |
 | `docs` | 1 | 5 | 0 | ~780 | ~94 |
-| `design` | 3 | 1 | 0 | ~9412 | ~344 |
+| `design` | 5 | 1 | 0 | ~14456 | ~723 |
 | `go-grpc` | 5 | 0 | 0 | ~17151 | ~645 |
 | `gin` | 5 | 0 | 0 | ~17955 | ~701 |
 | `nethttp` | 5 | 0 | 0 | ~18174 | ~712 |
@@ -136,95 +138,102 @@ Catalog from `internal/config/catalog.toml`. `External` are `source = "official"
 
 | # | Skill | Category | Body bytes | ~Body tkns | ~Desc tkns | ~Stack tkns | ~Recipes tkns | ~Topic tkns |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| 1 | `mcp-architect` | protocols | 35971 | ~8993 | ~300 | ~1586 | ~11108 | ~977 |
+| 1 | `mcp-architect` | protocols | 39895 | ~9974 | ~315 | ~1586 | ~11108 | ~4028 |
 | 2 | `go-architect` | languages | 31666 | ~7917 | ~233 | ~630 | ~4455 | ~7992 |
-| 3 | `repo-tooling-architect` | tooling | 19788 | ~5014 | ~177 | ~908 | ~1849 | ~3473 |
-| 4 | `notebook-source-writer` | workflows | 18056 | ~4514 | ~140 | ~0 | ~4208 | ~942 |
-| 5 | `test-designer` | quality | 15925 | ~3982 | ~145 | ~0 | ~1893 | ~2075 |
-| 6 | `kotlin-architect` | languages | 14791 | ~3698 | ~104 | ~440 | ~0 | ~659 |
-| 7 | `python-architect` | languages | 14280 | ~3570 | ~78 | ~536 | ~203 | ~820 |
-| 8 | `backend-performance-architect` | quality | 13570 | ~3393 | ~202 | ~0 | ~2742 | ~750 |
-| 9 | `rest-api-architect` | protocols | 13464 | ~3366 | ~136 | ~632 | ~0 | ~4829 |
-| 10 | `react-architect` | frameworks | 13298 | ~3325 | ~101 | ~490 | ~1421 | ~608 |
-| 11 | `remotion-architect` | frameworks | 13239 | ~3310 | ~154 | ~386 | ~2588 | ~2454 |
-| 12 | `openui-architect` | frameworks | 12826 | ~3242 | ~106 | ~495 | ~2425 | ~781 |
-| 13 | `token-economy` | meta | 12693 | ~3174 | ~72 | ~0 | ~2032 | ~2192 |
-| 14 | `narration-writer` | frontend | 12592 | ~3148 | ~167 | ~0 | ~1881 | ~1386 |
-| 15 | `nextjs-architect` | frameworks | 12523 | ~3131 | ~107 | ~443 | ~1833 | ~583 |
-| 16 | `landing-page-designer` | frontend | 12419 | ~3117 | ~165 | ~0 | ~0 | ~1645 |
-| 17 | `ci-cd-architect` | infra | 12241 | ~3061 | ~145 | ~699 | ~3511 | ~529 |
-| 18 | `astro-architect` | frameworks | 12101 | ~3040 | ~131 | ~676 | ~3290 | ~588 |
-| 19 | `connectrpc-architect` | protocols | 12110 | ~3028 | ~153 | ~852 | ~2418 | ~552 |
-| 20 | `latex-architect` | languages | 12035 | ~3009 | ~115 | ~407 | ~1837 | ~546 |
-| 21 | `rsk-guide` | meta | 11134 | ~2966 | ~70 | ~0 | ~0 | ~738 |
-| 22 | `ui-ux-architect` | frontend | 11824 | ~2956 | ~136 | ~499 | ~1397 | ~10421 |
-| 23 | `docker-architect` | infra | 11361 | ~2841 | ~135 | ~433 | ~1041 | ~1862 |
-| 24 | `cli-tool-architect` | tooling | 11073 | ~2773 | ~92 | ~587 | ~1429 | ~523 |
-| 25 | `event-driven-architect` | messaging | 10975 | ~2749 | ~82 | ~590 | ~2136 | ~517 |
-| 26 | `hugo-architect` | frameworks | 10777 | ~2695 | ~106 | ~476 | ~971 | ~460 |
-| 27 | `ros2-architect` | robotics | 10738 | ~2685 | ~105 | ~653 | ~1707 | ~523 |
-| 28 | `explainer-designer` | frontend | 10552 | ~2638 | ~244 | ~0 | ~1767 | ~2524 |
-| 29 | `api-contract-reviewer` | quality | 10059 | ~2575 | ~109 | ~0 | ~0 | ~617 |
-| 30 | `manim-architect` | frameworks | 10220 | ~2555 | ~260 | ~361 | ~2768 | ~3414 |
-| 31 | `jupyter-architect` | tooling | 10208 | ~2552 | ~137 | ~394 | ~1640 | ~468 |
-| 32 | `secrets-architect` | infra | 9916 | ~2550 | ~131 | ~0 | ~0 | ~558 |
-| 33 | `study-artifact-builder` | academic | 10184 | ~2546 | ~149 | ~0 | ~2611 | ~4582 |
-| 34 | `ml-paper-format` | academic | 10148 | ~2537 | ~121 | ~471 | ~1298 | ~511 |
-| 35 | `observability-architect` | infra | 9975 | ~2511 | ~74 | ~622 | ~869 | ~498 |
-| 36 | `wails-architect` | frameworks | 9923 | ~2481 | ~117 | ~412 | ~3508 | ~749 |
-| 37 | `grpc-architect` | protocols | 9780 | ~2445 | ~105 | ~597 | ~863 | ~652 |
-| 38 | `reveal-js-architect` | frameworks | 9771 | ~2443 | ~93 | ~223 | ~1054 | ~526 |
-| 39 | `mockup-architect` | frontend | 9432 | ~2430 | ~184 | ~0 | ~0 | ~827 |
-| 40 | `hexagonal-architecture` | design | 9484 | ~2405 | ~71 | ~0 | ~764 | ~420 |
-| 41 | `code-design-refactor` | refactoring | 9574 | ~2394 | ~59 | ~0 | ~0 | ~582 |
-| 42 | `website-concept-designer` | frontend | 9111 | ~2278 | ~130 | ~0 | ~0 | ~1197 |
-| 43 | `demo-deck-designer` | frontend | 8881 | ~2221 | ~101 | ~0 | ~1767 | ~4248 |
-| 44 | `feature-planner` | workflows | 8612 | ~2221 | ~66 | ~0 | ~198 | ~394 |
-| 45 | `traefik-architect` | infra | 8664 | ~2166 | ~146 | ~288 | ~978 | ~514 |
-| 46 | `performance-reviewer` | quality | 8632 | ~2158 | ~83 | ~0 | ~608 | ~1815 |
-| 47 | `sql-architect` | databases | 8552 | ~2138 | ~89 | ~371 | ~0 | ~1522 |
-| 48 | `security-reviewer` | quality | 8225 | ~2057 | ~77 | ~0 | ~535 | ~544 |
-| 49 | `docs-architect` | workflows | 8018 | ~2005 | ~152 | ~0 | ~0 | ~5789 |
-| 50 | `skill-builder` | meta | 7984 | ~1996 | ~79 | ~0 | ~2658 | ~492 |
-| 51 | `app-reviewer` | quality | 7815 | ~1954 | ~138 | ~0 | ~2225 | ~329 |
-| 52 | `ddd-architect` | design | 7740 | ~1935 | ~77 | ~0 | ~0 | ~1277 |
-| 53 | `comment-hygiene` | quality | 7625 | ~1922 | ~114 | ~0 | ~1410 | ~493 |
-| 54 | `nethttp-architect` | frameworks | 7519 | ~1912 | ~119 | ~478 | ~1606 | ~613 |
-| 55 | `fastapi-architect` | frameworks | 7437 | ~1860 | ~120 | ~496 | ~1014 | ~695 |
-| 56 | `design-patterns` | refactoring | 7278 | ~1820 | ~64 | ~0 | ~0 | ~2638 |
-| 57 | `protobuf-architect` | encoding | 7237 | ~1810 | ~83 | ~550 | ~912 | ~479 |
-| 58 | `improve-codebase-architecture` | refactoring | 7204 | ~1801 | ~60 | ~0 | ~0 | ~4467 |
-| 59 | `gin-architect` | frameworks | 6719 | ~1693 | ~108 | ~495 | ~1264 | ~594 |
-| 60 | `grafana-architect` | infra | 6699 | ~1675 | ~76 | ~484 | ~1147 | ~622 |
-| 61 | `notify-on-finish` | tooling | 5412 | ~1443 | ~135 | ~0 | ~0 | ~488 |
-| 62 | `adhd-mode` | meta | 5613 | ~1404 | ~75 | ~0 | ~0 | ~343 |
-| 63 | `app-planner` | frontend | 5252 | ~1313 | ~147 | ~0 | ~202 | ~241 |
-| 64 | `codebase-hygiene-reviewer` | quality | 4733 | ~1184 | ~89 | ~0 | ~1031 | ~428 |
-| 65 | `typescript-architect` | languages | 4418 | ~1105 | ~124 | ~160 | ~0 | ~297 |
-| 66 | `blast-radius-reviewer` | quality | 4337 | ~1085 | ~91 | ~0 | ~0 | ~327 |
-| 67 | `tdd` | workflows | 4205 | ~1082 | ~69 | ~0 | ~0 | ~1781 |
-| 68 | `demo-script-designer` | frontend | 3627 | ~937 | ~95 | ~0 | ~0 | ~793 |
-| 69 | `commit-author` | workflows | 3566 | ~892 | ~81 | ~0 | ~0 | ~409 |
-| 70 | `unslop` | meta | 3119 | ~780 | ~94 | ~0 | ~0 | ~284 |
-| 71 | `grill-with-docs` | workflows | 3104 | ~776 | ~63 | ~0 | ~0 | ~1947 |
-| 72 | `guardrail-builder` | workflows | 3056 | ~764 | ~108 | ~0 | ~0 | ~311 |
-| 73 | `logic-cleaner` | refactoring | 2340 | ~585 | ~93 | ~0 | ~0 | ~405 |
-| 74 | `caveman` | meta | 1825 | ~457 | ~71 | ~0 | ~0 | ~272 |
+| 3 | `repo-tooling-architect` | tooling | 20464 | ~5185 | ~181 | ~970 | ~1849 | ~3553 |
+| 4 | `kotlin-architect` | languages | 19315 | ~4829 | ~115 | ~582 | ~0 | ~893 |
+| 5 | `notebook-source-writer` | workflows | 18056 | ~4514 | ~140 | ~0 | ~4208 | ~942 |
+| 6 | `test-designer` | quality | 15925 | ~3982 | ~145 | ~0 | ~1893 | ~2075 |
+| 7 | `react-architect` | frameworks | 14491 | ~3623 | ~101 | ~592 | ~1421 | ~673 |
+| 8 | `python-architect` | languages | 14280 | ~3570 | ~78 | ~536 | ~203 | ~820 |
+| 9 | `backend-performance-architect` | quality | 13570 | ~3393 | ~202 | ~0 | ~2742 | ~750 |
+| 10 | `rest-api-architect` | protocols | 13464 | ~3366 | ~136 | ~632 | ~0 | ~4829 |
+| 11 | `ui-ux-architect` | frontend | 13345 | ~3337 | ~171 | ~678 | ~1665 | ~17280 |
+| 12 | `remotion-architect` | frameworks | 13239 | ~3310 | ~154 | ~386 | ~2588 | ~2454 |
+| 13 | `landing-page-designer` | frontend | 13138 | ~3297 | ~165 | ~0 | ~0 | ~1728 |
+| 14 | `android-architect` | frameworks | 13170 | ~3293 | ~165 | ~699 | ~0 | ~824 |
+| 15 | `openui-architect` | frameworks | 12826 | ~3242 | ~106 | ~495 | ~2425 | ~781 |
+| 16 | `token-economy` | meta | 12693 | ~3174 | ~72 | ~0 | ~2032 | ~2192 |
+| 17 | `narration-writer` | frontend | 12592 | ~3148 | ~167 | ~0 | ~1881 | ~1386 |
+| 18 | `nextjs-architect` | frameworks | 12523 | ~3131 | ~107 | ~443 | ~1833 | ~583 |
+| 19 | `ci-cd-architect` | infra | 12241 | ~3061 | ~145 | ~699 | ~3511 | ~529 |
+| 20 | `astro-architect` | frameworks | 12101 | ~3040 | ~131 | ~676 | ~3290 | ~588 |
+| 21 | `connectrpc-architect` | protocols | 12110 | ~3028 | ~153 | ~852 | ~2418 | ~552 |
+| 22 | `latex-architect` | languages | 12035 | ~3009 | ~115 | ~407 | ~1837 | ~546 |
+| 23 | `rsk-guide` | meta | 11134 | ~2966 | ~70 | ~0 | ~0 | ~738 |
+| 24 | `mockup-architect` | frontend | 11467 | ~2939 | ~184 | ~0 | ~0 | ~898 |
+| 25 | `docker-architect` | infra | 11361 | ~2841 | ~135 | ~433 | ~1041 | ~1862 |
+| 26 | `cli-tool-architect` | tooling | 11073 | ~2773 | ~92 | ~587 | ~1429 | ~523 |
+| 27 | `event-driven-architect` | messaging | 10975 | ~2749 | ~82 | ~590 | ~2136 | ~517 |
+| 28 | `hugo-architect` | frameworks | 10777 | ~2695 | ~106 | ~476 | ~971 | ~460 |
+| 29 | `ros2-architect` | robotics | 10738 | ~2685 | ~105 | ~653 | ~1707 | ~523 |
+| 30 | `explainer-designer` | frontend | 10552 | ~2638 | ~244 | ~0 | ~1767 | ~2524 |
+| 31 | `api-contract-reviewer` | quality | 10059 | ~2575 | ~109 | ~0 | ~0 | ~617 |
+| 32 | `manim-architect` | frameworks | 10220 | ~2555 | ~260 | ~361 | ~2768 | ~3414 |
+| 33 | `jupyter-architect` | tooling | 10208 | ~2552 | ~137 | ~394 | ~1640 | ~468 |
+| 34 | `secrets-architect` | infra | 9916 | ~2550 | ~131 | ~0 | ~0 | ~558 |
+| 35 | `study-artifact-builder` | academic | 10184 | ~2546 | ~149 | ~0 | ~2611 | ~4582 |
+| 36 | `ml-paper-format` | academic | 10148 | ~2537 | ~121 | ~471 | ~1298 | ~511 |
+| 37 | `observability-architect` | infra | 9975 | ~2511 | ~74 | ~622 | ~869 | ~498 |
+| 38 | `wails-architect` | frameworks | 9923 | ~2481 | ~117 | ~412 | ~3508 | ~749 |
+| 39 | `social-post-designer` | frontend | 9800 | ~2477 | ~180 | ~0 | ~0 | ~554 |
+| 40 | `grpc-architect` | protocols | 9780 | ~2445 | ~105 | ~597 | ~863 | ~652 |
+| 41 | `reveal-js-architect` | frameworks | 9771 | ~2443 | ~93 | ~223 | ~1054 | ~526 |
+| 42 | `hexagonal-architecture` | design | 9484 | ~2405 | ~71 | ~0 | ~764 | ~420 |
+| 43 | `code-design-refactor` | refactoring | 9574 | ~2394 | ~59 | ~0 | ~0 | ~582 |
+| 44 | `website-concept-designer` | frontend | 9111 | ~2278 | ~130 | ~0 | ~0 | ~1197 |
+| 45 | `demo-deck-designer` | frontend | 8881 | ~2221 | ~101 | ~0 | ~1767 | ~4248 |
+| 46 | `feature-planner` | workflows | 8612 | ~2221 | ~66 | ~0 | ~198 | ~394 |
+| 47 | `traefik-architect` | infra | 8664 | ~2166 | ~146 | ~288 | ~978 | ~514 |
+| 48 | `performance-reviewer` | quality | 8632 | ~2158 | ~83 | ~0 | ~608 | ~1815 |
+| 49 | `sql-architect` | databases | 8552 | ~2138 | ~89 | ~371 | ~0 | ~1522 |
+| 50 | `security-reviewer` | quality | 8225 | ~2057 | ~77 | ~0 | ~535 | ~544 |
+| 51 | `docs-architect` | workflows | 8018 | ~2005 | ~152 | ~0 | ~0 | ~5789 |
+| 52 | `skill-builder` | meta | 7984 | ~1996 | ~79 | ~0 | ~2658 | ~492 |
+| 53 | `app-reviewer` | quality | 7966 | ~1992 | ~138 | ~0 | ~2225 | ~329 |
+| 54 | `ddd-architect` | design | 7740 | ~1935 | ~77 | ~0 | ~0 | ~1277 |
+| 55 | `comment-hygiene` | quality | 7625 | ~1922 | ~114 | ~0 | ~1410 | ~493 |
+| 56 | `nethttp-architect` | frameworks | 7519 | ~1912 | ~119 | ~478 | ~1606 | ~613 |
+| 57 | `brand-identity-designer` | frontend | 7550 | ~1888 | ~164 | ~0 | ~0 | ~481 |
+| 58 | `fastapi-architect` | frameworks | 7437 | ~1860 | ~120 | ~496 | ~1014 | ~695 |
+| 59 | `design-patterns` | refactoring | 7278 | ~1820 | ~64 | ~0 | ~0 | ~2638 |
+| 60 | `protobuf-architect` | encoding | 7237 | ~1810 | ~83 | ~550 | ~912 | ~479 |
+| 61 | `improve-codebase-architecture` | refactoring | 7204 | ~1801 | ~60 | ~0 | ~0 | ~4467 |
+| 62 | `gin-architect` | frameworks | 6719 | ~1693 | ~108 | ~495 | ~1264 | ~594 |
+| 63 | `grafana-architect` | infra | 6699 | ~1675 | ~76 | ~484 | ~1147 | ~622 |
+| 64 | `notify-on-finish` | tooling | 5412 | ~1443 | ~135 | ~0 | ~0 | ~488 |
+| 65 | `adhd-mode` | meta | 5613 | ~1404 | ~75 | ~0 | ~0 | ~343 |
+| 66 | `app-planner` | frontend | 5312 | ~1328 | ~147 | ~0 | ~202 | ~249 |
+| 67 | `seo-reviewer` | quality | 5068 | ~1267 | ~118 | ~0 | ~1916 | ~322 |
+| 68 | `codebase-hygiene-reviewer` | quality | 4733 | ~1184 | ~89 | ~0 | ~1031 | ~428 |
+| 69 | `typescript-architect` | languages | 4418 | ~1105 | ~124 | ~160 | ~0 | ~297 |
+| 70 | `blast-radius-reviewer` | quality | 4337 | ~1085 | ~91 | ~0 | ~0 | ~327 |
+| 71 | `tdd` | workflows | 4205 | ~1082 | ~69 | ~0 | ~0 | ~1781 |
+| 72 | `demo-script-designer` | frontend | 3627 | ~937 | ~95 | ~0 | ~0 | ~793 |
+| 73 | `commit-author` | workflows | 3566 | ~892 | ~81 | ~0 | ~0 | ~409 |
+| 74 | `unslop` | meta | 3119 | ~780 | ~94 | ~0 | ~0 | ~284 |
+| 75 | `grill-with-docs` | workflows | 3104 | ~776 | ~63 | ~0 | ~0 | ~1947 |
+| 76 | `guardrail-builder` | workflows | 3056 | ~764 | ~108 | ~0 | ~0 | ~311 |
+| 77 | `logic-cleaner` | refactoring | 2340 | ~585 | ~93 | ~0 | ~0 | ~405 |
+| 78 | `caveman` | meta | 1825 | ~457 | ~71 | ~0 | ~0 | ~272 |
 
-**Totals:** 737255 body bytes · ~185188 body tokens · ~8728 desc tokens · ~215293 side tokens
+**Totals:** 787646 body bytes · ~197817 body tokens · ~9420 desc tokens · ~231293 side tokens
 
 ## Topic files
 
 Side files in a skill directory other than `STACK.md` and `RECIPES.md` — typically topic-specific reference docs referenced by name from `SKILL.md` (e.g. `PAYLOADS.md`, `AUTH_PATTERNS.md`). These contribute to the `~Topic tkns` column above and are loaded only when the parent skill chooses to read them.
 
-- `ui-ux-architect` (~10421 tokens total):
-  - `PLATFORMS.md` — ~2454 tokens
+- `ui-ux-architect` (~17280 tokens total):
+  - `PLATFORMS.md` — ~2781 tokens
+  - `MOTION.md` — ~1892 tokens
+  - `IDE.md` — ~1879 tokens
+  - `MOBILE.md` — ~1856 tokens
+  - `AI_UX.md` — ~1784 tokens
   - `AGENTIC_DESIGN.md` — ~1618 tokens
   - `LAYOUT.md` — ~1569 tokens
   - `FLOW.md` — ~1376 tokens
-  - `MOTION.md` — ~1253 tokens
-  - `VISUAL.md` — ~1210 tokens
-  - `DIGEST.md` — ~941 tokens
+  - `DIGEST.md` — ~1269 tokens
+  - `VISUAL.md` — ~1256 tokens
 - `go-architect` (~7992 tokens total):
   - `LAYOUTS.md` — ~7142 tokens
   - `DIGEST.md` — ~850 tokens
@@ -254,9 +263,12 @@ Side files in a skill directory other than `STACK.md` and `RECIPES.md` — typic
 - `demo-deck-designer` (~4248 tokens total):
   - `LAYOUTS.md` — ~3728 tokens
   - `DIGEST.md` — ~520 tokens
-- `repo-tooling-architect` (~3473 tokens total):
-  - `TASKFILE.md` — ~2384 tokens
-  - `DIGEST.md` — ~1089 tokens
+- `mcp-architect` (~4028 tokens total):
+  - `SURFACES.md` — ~2954 tokens
+  - `DIGEST.md` — ~1074 tokens
+- `repo-tooling-architect` (~3553 tokens total):
+  - `TASKFILE.md` — ~2440 tokens
+  - `DIGEST.md` — ~1113 tokens
 - `manim-architect` (~3414 tokens total):
   - `TRAPS.md` — ~1724 tokens
   - `FRAMEWORK.md` — ~1061 tokens
@@ -295,9 +307,9 @@ Side files in a skill directory other than `STACK.md` and `RECIPES.md` — typic
   - `DEEP_MODULES.md` — ~320 tokens
   - `INTERFACE_DESIGN.md` — ~163 tokens
   - `REFACTORING.md` — ~97 tokens
-- `landing-page-designer` (~1645 tokens total):
+- `landing-page-designer` (~1728 tokens total):
   - `REFERENCE.md` — ~941 tokens
-  - `DIGEST.md` — ~704 tokens
+  - `DIGEST.md` — ~787 tokens
 - `sql-architect` (~1522 tokens total):
   - `ENGINES.md` — ~560 tokens
   - `POSTGRES.md` — ~498 tokens
@@ -311,12 +323,14 @@ Side files in a skill directory other than `STACK.md` and `RECIPES.md` — typic
 - `website-concept-designer` (~1197 tokens total):
   - `REFERENCE.md` — ~655 tokens
   - `DIGEST.md` — ~542 tokens
-- `mcp-architect` (~977 tokens total):
-  - `DIGEST.md` — ~977 tokens
 - `notebook-source-writer` (~942 tokens total):
   - `DIGEST.md` — ~942 tokens
-- `mockup-architect` (~827 tokens total):
-  - `DIGEST.md` — ~827 tokens
+- `mockup-architect` (~898 tokens total):
+  - `DIGEST.md` — ~898 tokens
+- `kotlin-architect` (~893 tokens total):
+  - `DIGEST.md` — ~893 tokens
+- `android-architect` (~824 tokens total):
+  - `DIGEST.md` — ~824 tokens
 - `python-architect` (~820 tokens total):
   - `DIGEST.md` — ~820 tokens
 - `demo-script-designer` (~793 tokens total):
@@ -333,8 +347,8 @@ Side files in a skill directory other than `STACK.md` and `RECIPES.md` — typic
   - `REFERENCE.md` — ~242 tokens
 - `fastapi-architect` (~695 tokens total):
   - `DIGEST.md` — ~695 tokens
-- `kotlin-architect` (~659 tokens total):
-  - `DIGEST.md` — ~659 tokens
+- `react-architect` (~673 tokens total):
+  - `DIGEST.md` — ~673 tokens
 - `grpc-architect` (~652 tokens total):
   - `DIGEST.md` — ~652 tokens
 - `grafana-architect` (~622 tokens total):
@@ -343,8 +357,6 @@ Side files in a skill directory other than `STACK.md` and `RECIPES.md` — typic
   - `DIGEST.md` — ~617 tokens
 - `nethttp-architect` (~613 tokens total):
   - `DIGEST.md` — ~613 tokens
-- `react-architect` (~608 tokens total):
-  - `DIGEST.md` — ~608 tokens
 - `gin-architect` (~594 tokens total):
   - `DIGEST.md` — ~594 tokens
 - `astro-architect` (~588 tokens total):
@@ -356,6 +368,8 @@ Side files in a skill directory other than `STACK.md` and `RECIPES.md` — typic
   - `REFERENCE.md` — ~134 tokens
 - `secrets-architect` (~558 tokens total):
   - `DIGEST.md` — ~558 tokens
+- `social-post-designer` (~554 tokens total):
+  - `DIGEST.md` — ~554 tokens
 - `connectrpc-architect` (~552 tokens total):
   - `DIGEST.md` — ~552 tokens
 - `latex-architect` (~546 tokens total):
@@ -366,9 +380,9 @@ Side files in a skill directory other than `STACK.md` and `RECIPES.md` — typic
   - `DIGEST.md` — ~529 tokens
 - `reveal-js-architect` (~526 tokens total):
   - `DIGEST.md` — ~526 tokens
-- `ros2-architect` (~523 tokens total):
-  - `DIGEST.md` — ~523 tokens
 - `cli-tool-architect` (~523 tokens total):
+  - `DIGEST.md` — ~523 tokens
+- `ros2-architect` (~523 tokens total):
   - `DIGEST.md` — ~523 tokens
 - `event-driven-architect` (~517 tokens total):
   - `DIGEST.md` — ~517 tokens
@@ -384,6 +398,8 @@ Side files in a skill directory other than `STACK.md` and `RECIPES.md` — typic
   - `DIGEST.md` — ~492 tokens
 - `notify-on-finish` (~488 tokens total):
   - `DIGEST.md` — ~488 tokens
+- `brand-identity-designer` (~481 tokens total):
+  - `DIGEST.md` — ~481 tokens
 - `protobuf-architect` (~479 tokens total):
   - `DIGEST.md` — ~479 tokens
 - `jupyter-architect` (~468 tokens total):
@@ -406,6 +422,8 @@ Side files in a skill directory other than `STACK.md` and `RECIPES.md` — typic
   - `DIGEST.md` — ~329 tokens
 - `blast-radius-reviewer` (~327 tokens total):
   - `DIGEST.md` — ~327 tokens
+- `seo-reviewer` (~322 tokens total):
+  - `DIGEST.md` — ~322 tokens
 - `guardrail-builder` (~311 tokens total):
   - `DIGEST.md` — ~311 tokens
 - `typescript-architect` (~297 tokens total):
@@ -414,35 +432,37 @@ Side files in a skill directory other than `STACK.md` and `RECIPES.md` — typic
   - `DIGEST.md` — ~284 tokens
 - `caveman` (~272 tokens total):
   - `DIGEST.md` — ~272 tokens
-- `app-planner` (~241 tokens total):
-  - `DIGEST.md` — ~241 tokens
+- `app-planner` (~249 tokens total):
+  - `DIGEST.md` — ~249 tokens
 
 ## Skills to consider trimming
 
 Body > 2500 tokens — consider moving examples to `RECIPES.md` or topic files:
 
-- `mcp-architect` (~8993 body tokens)
+- `mcp-architect` (~9974 body tokens)
 - `go-architect` (~7917 body tokens)
-- `repo-tooling-architect` (~5014 body tokens)
+- `repo-tooling-architect` (~5185 body tokens)
+- `kotlin-architect` (~4829 body tokens)
 - `notebook-source-writer` (~4514 body tokens)
 - `test-designer` (~3982 body tokens)
-- `kotlin-architect` (~3698 body tokens)
+- `react-architect` (~3623 body tokens)
 - `python-architect` (~3570 body tokens)
 - `backend-performance-architect` (~3393 body tokens)
 - `rest-api-architect` (~3366 body tokens)
-- `react-architect` (~3325 body tokens)
+- `ui-ux-architect` (~3337 body tokens)
 - `remotion-architect` (~3310 body tokens)
+- `landing-page-designer` (~3297 body tokens)
+- `android-architect` (~3293 body tokens)
 - `openui-architect` (~3242 body tokens)
 - `token-economy` (~3174 body tokens)
 - `narration-writer` (~3148 body tokens)
 - `nextjs-architect` (~3131 body tokens)
-- `landing-page-designer` (~3117 body tokens)
 - `ci-cd-architect` (~3061 body tokens)
 - `astro-architect` (~3040 body tokens)
 - `connectrpc-architect` (~3028 body tokens)
 - `latex-architect` (~3009 body tokens)
 - `rsk-guide` (~2966 body tokens)
-- `ui-ux-architect` (~2956 body tokens)
+- `mockup-architect` (~2939 body tokens)
 - `docker-architect` (~2841 body tokens)
 - `cli-tool-architect` (~2773 body tokens)
 - `event-driven-architect` (~2749 body tokens)
@@ -459,16 +479,16 @@ Body > 2500 tokens — consider moving examples to `RECIPES.md` or topic files:
 
 Heaviest 10 descriptions — each desc token is paid every turn for any session that installs the skill:
 
-- `mcp-architect` (~300 desc tokens)
+- `mcp-architect` (~315 desc tokens)
 - `manim-architect` (~260 desc tokens)
 - `explainer-designer` (~244 desc tokens)
 - `go-architect` (~233 desc tokens)
 - `backend-performance-architect` (~202 desc tokens)
 - `mockup-architect` (~184 desc tokens)
-- `repo-tooling-architect` (~177 desc tokens)
+- `repo-tooling-architect` (~181 desc tokens)
+- `social-post-designer` (~180 desc tokens)
+- `ui-ux-architect` (~171 desc tokens)
 - `narration-writer` (~167 desc tokens)
-- `landing-page-designer` (~165 desc tokens)
-- `remotion-architect` (~154 desc tokens)
 
 ## Notes
 
