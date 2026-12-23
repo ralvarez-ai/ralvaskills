@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-22T17:44:15Z",
+  "generated_at": "2026-12-23T01:52:18Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -2486,6 +2486,18 @@
           "version": "1.1.1",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/sql-architect@v1.1.1/sql-architect-v1.1.1.tar.gz"
+        }
+      }
+    },
+    "storybook-architect": {
+      "name": "storybook-architect",
+      "description": "Storybook 11 standards - CSF3 stories, decorator and toolbar layers, play-function interaction tests, Vitest and a11y addons, MSW fixtures, visual regression, CI, and the agent skill/MCP surface. Use when writing or reviewing stories, configuring .storybook/, or deciding where UI proposals live.",
+      "latest": "0.1.0",
+      "versions": {
+        "0.1.0": {
+          "version": "0.1.0",
+          "published_at": "2026-12-23T01:52:18Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/storybook-architect@v0.1.0/storybook-architect-v0.1.0.tar.gz"
         }
       }
     },
