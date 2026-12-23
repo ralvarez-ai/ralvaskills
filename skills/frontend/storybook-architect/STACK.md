@@ -22,4 +22,4 @@
 - **Compose kits** (`@storybook/addon-a11y` for Compose) are the Android analogue documented in [android-architect](../../frameworks/android-architect/SKILL.md), which prefers `:catalog` + `@Preview` + Roborazzi.
 
 _Last reviewed: 2026-12-22_
-_Skill version at last review: 0.1.0_
+_Skill version at last review: 0.2.0_

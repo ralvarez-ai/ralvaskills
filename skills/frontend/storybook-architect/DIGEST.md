@@ -7,7 +7,8 @@ Operator's summary of Storybook 11 conventions: stories as the UI workbench, the
 - A Library Storybook per shared UI kit; an app Storybook for multi-route apps. Once adopted, new UI proposals go there instead of `mockups/`, and losing proposals are deleted after the decision.
 - Permanent stories cover shipped components and required states only. Storybook is dev tooling: it never enters the production bundle, and built output is never committed.
 - Storybook 11, Node 22.12+, TypeScript 5.9 or 6.x. Upgrade with `npx storybook@latest upgrade`; never hand-edit generated addon entries.
-- One story file per component, co-located (`Button.stories.tsx` beside `Button.tsx`). Sidebar order by level: Primitives, Components, Features, Screens, Pages.
+- One story file per component, co-located (`Button.stories.tsx` beside `Button.tsx`). A library keeps stories beside components; an app keeps them beside features and reserves `src/stories/` for cross-feature pages, flows and proposals.
+- Sidebar order by level, pinned with `storySort`: Docs, Foundations, Primitives, Components, Features, Screens, Flows, Labs. Group by feature name, never a flat component list; `Labs/` proposals are deleted once decided.
 - CSF3 only: meta as the default export, stories as objects, `satisfies Meta<typeof X>` and `satisfies StoryObj<typeof meta>`. No template functions.
 - Args are the controls; configure `argTypes` only where inference is wrong. Use `fn()` for handlers, spread defaults from another story.
 - A story's render is pure: no store reads, network calls or route parsing. Provide those through decorators.

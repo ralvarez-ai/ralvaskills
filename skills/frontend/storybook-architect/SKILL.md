@@ -1,6 +1,6 @@
 ---
 name: storybook-architect
-version: 0.1.0
+version: 0.2.0
 description: Storybook 11 standards - CSF3 stories, decorator and toolbar layers, play-function interaction tests, Vitest and a11y addons, MSW fixtures, visual regression, CI, and the agent skill/MCP surface. Use when writing or reviewing stories, configuring .storybook/, or deciding where UI proposals live.
 ---
 
@@ -25,7 +25,6 @@ Targets **Storybook 11** on **Node 22.12+** with TypeScript 5.9 or 6.x. Type-lev
 ## 3. Story taxonomy and file layout
 
 - **One story file per component**, co-located: `Button.stories.tsx` beside `Button.tsx`. Never a `stories/` dump folder that mirrors the app by hand.
-- Order the sidebar by level: `Primitives/`, `Components/`, `Features/`, `Screens/`, `Pages/`. The title is a path, so the hierarchy is deliberate.
 - **CSF3 only**: the default export is the meta, each named export is a story object. No template functions, no `Template.bind({})`.
 - Type both ends: `satisfies Meta<typeof Button>` and `satisfies StoryObj<typeof meta>`.
 - `tags: ["autodocs"]` for docs generated from props; use MDX only when prose or layout beyond the generated page is needed.
@@ -40,6 +39,20 @@ export const Loading: Story = { args: { ...Default.args, loading: true } };
 ```
 
 - Don't write a story for a one-off layout that isn't a component; that is a page or a mockup.
+- A shared library keeps stories beside the component; an app keeps them beside the feature and reserves `src/stories/` for cross-feature pages, flows and proposals. Full trees for both shapes, plus fixtures and decorators, in [RECIPES.md § Recommended file trees](RECIPES.md#recommended-file-trees).
+
+### Sidebar layout
+
+- Order by level, not alphabetically: `Docs/`, `Foundations/`, `Primitives/`, `Components/`, `Features/`, `Screens/`, `Flows/`, `Labs/`. The title is a path, so the hierarchy is deliberate.
+- **`Docs/`** holds the introduction, tokens, accessibility and contribution MDX. **`Labs/`** holds proposal stories that are deleted once the direction is decided.
+- Group a feature's stories under its feature name (`Features/Billing/InvoiceList`), never a flat list of component names.
+- Set the order once in `preview.ts` with `storySort`; don't rely on discovery order.
+
+```ts
+parameters: {
+  options: { storySort: { order: ["Docs", "Foundations", "Primitives", "Components", "Features", "Screens", "Flows", "Labs"] } },
+},
+```
 
 ## 4. Args, argTypes and controls
 

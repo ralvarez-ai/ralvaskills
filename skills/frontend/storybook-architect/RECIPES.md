@@ -2,6 +2,90 @@
 
 Full working configs for Storybook 11. Treat them as baselines: `npx storybook init` generates the real files, and these show the shape and the decisions.
 
+## Recommended file trees
+
+### Component library
+
+```
+ui-kit/
+├─ .storybook/
+│  ├─ main.ts
+│  ├─ preview.tsx
+│  └─ vitest.setup.ts
+├─ public/mockServiceWorker.js
+└─ src/
+   ├─ components/
+   │  └─ Button/
+   │     ├─ Button.tsx
+   │     ├─ Button.stories.tsx
+   │     ├─ Button.test.tsx
+   │     └─ index.ts
+   ├─ foundations/
+   │  ├─ Tokens.stories.tsx
+   │  └─ Typography.stories.tsx
+   ├─ docs/
+   │  ├─ Introduction.mdx
+   │  └─ Accessibility.mdx
+   ├─ decorators/
+   │  ├─ withTheme.tsx
+   │  └─ withRouter.tsx
+   └─ test/
+      ├─ fixtures/
+      └─ msw/handlers.ts
+```
+
+### App
+
+```
+web/
+├─ .storybook/
+│  ├─ main.ts
+│  ├─ preview.tsx
+│  └─ vitest.setup.ts
+├─ public/mockServiceWorker.js
+└─ src/
+   ├─ features/
+   │  └─ billing/
+   │     ├─ InvoiceList.tsx
+   │     ├─ InvoiceList.stories.tsx
+   │     └─ InvoiceList.test.tsx
+   ├─ stories/                  # cross-feature only
+   │  ├─ pages/AppShell.stories.tsx
+   │  ├─ flows/Checkout.stories.tsx
+   │  ├─ labs/Redesign.stories.tsx
+   │  ├─ decorators.tsx
+   │  └─ docs/GettingStarted.mdx
+   ├─ test/
+   │  ├─ fixtures/
+   │  └─ msw/handlers.ts
+   └─ styles/tokens.css
+```
+
+Rules that keep the trees honest:
+
+- `.storybook/` holds configuration only; never nest stories there.
+- A story file sits in the same folder as the component it documents, or under `src/stories/` when it composes several features.
+- `src/stories/` is not a second `components/` folder: if a story belongs to one feature, move it back.
+- Fixtures and handlers are shared with the test suite, not duplicated for stories.
+- Decorators live in one place (`src/decorators/` or `src/stories/decorators.tsx`), not copy-pasted per story.
+- MDX docs live under a `docs/` folder; assets stay small, local and referenced by relative path.
+
+### Sidebar
+
+The title path is the sidebar, so the tree above already encodes most of the order. Pin it in `preview.ts` so a new file cannot reshuffle the list:
+
+```ts
+parameters: {
+  options: {
+    storySort: {
+      order: ["Docs", "Foundations", "Primitives", "Components", "Features", "Screens", "Flows", "Labs"],
+    },
+  },
+},
+```
+
+`Docs/` first (introduction, tokens, accessibility, contribution), product levels in the middle, `Labs/` last and pruned. Nest by feature, not by file: `Features/Billing/InvoiceList`, not `Features/InvoiceList`. Proposal stories live in `Labs/` and are deleted once the direction is decided.
+
 ## `.storybook/main.ts`
 
 ```ts
