@@ -67,6 +67,8 @@ Skills are grouped by what they shape. Every folder with a `SKILL.md` is a skill
 - **`mockup-architect`** — Mockups as self-contained HTML in dated folders, with the fixed preview bar (palette, corners, accent, mark) driven by data attributes and `?query` so variants are reproducible.
 - **`brand-identity-designer`** — Visual identity and logo systems: evidence audit, palette, type and shape tokens, dated lockup and short-mark rounds at real sizes, contrast and rights checks, vector masters and ADR handoff.
 - **`social-post-designer`** — Spec-driven social posts, carousels, stories and reels at volume: formats and safe zones, series rhythm, HTML/CSS token templates, automated checks, critique rubric, captions, alt text and approval queue.
+- **`svg-designer`** — Pure-vector SVG craft for brand marks, icons and diagrams: integer `viewBox`, programmatic font-to-path outlining, `evenodd` cutouts, circular-crop avatar math, accessible/sanitized delivery, deterministic PNG export and `check_svg.py`.
+- **`motion-designer`** — Cross-surface motion systems and web animation: surface-to-tooling matrix, semantic tokens, GPU-only performance, SVG/scroll choreography, pure-CSS motion sandboxes, reduced-motion and frame-0 gates.
 - **`demo-deck-designer`** — Slide-deck specifications in markdown: content distribution across slides, within-slide organization, layout from a fixed catalog. Outputs `.md` only.
 - **`demo-script-designer`** — Presenter-centric demo scripts with narrative flow, visual-cue mapping, progressive capability reveals.
 - **`explainer-designer`** — Engine-independent design of teaching videos: one idea per scene, drawings cued to narration phrases, sourced facts, maturity tags, A/B versions and a contact-sheet look check.
