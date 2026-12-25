@@ -13,7 +13,8 @@ Cross-language code and configuration security review: injection, authz, secrets
 - Every resource lookup checks ownership. Return 404, not 403, for another caller's resource.
 - Validate user-supplied outbound URLs (block private ranges, require HTTPS, allow-list).
 - Login endpoints: rate-limit aggressively; errors say "Invalid credentials", never reveal whether a user exists.
-- Rate-limit per caller, not per IP.
+- Rate-limit per caller, not per IP. Cap inbound request bodies (`MaxBytesHandler`) and bound outbound `io.ReadAll(resp.Body)` (`io.LimitReader`).
+- Verify HTTP server timeouts (`ReadHeaderTimeout`), explicit trusted proxies (no trust-all `X-Forwarded-For`), WebSocket `OriginPatterns` (CSWSH), gRPC TLS (`RequireTransportSecurity() == true`), and `crypto/rand` for secrets/tokens.
 - Report each finding as Critical, High, Medium, Low or Info, with file:line, evidence and fix. End with a one-sentence summary.
 
 ## Hard constraints

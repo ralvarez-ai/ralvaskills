@@ -1,6 +1,6 @@
 ---
 name: gin-architect
-version: 1.1.1
+version: 1.2.0
 description: Framework-specific delta on rest-api-architect - Gin 1.12 on Go 1.27. Feature layout, struct-tag validation, RFC 9457 errors, in-house JWT or external IdP, route groups for URL-prefix versioning, OpenAPI. Read rest-api-architect first for the cross-cutting REST conventions. Use when scaffolding or reviewing a Gin service.
 ---
 
@@ -39,10 +39,11 @@ type CreateUserReq struct {
 - **`binding:"required"`** on every field that isn't truly optional.
 - **Custom validators** registered once at startup: `validate.RegisterValidation("uuid_v7", isUUIDv7)`.
 - **`binding:"omitempty"`** on PATCH partial-update DTOs - let absent fields mean "leave unchanged."
+- **Use specific binders** (`ShouldBindJSON`, `ShouldBindQuery`, `ShouldBindUri`), not generic `ShouldBind`. Never bind the same payload twice in middleware and handler - store it via `c.Set()` / `c.Get()`.
 
 ## 4. Response shaping
 
-- **Return DTOs, not domain types.** `c.JSON(200, dto.UserResponse{...})` - DTOs control what leaks.
+- **Return DTOs, not domain types.** `c.JSON(200, dto.UserResponse{...})` - DTOs control what leaks and let the JSON encoder reuse type metadata (prefer concrete structs over `gin.H`).
 - **`json:"-"`** on any DTO field that should never serialize (passwords, internal IDs).
 - **Status code with `c.JSON(http.StatusCreated, ...)`** - explicit, not Gin's default 200.
 - **Empty body uses `c.Status(http.StatusNoContent)`**, not `c.JSON(204, nil)` (sends `null`).
@@ -55,6 +56,7 @@ Explicit constructors per [go-architect §3](../../languages/go-architect/SKILL.
 
 Open shared resources in `main.go`, never per-request. Close them on shutdown signal via `signal.NotifyContext` (Go 1.26 records which signal fired). Full skeleton in [RECIPES.md](RECIPES.md).
 
+- **Never `r.Run()` in production.** Wrap the engine in `&http.Server{}` with explicit `ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, and `IdleTimeout` (mind SSE/streaming routes when choosing `WriteTimeout`).
 - **`ReadHeaderTimeout`** is mandatory - without it, Slowloris can pin connections forever.
 - **Graceful shutdown timeout** > longest expected request duration.
 
@@ -79,7 +81,9 @@ Outermost first; order matters.
 
 Skeleton (`gin.New()` + `RequestID`, `SLog`, `Recovery`, `CORS`, `gzip`) in [RECIPES.md](RECIPES.md#middleware-order).
 
-- **Never `gin.Default()`** in production - its logger writes unstructured text to stdout. Use `slog` (per go-architect).
+- **Never `gin.Default()`** in production - call `gin.SetMode(gin.ReleaseMode)`, start from `gin.New()`, and wire `slog` + `gin.Recovery()` instead (its default logger writes unstructured text synchronously to stdout).
+- **Lock down trusted proxies:** Gin trusts all proxies by default, allowing `X-Forwarded-For` spoofing. Call `r.SetTrustedProxies([]string{...})` explicitly (or `nil` when not behind a proxy).
+- **Keep global middleware lean:** attach auth, rate-limiting, and body limits to the `r.Group()` routes that need them.
 - **Recovery before CORS** - a panic that bypasses CORS handler returns no headers; the browser shows a misleading CORS error.
 
 ## 10. Concurrency, not "background tasks"

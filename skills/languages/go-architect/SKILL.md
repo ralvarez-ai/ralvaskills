@@ -1,6 +1,6 @@
 ---
 name: go-architect
-version: 1.24.2
+version: 1.25.0
 description: Go 1.27 architectural standards - memory-aligned structs, typed enums, interface design, goroutine safety, iterators, idiomatic errors, package and adapter naming (client/<protocol>, postgres/, inbound <protocol> packages) with the shared cross-context vocabulary package, co-located gen/ layout for generated contract code, sqlx + //go:embed SQL pattern, go.work multi-module layout, and the two app-repo shapes for a Go module with a SPA (module at the root + web/, or backend/ + frontend/, module path, cmd/internal pairing). Use when writing, reviewing, or scaffolding Go code, naming or placing a shared package, or deciding where a Go module, its generated code and its frontend live in a repo.
 ---
 
@@ -47,6 +47,8 @@ Prefer stdlib over hand-rolled or third-party when stdlib now covers it.
 - `log/slog` - structured logging; **default for new code**. Reach for `zap`/`zerolog` only when slog's allocator perf is provably insufficient.
 - `errors` - `errors.Is`, `errors.As`, `errors.Join`.
 - `net.JoinHostPort` / `net.SplitHostPort` - idiomatic host:port assembly (enforced by `nosprintfhostport` linter). Never `fmt.Sprintf("%s:%d", host, port)`.
+- `math/rand/v2` - non-cryptographic randomness; never legacy `math/rand`. Use `crypto/rand` for tokens, nonces, and secrets.
+- **JSON (Go 1.27):** prefer native `encoding/json/v2` and `encoding/json/jsontext` on hot paths over legacy `encoding/json` v1, and unmarshal into concrete structs instead of `any` / `map[string]any`. Reach for third-party engines (`goccy/go-json`, `bytedance/sonic`) only after `pprof` proves JSON is a CPU bottleneck.
 - **Typed SDKs over `os/exec`:** prefer an official client or library over shelling out to a CLI (`github.com/moby/moby/client` with `stdcopy.StdCopy` instead of `docker inspect|stats|logs|network|version`; `github.com/cli/go-gh/v2` instead of `gh`; `github.com/go-git/go-git/v5` for local or read-only git metadata instead of `git ls-tree`/`rev-parse`; `net/http` for REST APIs instead of shelling out to `uv run python`). Keep `os/exec` only for multi-engine CLIs that need `podman` parity, `docker compose` orchestration, or `git` operations tied to host SSH config (`core.sshCommand`, `BatchMode`), `git archive`, or GPG tag signing.
 
 ## 6. Iterators (Go 1.23+)
@@ -64,7 +66,7 @@ Prefer stdlib over hand-rolled or third-party when stdlib now covers it.
 - **Context nesting:** Avoid nested contexts in loops or closures (`fatcontext` catches this anti-pattern).
 - **WaitGroup:** Use `sync.WaitGroup.Go(fn)` (Go 1.25+) - replaces `Add(1) / go func() { defer Done(); ... }()` boilerplate.
 - **Context:** Pass `context.Context` as the first parameter for any blocking or I/O. Use `signal.NotifyContext` for shutdown; the cancellation cause now records which signal fired (Go 1.26).
-- **Containers:** `GOMAXPROCS` respects cgroup CPU limits since Go 1.25 - don't hardcode in containerized deploys.
+- **Containers:** `GOMAXPROCS` respects cgroup CPU limits since Go 1.25 - don't hardcode it or keep `automaxprocs` in containerized deploys. Set `GOMEMLIMIT` (~80-90% of the container memory limit) for memory-bounded services, and keep `net/http/pprof` bound to loopback/admin-only when enabled.
 
 ## 8. Errors & Panics
 
@@ -186,6 +188,13 @@ Principles that hold across them:
 - **App repo with a SPA: two shapes, pick one per repo and record it.** (A) the module at the repo root with the SPA in `web/`, the ecosystem majority; (B) `backend/` with a sibling `frontend/`, for monorepos where the SPA is the product. Both: the module path names the directory that holds `go.mod`, one composition root per binary with a wiring-only `main.go`, operational dirs (`config/`, `bin/`, `scripts/`) only at the root, `go.work` only for real second modules (never a single `use .`), binaries named for the process, and a `.gitkeep` for every directory an embed or a bind mount needs. Trees, the choice table, the frontend-directory naming rule and the embed routes are in [LAYOUTS.md](LAYOUTS.md#app-repo-with-a-spa--two-shapes).
 - **An adapter never imports another adapter's SDK** - a REST client shared with a CLI must not pull the MCP SDK for a helper; the caller owns credential resolution.
 - **Module paths and `cmd/<name>` directories carry no hyphens.** Use lowercase letters and digits, so the imported path and the binary name read as one word (`cmd/registrygen`, not `cmd/generate-registry`). The host and owner keep their own names; the check skips them. A dash inside a file (comments, strings, prose) is fine. Opt-in check: [`assets/check-no-dash-names.sh`](assets/check-no-dash-names.sh).
+
+## 18. Production HTTP, Database Pools & Transport
+
+- **`http.Server` timeouts:** Never call bare `http.ListenAndServe` or a framework's `.Run()` in production. Wrap the handler in `&http.Server{}` with explicit `ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, and `IdleTimeout` (be mindful of SSE/streaming routes before setting a tight `WriteTimeout`).
+- **Outbound `http.Client`:** Never use `http.DefaultClient` (no timeout) or leave `Transport: nil` under concurrency (`DefaultMaxIdleConnsPerHost` is `2`). Clone `http.DefaultTransport.(*http.Transport).Clone()`, raise `MaxIdleConns`, `MaxIdleConnsPerHost`, and `IdleConnTimeout`, and set an explicit `Client.Timeout`.
+- **Body limits & draining:** Always drain `resp.Body` to EOF (`io.Copy(io.Discard, resp.Body)`) before closing on non-2xx/early-return paths so keep-alive sockets are reused. Wrap `io.ReadAll(resp.Body)` with `io.LimitReader`, and cap inbound request bodies with `http.MaxBytesHandler` / `http.MaxBytesReader`.
+- **Database pools (`database/sql` & `pgxpool`):** Always bound pools explicitly (`SetMaxOpenConns`, `SetMaxIdleConns`, `SetConnMaxLifetime`, `SetConnMaxIdleTime` or `pgxpool` `MaxConns`, `MinConns`, `MaxConnLifetime`, `MaxConnIdleTime`). Pass `context.Context` with deadlines to every query, `defer rows.Close()` right after checking the error, and use bulk `COPY` (`pgx.CopyFrom`) or `pgx.Batch` instead of looped single inserts.
 
 ## Canonical libraries
 

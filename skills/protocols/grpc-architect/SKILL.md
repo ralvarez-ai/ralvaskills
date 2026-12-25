@@ -1,6 +1,6 @@
 ---
 name: grpc-architect
-version: 1.1.1
+version: 1.2.0
 description: Vanilla gRPC standards - .proto services, status.Error with standard codes, domain→code mapping, interceptor chain (auth/log/recovery/validation/metrics), client deadlines, context propagation, reflection off in prod, bufconn testing. Language-agnostic; Go examples. Use when designing or reviewing a gRPC service.
 ---
 
@@ -126,3 +126,11 @@ REST is the better default when:
 - **Small scope** - for one CRUD service, a Gin/FastAPI REST API is shorter to build.
 
 The two coexist: gRPC for east-west backend traffic, REST for north-south client-facing endpoints. **Connect-RPC** lets one set of `.proto` files serve gRPC, gRPC-Web, and Connect (browser-friendly) - worth considering as the upgrade path. `grpc-gateway` is an alternative for REST/JSON facades but adds spec complexity and error-translation discipline.
+
+## 11. Transport security, keepalive & resource limits
+
+- **TLS by default:** Require TLS outside explicit dev/loopback plaintext networks. On clients, prefer `google.golang.org/grpc/credentials/oauth` (`TokenSource` + `WithPerRPCCredentials`) or a shared credentials helper with `RequireTransportSecurity() == true`; never silently pair bearer tokens with `insecure.NewCredentials()` and `RequireTransportSecurity() == false`.
+- **Reuse `grpc.ClientConn`:** Create one client connection per target service at startup and share it across goroutines - HTTP/2 multiplexes concurrent RPCs over a single connection.
+- **Keepalive:** Configure `keepalive.ServerParameters` and `keepalive.EnforcementPolicy` on servers (and `ClientParameters` where needed) so dead TCP sockets are reaped and idle load balancers don't silently drop connections.
+- **Message size bounds:** Set explicit `MaxRecvMsgSize` and `MaxSendMsgSize` on both server and client to guard memory against oversized frames.
+- **Interceptor parity:** Extract bearer tokens via `metadata.FromIncomingContext` in both unary **and** stream interceptors whenever a service exposes streaming RPCs.

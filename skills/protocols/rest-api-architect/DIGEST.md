@@ -13,6 +13,7 @@ Framework-agnostic JSON-over-HTTP REST conventions: URLs, methods, status codes,
 - JSON: ISO 8601 timestamps with timezone as strings; money as decimal strings; UUID v7; `null` is intentional absence, a missing field is not provided.
 - Auth via `Authorization: Bearer`. No tokens in query params; no PII in URLs.
 - HTTPS always; reject plaintext in production at the load balancer.
+- Server HTTP timeouts (header/read/write/idle), explicit trusted-proxy allow-list, inbound/outbound body size limits, and drain outbound response bodies to EOF before close.
 - `Cache-Control` on every response; `Vary` when responses differ by user or encoding.
 - Rate limits: `429` with `RateLimit-*` headers and `Retry-After`; limit per caller, not per IP.
 - Single backend + SPA: serve the built UI same-origin from the API process (embedded or configured dir); hashed assets immutable, `index.html` no-cache, SPA fallback only outside API prefixes. Add nginx/a proxy only for multiple upstreams, TLS/WAF/rate limiting, CDN, or truly static/independent sites.

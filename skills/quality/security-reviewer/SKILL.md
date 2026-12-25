@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-version: 1.1.1
+version: 1.2.0
 description: Cross-language security review - injection, auth/authz, secrets, insecure defaults, deserialization, CSRF/SSRF/IDOR, dep vulns. Emits a Critical/High/Medium/Low report with file:line + fixes. Use when auditing a PR or pre-release.
 ---
 
@@ -62,6 +62,11 @@ Two passes:
 - **Cookies:** `HttpOnly`, `Secure`, `SameSite=Lax` (or `Strict` where compatible).
 - **Default-deny in IAM.** Roles grant specific permissions; nothing is "allow all" except the operator break-glass account.
 - **Container runs as non-root** (per [docker-architect §1](../../infra/docker-architect/SKILL.md#1-dockerfile-fundamentals)).
+- **HTTP server timeouts (Slowloris):** flag `http.ListenAndServe`, framework `.Run()`, or `&http.Server{}` missing `ReadHeaderTimeout` / read / write / idle timeouts.
+- **Trusted proxies (`X-Forwarded-For` spoofing):** flag Gin (or proxy-aware routers) leaving default trust-all proxies instead of calling `SetTrustedProxies` with explicit CIDRs or `nil`.
+- **WebSocket Origin check (CSWSH):** CORS middleware does not protect WebSocket upgrades. Flag `InsecureSkipVerify: true` on WebSocket accept options without explicit `OriginPatterns`.
+- **gRPC transport security:** flag `insecure.NewCredentials()` paired with bearer tokens / `RequireTransportSecurity() == false` outside explicit dev/loopback plaintext networks.
+- **Weak randomness:** flag `math/rand` (or non-CSPRNG equivalents) used for tokens, session IDs, nonces, or secrets - require `crypto/rand`.
 
 ### Deserialization and parsing
 
@@ -82,6 +87,7 @@ Two passes:
 - **Per-caller**, not per-IP - IPs are unreliable identity.
 - **Login endpoints rate-limited aggressively** to prevent credential stuffing. Lock the account after N failures within a window.
 - **Account enumeration:** signup/login error messages don't disclose whether a user exists. "Invalid credentials" - not "user not found".
+- **Body size limits & unbounded reads (DoS/OOM):** flag HTTP handlers missing request body caps (`MaxBytesHandler` / `MaxBytesReader`) and outbound `io.ReadAll(resp.Body)` calls missing `io.LimitReader`.
 
 ### Dependency hygiene
 

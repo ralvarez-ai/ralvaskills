@@ -1,6 +1,6 @@
 ---
 name: rest-api-architect
-version: 1.2.5
+version: 1.3.0
 description: Cross-language REST conventions - resource URLs, method semantics, status codes, URL-prefix versioning, cursor pagination, snake_case JSON, ISO 8601 timestamps, RFC 9457 errors, Idempotency-Key, ETag/If-Match, OpenAPI as source of truth, and serving a web app from the API process versus a reverse proxy. Framework-agnostic. Use when designing or auditing REST endpoints or choosing how a web app is served.
 ---
 
@@ -84,6 +84,9 @@ Full implementation reference - where the ETag value comes from (default: monoto
 - **CORS:** explicit allow-list of origins; never `Access-Control-Allow-Origin: *` for authenticated endpoints.
 - **Security headers** (added at the gateway or app layer): `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Content-Security-Policy` (if serving HTML), `Referrer-Policy: no-referrer`.
 - **No PII in URLs.** Emails, names, IDs that map to PII go in headers or bodies - URLs end up in access logs, browser histories, and proxy caches.
+- **Trusted proxies:** explicitly allow-list reverse-proxy CIDRs (or disable proxy trust when exposed directly) so clients cannot spoof `X-Forwarded-For` / `X-Forwarded-Proto`.
+- **Server HTTP timeouts:** set explicit header, read, write, and idle timeouts on the HTTP server (especially header timeout to block Slowloris; adjust write timeout for SSE/streaming routes).
+- **Body size limits & connection reuse:** cap inbound request bodies (`MaxBytesHandler` / framework equivalent), bound outbound response reads, and drain outbound response bodies to EOF before closing so keep-alive connections are reused.
 
 ## 11. Authentication patterns
 

@@ -17,6 +17,7 @@ SQL standards for schemas, queries, migrations and database layers. PostgreSQL 1
 - Large tables: add nullable, backfill in batches, then add NOT NULL or the index.
 - JSONB only for genuinely schemaless payloads. Structured data gets columns.
 - Read EXPLAIN ANALYZE before optimising.
+- Bound in-app connection pools explicitly (max open, max idle, max lifetime, max idle time); pass context deadlines to every query; close rows/txs promptly; batch bulk writes with `COPY` / multi-row inserts / `pgx.Batch` instead of looped `INSERT`s.
 
 ## Hard constraints
 

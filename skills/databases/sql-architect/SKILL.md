@@ -1,6 +1,6 @@
 ---
 name: sql-architect
-version: 1.1.1
+version: 1.2.0
 description: SQL standards - UUID v7 PKs, snake_case, soft delete, forward-only migrations, parameter binding, N+1 prevention, EXPLAIN-driven indexing. PostgreSQL 18 primary; MySQL 9 and SQLite 3.53 noted. Use when designing schemas, writing queries, or auditing a database layer.
 ---
 
@@ -83,7 +83,9 @@ Targets **PostgreSQL 18** as the primary engine; MySQL 9 and SQLite 3.53 noted w
 - **`EXPLAIN ANALYZE` is the only honest perf tool.** Don't optimize without it.
 - **Read the plan top-to-bottom.** Look for `Seq Scan` on large tables (missing index?), high `actual rows` vs `plan rows` (stale stats - run `ANALYZE`), nested loops over huge inputs (wrong index).
 - **Slow query logging:** `log_min_duration_statement = 200` (ms) in dev. Tighter in prod, but at least log the 99th percentile offenders.
-- **Connection pooling.** Postgres pays a real cost per connection. Use `pgbouncer` (transaction-mode for OLTP) in front; in-app pools (e.g. `pgx`, `psycopg`) for finer control.
+- **Connection pooling.** Postgres pays a real cost per connection. Use `pgbouncer` (transaction-mode for OLTP) in front; in-app pools (e.g. `database/sql`, `pgxpool`, `psycopg`) **must be explicitly bounded** - never rely on driver defaults (Go's `database/sql` defaults to unlimited open / 2 idle connections). Set max open, max idle, max lifetime, and max idle time (e.g., `SetMaxOpenConns(25)`, `SetMaxIdleConns(25)`, `SetConnMaxLifetime(5*time.Minute)`, `SetConnMaxIdleTime(time.Minute)` or `pgxpool` equivalents), starting around DB CPU core count or 20-25 per instance and tuning from pool stats.
+- **Query timeouts & prompt close.** Always pass a context/deadline to every query (`QueryContext` / `ExecContext` / `pgx` context) so a locked query never pins a pooled connection indefinitely. Close result sets and roll back transactions immediately on error (`defer rows.Close()` right after checking `err`).
+- **Bulk writes.** Avoid looping single `INSERT` statements for large batches; use bulk `COPY` (e.g., `pgx.CopyFrom`), multi-row inserts, or `pgx.Batch`.
 - **`VACUUM ANALYZE`** runs automatically (autovacuum) - be aware of bloat on heavy `UPDATE`/`DELETE` tables and tune autovacuum thresholds for them.
 
 ## 10. JSON columns - when (and when not)
