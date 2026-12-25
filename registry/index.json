@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-25T21:22:37Z",
+  "generated_at": "2026-12-25T21:31:05Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -43,7 +43,7 @@
     "android-architect": {
       "name": "android-architect",
       "description": "Native Android and Jetpack Compose standards - AGP 9 built-in Kotlin, Compose BOM and SDK pairing, core library desugaring, KMP-ready day-one library choices and platform boundaries, Room with SQLCipher and schema export, Keystore AES-GCM and Tink (no EncryptedSharedPreferences), OIDC PKCE and Credential Manager passkeys, WorkManager, Glance widgets, Play Vitals and GlitchTip, Roborazzi matrix and TalkBack accessibility. Use when scaffolding, writing, or reviewing native Android Kotlin apps.",
-      "latest": "1.4.0",
+      "latest": "1.4.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -74,6 +74,11 @@
           "version": "1.4.0",
           "published_at": "2026-12-25T21:17:10Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/android-architect@v1.4.0/android-architect-v1.4.0.tar.gz"
+        },
+        "1.4.1": {
+          "version": "1.4.1",
+          "published_at": "2026-12-25T21:31:05Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/android-architect@v1.4.1/android-architect-v1.4.1.tar.gz"
         }
       }
     },
@@ -938,7 +943,7 @@
     "go-architect": {
       "name": "go-architect",
       "description": "Go 1.27 architectural standards - memory-aligned structs, typed enums, interface design, goroutine safety, iterators, idiomatic errors, package and adapter naming (client/\u003cprotocol\u003e, postgres/, inbound \u003cprotocol\u003e packages) with the shared cross-context vocabulary package, co-located gen/ layout for generated contract code, sqlx + //go:embed SQL pattern, go.work multi-module layout, and the two app-repo shapes for a Go module with a SPA (module at the root + web/, or backend/ + frontend/, module path, cmd/internal pairing). Use when writing, reviewing, or scaffolding Go code, naming or placing a shared package, or deciding where a Go module, its generated code and its frontend live in a repo.",
-      "latest": "1.25.0",
+      "latest": "1.25.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1079,6 +1084,11 @@
           "version": "1.25.0",
           "published_at": "2026-12-25T21:04:44Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/go-architect@v1.25.0/go-architect-v1.25.0.tar.gz"
+        },
+        "1.25.1": {
+          "version": "1.25.1",
+          "published_at": "2026-12-25T21:31:05Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/go-architect@v1.25.1/go-architect-v1.25.1.tar.gz"
         },
         "1.3.0": {
           "version": "1.3.0",
@@ -1364,7 +1374,7 @@
     "kotlin-architect": {
       "name": "kotlin-architect",
       "description": "Kotlin 2.5 language and toolchain standards - K2 compiler, explicit API and null safety, sealed errors, structured concurrency and Flow, kotlinx.serialization, Gradle Kotlin DSL and version catalogs, KSP, ktlint and detekt, KMP-ready day-one library choices and seams. Use when writing, reviewing or scaffolding Kotlin JVM or multiplatform code.",
-      "latest": "1.3.1",
+      "latest": "1.3.2",
       "versions": {
         "1.1.0": {
           "version": "1.1.0",
@@ -1385,6 +1395,11 @@
           "version": "1.3.1",
           "published_at": "2026-12-20T19:16:47Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/kotlin-architect@v1.3.1/kotlin-architect-v1.3.1.tar.gz"
+        },
+        "1.3.2": {
+          "version": "1.3.2",
+          "published_at": "2026-12-25T21:31:05Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/kotlin-architect@v1.3.2/kotlin-architect-v1.3.2.tar.gz"
         }
       }
     },
@@ -1514,7 +1529,7 @@
     "mcp-architect": {
       "name": "mcp-architect",
       "description": "MCP (Model Context Protocol) 2026-07-28 server standards - tools, resources, prompts, stateless core (no initialize handshake, no Mcp-Session-Id), Mcp-Method/Mcp-Name routing, MRTR for elicitation/sampling, cacheable lists (ttlMs/cacheScope), OAuth 2.1 (RFC 8707 resources, RFC 9207 issuer), annotations, structured output, JSON-RPC errors, injection/SSRF defenses, Inspector testing. Tool-surface economy: the token budget of the tool list, merging reads, endpoint splits, resources for read-mostly data, Code Mode (search + execute behind a sandbox). Python (FastMCP) and Go (official SDK) recipes. Use when designing, reviewing or scaffolding an MCP server, or when its tool list has grown too large. Go schema-driven contracts - JSON Schemas as the source of truth, types via atombender/go-jsonschema, enums in $defs, and the traps (SDK OutputSchema with no loader; generator ignores $ref). MCP Apps panels only add to a complete text result.",
-      "latest": "2.10.0",
+      "latest": "2.10.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1545,6 +1560,11 @@
           "version": "2.10.0",
           "published_at": "2026-12-25T21:17:10Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/mcp-architect@v2.10.0/mcp-architect-v2.10.0.tar.gz"
+        },
+        "2.10.1": {
+          "version": "2.10.1",
+          "published_at": "2026-12-25T21:31:05Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/mcp-architect@v2.10.1/mcp-architect-v2.10.1.tar.gz"
         },
         "2.2.0": {
           "version": "2.2.0",
@@ -1651,7 +1671,7 @@
     "mockup-architect": {
       "name": "mockup-architect",
       "description": "Standards for UI mockups as self-contained HTML - dated folders, a gallery index, tokens as CSS variables, a fixed preview bar that flips palette, corners, accent and mark variants, versioned shared assets, lifecycle and verification, native/desktop screenshot baselines. Ships pv-bar, a snapshot script that freezes a live screen so a proposal is a CSS diff, and a static checker for links, galleries, duplicates and size. Use when drawing, comparing, retrofitting or cleaning up mockups or UI proposals. Landing-page content is landing-page-designer.",
-      "latest": "1.7.1",
+      "latest": "1.7.2",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1707,6 +1727,11 @@
           "version": "1.7.1",
           "published_at": "2026-12-25T21:04:44Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/mockup-architect@v1.7.1/mockup-architect-v1.7.1.tar.gz"
+        },
+        "1.7.2": {
+          "version": "1.7.2",
+          "published_at": "2026-12-25T21:31:05Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/mockup-architect@v1.7.2/mockup-architect-v1.7.2.tar.gz"
         }
       }
     },
@@ -1854,7 +1879,7 @@
     "notebook-source-writer": {
       "name": "notebook-source-writer",
       "description": "Turn a repository into grounded Markdown sources for Gemini Notebook (NotebookLM) video and audio overviews - one idea per doc, pipelines, code and design ideas with path:line citations, provenance labels, glossary, narrative arc, prompt pack and a stdlib validator. Use when asked to build NotebookLM or Gemini Notebook source docs, explain a repo's pipelines or code for learning, or create a repo-to-video source pack.",
-      "latest": "1.3.0",
+      "latest": "1.3.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1875,6 +1900,11 @@
           "version": "1.3.0",
           "published_at": "2026-12-17T18:04:09Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/notebook-source-writer@v1.3.0/notebook-source-writer-v1.3.0.tar.gz"
+        },
+        "1.3.1": {
+          "version": "1.3.1",
+          "published_at": "2026-12-25T21:31:05Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/notebook-source-writer@v1.3.1/notebook-source-writer-v1.3.1.tar.gz"
         }
       }
     },
@@ -1981,7 +2011,7 @@
     "python-architect": {
       "name": "python-architect",
       "description": "Python 3.14 enterprise standards - modern typing (PEP 649), immutable dataclasses, Protocol-based DI, asyncio discipline, pytest 9, psycopg + .sql files via importlib.resources. Use when writing, reviewing, or scaffolding Python code.",
-      "latest": "1.8.0",
+      "latest": "1.8.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2027,6 +2057,11 @@
           "version": "1.8.0",
           "published_at": "2026-12-25T21:22:37Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/python-architect@v1.8.0/python-architect-v1.8.0.tar.gz"
+        },
+        "1.8.1": {
+          "version": "1.8.1",
+          "published_at": "2026-12-25T21:31:05Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/python-architect@v1.8.1/python-architect-v1.8.1.tar.gz"
         }
       }
     },
@@ -2523,7 +2558,7 @@
     "skill-builder": {
       "name": "skill-builder",
       "description": "Scaffold a new ralvaskills skill per SPECS.md - SKILL.md skeleton, the always-on DIGEST, optional STACK/RECIPES, folder placement, SPECS updates. Interview-first; never guesses. Use when authoring a new skill or invoking /skill-builder.",
-      "latest": "1.3.0",
+      "latest": "1.3.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2554,6 +2589,11 @@
           "version": "1.3.0",
           "published_at": "2026-12-17T23:27:22Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/skill-builder@v1.3.0/skill-builder-v1.3.0.tar.gz"
+        },
+        "1.3.1": {
+          "version": "1.3.1",
+          "published_at": "2026-12-25T21:31:05Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/skill-builder@v1.3.1/skill-builder-v1.3.1.tar.gz"
         }
       }
     },
@@ -2604,7 +2644,7 @@
     "storybook-architect": {
       "name": "storybook-architect",
       "description": "Storybook 11 standards - CSF3 stories, decorator and toolbar layers, play-function interaction tests, Vitest and a11y addons, MSW fixtures, visual regression, CI, and the agent skill/MCP surface. Use when writing or reviewing stories, configuring .storybook/, or deciding where UI proposals live.",
-      "latest": "0.4.0",
+      "latest": "0.4.1",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -2625,6 +2665,11 @@
           "version": "0.4.0",
           "published_at": "2026-12-25T21:17:10Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/storybook-architect@v0.4.0/storybook-architect-v0.4.0.tar.gz"
+        },
+        "0.4.1": {
+          "version": "0.4.1",
+          "published_at": "2026-12-25T21:31:05Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/storybook-architect@v0.4.1/storybook-architect-v0.4.1.tar.gz"
         }
       }
     },
@@ -2820,7 +2865,7 @@
     "ui-ux-architect": {
       "name": "ui-ux-architect",
       "description": "UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, mobile app craft (navigation, gestures, reach, keyboards, offline), cross-platform token mapping, agentic AI interfaces, browser IDEs, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.",
-      "latest": "1.11.0",
+      "latest": "1.11.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2851,6 +2896,11 @@
           "version": "1.11.0",
           "published_at": "2026-12-25T21:04:44Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.11.0/ui-ux-architect-v1.11.0.tar.gz"
+        },
+        "1.11.1": {
+          "version": "1.11.1",
+          "published_at": "2026-12-25T21:31:05Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.11.1/ui-ux-architect-v1.11.1.tar.gz"
         },
         "1.2.0": {
           "version": "1.2.0",
