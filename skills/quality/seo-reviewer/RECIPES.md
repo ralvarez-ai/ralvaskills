@@ -41,15 +41,16 @@ python3 skills/quality/seo-reviewer/scripts/audit_seo.py <site-dir>
 ```
 
 `<site-dir>` is the built output directory containing `index.html` (plus
-optional `robots.txt` and `sitemap.xml`). Prints one JSON object:
+optional subpages, `robots.txt` and `sitemap.xml`). Prints one JSON object:
 
-- `title`, `title_len`, `description`, `description_len`, `lang`, `viewport`
+- `title`, `title_len`, `description`, `description_len`, `lang`, `viewport`, `robots_meta`
 - `canonical`, `og` (required + extra properties, `:` renamed to `_`), `twitter_card`
-- `jsonld_types`, `jsonld_invalid`
+- `jsonld_types` (including `@graph` entries), `jsonld_invalid`
 - `h1_count`, `h1_text` (tags stripped, no spaces inserted - run-ons stay visible)
 - `img_count`, `img_missing_alt`
-- `robots` (present, sitemap_line, html, content_head), `sitemap` (present, url_count, hosts)
-- `flags`: `{level: defect|warn, code, detail}`, defects first; `flag_counts`
+- `robots` (present, sitemap_line, html, disallow_all, content_head), `sitemap` (present, url_count, hosts, html, valid, size_bytes)
+- `pages` (summary for subpages beyond root `index.html`, excluding `404.html` / `404/index.html`)
+- `flags`: `{level: defect|warn, code, detail}` (plus `page` on subpage flags), defects first; `flag_counts`
 
 Exit codes: 0 no defects, 1 at least one defect, 2 usage or read error.
 Stdlib only; no network. Tests: `python3 -m unittest discover -s tests`
@@ -62,8 +63,10 @@ The dist tells what the build ships; the host tells what crawlers get.
 ```bash
 # robots.txt: status and content type - HTML means a fallback shadows the file
 curl -sS -o /dev/null -w '%{http_code} %{content_type}\n' https://HOST/robots.txt
-# the og:image actually resolves
-curl -sSI https://HOST/og.png | head -3
+# X-Robots-Tag header: must not leak noindex/none onto production pages
+curl -sSIL https://HOST/ | grep -i '^x-robots-tag:' || echo 'no X-Robots-Tag'
+# og:image follows redirects and serves image/* (not a 200 text/html SPA fallback)
+curl -sSL -o /dev/null -w '%{http_code} %{content_type}\n' https://HOST/og.png
 # missing pages must 404, not 200 with an empty shell
 curl -sS -o /dev/null -w '%{http_code}\n' https://HOST/definitely-missing-page
 # what the live head serves (diff it against the dist head)
@@ -81,7 +84,7 @@ properties before reporting eligibility.
 | Page | Type(s) that fit |
 |---|---|
 | Marketing site root | `Organization`, `WebSite` |
-| Software or product page | `SoftwareApplication` (add `ApplicationCategory`, `OperatingSystem` when known) |
+| Software or product page | `SoftwareApplication` (add `applicationCategory`, `operatingSystem` when known) |
 | Physical product | `Product` + `Offer` |
 | Blog or article | `Article` (+ `Person` author, `datePublished`) |
 | Deep lists | `BreadcrumbList` |

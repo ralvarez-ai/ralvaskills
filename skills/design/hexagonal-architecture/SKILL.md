@@ -1,6 +1,6 @@
 ---
 name: hexagonal-architecture
-version: 2.0.2
+version: 2.1.0
 description: Hexagonal architecture (ports and adapters) - dependencies point inward; the domain declares ports, adapters implement them, no framework or database inside. Use when designing service structure or judging seams.
 ---
 
@@ -48,6 +48,15 @@ Idioms differ; the rule is the same.
 
 This is the inverted direction from what frameworks usually suggest ("define interfaces in their own `interfaces/` package"). The domain owns its contracts.
 
+### Transactions across multiple ports (TxManager / Unit of Work)
+
+When an application service must write atomically across two or more ports (for example, `OrderRepo.Save` plus `OutboxRepo.Insert`), declare a technology-neutral transaction port in the domain/application layer rather than leaking `*sql.Tx`, `pgx.Tx`, or `psycopg.AsyncConnection` into port signatures:
+
+- **Go:** `type TxManager interface { WithinTx(ctx context.Context, fn func(ctx context.Context) error) error }`. The DB adapter begins/commits/rolls back the transaction and stores the active tx handle inside `ctx` (via an unexported package key); each repository adapter checks `ctx` for an active tx and otherwise falls back to the pool.
+- **Python:** an async `UnitOfWork` / `TxManager` protocol (e.g. `async def within_tx(self, fn: Callable[[], Awaitable[T]]) -> T` or `async with uow:`) backed by a `contextvars.ContextVar` or tx-scoped repositories so multiple ports share one DB transaction without exposing driver connection types.
+
+Keep the application service owning the transaction boundary; individual repositories stay unaware of sibling ports.
+
 ## 4. Primary vs secondary adapters
 
 | | Primary (driving) | Secondary (driven) |
@@ -55,7 +64,7 @@ This is the inverted direction from what frameworks usually suggest ("define int
 | Direction | World → application | Application → world |
 | Examples | HTTP handlers, gRPC handlers, CLI commands, message-queue consumers, scheduled-job runners | DB repositories, HTTP clients to third parties, email senders, queue publishers, cache, file system |
 | Initiates the call | Yes - receives external trigger | No - domain code calls them |
-| Implements what | The application service or use-case entry point | A port the domain defined |
+| Implements what | Nothing in the domain - calls the application service (primary port), which implements the use case; translates wire ↔ domain | A port the domain defined |
 
 Both kinds of adapter are equally outside the domain. They differ only in who calls whom.
 
@@ -71,7 +80,7 @@ This is where hexagonal pays back. The cost (defining ports, separating layers) 
 ## 6. Common mistakes
 
 - **Anemic domain.** All "domain" types are bags of getters and setters; all logic lives in services that operate on them. The domain isn't really a domain - it's a DTO layer. Fix: move behavior onto entities and value objects.
-- **Leaky port.** The port exposes infrastructure types: `UserRepo.FindWithJoin(...)` returning a SQL row, or `EmailSender.SendWithMimeType(...)` exposing email library types. Fix: rename the method, change the return type to domain types, add a translation step inside the adapter.
+- **Leaky port.** The port exposes infrastructure types or errors: `UserRepo.FindWithJoin(...)` returning a SQL row, `EmailSender.SendWithMimeType(...)` exposing email library types, or returning raw `sql.ErrNoRows` / `pgconn` / HTTP errors to callers. Fix: rename the method, return domain types only, and translate driver/transport errors (e.g. `sql.ErrNoRows` → `ErrNotFound`, PG `23505` → `ErrConflict`, HTTP `404`/`429` → domain errors) at the secondary adapter boundary so application and transport layers never import DB or HTTP client packages.
 - **Adapters with business logic.** `PostgresUserRepo.PromoteToPremium(...)` decides what "premium" means. Fix: the rule lives in the domain (`User.PromoteToPremium()`); the adapter just persists the new state.
 - **Single-adapter ports.** A port introduced "for future flexibility" with one implementation and no second adapter justified. Per [improve-codebase-architecture's DEEPENING.md](../../refactoring/improve-codebase-architecture/DEEPENING.md): *one adapter = hypothetical seam; two adapters = real seam*. If you only ever need one, the port is indirection without payoff. Inline it.
 - **Reaching into infrastructure from the domain.** `User.save()` calling the DB. Fix: `User` is the data + behavior; `UserRepo.save(user)` does the persistence. The aggregate doesn't know how it gets persisted.
@@ -95,7 +104,7 @@ Go and Python examples - showing the domain core, port interface, application se
 
 - **[ddd-architect](../ddd-architect/SKILL.md)** - what's in the domain (aggregates, value objects).
 - **[go-architect §4](../../languages/go-architect/SKILL.md#4-interfaces)** / **[python-architect §3](../../languages/python-architect/SKILL.md#4-interfaces--di)** - the language idiom for defining ports.
-- **[sql-architect](../../databases/sql-architect/SKILL.md)** - how secondary DB adapters are typically implemented (raw SQL via psycopg / sqlx).
+- **[sql-architect](../../databases/sql-architect/SKILL.md)** - how secondary DB adapters are typically implemented (raw SQL via `psycopg`, or Go `sqlc` default / `sqlx + //go:embed` fallback).
 - **[tdd](../../workflows/tdd/SKILL.md)** - testing benefits compound when adapters are swappable.
 - **[improve-codebase-architecture](../../refactoring/improve-codebase-architecture/SKILL.md)** - uses the same vocabulary (modules, interfaces, seams); the "one adapter = hypothetical, two = real" rule applies to port introduction.
 

@@ -10,7 +10,7 @@ Two layouts. Both keep one source of truth per item; pick one per repo by size a
 | Transition | move the line | rename the file (`git mv`); `git log --follow` keeps the thread |
 | Order | the section order | priority, then git creation date |
 | Two branches adding items | conflict line by line | no conflict: new file each |
-| Checked by | the linter's size limits (`Doing` 2, `Next` 5) | `docs_lint.py` links & `project.md`, plus an optional backlog CLI (schema, ids, references) |
+| Checked by | the linter's size limits (`Doing` 2, `Next` 5) | `docs_lint.py` (links, `project.md`, item schema, ids, duplicates, sections, local `blocked_by`, root entries); optional CLI for cross-repo refs |
 
 A repo that carries a list next to `project.md` has two sources of truth: convert one or delete the other.
 
@@ -101,14 +101,14 @@ section: verifier
 topics:
     - timers
 blocked_by:
-    - k7f3qz
+    - m4n8p2
 related:
     - plc-platform#a1b2c3
 ---
 The body says what done means and the evidence that closes it: a commit, a
 command, a document. Links to the origin go here:
 
-plan: [plan](../plans/2026-10-12-plc-verification.md)
+plan: [plan](../../plans/2026-10-12-plc-verification.md)
 ```
 
 | Field | Required | Rule |
@@ -167,8 +167,8 @@ The reverse move (items back to a list) is not supported: a list cannot hold ids
 
 ### Validation
 
-- The linter in this skill ([`scripts/docs_lint.py`](scripts/docs_lint.py)) checks the links inside the backlog and that `project.md` carries `slug`, `name` and `sections`.
-- If the project uses a backlog CLI for the item layout, run its schema check to validate ids, section names, `blocked_by` references and root entries; otherwise enforce those rules during review.
+- The linter in this skill ([`scripts/docs_lint.py`](scripts/docs_lint.py)) checks links inside the backlog, `project.md` (`slug`, `name`, `sections`), item filenames/ids, duplicate ids, priorities, sections, `blocked_by`/`related` syntax, local `blocked_by` existence and self-blocks, forbidden keys, `resolution`, and unexpected root entries.
+- Cross-repo `<project>#<id>` reference existence is checked by a project backlog CLI when configured; otherwise verify it during review.
 
 ## Both layouts
 

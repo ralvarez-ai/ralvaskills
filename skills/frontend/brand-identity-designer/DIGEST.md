@@ -5,11 +5,11 @@ Visual identity and logo systems: evidence first, tokens, dated logo rounds, vec
 ## Always-on rules
 - Inventory existing assets and defects before drawing; separate constraints from taste; keep equity when it works.
 - Define surfaces first (110/32 px avatar, 16/32 px favicon, watermark, dark/light, one-colour) and ask the owner for the hard-to-reverse picks.
-- System: raw vs semantic tokens; 4-6 core colours; at most 2 families plus mono; one repeatable shape motif.
+- System: raw vs semantic tokens; 4-6 core colours (check CMYK/spot-ink gamut before locking print accents); at most 2 families plus mono; one repeatable shape motif.
 - Four logo roles: vertical lockup, horizontal lockup, short mark, one-colour mark; document minimum width and clear space.
 - Iterate in dated mockup-architect galleries; at most 3 directions; test at real pixels on white, dark, accent and single colour; show in context.
 - Contrast: WCAG AA 4.5:1 normal text, 3:1 large text and UI; logos are exempt from 1.4.3 but still test legibility. Run scripts/contrast.py.
-- Masters: SVG viewBox, outlined paths or pure geometry, no embedded rasters or external fonts, one-colour variant; export PNG from the master.
+- Masters: SVG viewBox, outlined paths or pure geometry, no embedded rasters or external fonts, explicit hex fills on standalone/one-colour masters (`currentColor` inline UI icons only); gate with `../svg-designer/scripts/check_svg.py`. Export PNG from master; opaque `apple-touch-icon` (180x180) and maskable icons (80% safe zone); dark-tab SVG favicon ink or plate.
 - Owner decision goes to an ADR; retire old marks and forbid typo, third-party and likeness files; keep one system in circulation.
 
 ## Hard constraints

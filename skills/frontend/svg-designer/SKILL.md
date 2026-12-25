@@ -1,6 +1,6 @@
 ---
 name: svg-designer
-version: 1.0.0
+version: 1.1.0
 description: Pure-vector SVG craft for brand marks, icons and diagrams - integer viewBox geometry, font-to-path outlining, fill-rule evenodd cutouts, circular-crop avatar math, light/dark/mono variants, accessible and sanitized delivery, PNG raster export and stdlib SVG linting. Use when authoring, auditing, optimizing or exporting SVG logos, icons, badges or technical diagrams; not for full brand strategy (brand-identity-designer) or animation choreography (motion-designer).
 ---
 
@@ -64,11 +64,13 @@ Every canonical SVG master (logo, lockup, emblem, standalone badge) must be self
 ## 4. Programmatic font-to-path outlining
 
 - **Deterministic generators beat manual tracing.** When a lockup combines custom geometric
-  paths with a wordmark, script the conversion from the bundled font file (for example Python
-  stdlib WOFF/TrueType `glyf` contour parsing, `fonttools`, or `opentype.js`) so the master
-  rebuilds reproducibly from source.
-- **Preserve contour fidelity.** Handle implicit quadratic midpoints for TrueType `Q` curves,
-  apply `hmtx` advance widths and kerning, flip the font Y-axis into SVG space, and normalize
+  paths with a wordmark, script the conversion from the bundled font file using `fonttools`
+  (`DecomposingRecordingPen` + `SVGPathPen`) with `uharfbuzz` for shaping, or `opentype.js` in
+  JS, so the master rebuilds reproducibly across `.woff2`, `.otf` (CFF), `.ttf` and `.woff`.
+  Avoid hand-rolling WOFF1 `glyf` parsers, which break on `.woff2`, CFF/OTF, composite glyphs
+  (accented Latin) and off-curve start points and drop kerning.
+- **Preserve contour and shaping fidelity.** Decompose composite glyphs, shape with `uharfbuzz`
+  for `GPOS`/`kern` kerning and ligatures, flip the font Y-axis into SVG space, and normalize
   final coordinates to the target `viewBox`.
 - **Keep the build step close to the repo.** Commit the generator script and run it via the
   repo task runner whenever copy, tracking or colour tokens change. Skeleton notes in
@@ -79,12 +81,21 @@ Every canonical SVG master (logo, lockup, emblem, standalone badge) must be self
 - **Choose the right embedding mode.** Use `<img>` for standalone cached logos and static
   illustrations, inline `<svg>` only when CSS styling (`currentColor`), animation or dynamic
   tokens are needed, and `<symbol>` sprites when reusing many monochrome icons.
-- **Accessible labeling.** Decorative icons inside labeled controls carry
+- **Accessible labeling and ID hygiene.** Decorative icons inside labeled controls carry
   `aria-hidden="true" focusable="false"`. Meaningful standalone graphics carry `role="img"`
-  plus a concise `<title>` linked via `aria-labelledby` (avoid redundant `aria-label` text).
-- **Sanitize untrusted SVG.** Treat uploaded or third-party SVGs as active documents. Strip
-  `<script>`, `on*` event attributes, `javascript:` URIs, `<foreignObject>` and external
-  `href` references before storing or serving. Never inject raw untrusted SVG with `innerHTML`.
+  plus a concise `<title>` without static `id` attributes inside canonical masters (on `<img>`,
+  use `alt`). When inlining the same SVG multiple times or embedding `<defs>` IDs (`clipPath`,
+  `mask`, `linearGradient`, `aria-labelledby`), scope or hash every `id` and `#ref` per
+  instance (for example React `useId()`), because duplicate DOM IDs break `aria-labelledby` and
+  duplicate `<defs>` IDs blank every visible copy if the first instance is `display: none`.
+- **Sanitize untrusted SVG and isolate direct serving.** Treat uploaded or third-party SVGs as
+  active documents. Strip `<script>`, `on*` event attributes, `data:`/`javascript:`/`vbscript:`
+  URIs, `<!DOCTYPE>`/`<!ENTITY>`, `<?xml-stylesheet?>`, `<animate>`/`<set>`, `<foreignObject>`,
+  CSS `@import`/`@font-face` and non-fragment `href`/`url()` references before storing or
+  serving. Never inject raw untrusted SVG with `innerHTML`. Because `<img>` isolates SVG only
+  while embedded, serve directly navigated uploaded/untrusted `.svg` files from a separate
+  sandboxed origin or send `Content-Security-Policy: default-src 'none'; sandbox` with
+  `X-Content-Type-Options: nosniff` (or `Content-Disposition: attachment`).
 
 ## 6. Deterministic raster export and verification
 

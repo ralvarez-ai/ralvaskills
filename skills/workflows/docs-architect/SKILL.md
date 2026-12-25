@@ -1,6 +1,6 @@
 ---
 name: docs-architect
-version: 1.4.0
+version: 1.5.0
 description: Project documentation system - a folder-per-doc-type docs/ tree (ADRs, backlog, ideas, plans, designs, reviews, changes, guides), mandatory frontmatter, lifecycle by moving files, backlog as a queue or as one file per item, weekly/monthly routine, comments that become docs, and a stdlib linter. Scaffold, write-doc and migrate modes. Use when setting up docs/, writing a plan/design/ADR/review, triaging a backlog, or reorganizing an existing docs folder.
 ---
 
@@ -47,12 +47,13 @@ Suggestion-mode: the tree is a default. Adopt the folders a project actually nee
 - One decision per ADR, one page: Context, Options considered, Decision, Consequences.
 - Numbering is sequential and never reused. Take the next number by scanning `adr/`.
 - Whether something deserves an ADR is decided by the three-part test in [ADR_FORMAT.md](../grill-with-docs/ADR_FORMAT.md) (hard to reverse, surprising, real trade-off). This skill adds the mandatory frontmatter and the supersede mechanics on top of it.
-- Changing a decision: write a new ADR with `supersedes: N`, then set the old one to `status: superseded` and fill its `superseded_by`.- ADRs are cross-cutting: a decision spanning projects uses `project: global`. Keep `adr/` flat - the number already orders it.
+- Changing a decision: write a new ADR with `supersedes: N`, then set the old one to `status: superseded` and fill its `superseded_by`.
+- ADRs are cross-cutting: a decision spanning projects uses `project: global`. Keep `adr/` flat - the number already orders it.
 - Designs link ADRs (`[ADR 0002](../adr/0002-slug.md)`) instead of restating the reasoning.
 
 ## 5. Links and frontmatter
 
-Every doc except `README.md`, `inbox.md` and `templates/` carries frontmatter ([FRONTMATTER.md](FRONTMATTER.md)): `status`, `project`, `date`, `related`. ADRs use their own schema.
+Every doc except `README.md`, `backlog/inbox.md`, `backlog/<project>.md`, `backlog/done/YYYY-MM.md` and `templates/` carries frontmatter ([FRONTMATTER.md](FRONTMATTER.md)): `status`, `project`, `date`, `related`. ADRs and item-layout `backlog/project.md` / item files use their own schemas.
 
 - Use **relative markdown links** (`../adr/0003-slug.md`). They resolve on GitHub, in editors and for agents. Wikilinks only if the project already standardises on an Obsidian-style vault.
 - `related` lists paths relative to `docs/`. A doc nothing links to is an orphan; the linter reports it.
@@ -75,7 +76,7 @@ A backlog item that has not moved for 2-3 months is deleted or demoted (`Later` 
 
 ## 8. Linter
 
-`python3 scripts/docs_lint.py [docs-dir]` - stdlib only, read-only, exit code 1 on errors. Checks frontmatter schema and enums, ADR numbering and supersede symmetry, broken relative links, orphans, drafts older than 60 days, backlog size limits, and the `project.md` of the item layout. In the item layout, full item-schema validation (ids, priorities, sections, `blocked_by`) is handled by the project's backlog CLI when one is configured, or during review otherwise. `--index` prints a generated index to stdout. Run it before declaring a docs change done and in the monthly routine.
+`python3 scripts/docs_lint.py [docs-dir]` - stdlib only, read-only, exit code 1 on errors. Checks frontmatter schema and enums, ADR numbering, flat placement, dates and bidirectional supersede symmetry, broken relative links (skipping fenced and inline code), orphans, drafts older than 60 days, backlog size limits, and the item layout (`project.md`, item filenames/ids, duplicate ids, priorities, sections, `blocked_by` syntax and local existence, forbidden keys, resolution, and unexpected root entries). Cross-repo `<project>#<id>` reference existence is checked by the project's backlog CLI when configured, or during review otherwise. `--index` prints a generated index to stdout. Run it before declaring a docs change done and in the monthly routine.
 
 ## 9. Output naming
 

@@ -1,6 +1,6 @@
 ---
 name: brand-identity-designer
-version: 1.0.0
+version: 1.0.1
 description: Visual identity and logo system design in dated proposal rounds - audit legacy assets, define palette, type and shape tokens, iterate lockups and short marks at real small sizes, test contrast, clear space and rights, export vector masters and record ADRs. Use when auditing a brand, creating or refining a logo, lockup or short mark, choosing a brand palette or type system, or writing identity usage rules; not for app or site UI (ui-ux-architect) or landing pages (landing-page-designer).
 ---
 
@@ -9,7 +9,8 @@ description: Visual identity and logo system design in dated proposal rounds - a
 Produces an identity system a human can compare and approve: evidence from existing assets,
 tokens, vector masters, usage rules and an ADR for decisions that are hard to reverse. Works
 with [mockup-architect](../mockup-architect/SKILL.md) for dated galleries. Companion skills:
-`frontend-design` for distinctive visual direction, [ui-ux-architect](../ui-ux-architect/SKILL.md)
+`frontend-design` for distinctive visual direction, [svg-designer](../svg-designer/SKILL.md)
+for vector master hygiene, outlining and linting, [ui-ux-architect](../ui-ux-architect/SKILL.md)
 for accessibility and token implementation, [docs-architect](../../workflows/docs-architect/SKILL.md)
 for ADRs, and [social-post-designer](../social-post-designer/SKILL.md) for templates that use
 the tokens.
@@ -46,7 +47,8 @@ the tokens.
   enough.
 - **Palette.** One primary accent, one dark, one light and one highlight. Document semantic
   pairs and two or three grounded palettes (light, dark, accent ground) instead of one
-  accidental combination.
+  accidental combination. When print or signage is in scope, check CMYK and spot-ink gamut
+  before locking vivid sRGB accents and record print equivalents beside the hex tokens.
 - **Type.** At most two families plus a monospace face for codes and numbers. Assign display,
   body and data roles. Check licences, weights, fallbacks and line length; do not depend on a
   weight the licence does not cover.
@@ -87,7 +89,15 @@ the tokens.
   show it once on the usage page.
 - **Vector masters.** SVG with a `viewBox`, outlined paths or pure geometry, no embedded
   bitmap and no external font dependency in a delivered master. Remove stray ids and gradients
-  and include a one-colour variant. Export PNG sizes from the master; never upscale a raster.
+  and include a one-colour variant using explicit semantic hex fills (reserve `currentColor`
+  for inline UI icons only, because `<img>`, favicons, CSS `background-image` and print tools
+  ignore parent `color`). Gate every master with
+  `python3 ../svg-designer/scripts/check_svg.py <path>` (see
+  [svg-designer](../svg-designer/SKILL.md)). For SVG favicons, handle dark tabs via
+  `@media (prefers-color-scheme: dark)` ink switching or a high-contrast plate. Export PNG
+  sizes from the master; never upscale a raster. Give `apple-touch-icon` (180x180) an opaque
+  background (iOS fills transparent corners black) and give Android maskable icons an opaque
+  background with the mark inside the central 80% safe zone.
 - **Rights and retirements.** Check trademark, likeness, font and photo licences. List every
   retired file and the one folder exports come from. One lockup system stays in circulation.
 
@@ -117,6 +127,8 @@ with no 0 on distinctiveness, small-size legibility, rights or vector quality.
 
 ## Cross-skill ties
 
+- [svg-designer](../svg-designer/SKILL.md) - pure-vector master rules, font outlining,
+  avatar crop math, `check_svg.py` security/quality gate and deterministic PNG exports.
 - [mockup-architect](../mockup-architect/SKILL.md) - dated comparison pages, preview bar and
   static verification.
 - [ui-ux-architect](../ui-ux-architect/SKILL.md) - accessible tokens, roles and component

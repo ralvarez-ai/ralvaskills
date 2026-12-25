@@ -1,6 +1,6 @@
 # Concurrency Control - `ETag` + `If-Match` Reference
 
-Every editable resource exposes an `ETag` on read. Every `PUT` and `PATCH` requires `If-Match`. This file is the implementation reference; the rule itself is stated in [SKILL.md](SKILL.md) §9.
+Every editable resource exposes an `ETag` on read. Every `PUT` and `PATCH` requires `If-Match` (return `428 Precondition Required` when missing, `412 Precondition Failed` when present but stale). This file is the implementation reference; the rule itself is stated in [SKILL.md](SKILL.md) §9.
 
 ## Why it's required
 
@@ -74,6 +74,8 @@ Server-side, the ETag is derived from one of:
 
 Most APIs use strong. Don't reach for weak unless you have a clear reason.
 
+**Proxy gzip-weakening trap (RFC 9110 §13.1.1):** `If-Match` uses **strong comparison**, so weak ETags (`W/"v7-abc123"`) *never* match. Reverse proxies and CDNs that apply on-the-fly `gzip`/`br` compression downgrade strong `ETag: "v7-abc123"` to weak `W/"v7-abc123"`, causing every subsequent `If-Match` write to fail with an infinite `412` retry loop. Configure proxies not to weaken API ETags (compress at origin, disable proxy re-encoding on mutating/JSON API routes, or strip/restore strong version ETags consistently with `Vary: Accept-Encoding`).
+
 ## `If-None-Match` on GET - free 304 caching
 
 Clients can send the last ETag they have on a `GET` request:
@@ -103,7 +105,9 @@ If the change is irreconcilable with the new state (the resource transitioned to
 
 ## Common mistakes
 
-- **Forgetting `If-Match` on `PATCH`.** Easy to omit because PATCH "feels small." Enforce at the framework layer - reject the request if absent for any editable resource.
+- **Returning `412` when `If-Match` is missing.** Missing `If-Match` is a client omission (`428 Precondition Required`, RFC 6585), not a stale write (`412 Precondition Failed`). Returning `412` sends clients into a retry loop when they forgot the header entirely.
+- **Forgetting `If-Match` on `PATCH`.** Easy to omit because PATCH "feels small." Enforce at the framework layer - return `428` if absent for any editable resource.
 - **Generating the ETag *after* the response body is serialized.** Race: client gets ETag `X`, but the DB row was already at version `X+1` between read and serialization. Always compute ETag from the same query/transaction that produced the body.
 - **Strong ETag on a JSON response with map field ordering that varies.** The bytes change, ETags mismatch, clients see "stale" on identical content. Use canonical serialization (sorted keys) or switch to a version-column derived ETag.
+- **Allowing a proxy to weaken strong ETags via on-the-fly compression.** Under RFC 9110 §13.1.1 strong comparison, `W/"..."` breaks every `If-Match` write with `412`.
 - **No `Vary: Accept-Encoding`.** A proxy caches the gzipped representation, returns it to a client that didn't send `Accept-Encoding: gzip`, ETag matches but bytes don't.

@@ -9,6 +9,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(HERE, "..", "scripts", "inventory.py")
@@ -67,6 +68,69 @@ class SourceTest(unittest.TestCase):
 
     def test_same_component_name_in_two_folders_is_a_duplicate(self):
         self.assertIn("Card", self.code["duplicates"])
+
+
+@unittest.skipUnless(HAVE_DEPS, "needs Python Playwright")
+class LayoutAndMonorepoTest(unittest.TestCase):
+    def test_non_src_layout_and_hoisted_node_modules(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            app = ws / "apps" / "web"
+            write(ws, "node_modules/hoistedkit/tokens.css", ":root { --ws-accent: #09f; }\n")
+            write(app, "app/page.tsx", "import 'hoistedkit';\nexport default () => <button>go</button>;\n")
+            write(app, "app/globals.css", ".x { color: var(--ws-accent); border-color: var(--nope); }\n")
+            write(app, "components/Widget.vue", "<template><input /></template>\n")
+            write(app, "components/Panel.svelte", "<select></select>\n")
+            code = inventory.source(app)
+            names = [name for name, _ in code["undefined"]]
+            self.assertNotIn("--ws-accent", names)
+            self.assertIn("--nope", names)
+            self.assertEqual(code["missing_packages"], [])
+            self.assertEqual(code["raw"]["button"], 1)
+            self.assertEqual(code["raw"]["input"], 1)
+            self.assertEqual(code["raw"]["select"], 1)
+            self.assertEqual(code["files"], 4)
+
+
+@unittest.skipUnless(HAVE_DEPS, "needs Python Playwright")
+class RenderedManifestTest(unittest.TestCase):
+    def test_storage_state_themes_theme_key_and_networkidle(self):
+        page = MagicMock()
+        page.evaluate.return_value = {
+            "family": [], "size": [], "weight": [], "color": [],
+            "background": [], "radius": [], "shadow": [], "controls": [], "headings": [],
+        }
+        ctx = MagicMock()
+        ctx.new_page.return_value = page
+        browser = MagicMock()
+        browser.new_context.return_value = ctx
+        pw = MagicMock()
+        pw.chromium.launch.return_value = browser
+        cm = MagicMock()
+        cm.__enter__.return_value = pw
+        cm.__exit__.return_value = False
+
+        manifest = {
+            "base": "http://localhost:3000",
+            "themes": ["light", "dark"],
+            "theme_key": "ui-theme",
+            "storage_state": "auth.json",
+            "routes": [{"name": "home", "path": "/"}],
+        }
+        with patch.object(inventory, "sync_playwright", return_value=cm):
+            _, _, _, failed = inventory.rendered(manifest, 320, Path("/tmp/app"))
+
+        self.assertEqual(failed, [])
+        self.assertEqual(browser.new_context.call_count, 2)
+        first_kwargs = browser.new_context.call_args_list[0].kwargs
+        second_kwargs = browser.new_context.call_args_list[1].kwargs
+        self.assertEqual(first_kwargs["viewport"], {"width": 320, "height": 568})
+        self.assertEqual(first_kwargs["storage_state"], "/tmp/app/auth.json")
+        self.assertEqual(first_kwargs["color_scheme"], "light")
+        self.assertEqual(second_kwargs["color_scheme"], "dark")
+        init_scripts = [c.args[0] for c in ctx.add_init_script.call_args_list]
+        self.assertTrue(any("try {" in s and "localStorage.setItem" in s and "dark" in s for s in init_scripts))
+        page.wait_for_load_state.assert_called_with("networkidle", timeout=15000)
 
 
 if __name__ == "__main__":

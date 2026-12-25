@@ -60,8 +60,12 @@ Every flag earns its place. `noUncheckedIndexedAccess` and `exactOptionalPropert
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,
+    "noPropertyAccessFromIndexSignature": true,
     "exactOptionalPropertyTypes": true,
     "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "isolatedModules": true,
+    "noEmit": true,
     "module": "preserve",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
@@ -69,6 +73,8 @@ Every flag earns its place. `noUncheckedIndexedAccess` and `exactOptionalPropert
   }
 }
 ```
+
+Keep `"noEmit": true` on standalone/leaf app configs (bundled by Vite, Rspack, or Rolldown). For referenced library projects built with `tsc -b`, omit `"noEmit": true` (or use `"composite": true` with `"emitDeclarationOnly": true`) so `tsc -b` does not fail with TS6310.
 
 ## Component skeleton - `Props` type + loading/error guard
 
@@ -82,7 +88,7 @@ type UserCardProps = {
 };
 
 export function UserCard({ userId, onEdit }: UserCardProps) {
-  const { data, isPending, isError, error } = useUser(userId);
+  const { data, isPending, isError, error, refetch } = useUser(userId);
 
   if (isPending) return <UserCardSkeleton />;
   if (isError) return <UserCardError error={error} retry={refetch} />;
@@ -91,7 +97,7 @@ export function UserCard({ userId, onEdit }: UserCardProps) {
     <article aria-label={`User ${data.name}`}>
       <h3>{data.name}</h3>
       {/* ... */}
-      {onEdit && <button onClick={onEdit}>Edit</button>}
+      {onEdit && <button type="button" onClick={onEdit}>Edit</button>}
     </article>
   );
 }
@@ -152,16 +158,29 @@ export const useCheckoutStore = create<CheckoutStore>((set) => ({
 
 ## Suspense + ErrorBoundary at a route
 
-Loading and error both handled declaratively. TanStack Query's `useSuspenseQuery` plugs into the same boundaries.
+Loading and error both handled declaratively. Pair TanStack Query's `useSuspenseQuery` with `QueryErrorResetBoundary` so retry resets the cached query error; wrap query-key changes in `startTransition` to avoid flashing the fallback.
 
 ```tsx
+import { QueryErrorResetBoundary } from "@tanstack/react-query";
+import { Suspense } from "react";
+import { ErrorBoundary } from "react-error-boundary";
+
 function UsersRoute() {
   return (
-    <ErrorBoundary fallback={<RouteError />}>
-      <Suspense fallback={<RouteSkeleton />}>
-        <UserList />
-      </Suspense>
-    </ErrorBoundary>
+    <QueryErrorResetBoundary>
+      {({ reset }) => (
+        <ErrorBoundary
+          onReset={reset}
+          fallbackRender={({ error, resetErrorBoundary }) => (
+            <RouteError error={error} retry={resetErrorBoundary} />
+          )}
+        >
+          <Suspense fallback={<RouteSkeleton />}>
+            <UserList />
+          </Suspense>
+        </ErrorBoundary>
+      )}
+    </QueryErrorResetBoundary>
   );
 }
 ```

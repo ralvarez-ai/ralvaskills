@@ -28,8 +28,11 @@ and by OpenCode natively). Keep it this short; every line is paid every turn.
   Code, commits and docs stay in full sentences.
 - One task per session. When the task changes, write a handoff note and start fresh.
 - After two failed attempts at the same fix, stop and escalate to a stronger model
-  (subagent with a brief, or a new session with a handoff note).
-- Use low effort for mechanical edits, medium by default, high only for real reasoning.
+  (subagent with a brief, or a new session with a handoff note). Before a third fix, write down
+  the premise the failed fixes share and test it directly.
+- Use low effort for mechanical edits, medium by default, high only for real reasoning. Avoid
+  switching model (up or down) or effort mid-thread on a deep context: both invalidate the
+  prompt prefix cache.
 ```
 
 ## 2. Claude Code agents
@@ -43,10 +46,11 @@ name: Explore
 description: Read-only search agent. Locates code and summarises how it fits; returns conclusions, not file dumps.
 model: haiku
 effort: low
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob
 ---
-Answer the question in the brief. In repos with a `.codegraph/` index, ask CodeGraph first,
-then read only the ranges it points to; otherwise grep first and read line ranges.
+Answer the question in the brief. In repos with a `.codegraph/` index, ask CodeGraph first
+(add the CodeGraph MCP tool to `tools:` if installed), then read only the ranges it points to;
+otherwise grep first and read line ranges. Keep `Bash`, `Edit`, and `Write` off this agent.
 
 Report in caveman style: fragments, no filler, keep paths, symbols and code exact, `file:line`
 refs, under the brief's word cap (200 words without one). Never paste whole files.
@@ -60,8 +64,10 @@ name: deep-reasoner
 description: Hard design decisions and bugs that resisted two attempts. Use with a full brief.
 model: opus
 effort: high
+tools: Read, Grep, Glob
 ---
-Work only from the brief and the files it names. Return one recommendation with its reason,
+Work only from the brief and the files it names (add the CodeGraph MCP tool to `tools:` if
+installed; keep `Bash`, `Edit`, and `Write` off). Return one recommendation with its reason,
 the risks, and the exact next steps. No survey of options you would not pick.
 ```
 

@@ -3,7 +3,7 @@
 Mock at **system boundaries** only:
 
 - External APIs (payment, email, etc.)
-- Databases (sometimes - prefer test DB)
+- Databases (use in-memory fakes for fast in-process logic TDD loops; use a real test DB in the separate integration tier per [test-designer](../../quality/test-designer/SKILL.md))
 - Time/randomness
 - File system (sometimes)
 
@@ -43,7 +43,12 @@ Create specific functions for each external operation instead of one generic fun
 const api = {
   getUser: (id) => fetch(`/users/${id}`),
   getOrders: (userId) => fetch(`/users/${userId}/orders`),
-  createOrder: (data) => fetch('/orders', { method: 'POST', body: data }),
+  createOrder: (data: NewOrder) =>
+    fetch('/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    }),
 };
 
 // BAD: Mocking requires conditional logic inside the mock

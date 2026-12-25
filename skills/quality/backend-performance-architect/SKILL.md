@@ -1,6 +1,6 @@
 ---
 name: backend-performance-architect
-version: 1.0.3
+version: 1.1.0
 description: Backend latency and throughput design - an impact-ordered playbook: query and index shape, cache layers and invalidation, moving work off the hot path (queues, outbox, precompute), fewer and parallel network hops, tail-latency controls (deadlines, retries, backpressure, load shedding, single-flight), then serialization and lock contention. Covers Go transport choices - unary RPC vs streaming/bidi gRPC, and when a fasthttp server is worth it. Use whenever a service feels slow, an endpoint misses its p99, a load test is coming, or someone asks whether a faster transport, framework or server would help.
 ---
 
@@ -60,12 +60,12 @@ The cheapest request is the one the server never performs in full.
 
 ## 4. Rung 2 - the database is usually the bottleneck
 
-- **Index for the queries you have.** Every foreign key and every `WHERE`/`JOIN` column, composite indexes ordered most-selective-first, partial indexes for soft-deleted rows. See [sql-architect §3](../../databases/sql-architect/SKILL.md).
+- **Index for the queries you have.** Every foreign key and every `WHERE`/`JOIN` column, composite indexes ordered equality columns first, then sort/range columns (ESR rule), partial indexes for soft-deleted rows. See [sql-architect §3](../../databases/sql-architect/SKILL.md).
 - **`EXPLAIN` tells the truth.** A `Seq Scan` on a large table, a `Sort` spilling to disk, or `actual rows` far from `plan rows` (stale statistics - run `ANALYZE`) are findings, not trivia.
 - **Kill N+1.** A list endpoint that fires one query per parent is the single most common bug: batch with `IN`, a `JOIN`, or a loader. A handler emitting more than a handful of queries per request is suspect until proven otherwise.
 - **Batch writes.** `COPY` / `UNNEST` / multi-row `INSERT` for bulk paths; one round trip beats N, and one transaction beats N commits.
 - **Cursor pagination, not `OFFSET`.** `OFFSET 100000` is O(N) by construction.
-- **Size the pool.** Too few connections queue requests; too many thrash the database. Start near `(cores × 2) + spindles`, cap the *total* across replicas, and put a pooler in front before the fleets multiply.
+- **Size the pool.** Too few connections queue requests; too many thrash the database. Budget from DB CPU/memory capacity (commonly starting near 2x-4x DB cores *total* across the fleet, never per-replica app vCPUs), divide across replicas, and put a transaction-mode pooler in front before the fleets multiply.
 - **Read replicas** when reads dominate and bounded staleness is acceptable. Route explicitly (a distinct handle), never silently - a replica read that surprises a read-after-write test is a bug factory.
 - **Partition when one table no longer fits the working set; shard only after single-node limits are measured.** "We might grow" is not a measurement.
 - **Migrations are performance events.** `CREATE INDEX CONCURRENTLY`, no long `ACCESS EXCLUSIVE` locks on hot tables, backfills in batches.
@@ -74,7 +74,7 @@ The cheapest request is the one the server never performs in full.
 
 - **Fewer calls per request.** Each hop adds latency, a failure mode and a timeout to tune. Inline what is cheap, cache what is stable.
 - **Parallelize only what is independent**, with bounded concurrency (`errgroup.SetLimit`) so a fan-out cannot become a self-inflicted load spike.
-- **Reuse connections everywhere.** One `http.Client` per target (never per request), one gRPC/Connect channel per target, HTTP/2 (or `h2c` on a private network) so concurrent calls share a connection instead of a pool of TCP handshakes.
+- **Reuse connections everywhere.** One `http.Client` per target (never per request), one gRPC/Connect channel per target, HTTP/2 (or `h2c` on a private network) so concurrent calls share a connection instead of a pool of TCP handshakes. On Go, clone `http.DefaultTransport` and raise `MaxIdleConnsPerHost` (default is `2`), and drain `resp.Body` to EOF before closing so keep-alive sockets are reused (see [go-architect §18](../../languages/go-architect/SKILL.md#18-production-http-database-pools--transport)).
 - **Co-locate services with their data** - same region or zone. Cross-region hops cost milliseconds before any code runs; no amount of Go tuning buys them back.
 - **Batch instead of looping.** A `GetMany`/`SendBatch` unary call replaces N round trips and N failure points. This is where most "reduce request/response" work actually pays off.
 

@@ -1,6 +1,6 @@
 ---
 name: hugo-architect
-version: 1.1.2
+version: 1.2.0
 description: Hugo 0.161 static-site architectural standards - project layout, front matter conventions, template hierarchy, Hugo Modules over submodules, Page Bundles, asset pipeline via Hugo Pipes, i18n, render hooks, deployment targets. Extended edition required. Use when scaffolding, reviewing, or auditing a Hugo site or theme.
 ---
 
@@ -28,13 +28,14 @@ Targets **Hugo Extended 0.161** (Go-templated static-site generator). Cross-skil
 
 ## 3. Template hierarchy
 
-Hugo's lookup order resolves templates from most-specific to most-generic. Internalize the order; don't memorize it - the [Hugo template lookup docs](https://gohugo.io/templates/lookup-order/) are the source of truth.
+Hugo 0.146+ replaced `_default/` with root-level templates and underscore system directories. Internalize the lookup order; the [Hugo template lookup docs](https://gohugo.io/templates/lookup-order/) are the source of truth.
 
-- **`baseof.html`** is the single shell template. Every other template extends it via `{{ define "main" }}`.
-- **`single.html`** renders one page; **`list.html`** renders section/taxonomy listings; **`home.html`** is the site root.
-- **`partials/`** are reusable fragments - header, footer, SEO meta. Pass an explicit context; never rely on the global scope.
-- **`shortcodes/`** are content-callable partials - invoke from Markdown with `{{< name >}}`. Use for figures, callouts, embeds; do **not** use to inject styling.
-- **Type/section overrides** - `layouts/posts/single.html` beats `layouts/_default/single.html`. The `_default/` folder is the fallback, not the convention.
+- **`layouts/baseof.html`** is the single shell template. Every other template extends it via `{{ define "main" }}`.
+- **`layouts/page.html`** renders one regular page (supersedes `single.html`); **`layouts/list.html`** renders section/taxonomy listings; **`layouts/home.html`** is the site root; **`layouts/taxonomy.html`** and **`layouts/term.html`** handle taxonomy views.
+- **`layouts/_partials/`** are reusable fragments - header, footer, SEO meta. Pass an explicit context; never rely on the global scope.
+- **`layouts/_shortcodes/`** are content-callable partials - invoke from Markdown with `{{< name >}}`. Use for figures, callouts, embeds; do **not** use to inject styling.
+- **`layouts/_markup/`** holds Goldmark render hooks (`render-image.html`, `render-link.html`, `render-heading.html`, `render-codeblock-<lang>.html`).
+- **Type/section overrides** - `layouts/posts/page.html` beats root `layouts/page.html`. Pre-0.146 `layouts/_default/`, `layouts/partials/`, `layouts/shortcodes/`, and `layouts/_default/_markup/` are legacy compatibility paths; do not scaffold them in greenfield Hugo 0.161 sites.
 
 Skeletons in [RECIPES § Template hierarchy](RECIPES.md#template-hierarchy).
 
@@ -61,7 +62,8 @@ Skeleton in [RECIPES § Hugo Module setup](RECIPES.md#hugo-module-setup).
 Hugo Pipes is the built-in asset pipeline - no Webpack, no Vite.
 
 - **Source files in `assets/`** - invoke via `resources.Get "css/app.scss"`.
-- **Standard chain** - `toCSS` (or `js.Build`) → `postCSS` (optional, for Tailwind/autoprefixer) → `minify` → `fingerprint` → render `<link>` / `<script>` with `Permalink` + `Data.Integrity` (SRI).
+- **Standard chain** - `css.Sass (dict "transpiler" "dartsass" ...)` (or `js.Build`) -> `css.PostCSS` (optional, for Tailwind/autoprefixer) -> `minify` -> `fingerprint` -> render `<link>` / `<script>` with `Permalink` + `Data.Integrity` (SRI). Legacy `toCSS` (removed) and `postCSS` were deprecated in Hugo 0.128.
+- **Dart Sass is external, never bundled.** Hugo Extended historically bundled LibSass (now deprecated/removed). Install the `sass` binary on `PATH` (in local dev and CI) and select `(dict "transpiler" "dartsass")`.
 - **Fingerprinting is mandatory in production** - long-cache headers + immutable URLs. Build with `--minify` and rely on the fingerprint for cache busting.
 - **Image processing** - `.Resize`, `.Fit`, `.Fill`, `.Filter`. Pair with `srcset` for responsive images. WebP/AVIF output via format conversion. Use `q=` for JPEG quality; don't blow the byte budget.
 - **PostCSS lives outside Hugo** - `postcss.config.js` + `package.json`. Hugo invokes the binary; keep the toolchain pinned via [repo-tooling-architect](../../tooling/repo-tooling-architect/SKILL.md).
@@ -73,7 +75,7 @@ Skeleton in [RECIPES § Asset pipeline chain](RECIPES.md#asset-pipeline-chain).
 - **Build time target** - under 10s for sites under 1k pages; under 60s for sites under 10k pages. Beyond that, profile (`hugo --templateMetrics`) and audit the slowest partial/shortcode.
 - **Per-page weight** - under 100 KB transferred (HTML + CSS + JS + critical fonts) for content pages. Images load lazily via `loading="lazy"` and `srcset`.
 - **No JS by default.** Add JS only where it earns its place (search, comments, interactive widgets). Hugo's strength is shipping HTML; don't undermine it.
-- **Tailwind via PostCSS with `content` globbing** - production builds purge unused classes. Without purging, Tailwind ships ~3 MB CSS.
+- **Tailwind v4 via `@tailwindcss/postcss` uses automatic source detection** (add `@source` directives only for external/non-default paths); no `content` glob config or `tailwind.config.js` is required. Production builds emit only used classes.
 - **Critical CSS inline for above-the-fold** when Lighthouse flags it; fingerprinted external CSS for the rest.
 
 ## 8. i18n & multilingual

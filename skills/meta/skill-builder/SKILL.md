@@ -1,6 +1,6 @@
 ---
 name: skill-builder
-version: 1.3.1
+version: 1.3.2
 description: Scaffold a new ralvaskills skill per SPECS.md - SKILL.md skeleton, the always-on DIGEST, optional STACK/RECIPES, folder placement, SPECS updates. Interview-first; never guesses. Use when authoring a new skill or invoking /skill-builder.
 ---
 
@@ -51,7 +51,8 @@ One-line description in YAML scalar form. The description sits in Claude's alway
 - WHAT first (topics, comma-separated). WHEN last (trigger phrases / commands).
 - Version-sensitive skills mention the primary version target inline.
 - Drop "Enforces strict", "Comprehensive guide to", and similar filler.
-- One line; no `>` or `|` block scalars.
+- One line; no `>` or `|` block scalars; no inline `#` comments inside frontmatter (`rsk` does not strip them).
+- Optional `allowed-tools`: inline string (`Read Grep` or `Read, Bash(git status *)`) or YAML block list of `Tool(specifier)` rules; max 5 entries (`MaxAllowedTools`), max 200 chars each (`MaxAllowedToolLength`).
 
 Template + good/bad examples in [RECIPES §1](RECIPES.md#1-frontmatter-template).
 
@@ -80,7 +81,7 @@ If unsure, write the skill first; factor recipes out when body crosses ~10 KB or
 
 ### DIGEST.md - always
 
-Every skill gets a `DIGEST.md`: the short summary `rsk` loads when the skill is pinned, so it is paid on every turn. Keep it under 40 non-blank lines, no frontmatter, ending with `Full guide: invoke the <name> skill.` Template in [RECIPES §10](RECIPES.md#10-digestmd-template); `task lint` checks the shape.
+Every skill gets a `DIGEST.md`: the short summary `rsk` loads when the skill is pinned, so it is paid on every turn. Keep it under 40 non-blank lines and 3200 bytes (~800 tokens), no frontmatter, no triple-backtick code fences (`demote()` prepends `#` to every `#`-prefixed line), ending with `Full guide: invoke the <name> skill.` Template in [RECIPES §10](RECIPES.md#10-digestmd-template); `task lint` checks the shape and `task lint:dashes` rejects em/en dashes under `skills/` (except `LICENSE.upstream`).
 
 ## 7. STACK.md - when and how
 
@@ -104,7 +105,7 @@ If adapted from an external source (e.g. Matt Pocock, Anthropic example, communi
 
 ## 11. Validation
 
-Before declaring scaffold done, walk the full checklist in [RECIPES §7](RECIPES.md#7-validation-checklist). The name gate is part of it: `task skills:check` must pass, so an illegal, duplicated, mismatched or retired name fails here rather than at publication. The digest gate is too: `task lint` rejects a missing or malformed `DIGEST.md`. If any item fails, fix before handing off.
+Before declaring scaffold done, walk the full checklist in [RECIPES §7](RECIPES.md#7-validation-checklist). The name gate is part of it: `task skills:check` must pass, so an illegal, duplicated, mismatched or retired name fails here rather than at publication. The digest and dash gates are too: `task lint` runs `check-digests.sh` (rejecting missing, >40-line, >3200-byte, frontmatter, fenced, or malformed `DIGEST.md` files) and `task lint:dashes` (rejecting em/en dashes under `skills/`, except `LICENSE.upstream`). If any item fails, fix before handing off.
 
 ## 12. Hand-off
 

@@ -15,5 +15,5 @@
 - **Traefik v3 rule syntax** (``Host(`x`)``) differs from v2 in matchers such as `HostRegexp`; do not paste v2 rules unchecked.
 - **Inherits** the Docker and Compose baseline from [docker-architect](../docker-architect/STACK.md).
 
-_Last reviewed: 2026-11-25_
-_Skill version at last review: 1.0.0_
+_Last reviewed: 2026-12-25_
+_Skill version at last review: 1.2.0_

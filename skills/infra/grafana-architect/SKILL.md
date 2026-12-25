@@ -1,19 +1,19 @@
 ---
 name: grafana-architect
-version: 1.1.2
-description: Grafana dashboards + alerts - dashboards-as-code (Grizzly), per-service folders, one-question-per-panel, unified alerting with runbooks, low-cardinality discipline. Use when designing dashboards, writing alert rules, or auditing.
+version: 1.2.0
+description: Grafana dashboards + alerts - dashboards-as-code (gcx, native provisioning, Terraform, Foundation SDK, Git Sync), per-service folders, one-question-per-panel, PromQL rate/histogram rules, unified alerting with routing/inhibition and runbooks, low-cardinality discipline. Use when designing dashboards, writing alert rules, or auditing.
 ---
 
 # Grafana Architecture - Signal Consumption
 
-How an operator *uses* what [observability-architect](../observability-architect/SKILL.md) emits. Dashboards, alerts, data sources, exploration. **Dashboards-as-code via Grizzly** is the default; the Grafana UI is for exploration, not authoring. Layouts, panel reference, and alert YAML in [RECIPES.md](RECIPES.md).
+How an operator *uses* what [observability-architect](../observability-architect/SKILL.md) emits. Dashboards, alerts, data sources, exploration. **Dashboards-as-code** via `gcx`, native file provisioning, Terraform (`grafana/grafana`), the Grafana Foundation SDK, or Git Sync is the default; the Grafana UI is for exploration, not authoring. Layouts, panel reference, and alert YAML in [RECIPES.md](RECIPES.md).
 
 ## 1. Dashboards-as-code workflow
 
-Dashboards live in the application repo (or a sibling `observability/` repo), versioned in git, applied via [Grizzly](https://grafana.github.io/grizzly/) (`grr`). Repo layout in [RECIPES § 1](RECIPES.md#1-observability-repo-layout).
+Dashboards and alert rules live in the application repo (or a sibling `observability/` repo), versioned in git, and applied via modern Grafana 13+ as-code tooling: **`gcx`** (Grafana's official CLI for OSS/Enterprise v12+ and Cloud), **native file provisioning** (`/etc/grafana/provisioning/`), the **Terraform Grafana provider**, **Grafana Foundation SDK** (Go/TypeScript/Python generators), or **Git Sync**. Do **not** adopt Grizzly (`grr`) or `grafanactl` for new pipelines - both were archived in June 2026 (`grafana-cold-storage/grizzly` and `grafana/grafanactl`). Repo layout in [RECIPES § 1](RECIPES.md#1-observability-repo-layout).
 
-- **Sync on merge to main** - staging on every push, prod on tagged releases. Dashboards drift only via reviewed PRs.
-- **Never edit in the UI for production dashboards.** Grizzly refuses to apply on drift; resolve by pulling the change into JSON.
+- **Sync on merge to main** - staging on every push, prod on tagged releases (`gcx resources push -p ./resources/ --dry-run` in PRs). Dashboards drift only via reviewed PRs.
+- **Never edit in the UI for production dashboards.** File-provisioned and `gcx`-managed resources lock or overwrite UI edits on sync; resolve by pulling the change into git JSON/YAML.
 - **Exploration is different.** Build in the UI; once it earns a home, export and commit.
 
 ## 2. Folder organization - per service
@@ -32,7 +32,9 @@ Every panel answers exactly one question. If the title is "stuff," redesign.
 - **Y-axis unit is mandatory** - `seconds`, `bytes`, `req/s`, `percent`. Auto-formatting hides confusion.
 - **Time range is consistent across the dashboard** unless the dashboard's purpose is the comparison.
 - **Thresholds where they exist.** SLO at 99.9% gets a red line at 99.9%.
-- **Legends are bounded.** Templatize the query (`sum by (route)`) to bound it. High natural cardinality → heatmap or top-N.
+- **Legends are bounded.** Templatize the query (`sum by (route)`) to bound it. High natural cardinality -> heatmap or top-N.
+- **Use `$__rate_interval` in `rate()` / `increase()`.** Never hardcode `[1m]` (misses scrapes when `scrape_interval` > 15s) or use `$__interval` (too short when zoomed in, producing gaps/spikes).
+- **Always preserve `le` in histograms:** `histogram_quantile(0.95, sum by (le, route) (rate(http_request_duration_seconds_bucket[$__rate_interval])))`. Omitting `le` collapses buckets into invalid math; never average pre-computed quantiles across instances.
 
 Panel-type reference (time series / stat / gauge / heatmap / bar / logs / traces / text) in [RECIPES § 3](RECIPES.md#3-panel-type-reference).
 
@@ -40,23 +42,34 @@ Panel-type reference (time series / stat / gauge / heatmap / bar / logs / traces
 
 Variables let one dashboard serve many slices.
 
-- **Standard variables** on every service dashboard: `service`, `environment` (`prod`/`staging`), `region` if multi-region.
-- **Variables come from label queries**, not hand-maintained lists: `label_values(up{job="$service"}, environment)`.
+- **Choose the environment variable shape to match your datasource layout:**
+  - **Per-env datasources (`prometheus-prod`, `prometheus-staging`, see §6):** use a **`datasource` template variable** (`$datasource`, type `datasource`, query `prometheus`, regex `/^prometheus-(prod|staging)$/`) and bind every panel's `datasource.uid` to `${datasource}`. Label queries (`label_values(up, job)`) cannot cross separate datasources; scope them to `${datasource}`.
+  - **Single multi-env datasource (e.g. Mimir/Thanos/VictoriaMetrics):** use an `environment` label variable from `label_values(up{job="$service"}, environment)`.
+- **Standard variables** on every service dashboard: `$datasource` (or `$environment` for unified multi-env backends), `$service`, and `$region` if multi-region.
 - **`All` is dangerous** on high-cardinality metrics - fans out into millions of series. Disable or restrict to a curated regex.
-- **Don't split dashboards on a variable.** `Orders Prod` and `Orders Staging` are one dashboard with an `environment` variable.
+- **Don't split dashboards on an environment.** `Orders Prod` and `Orders Staging` are one dashboard switching `$datasource` (or `$environment`).
 
 ## 5. Alerting - Grafana unified alerting
 
-Alerts live alongside dashboards in Grizzly. A panel and its alert rule are version-controlled together. Full Grizzly YAML in [RECIPES § 4](RECIPES.md#4-grizzly-alert-rule).
+Grafana Unified Alerting **embeds Alertmanager** (rules, contact points, notification policies, mute timings, silences, and inhibition rules). Alerts live alongside dashboards in git (provisioned via `/etc/grafana/provisioning/alerting/`, `gcx`, or Terraform). Full provisioning YAML in [RECIPES § 4](RECIPES.md#4-unified-alerting-provisioning-yaml).
 
 ### Alert hygiene
 
 - **Every alert is actionable.** If the response is "I'll look in the morning," it's a dashboard, not an alert.
 - **Two-tier severity:** `severity=page` (wakes someone) and `severity=ticket` (queues for next business day). No middle ground.
-- **Multi-window, multi-burn-rate for SLOs:** `fast_burn = (2% in 1h)` AND `slow_burn = (5% in 6h)` together. Catches real issues without flapping.
+- **Multi-window, multi-burn-rate for SLOs (Google SRE Workbook Ch. 5):**
+  - **Page (`severity=page`):** `(1h burn > 14.4x AND 5m burn > 14.4x) OR (6h burn > 6x AND 30m burn > 6x)` (2% of 30d budget in 1h, or 5% in 6h). Each tier **ANDs** a long and short window to suppress brief spikes and reset fast; tiers combine with **OR** so severe outages page within minutes, not hours.
+  - **Ticket (`severity=ticket`):** `(3d burn > 1x AND 6h burn > 1x)` (10% of 30d budget in 3d).
+  - Guard zero-traffic services against `0/0 = NaN` (use denominator check `> 0` or `or vector(0)` and intentional `noDataState`).
 - **`for:` is mandatory.** Minimum `2m` on noisy signals; `5m`+ for slow burns.
 - **Annotations include a `runbook_url`.** First thing on-call clicks; if it doesn't exist, the alert is half-built.
-- **Group related alerts** under labels (`team`, `service`) so silencing can target a service.
+- **Group related alerts** under labels (`team`, `service`) so silencing and routing target the owning team.
+
+### Notification policies and inhibition rules
+
+- **Notification policies** route by matcher: `severity=page` -> paging contact point (short `group_wait` / `repeat_interval`), `severity=ticket` -> ticketing or async channel.
+- **Route `alertname=DatasourceNoData` and `DatasourceError` explicitly** so broken scrapes alert platform SRE instead of silently disappearing or waking app teams.
+- **Inhibition rules** suppress downstream noise during parent outages (e.g. cluster-down or datasource-down inhibits service-level error/latency pages sharing `cluster` / `env` labels).
 
 ### Alerts NOT to write
 
@@ -67,9 +80,9 @@ Alerts live alongside dashboards in Grizzly. A panel and its alert rule are vers
 
 ## 6. Data sources
 
-- **Provisioned via Grizzly**, not the UI. Datasource `.yaml` lives next to dashboards.
-- **One data source per signal type per environment:** `prometheus-prod`, `prometheus-staging`, `loki-prod`, `tempo-prod`.
-- **Service account API keys**, not personal tokens. Rotate quarterly.
+- **Provisioned via file provisioning, Terraform, or `gcx`**, not the UI. Datasource `.yaml` lives next to dashboards.
+- **One data source per signal type per environment** (default single-instance layout): `prometheus-prod`, `prometheus-staging`, `loki-prod`, `tempo-prod`. Pair with a `$datasource` template variable (§4), or use a unified multi-env backend if you need `$environment` label queries across envs.
+- **Service account tokens**, not personal API keys. Rotate quarterly.
 - **Read-only data sources for dashboards.** Write access (Alertmanager mute rules, etc.) goes through dedicated service accounts with audit logging.
 
 ## 7. Permissions

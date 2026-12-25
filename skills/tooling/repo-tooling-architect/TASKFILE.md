@@ -73,9 +73,7 @@ Include keys use the **full** module name (`backend`, not `be`).
 
 ## 4. Canonical Go-library task set
 
-The `go-library-builder` asset Taskfile carries the same set (it lives in the
-private skills source); this table is the source of truth. Every ralvarezdev
-Go library carries exactly these tasks:
+Every Go library carries this standard task set (this table is the source of truth):
 
 | Task | Runs |
 |---|---|
@@ -85,6 +83,7 @@ Go library carries exactly these tasks:
 | `test:short` | `go test -short -count=1 ./...` |
 | `tidy` | `go mod tidy` + `go mod verify` |
 | `fmt` | `goimports -w -local {{.MODULE}} .` + `go fmt ./...` |
+| `fmt:check` | non-mutating format check (`test -z "$(goimports -l -local {{.MODULE}} .)"` + `test -z "$(gofmt -l .)"`) |
 | `lint` | `golangci-lint run ./...` |
 | `lint:fix` | `golangci-lint run --fix ./...` |
 | `lint:doccheck` | `golangci-lint run -c .golangci.doccheck.yml ./...` |
@@ -99,7 +98,7 @@ Go library carries exactly these tasks:
 | `scan:go` | `govulncheck ./...` per module (mise pin >= 1.10; older releases pull an `x/tools` SSA builder that panics on Go 1.27 syntax) |
 | `deps:check` | `go mod download` from an empty module cache |
 | `tag` | validate semver, `git tag`, `git push origin` |
-| `check` | `fmt` → `align:fix` → `lint` → `scan` |
+| `check` | `fmt:check` → `align:check` → `lint` → `test` → `scan` (non-mutating gate; never runs `fmt` or `align:fix`) |
 
 A library that adds a module (e.g. `sqlc:*` in a data layer) keeps the base set
 intact and adds the module on top.
@@ -120,7 +119,7 @@ A repository with Python or TypeScript keeps the same names and adds the languag
 | `scan:python` | `uv audit --frozen` (uv-managed repos), else `pip-audit` or `osv-scanner` against the lockfile |
 | `scan:web` | `pnpm audit --audit-level high` (`npm audit` without pnpm) |
 
-`check` keeps its meaning: the aggregate that runs the linter, the type checker, the tests and the scans this repository has adopted.
+`check` keeps its meaning: the non-mutating aggregate that runs format/alignment checks (`fmt:check`, `align:check`), the linter (`lint`), the type checker (`typecheck`, if any), the tests (`test`), and the scans (`scan`) this repository has adopted. Never put mutating fixers (`fmt`, `align:fix`, `lint:fix`) inside `check` or CI - they rewrite files on ephemeral runners and exit 0 instead of failing unformatted code.
 
 The `scan:` family is where those adopted scans live: the trivy modes match manifests, lockfiles and config against advisory databases, and the ecosystem tasks add depth - `scan:deps` (osv-scanner) sweeps every lockfile in all ecosystems with fix-version guidance, `scan:go` reports only reachable Go vulnerabilities, `scan:python` audits Python lockfiles, `scan:web` checks the Node registry. They need network and a database, so wire them into CI and a scheduled scan rather than the default `scan` aggregate; the inner loop stays fast.
 
@@ -129,8 +128,10 @@ The `scan:` family is where those adopted scans live: the trivy modes match mani
 - An **aggregate** keeps the bare namespace name and only delegates:
   `scan` = `scan:fs` + `scan:secrets`.
 - An aggregate must **never add behaviour its subtasks lack**. `check` must run
-  the same set everywhere (`fmt` → `align:fix` → `lint` → `scan`); a repo that
-  silently drops a step from `check` is a bug, not a local choice.
+  the same non-mutating set everywhere (`fmt:check` → `align:check` → `lint` →
+  `test` → `scan`, plus `typecheck` when present); a repo that silently drops a
+  step from `check` - or puts mutating fixers (`fmt`, `align:fix`) in it - is a
+  bug, not a local choice.
 - Prefer atomic subtasks plus one aggregate over one monolithic task: it keeps
   the CI step and the local step identical.
 
@@ -159,7 +160,7 @@ The `scan:` family is where those adopted scans live: the trivy modes match mani
 - **Vars:** shared vars live at the root. A var a caller may override is written
   as its own default (`VAR: '{{.VAR | default "…"}}'`) so a CLI `VAR=x` still
   wins over an included file's global.
-- **Env:** `dotenv:` only at the root - Task forbids it in included files. `.env`
+- **Env:** `dotenv:` only at the root - Task forbids it in included files (list `dotenv: ['.env.local', '.env']` because Task uses first-file-wins). `.env`
   is committed (safe defaults); `.env.local` is git-ignored. Real secrets never
   enter either; they come from the external secret manager (§6 of SKILL.md).
 - **Helpers:** mark with `internal: true` and prefix `_` (e.g. `_dev:parallel`).
@@ -184,7 +185,8 @@ The `scan:` family is where those adopted scans live: the trivy modes match mani
 | `ui:*` / `frontend:*` for the web app | `web:*` |
 | `be`/`fe` include keys | `backend`/`web` |
 | `db:sqlc` / `db:gen` | `sqlc:gen` |
-| `check` that omits `scan` | one `check` definition everywhere |
+| `check` that omits `scan` or `test` | one non-mutating `check` definition everywhere |
+| `fmt` / `align:fix` inside `check` or CI | `fmt:check` / `align:check` in `check`; keep mutating fixers separate |
 | bare `deps` | `deps:check` |
 
 ---

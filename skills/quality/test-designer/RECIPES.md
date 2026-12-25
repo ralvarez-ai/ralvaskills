@@ -17,13 +17,15 @@ Right: wait on the observable state, bounded by one ceiling.
 ```python
 READY_TIMEOUT = 10.0
 
-def wait_until(condition, timeout=READY_TIMEOUT, interval=0.05):
+def wait_until(condition, timeout=READY_TIMEOUT, interval=0.05, desc="condition"):
     deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
+    while True:
         if condition():
             return
-        time.sleep(interval)
-    raise TimeoutError("condition not met")
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError(f"{desc} not met within {timeout:.2f}s")
+        time.sleep(min(interval, remaining))
 
 start_worker()
 wait_until(queue.empty)
@@ -50,7 +52,18 @@ func TestSessionExpires(t *testing.T) {
 }
 ```
 
-No wall-clock time passes; the test is instant and exact at the boundary.
+No wall-clock time passes; the test is instant and exact at the boundary. In Go 1.25+, `testing/synctest` handles timers and goroutine quiescence without a `Clock` interface:
+
+```go
+func TestSessionExpires(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := NewSessionWithTimer(30 * time.Minute)
+		time.Sleep(31 * time.Minute) // advances bubble clock instantly once blocked
+		synctest.Wait()
+		if !s.Expired() { t.Fatal("want expired") }
+	})
+}
+```
 
 ## 3. Test retry/backoff as a sequence of delays
 
@@ -66,11 +79,23 @@ Assert what was requested, not how long it took.
 ## 4. Readiness gate for e2e
 
 ```bash
-# in the e2e job, before any test
-until curl -fsS http://localhost:8080/healthz >/dev/null; do sleep 0.2; done
+# in the e2e job, before any test (after starting the server with $server_pid)
+READY_TIMEOUT="${READY_TIMEOUT:-30}"
+deadline=$((SECONDS + READY_TIMEOUT))
+until curl -fsS --max-time 2 http://localhost:8080/healthz >/dev/null; do
+  if ! kill -0 "$server_pid" 2>/dev/null; then
+    echo "server exited before becoming ready" >&2
+    exit 1
+  fi
+  if (( SECONDS >= deadline )); then
+    echo "server not ready within ${READY_TIMEOUT}s" >&2
+    exit 1
+  fi
+  sleep 0.2
+done
 ```
 
-The loop is bounded by the CI job timeout and exits the moment the service is ready. In browser tests use the framework's auto-waiting assertions instead of `waitForTimeout`.
+The loop enforces `READY_TIMEOUT`, bounds each probe with `curl --max-time`, fails immediately if the server process exits, and returns the moment the service is ready. In browser tests use the framework's auto-waiting assertions instead of `waitForTimeout`.
 
 ## 5. Layout and commands
 
@@ -107,21 +132,34 @@ Run from a repo root; reads git-tracked test files only. Output feeds SKILL sect
 ```bash
 #!/usr/bin/env bash
 # Usage: audit-tests.sh <repo-dir>
-set -u
-cd "$1" || exit 1
+set -euo pipefail
+if (( $# < 1 )); then
+  echo "Usage: $0 <repo-dir>" >&2
+  exit 2
+fi
+cd -- "$1"
 T='(_test\.go|\.test\.[cm]?[jt]sx?|\.spec\.[cm]?[jt]sx?|(^|/)test_[^/]*\.py|_test\.py)$'
-files=$(git ls-files | grep -E "$T")
-echo "test files: $(printf '%s\n' "$files" | grep -c .)"
-echo "files with sleeps: $(printf '%s\n' "$files" | xargs -r grep -lE 'time\.Sleep|[^a-zA-Z_.]sleep\(|waitForTimeout|setTimeout\(|time\.sleep' | wc -l)"
-echo "call-count assert lines: $(printf '%s\n' "$files" | xargs -r grep -hE 'toHaveBeenCalledTimes|toHaveBeenCalledWith|assert_called|AssertCalled|AssertNumberOfCalls' | wc -l)"
-echo "snapshot lines: $(printf '%s\n' "$files" | xargs -r grep -hE 'toMatchSnapshot|toMatchInlineSnapshot' | wc -l)"
-echo "skipped or opt-in files: $(printf '%s\n' "$files" | xargs -r grep -lE 'skipIf|\.skip\(|t\.Skip|pytest\.mark\.skip' | wc -l)"
+files=()
+while IFS= read -r -d '' f; do
+  if printf '%s\n' "$f" | grep -qE "$T"; then
+    files+=("$f")
+  fi
+done < <(git ls-files -z)
+echo "test files: ${#files[@]}"
+if (( ${#files[@]} == 0 )); then
+  exit 0
+fi
+sleep_re='(^|[^[:alnum:]_])(sleep|time\.Sleep|time\.sleep|asyncio\.sleep|Thread\.sleep|waitForTimeout|setTimeout)\('
+echo "files with sleeps: $({ printf '%s\0' "${files[@]}" | xargs -0 grep -lE "$sleep_re" -- 2>/dev/null || true; } | wc -l | tr -d ' ')"
+echo "call-count assert lines: $({ printf '%s\0' "${files[@]}" | xargs -0 grep -hE 'toHaveBeenCalledTimes|toHaveBeenCalledWith|assert_called|AssertCalled|AssertNumberOfCalls' -- 2>/dev/null || true; } | wc -l | tr -d ' ')"
+echo "snapshot lines: $({ printf '%s\0' "${files[@]}" | xargs -0 grep -hE 'toMatchSnapshot|toMatchInlineSnapshot' -- 2>/dev/null || true; } | wc -l | tr -d ' ')"
+echo "skipped or opt-in files: $({ printf '%s\0' "${files[@]}" | xargs -0 grep -lE 'skipIf|\.skip\(|t\.Skip|pytest\.mark\.skip' -- 2>/dev/null || true; } | wc -l | tr -d ' ')"
 echo "top mocked modules:"
-printf '%s\n' "$files" | xargs -r grep -hoE "(vi|jest)\.mock\(['\"][^'\"]+" | sed -E "s/.*\(['\"]//" | sort | uniq -c | sort -rn | head -10
+{ printf '%s\0' "${files[@]}" | xargs -0 grep -hoE "(vi|jest)\.mock\(['\"][^'\"]+" -- 2>/dev/null || true; } | sed -E "s/.*\(['\"]//" | sort | uniq -c | sort -rn | head -10 || true
 echo "titles repeated across files:"
-printf '%s\n' "$files" | while read -r f; do
-  grep -hoE "^\s*(it|test)(\.each)?\(\s*['\"\`][^'\"\`]+" "$f" | sed -E "s/^\s*(it|test)(\.each)?\(\s*['\"\`]//" | tr 'A-Z' 'a-z' | sort -u | sed "s#^#$f\t#"
-done | cut -f2 | sort | uniq -c | awk '$1>1' | sort -rn | head -10
+for f in "${files[@]}"; do
+  { grep -hoE "^[[:space:]]*(it|test)(\.each)?\([[:space:]]*['\"\`][^'\"\`]+" -- "$f" 2>/dev/null || true; } | sed -E "s/^[[:space:]]*(it|test)(\.each)?\([[:space:]]*['\"\`]//" | tr '[:upper:]' '[:lower:]' | sort -u
+done | sort | uniq -c | awk '$1>1' | sort -rn | head -10 || true
 ```
 
 Read the output, then open only the top offenders. Counts of titles repeated across files are a floor for duplication: a rule re-proved with different wording will not show up here.
@@ -148,12 +186,12 @@ The runner's defaults are rarely the fast path. Measure first (the runner's own 
 ### pytest
 - Distribute deliberately. `-n auto` stays banned (several agents share one machine), but the strategy still matters: `--dist loadfile` keeps a file's tests on one worker when they share data, `loadscope` groups by module or class.
 - Unique data per test file. Parallel runs collide when two files reuse the same constant entity: give each file its own ids, schema or tenant, and keep shared entities in a session fixture.
-- Build expensive fixtures by scope (session, package, module), not per test, and restore a canonical state in a nightly job instead of inside each test.
+- Build expensive *immutable/read-only* fixtures (DB container, migrated schema, reference data) by scope (session, package, module), not per test, and isolate each test's *mutable* data (unique IDs/schemas/tenants or rolled-back transactions) inside the test or fixture teardown. Never defer cleanup to a nightly job - dirty state leaks across runs until reset.
 - Replace `sleep` with a `wait_*` helper backed by a retry loop (see 1).
 
 ### go test
 - `go test -short ./...` for the local loop when a test has a long lane; gate the long part on `testing.Short()`.
-- Go caches test results: a second run shows `[cached]`. Use `-count=1` when you need a real run, and `-count=10` to shake out an intermittent test.
+- Go caches test results: a second run shows `[cached]`. Use `-count=1` when you need a real run, and `go test -race -count=10 ./...` when shaking out an intermittent test or hunting data races (budget extra memory/CPU for `-race`).
 - Narrow with `-run` while iterating.
 - `TestMain` for one setup and teardown per package (containers, temp dirs, seeded data) instead of a fixture per test.
 - `-p` caps packages in parallel and `-parallel` caps tests within a package; keep both set on a shared machine.
@@ -167,4 +205,4 @@ The runner's defaults are rarely the fast path. Measure first (the runner's own 
 ### TypeScript
 - Pin inferred types with type tests (`expectTypeOf` from Vitest) before optimising a generic type: they catch a quiet `{ a: string }` to `{ a?: string }`.
 - Type-check cost is type instantiations, not seconds: profile with `tsc --generateTrace` before rewriting a type, then compare the instantiation count.
-- Reuse one environment across test files where the runner allows it: `pool: "vmThreads"` in Vitest avoided creating jsdom 77 times and halved one suite (9.16 s to 4.40 s).
+- Pick the Vitest `pool` honestly: `pool: "vmThreads"` does **not** reuse one environment across files - it creates a new Node `vm.Context` per file (ignoring `isolate: false`), leaks memory heavily with `jsdom` unless `memoryLimit` recycles workers, and causes cross-realm `instanceof` failures (`Error`, `Uint8Array`). Use `pool: "threads"` or `pool: "forks"` for `jsdom` suites; reserve `pool: "threads"` with `isolate: false` strictly for stateless pure-logic projects with no mutable module globals.

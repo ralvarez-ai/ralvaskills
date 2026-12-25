@@ -1,6 +1,6 @@
 ---
 name: android-architect
-version: 1.4.1
+version: 1.5.0
 description: Native Android and Jetpack Compose standards - AGP 9 built-in Kotlin, Compose BOM and SDK pairing, core library desugaring, KMP-ready day-one library choices and platform boundaries, Room with SQLCipher and schema export, Keystore AES-GCM and Tink (no EncryptedSharedPreferences), OIDC PKCE and Credential Manager passkeys, WorkManager, Glance widgets, Play Vitals and GlitchTip, Roborazzi matrix and TalkBack accessibility. Use when scaffolding, writing, or reviewing native Android Kotlin apps.
 ---
 
@@ -39,17 +39,25 @@ Even if the app ships Android-only today, choose libraries that do not make a la
 
 - **Feature-first multi-module tree:** `:app`, `build-logic`, `:core/{designsystem,model,network,database,data,testing}`, `:sync`, and `:feature/<name>`. Features never depend on `:core:network` or `:core:database` directly; they receive domain models and callbacks.
 - **Follow window size classes, never orientation or device labels:** Compact (`<600dp`: bottom bar + FAB, pushed secondary routes hide the bar and show a back arrow), Medium (`600-839dp`: navigation rail + FAB), Expanded (`840dp+`: permanent drawer + list-detail). Store breakpoints in one shared constant object. Reserve `HorizontalPager` for sibling tabs inside a destination; never make top-level bottom-bar destinations horizontally swipeable. Keep swipe rows limited to one open at a time with haptics, TalkBack custom actions, and a tap-through detail path.
+- **`targetSdk 36` (Android 16) breaking behaviors:**
+  - **Predictive back is enabled by default.** Legacy `onBackPressed()` and `KEYCODE_BACK` stop firing; use Compose `BackHandler` / `PredictiveBackHandler` or `OnBackPressedDispatcher`.
+  - **Orientation, resize, and aspect-ratio locks are ignored on large screens (`sw >= 600dp`).** `screenOrientation`, `resizeableActivity="false"`, and aspect-ratio locks do not keep tablets/foldables portrait; adapt layouts with window size classes.
+- **Compose runtime lifecycle, state, and lists:**
+  - Collect UI state Flows with **`collectAsStateWithLifecycle()`** (`androidx.lifecycle:lifecycle-runtime-compose`), never `collectAsState()`, which keeps Room and network Flows active in the background.
+  - Survive rotation and process death with **`rememberSaveable`** / **`SavedStateHandle`** storing IDs and small primitives only (large bundles trigger `TransactionTooLargeException`).
+  - Pass stable **`key`** and **`contentType`** to `LazyColumn` / `LazyRow` items so item state does not misbind across inserts or reorders.
+  - Keep side effects out of composition (`LaunchedEffect`, `DisposableEffect`, `rememberCoroutineScope`). Model one-shot events as UI state (preferred) or a `Channel` collected inside `repeatOnLifecycle(Lifecycle.State.STARTED)`, not an unbuffered `SharedFlow` (which drops events without an active collector).
 - **Edge-to-edge and insets:** call `enableEdgeToEdge()`, apply `safeDrawingPadding()` and IME padding on modal sheets, and use `heightIn(min = ...)` rather than fixed heights so 200% font scale never clips.
 - **Static shortcuts with build-type suffixes:** when `debug` sets `applicationIdSuffix = ".debug"`, provide `src/debug/res/xml/shortcuts.xml` with the matching `targetPackage` so debug launchers resolve shortcut intents.
 - **App identity:** keep Kotlin package `namespace` separate from Play `applicationId` via one Gradle property (for example `app.applicationId`), so `applicationId` can differ from the namespace without moving source packages.
 
 ## 4. Secrets and local storage
 
-- **Never use deprecated `androidx.security:security-crypto` (`EncryptedSharedPreferences`, `MasterKeys`).** Google deprecated it through `1.1.0` due to OEM keyset corruption and main-thread I/O. Use **direct Android Keystore AES-GCM** (via a single shared helper like `KeystoreCipher`, never copy-pasted across stores) or **DataStore + Google Tink** for token persistence.
+- **Never use deprecated `androidx.security:security-crypto` (`EncryptedSharedPreferences`, `MasterKeys`).** Google deprecated it through `1.1.0` due to OEM keyset corruption and main-thread I/O. Use **direct Android Keystore AES-GCM** (via a single shared helper like `KeystoreCipher`, never copy-pasted across stores) or **DataStore + Google Tink** for token persistence. With direct Keystore AES-GCM, let Keystore generate a fresh 12-byte IV (`setRandomizedEncryptionRequired(true)`, never a caller-supplied or static IV), store the IV beside the ciphertext, and catch `KeyPermanentlyInvalidatedException` / `AEADBadTagException` to fail closed (delete the corrupted blob and key, clear session, and force re-authentication).
 - **Use DataStore for key-value preferences; keep `SharedPreferences` behind an edge storage interface.** Encrypt sensitive Room databases with `net.zetetic:sqlcipher-android`. Android File-Based Encryption only protects while locked or powered off; once unlocked, rooted devices and ADB pulls read plaintext SQLite. Never use the abandoned `net.zetetic:android-database-sqlcipher` artifact; `sqlcipher-android` `4.6.1+` ships 16KB page-aligned native libraries required by Google Play.
-- **Key handling:** generate a random 32-byte key with `SecureRandom`, wrap it with Android Keystore AES-GCM, pass `key.copyOf()` to `SupportOpenHelperFactory`, and zero the temporary array immediately. Keep `net.zetetic.**` in R8 rules and call `System.loadLibrary("sqlcipher")` before building Room.
+- **Key handling:** generate a random 32-byte key with `SecureRandom`, wrap it with Android Keystore AES-GCM, and pass `key.copyOf()` to `SupportOpenHelperFactory`. Zero the **caller's original unwrapped `key`** immediately, **never** the `copyOf()` array handed to `SupportOpenHelperFactory`: Room opens the DB lazily and the factory holds that `byte[]` by reference (clearing it on first open when `clearPassphrase = true`). Construct a new factory if reopening the DB after close. Keep `net.zetetic.**` in R8 rules and call `System.loadLibrary("sqlcipher")` before building Room.
 - **Always set `exportSchema = true` on Room** with `ksp { arg("room.schemaLocation", "$projectDir/schemas") }` and commit the exported JSON schemas so future migrations stay testable.
-- **Backups and recents:** set `android:allowBackup="false"` and `android:usesCleartextTraffic="false"` in `AndroidManifest.xml`. Suppress recents thumbnails when signed in via `setRecentsScreenshotEnabled(false)` on API 33+ and `FLAG_SECURE` below API 33 or while locked. Clear both session credentials and the local DB cache on sign-out.
+- **Backups and recents:** set `android:allowBackup="false"` and `android:usesCleartextTraffic="false"` in `AndroidManifest.xml`. Because `allowBackup="false"` does **not** block device-to-device (D2D) transfers on API 31+, also set `android:dataExtractionRules="@xml/data_extraction_rules"` excluding both `<cloud-backup>` and `<device-transfer>`, plus `android:fullBackupContent="@xml/backup_rules"` for API 24-30 (otherwise D2D copies Keystore-wrapped blobs without the hardware key and crash-loops on launch). Suppress recents thumbnails when signed in via `setRecentsScreenshotEnabled(false)` on API 33+ and `FLAG_SECURE` below API 33 or while locked. Clear both session credentials and the local DB cache on sign-out.
 
 ## 5. Authentication and networking
 

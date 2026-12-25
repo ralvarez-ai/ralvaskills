@@ -29,40 +29,76 @@ One JSON file per video. The scene code reads facts from it; narration stays in 
 
 ## 2. The contact sheet
 
-Needs `ffmpeg`. `sections.json` is a list of `{id, start, end, seconds}` (the render writes it; see the engine skill).
+Needs `ffmpeg` and `ffprobe`. `sections.json` is a list of `{id, start, end, seconds}` (the render writes it; see the engine skill). Record `end`/`seconds` before any trailing `FadeOut` so `AT = 0.97` samples the finished drawing even on short scenes, and use a temporary folder plus numbered filenames (`%03d.png`) so reruns never tile stale PNGs, scene IDs with `/` never break paths, and tiling works on Windows without `-pattern_type glob`.
 
 ```python
-import json, subprocess, os, sys
-video, sections, out = sys.argv[1:4]          # video.mp4 sections.json outdir
-AT = 0.97                                     # 0.85 catches a late fade half drawn
-os.makedirs(out, exist_ok=True)
-for i, s in enumerate(json.load(open(sections))):
-    t = s["start"] + AT * s["seconds"]            # AT = 0.97: the finished drawing
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", video,
-                    "-frames:v", "1", f"{out}/{i:02d}-{s['id']}.png"], check=True)
+import json, math, subprocess, sys, tempfile
+from pathlib import Path
+
+video, sections, sheet = sys.argv[1:4]        # video.mp4 sections.json sheet.png
+AT, COLS = 0.97, 3                            # 0.85 catches a late fade half drawn
+rows_data = json.loads(Path(sections).read_text(encoding="utf-8"))
+total = float(subprocess.check_output(
+    ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", video],
+    text=True,
+).strip())
+max_t = max(0.0, total - 0.05)
+
+with tempfile.TemporaryDirectory() as tmp:
+    for i, s in enumerate(rows_data):
+        t = max(0.0, min(max_t, s["start"] + AT * s["seconds"]))
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", video,
+                        "-frames:v", "1", f"{tmp}/{i:03d}.png"], check=True)
+    rows = math.ceil(len(rows_data) / COLS)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "1", "-i", f"{tmp}/%03d.png",
+                    "-vf", f"scale=640:-1,tile={COLS}x{rows}:padding=6:color=0x202020",
+                    "-frames:v", "1", sheet], check=True)
 ```
 
-Then tile: `ffmpeg -v error -y -pattern_type glob -i 'OUT/*.png' -vf 'scale=640:-1,tile=3xROWS' sheet.png`. Read the sheet first, then open single frames of the dense scenes.
+For labelled tiles, use `manim-architect/scripts/contact_sheet.py`. Read the sheet first, then open single frames of the dense scenes.
 
 ## 3. The cue and the length
 
 ```python
+import re
+
 def spoken_words(text, say):            # say: {"CTL": "C T L", ...}
-    for term, form in say.items():
-        text = text.replace(term, form)
-    return len(text.split())
+    if not say:
+        return len(text.split())
+    pattern = re.compile(
+        "|".join(rf"(?<!\w){re.escape(k)}(?!\w)" for k in sorted(say, key=len, reverse=True))
+    )
+    expanded = pattern.sub(lambda m: say[m.group(0)], text)
+    return len(expanded.split())
 
-def cue_time(text, phrase, rate, lead):  # raises ValueError if phrase is gone
-    at = text.index(phrase)
-    return lead + spoken_words(text[:at], SAY) / rate
+def _check_phrase(text, phrase):
+    if not phrase or text.count(phrase) != 1:
+        raise ValueError(f"cue phrase {phrase!r} must appear exactly once")
+    return text.index(phrase)
 
-def scene_seconds(animation, text, rate, lead, tail):
-    return max(animation, spoken_words(text, SAY) / rate + lead + tail)
+def cue_time(text, phrase, rate, lead, say):   # pre-audio fallback
+    at = _check_phrase(text, phrase)
+    return lead + spoken_words(text[:at], say) / rate
+
+def scene_seconds(animation, text, rate, lead, tail, say):
+    return max(animation, spoken_words(text, say) / rate + lead + tail)
 ```
 
-Take `rate` from the narration script (measured), not from a constant in the scene code.
+Take `rate` from the narration script (measured), not from a constant in the scene code. The single-pass regex replaces longest keys first on whole-word boundaries (`(?<!\w)...(?!\w)`), so short terms like `"AI"` never corrupt `"wait"` and names with punctuation like `"STruC++"` still match.
 
-With audio, skip the estimate: `scene_seconds = audio_seconds + lead + tail + hold` (hold about 1.2 s), and `cue_time = max(0.3, lead + (index_of_phrase / len(text)) * audio_seconds - 0.35)`. Character position is a fair stand-in for time when the engine gives no word timestamps; use the timestamps when it does. Write `durations` in the manifest when the audio is made (`ffprobe -show_entries format=duration`), so the renderer needs no audio library.
+With audio, skip the estimate: `scene_seconds = audio_seconds + lead + tail + hold` (default `hold` about 0.7 s, matching `manim-architect`), and compute cues proportionally against spoken word count:
+
+```python
+def cue_time_audio(text, phrase, audio_seconds, lead, say, early=0.3):
+    total_words = spoken_words(text, say)
+    if total_words == 0:
+        return 0.0
+    at = _check_phrase(text, phrase)
+    before = spoken_words(text[:at], say)
+    return max(0.0, lead + (before / total_words) * audio_seconds - early)
+```
+
+Word ratio is a fair stand-in when the engine gives no word timestamps; use the timestamps when it does. Write `durations` in the manifest when the audio is made (`ffprobe -show_entries format=duration`), so the renderer needs no audio library.
 
 ## 4. A scene plan table
 

@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-version: 1.3.0
+version: 1.4.0
 description: Cross-language security review - injection, auth/authz, secrets, insecure defaults, deserialization, CSRF/SSRF/IDOR, dep vulns. Emits a Critical/High/Medium/Low report with file:line + fixes. Use when auditing a PR or pre-release.
 ---
 
@@ -34,6 +34,7 @@ Two passes:
 - **Command injection.** Any `subprocess.run(..., shell=True)`, `os.system`, `exec.Command("sh", "-c", userInput)`. Use list-form args.
 - **Template injection.** `Jinja2(autoescape=False)` or `html/template` bypassed via `template.HTML(userInput)`.
 - **LDAP / NoSQL / regex injection.** Anything that builds a query from user input without escaping is a candidate.
+- **Path traversal / Zip Slip.** Flag `filepath.Join` / `os.path.join` with untrusted paths, symlink escapes, and archive extraction without containment checks. Enforce containment with Go 1.24+ `os.Root`, canonical resolved-path checks with a trailing separator, or Python `Path.resolve().is_relative_to(base)`.
 
 ### Auth & authz
 
@@ -45,6 +46,7 @@ Two passes:
 - **401 vs 403** distinction maintained.
 - **No tenant-id from request body**; derive from authenticated context. `customer_id` in a JSON payload is a take-over vector.
 - **Authorization checked per endpoint**, not assumed by middleware. Per [fastapi-architect §6](../../frameworks/fastapi-architect/SKILL.md#6-authentication--authorization) / [gin-architect §7](../../frameworks/gin-architect/SKILL.md#7-authentication--authorization) / [nethttp-architect §8](../../frameworks/nethttp-architect/SKILL.md#8-authentication--authorization): scopes/roles enforced per-route.
+- **Constant-time secret comparison.** Flag `==` / `bytes.Equal` on webhook HMAC signatures, API keys, and static bearer tokens; require `crypto/subtle.ConstantTimeCompare` (Go) or `hmac.compare_digest` (Python).
 
 ### Secrets
 
@@ -59,7 +61,7 @@ Two passes:
 - **CORS:** never `Access-Control-Allow-Origin: *` for authenticated endpoints. Explicit allow-list.
 - **HTTPS only.** Reject plaintext at the load balancer / `Strict-Transport-Security` header set.
 - **Security headers** present: `X-Content-Type-Options: nosniff`, `Content-Security-Policy` (for HTML), `Referrer-Policy: no-referrer`.
-- **Cookies:** `HttpOnly`, `Secure`, `SameSite=Lax` (or `Strict` where compatible).
+- **Cookies:** `HttpOnly`, `Secure`, `SameSite=Lax` (or `Strict` where compatible). `SameSite` is site-scoped (sibling subdomains bypass it), and `Lax` still sends cookies on top-level cross-site `GET` requests, so keep `GET` side-effect-free.
 - **Default-deny in IAM.** Roles grant specific permissions; nothing is "allow all" except the operator break-glass account.
 - **Container runs as non-root** (per [docker-architect §1](../../infra/docker-architect/SKILL.md#1-dockerfile-fundamentals)).
 - **HTTP server timeouts (Slowloris):** flag `http.ListenAndServe`, framework `.Run()`, or `&http.Server{}` missing `ReadHeaderTimeout` / read / write / idle timeouts.
@@ -79,28 +81,29 @@ Two passes:
 
 ### CSRF, SSRF, IDOR
 
-- **CSRF:** for cookie-authenticated browser endpoints, double-submit token or SameSite=Strict cookies. Bearer-token APIs don't need CSRF protection.
-- **SSRF:** outbound HTTP from server-side code that takes a user-supplied URL must validate - block private IP ranges (`10.0.0.0/8`, `192.168.0.0/16`, `127.0.0.0/8`, `169.254.169.254` AWS metadata), enforce HTTPS, restrict to an allow-list.
+- **CSRF:** for cookie-authenticated browser endpoints, enforce Fetch Metadata checks (`Sec-Fetch-Site` + `Origin`, e.g., Go 1.25+ stdlib `http.CrossOriginProtection`) and/or session-bound (HMAC-signed) CSRF tokens. `SameSite` alone is site-scoped (sibling subdomains bypass it), and unsigned double-submit cookies are vulnerable to subdomain cookie tossing. Bearer-token APIs don't need CSRF protection.
+- **SSRF:** outbound HTTP from server-side code that takes a user-supplied URL must enforce HTTPS, prefer an explicit host allow-list, and validate the **unmapped resolved IP at connect time** (`net.Dialer.Control` / custom `DialContext`) to block DNS rebinding (TOCTOU). Block IPv4 `0.0.0.0/8`, `10.0.0.0/8`, `100.64.0.0/10` (CGNAT), `127.0.0.0/8`, `169.254.0.0/16` (link-local/metadata), `172.16.0.0/12`, `192.168.0.0/16`, plus IPv6 `::/128`, `::1/128`, `fc00::/7`, `fe80::/10`, and IPv4-mapped `::ffff:0:0/96` (unmap via `netip.Addr.Unmap()` before matching). Disable redirects or re-validate every redirect target (`CheckRedirect`).
 - **IDOR (insecure direct object reference):** every resource lookup checks ownership. `GET /v1/orders/{id}` returns 404 if the order isn't the caller's, *not* 403 (don't leak existence).
 
 ### Rate limiting and abuse
 
 - **Rate limit at the edge** (gateway / CDN / WAF) plus per-endpoint critical-path limits.
 - **Per-caller**, not per-IP - IPs are unreliable identity.
-- **Login endpoints rate-limited aggressively** to prevent credential stuffing. Lock the account after N failures within a window.
+- **Login endpoints rate-limited aggressively** to prevent credential stuffing using dual IP and account buckets with progressive backoff. Avoid hard account lockouts (they enable unauthenticated DoS against known users/admins and leak account existence if the response differs). Audit failures.
 - **Account enumeration:** signup/login error messages don't disclose whether a user exists. "Invalid credentials" - not "user not found".
 - **Body size limits & unbounded reads (DoS/OOM):** flag HTTP handlers missing request body caps (`MaxBytesHandler` / `MaxBytesReader`) and outbound `io.ReadAll(resp.Body)` calls missing `io.LimitReader`.
 
 ### Dependency hygiene
 
 - **`trivy image` + `trivy fs`** in CI per [docker-architect §10](../../infra/docker-architect/SKILL.md#10-vulnerability-scanning--trivy). Fail on HIGH/CRITICAL.
+- **Ecosystem CVE scanners** per [repo-tooling-architect §7](../../tooling/repo-tooling-architect/SKILL.md#7-dependency-updates--renovate-default-dependabot-acceptable): `osv-scanner` (`scan:deps`, all lockfiles), `govulncheck` (`scan:go`, reachable Go CVEs), `uv audit --frozen` (or `pip-audit` if not uv-managed), and `pnpm audit` (or `npm audit`).
 - **Renovate-managed updates** per [repo-tooling-architect §7](../../tooling/repo-tooling-architect/SKILL.md#7-dependency-updates--renovate-default-dependabot-acceptable). Security updates land immediately.
 - **Lockfiles committed.** `go.sum`, `uv.lock`, `package-lock.json` - never edit by hand.
 - **No `:latest` tags** in Dockerfiles. Digest-pin in production.
 
 ## 5. Tooling
 
-`gitleaks`, `semgrep`, `gosec`, `bandit`, `trivy`, `npm audit` / `pip-audit` - full reference + when each catches what + where to wire them in [RECIPES § 3](RECIPES.md#3-tooling-reference).
+`gitleaks`, `semgrep`, `gosec`, `bandit`, `osv-scanner`, `govulncheck`, `trivy`, `uv audit --frozen` / `pip-audit`, `pnpm audit` / `npm audit` - full reference + when each catches what + where to wire them in [RECIPES § 3](RECIPES.md#3-tooling-reference).
 
 ## 6. What this skill does NOT do
 

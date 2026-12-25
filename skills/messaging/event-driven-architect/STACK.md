@@ -7,12 +7,12 @@
 | Protobuf | per [protobuf-architect](../../encoding/protobuf-architect/STACK.md) | Event schema language; `buf breaking` in CI |
 | buf CLI | 1.69 | Schema lint + breaking-change detection |
 | NATS server (JetStream) | 2.14 | **Lightweight default**: single binary, low ops cost, persistence + K/V built in |
-| Kafka | 3.x stable | **Log-based default**: replayable, partitioned, mature ecosystem |
+| Kafka | 4.x | **Log-based default**: KRaft-only, GA KIP-848 rebalance, replayable, partitioned (3.x / 3.9.2 Feb 2026 is EOL) |
 | RabbitMQ | 4.3 | **Command-queue default**: flexible routing, work distribution, legacy fit |
 | nats.go | 1.52 | NATS Go client |
 | nats-py | 2.x | NATS Python client |
 | confluent-kafka-python | 2.14 | Kafka Python client (production-grade) |
-| segmentio/kafka-go | 0.4 | Kafka Go client (simpler than Sarama) |
+| github.com/twmb/franz-go | 1.22 | Kafka Go client (pure Go, actively maintained, Kafka 4.x and KIP-848 support) |
 | Debezium | latest stable | Postgres CDC for outbox publishing (when CDC pattern is used) |
 
 ## Notes

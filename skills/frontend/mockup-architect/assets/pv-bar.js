@@ -1,21 +1,22 @@
 /* Mockup preview bar. Declarative: set window.PV before loading, or put the JSON in <script type="application/json" id="pv-config">.
-   PV = { axes: [ { key:'palette', label:'Palette', values:[{v:'a',label:'A teal'},{v:'b',label:'B ink'}],
+   PV = { id:'round-page' (optional localStorage namespace; defaults to location.pathname),
+          axes: [ { key:'palette', label:'Palette', values:[{v:'a',label:'A teal'},{v:'b',label:'B ink'}],
                     when:{key:'palette',is:'b'} (optional: show only while another axis has this value) } ] }
    A value may carry `sw` (swatch colour) and `swDark` (swatch in data-theme=dark).
-   The first value of each axis is the default. State -> <html data-KEY=value>, localStorage 'pv-KEY', and ?KEY=value
+   The first value of each axis is the default. State -> <html data-KEY=value>, localStorage 'pv:<id|pathname>:KEY', and ?KEY=value
    (the query wins, is not persisted, and is how a screenshot script forces an exact variant). Run in <head> to avoid a flash. */
 (function () {
   var cfg = window.PV || JSON.parse((document.getElementById('pv-config') || {}).textContent || '{"axes":[]}');
-  var R = document.documentElement, axes = cfg.axes || [];
+  var R = document.documentElement, axes = cfg.axes || [], ns = 'pv:' + (cfg.id || location.pathname) + ':';
   function ok(a, v) { return a.values.some(function (x) { return x.v === v; }); }
-  function stored(k) { try { return localStorage.getItem('pv-' + k); } catch (e) { return null; } }
+  function stored(k) { try { return localStorage.getItem(ns + k); } catch (e) { return null; } }
   function pick(a) {
     var q = new URLSearchParams(location.search).get(a.key), s = stored(a.key);
     return ok(a, q) ? q : ok(a, s) ? s : a.values[0].v;
   }
   function set(a, v, keep) {
     R.setAttribute('data-' + a.key, v);
-    if (!keep) { try { localStorage.setItem('pv-' + a.key, v); } catch (e) {} }
+    if (!keep) { try { localStorage.setItem(ns + a.key, v); } catch (e) {} }
     [].forEach.call(document.querySelectorAll('.pv [data-set="' + a.key + '"]'), function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-v') === v ? 'true' : 'false');
     });

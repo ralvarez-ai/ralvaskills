@@ -8,7 +8,7 @@ Design-level refactoring of functions, classes and modules within one package: e
 - Extract by conceptual seam, not by count. Extract a class when a function takes 6+ arguments that mean little without each other.
 - Stop extracting when the piece exists only to be called from one place.
 - Decouple two-way imports into one-way. Pass dependencies in; do not fetch them.
-- Introduce a port only by the rule of three (one consumer: no; two: maybe; three: yes).
+- Introduce a port per consumer only when at least two adapters justify the seam (e.g. prod + test fake); one adapter is a hypothetical seam.
 - SRP: one reason to change. `<Noun>Manager`, `<Noun>Service`, `<Noun>Helper` names hide responsibilities.
 - Encapsulation: private fields by default. Intention methods (`activate()`) over setters. Tell, don't ask.
 - Primitive obsession: wrap validated primitives (email, currency code) in immutable value objects.

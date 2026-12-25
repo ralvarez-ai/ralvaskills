@@ -1,14 +1,15 @@
 # motion-designer (digest)
 
-Cross-surface motion systems: one tool per surface, semantic tokens, GPU-only performance, SVG/scroll choreography, CSS sandboxes and reduced-motion gates.
+Cross-surface motion systems: one tool per surface, semantic tokens, compositor-first performance, SVG/scroll choreography, CSS sandboxes and reduced-motion gates.
 
 ## Always-on rules
-- Scope motion tooling by surface and record it in an ADR: zero animation libs in static renderers; CSS/WAAPI first for UI (`motion/react` only when needed); at most one JS engine (`anime.js` or `GSAP`) for brand sites; Remotion + `ffmpeg` for reels; Manim offline inside Remotion for explainers.
+- Scope motion tooling by surface and record it in an ADR: zero animation libs in static renderers; CSS/WAAPI first for UI (`motion/react` only when needed); at most one JS engine (`anime.js` - wait for v5 stability after Dec 2026 breaking changes - or `GSAP`) for brand sites; Remotion + `ffmpeg` for reels; Manim offline inside Remotion for explainers.
 - Use named duration (`instant`/`fast`/`base`/`slow`) and easing (`enter`/`exit`/`move`/`snap`) tokens; exits faster than entrances; UI travel 4-16 px, scale from 0.95, total stagger under 400 ms.
-- Animate compositor-only properties (`transform`, `opacity`, `clip-path`, SVG `stroke-dash*`). Never animate layout geometry or write `transition: all`.
-- On SVGs, use `pathLength="1"` for stroke draws and `transform-box: fill-box; transform-origin: center;` before scaling or rotating inner nodes.
+- Default to compositor-only properties (`transform`, `opacity`). `clip-path` and SVG `stroke-dash*` are paint-only (no layout, main-thread repaint); keep them small and profiled. Never animate layout geometry or write `transition: all`.
+- On SVGs, keep final stroke visible by default; gate hidden stroke-draw behind JS-ready + `no-preference` with `pathLength="1"` and buffered dash (`1.05`), hide caps when collapsed, and set `transform-box: fill-box; transform-origin: center;`.
+- For `animation-timeline: view()`, put `animation-timeline`/`animation-range` after the `animation` shorthand and pick a range that finishes within reachable bottom-of-page scroll (e.g. `entry 0% entry 100%`).
 - Prototype motion presets in a zero-dependency CSS sandbox (presets, replay, reduced-motion toggle, token readout) before installing a JS library.
-- Honor `prefers-reduced-motion: reduce` and mirror it via attribute specificity (no `!important`); keep autoplay > 5 s pausable (WCAG 2.2.2) and under 3 flashes/s.
+- Honor `prefers-reduced-motion: reduce`: opt presets in with `no-preference` + `:not([data-motion-reduced='true'])` (no `!important`), pair `0.01ms` with `animation-iteration-count: 1` and `scroll-behavior: auto`, and gate `::view-transition-*` / `startViewTransition`. Keep autoplay > 5 s pausable (WCAG 2.2.2) and under 3 flashes/s.
 - Keep video/reel frame 0 at `opacity: 1` for thumbnail covers and ship burned-in captions or a `.vtt` track.
 
 ## Hard constraints

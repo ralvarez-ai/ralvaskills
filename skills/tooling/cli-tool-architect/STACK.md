@@ -19,10 +19,10 @@ This skill pins **CLI-specific additions** beyond the core language stacks. Core
 ## Notes
 
 - **TOML parsing:** stdlib `tomllib` (Python 3.11+) or `viper.SetConfigType("toml")` (Go). Format and locations: SKILL.md §4.
-- **XDG paths:** use `github.com/adrg/xdg` (Go) or `platformdirs` (Python) - both handle Windows / macOS / Linux paths correctly. Don't hand-roll.
+- **Config/XDG paths:** use `github.com/adrg/xdg` (Go) or `platformdirs` (Python) - don't hand-roll. Both default to OS-native paths on macOS (`~/Library/Application Support/<tool>/`) and Windows (`%APPDATA%`) when `XDG_*` env vars are unset; explicitly fall back to `~/.config/<tool>/` on macOS only if XDG dotfiles are intended (see SKILL.md §4).
 - **Discovery order for config:** see SKILL.md §4. Wire via viper / typer-config.
-- **Output formats:** every list/get subcommand supports `--output text|json|yaml` (`-o` short form).
-- **Color & TTY:** auto-detect TTY; respect `NO_COLOR` and `FORCE_COLOR` env vars; expose `--color=auto|always|never` flag.
+- **Output formats:** every list/get subcommand supports `--output text|json|yaml` (`-o` short form); add `--output jsonl` for streaming large lists.
+- **Color & TTY:** auto-detect TTY per stream (`stdout` vs `stderr`); respect non-empty `NO_COLOR` and `FORCE_COLOR` env vars; expose `--color=auto|always|never` flag to override env vars.
 - **Distribution:** ship multi-arch static binaries (linux/macOS/windows × amd64/arm64) - `goreleaser` for Go, `uv tool install` for Python.
 _Last reviewed: 2026-05-21_
 _Skill version at last review: 1.0.0_

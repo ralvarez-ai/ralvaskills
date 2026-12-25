@@ -18,7 +18,7 @@
 
 ## Notes
 
-- **Caching:** `joblib.Memory` is the default fit cache because it invalidates on model parameters, data and function code; name-keyed `.joblib` files are reserved for expensive searches, with the variant in the path.
+- **Caching:** `joblib.Memory` is the default fit cache because it invalidates on model parameters, data, and the cached wrapper's own code - not on custom transformers, helper functions, or library upgrades called inside `fit()`. Bump a `cache_version` argument or clear `results/cache` after feature/helper edits. Name-keyed `.joblib` files are reserved for expensive searches, with the variant in the path and atomic temp+replace writes.
 - **Execution:** `nbconvert --execute` into a separate file is the default headless runner; `papermill` is the alternative when a notebook needs injected parameters.
 - **Gradient boosting libraries** (LightGBM, XGBoost) are project choices, not pinned here; pin them in the project's `pyproject.toml`.
 

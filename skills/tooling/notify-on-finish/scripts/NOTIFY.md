@@ -1,6 +1,6 @@
 # notify-on-finish - backends, state and troubleshooting
 
-Companion to [SKILL.md](../SKILL.md). Everything here is what the script already does; read it when a notification or a sound does not arrive.
+Companion to [SKILL.md](../SKILL.md). Describes the backends and state format used by `scripts/notify-on-finish`; read it when a notification or a sound does not arrive.
 
 ## Notification backends
 
@@ -10,8 +10,9 @@ Tried in order, first success wins, all best-effort:
 |---|---|---|---|
 | 1 | `notify-send` | Linux, BSD | Standard freedesktop client; needs a daemon (`org.freedesktop.Notifications`) |
 | 2 | `gdbus call … Notify` | Linux | Same D-Bus call without `libnotify`; survives a missing `notify-send` |
-| 3 | `osascript -e 'display notification'` | macOS | Notification Center; app name shows as Script Editor |
-| - | `dunstify`, `makoctl`, `swaync-client` | Linux (tiling WMs) | Daemon-specific clients; use them when the generic path is rejected |
+| 3 | `osascript` (`on run argv`) | macOS | Notification Center; passes title/body via `argv` (no string interpolation); app name shows as Script Editor |
+| - | `dunstify` | Linux (dunst) | Alternative sender for dunst; not called by this script (listed by `--doctor`) |
+| - | `makoctl`, `swaync-client` | Linux (tiling WMs) | Daemon control CLIs (dismiss/reload/DND), not notification senders (listed by `--doctor` to identify the daemon) |
 
 `notify-send` urgency maps to what each daemon understands: `normal` on success, `critical` on failure (sticky in most daemons, so a failure is not lost while you are away).
 
@@ -24,7 +25,8 @@ Tried in order for `ok` → `complete`, for failure → `bell`:
 | 1 | `canberra-gtk-play -i <name>` | freedesktop *sound event* name - theme-aware, preferred |
 | 2 | `pw-play` / `paplay` on `/usr/share/sounds/freedesktop/stereo/<name>.oga` | PipeWire / PulseAudio, needs `sound-theme-freedesktop` |
 | 3 | `afplay /System/Library/Sounds/{Glass,Basso}.aiff` | macOS |
-| 4 | terminal bell | last resort |
+
+There is no terminal-bell fallback in `chime()`; if none of the backends above exist, the run finishes silently without failing.
 
 `--quiet` skips sound only. `--silent` skips sound **and** notification (log only). `--no-notify` skips the desktop notification only - useful when you want the chime but not the popup.
 
@@ -58,7 +60,7 @@ Never edit a `.meta` by hand while a run is in flight - the worker rewrites it a
 
 **No `complete.oga`.** `sound-theme-freedesktop` is not installed; only the canberra event name path will work.
 
-**Run shows `running` forever.** The command is still alive, or it inherited a tty it should not have. Find it with `pgrep -af notify-on-finish`, read `<id>.log`, and kill the pid from the meta. The wrapper itself has no timeout by design - a build that legitimately takes two hours must not be killed at 30 minutes.
+**Run shows `running` forever.** If the worker PID died (e.g. `SIGKILL` or reboot), `--status` reports `stale` and `--clean` removes it. If it truly stays `running`, the command is still alive (or inherited a tty it should not have). Find it with `pgrep -af notify-on-finish`, read `<id>.log`, and kill the pid from the meta. The wrapper itself has no timeout by design - a build that legitimately takes two hours must not be killed at 30 minutes.
 
 **macOS: nothing fires.** Terminal notifications need permission for the calling app (System Settings → Notifications → Script Editor / your terminal). `afplay` path does not need it.
 

@@ -7,7 +7,13 @@ to the app; do not copy app-private details into reusable code.
 
 ```tsx
 // src/assistant/library.tsx
-import { action, createLibrary, defineComponent, useTriggerAction } from "@openuidev/react-lang";
+import {
+  action,
+  createLibrary,
+  defineComponent,
+  useIsStreaming,
+  useTriggerAction,
+} from "@openuidev/react-lang";
 import { z } from "zod/v4";
 import { Button, Card, Chart, Money, Table } from "@/design-system";
 
@@ -28,12 +34,30 @@ const MetricCard = defineComponent({
   ),
 });
 
+const FollowUp = defineComponent({
+  name: "FollowUp",
+  description: "Button that sends a follow-up user turn.",
+  props: z.object({ label: z.string(), action: action().optional() }),
+  component: ({ props }) => {
+    const isStreaming = useIsStreaming();
+    const trigger = useTriggerAction();
+    return (
+      <Button
+        disabled={isStreaming}
+        onClick={() => trigger(props.label, undefined, props.action)}
+      >
+        {props.label}
+      </Button>
+    );
+  },
+});
+
 const Answer = defineComponent({
   name: "Answer",
   description: "Root container for one assistant answer.",
   props: z.object({
     title: z.string(),
-    blocks: z.array(MetricCard.ref),
+    blocks: z.array(z.union([MetricCard.ref, FollowUp.ref])),
   }),
   component: ({ props, renderNode }) => (
     <Card>
@@ -41,16 +65,6 @@ const Answer = defineComponent({
       {renderNode(props.blocks)}
     </Card>
   ),
-});
-
-const FollowUp = defineComponent({
-  name: "FollowUp",
-  description: "Button that sends a follow-up user turn.",
-  props: z.object({ label: z.string(), action: action().optional() }),
-  component: ({ props }) => {
-    const trigger = useTriggerAction();
-    return <Button onClick={() => trigger(props.label, undefined, props.action)}>{props.label}</Button>;
-  },
 });
 
 export const library = createLibrary({
@@ -73,7 +87,10 @@ export const promptOptions = {
 
 Rules for the schema:
 
-- Zod key order is positional argument order in OpenUI Lang.
+- Zod key order is positional argument order in OpenUI Lang. Treat shipped prop order as
+  append-only (append optional fields at the end only; never reorder, insert mid-object, or
+  remove positional props in place; use a new component name or version-dispatch for breaking
+  changes).
 - `.describe()` text is prompt guidance for the model.
 - Renderers format money, dates and percentages; the model passes decimal strings and codes.
 - Containers use `.ref` or unions so nesting is type-checked.
@@ -118,17 +135,41 @@ export const openuiInstructions = generateSystemPrompt({
 Server route (any OpenAI-compatible client; stream text deltas as they arrive):
 
 ```ts
+const upstreamAbort = new AbortController();
+const onRequestAbort = () => upstreamAbort.abort();
+request.signal.addEventListener("abort", onRequestAbort, { once: true });
+
+// Pass { signal: upstreamAbort.signal } to the provider completion call.
 const encoder = new TextEncoder();
 const body = new ReadableStream({
   async start(controller) {
-    for await (const chunk of completion) {
-      const text = chunk.choices[0]?.delta?.content;
-      if (text) controller.enqueue(encoder.encode(text));
+    try {
+      for await (const chunk of completion) {
+        const text = chunk.choices[0]?.delta?.content;
+        if (text) controller.enqueue(encoder.encode(text));
+      }
+      controller.close();
+    } catch (err) {
+      if (upstreamAbort.signal.aborted) {
+        controller.close();
+        return;
+      }
+      controller.error(err);
+    } finally {
+      request.signal.removeEventListener("abort", onRequestAbort);
     }
-    controller.close();
+  },
+  cancel() {
+    upstreamAbort.abort();
   },
 });
-return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+return new Response(body, {
+  headers: {
+    "Content-Type": "text/plain; charset=utf-8",
+    "Cache-Control": "no-cache, no-transform",
+    "X-Accel-Buffering": "no",
+  },
+});
 ```
 
 Client message component:
@@ -178,7 +219,7 @@ const stored = buildMessage({
 });
 
 const { content, context, attributes } = parseMessage(stored);
-// Show as a new user turn: send `content` (markers stripped), not `stored`.
+// Persisted assistant turn: resend `content` (markers stripped) as assistant history, not `stored`.
 ```
 
 Pass `initialState={context?.formState}` back to `<Renderer>` and update it with

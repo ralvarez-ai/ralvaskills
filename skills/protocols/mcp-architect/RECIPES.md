@@ -4,18 +4,20 @@ Reference implementations for [SKILL.md](SKILL.md). Python uses the official `mc
 
 Section index - for skinnier loads, open only the sections you need:
 
-1. [Tool - Python (FastMCP)](#1-tool--python-fastmcp)
-2. [Tool - Go (official SDK)](#2-tool--go-official-sdk)
+1. [Tool - Python (FastMCP)](#1-tool---python-fastmcp)
+2. [Tool - Go (official SDK)](#2-tool---go-official-sdk)
 3. [Structured tool output](#3-structured-tool-output)
 4. [Resource + template + subscription](#4-resource--template--subscription)
-5. [Streamable HTTP server - Python](#5-streamable-http-server-python)
-6. [Streamable HTTP server - Go](#6-streamable-http-server-go)
+5. [Streamable HTTP server - Python](#5-streamable-http-server---python)
+6. [Streamable HTTP server - Go](#6-streamable-http-server---go)
 7. [stdio server (both languages)](#7-stdio-server-both-languages)
 8. [OAuth 2.1 remote server](#8-oauth-21-remote-server)
-9. [Testing - in-process + MCP Inspector](#9-testing--in-process--mcp-inspector)
+9. [Testing - in-process + MCP Inspector](#9-testing---in-process--mcp-inspector)
 10. [Client quick reference](#10-client-quick-reference)
 11. [SSRF guard for URL-taking tools](#11-ssrf-guard-for-url-taking-tools)
 12. [Schema-driven tool contracts (Go)](#12-schema-driven-tool-contracts-go)
+13. [MCP Apps panel (Go)](#13-mcp-apps-panel-go)
+14. [Tool surface audit](#14-tool-surface-audit)
 
 ---
 
@@ -89,9 +91,9 @@ func register(s *mcp.Server) {
         Title:       "Search products",
         Description: "Search the product catalog by title. Read-only; safe to call repeatedly.",
         Annotations: &mcp.ToolAnnotations{
-            ReadOnlyHint:    true,
-            IdempotentHint:  true,
-            OpenWorldHint:   mcp.Ptr(false),
+            ReadOnlyHint:   true,
+            IdempotentHint: true,
+            OpenWorldHint:  new(false), // Go 1.26+; or func boolPtr(b bool) *bool { return &b }
         },
     }, searchProducts)
 }
@@ -181,224 +183,6 @@ async def render_chart(query: str) -> CallToolResult:
 
 ---
 
-## 12. Schema-driven tool contracts (Go)
-
-The Go SDK derives `inputSchema` from the `In` struct by reflection and the structured-output
-schema from `Out`. That is the right default for a handful of tools. Past ~10, hand-written
-structs drift from each other and from the API they wrap, and nothing catches it. This is the
-pipeline that fixes that: JSON Schema as the source, Go types generated, tool bodies
-hand-written.
-
-Worked example: `finance-platform`, 42 tools - arguments at `158fc32`, outputs at `eadd08c`,
-shared enums at `7b7f21d`.
-
-### Decide first: authored or derived
-
-**Author the schemas when the tool surface is not the API surface.** An MCP tool is a curated view
-for a model, not an endpoint. In finance, `profile_id` does not exist in the client types at all -
-it lives in the URL path and the tool resolves it from the caller's session. `list_movements`
-omits the API's `sort` and `future`. A tool that mirrors its endpoint exactly has nothing to
-curate.
-
-**Derive them when the tool is a thin pass-through** - same fields, same names, nothing added or
-dropped. Then generation is right and you should not hand-maintain a parallel spec.
-
-**Do not share MCP enums with API enums.** An MCP enum is the set a tool *accepts*; an API enum is
-the domain's. `create_movement` takes 2 of the 9 movement types the API knows. One schema listing
-nine values of which six error is worse than useless - the model reads it as available. Author
-both and let them differ.
-
-The failure mode to watch: reaching for the API's enum to avoid duplication, then shipping a tool
-whose schema advertises nine values it cannot use.
-
-### Layout
-
-Keep schemas at the repo root beside the OpenAPI tree, with generated Go under the module:
-
-```
-openapi/contexts/*.yaml    → backend/internal/api/handler/*.gen.go
-schema/mcpserver/*/*.json    → backend/internal/mcpserver/schemas/*.gen.go
-```
-
-Putting `schema/` inside the module inverts the repo's own convention - no other schema tree lives
-there.
-
-### Arguments
-
-`github.com/atombender/go-jsonschema` generates the Go struct. These flags are load-bearing:
-
-```
-go run github.com/atombender/go-jsonschema@latest \
-  -p movement -o list.gen.go \
-  --disable-omitzero \                  # drop the omitzero tag
-  --capitalization ID \                 # profile_id → ProfileID, not ProfileId
-  --struct-name-from-title \            # title → struct name, not the filename
-  --tags json                           # drop yaml/mapstructure
-```
-
-Add `--only-models` only when nothing deserializes these types outside the SDK - see below.
-
-- **`--struct-name-from-title` is not optional.** Without it the type is named after the *file*:
-  `list.json` gives `ListJson`, `list_arguments.json` gives `ListArgumentsJson`. The schema's
-  `title` is what names the type, so every schema needs one.
-- The generated file says `DO NOT EDIT`. Commit it (same as the OpenAPI's generated types) so a
-  plain `go build` works without the generator, and add a check task that regenerates and diffs.
-
-#### `--only-models`: decide by who deserializes the struct
-
-The default emits a custom `UnmarshalJSON` per enum. It is **not** redundant - it is the only
-validation these types get when unmarshaled outside the SDK. It enforces `required`, `minimum`,
-and the enum set:
-
-```go
-func (j *Req) UnmarshalJSON(value []byte) error {
-    if _, ok := raw["name"]; raw != nil && !ok {
-        return fmt.Errorf("field name in Req: required")
-    }
-    ...
-    if plain.N != nil && 5 > *plain.N {
-        return fmt.Errorf("field %s: must be >= %v", "n", 5)
-    }
-```
-
-`--only-models` removes all of it: a `n: 3` against `minimum: 5` then deserializes cleanly. The
-choice is not "duplicate types or clean types":
-
-| Who unmarshals the struct | Flag | Why |
-|---|---|---|
-| Only `mcp.AddTool` | `--only-models` | The SDK already validates the input against the `inputSchema` it derived from this same schema. The rest is dead code. |
-| Also a CLI, a test, a config loader | omit it | There it is the only validation, and dropping it silently accepts bad data. |
-
-Ask who consumes the types before choosing - it is not knowable from the tool code.
-
-The flag also removes a duplicate type. Without it, a shared enum referenced from a consumer file
-yields a *third* type named after that consumer's filename (`usea.json` → `UseADialect`) carrying
-the same values as the shared one. If you cannot use `--only-models`, give each enum its own file
-so the derived name cannot collide.
-
-### Outputs
-
-Do **not** generate Go for outputs. Declare the schema and hand it to the SDK:
-
-```go
-mcp.AddTool(server, &mcp.Tool{
-    Name:         "get_movement",
-    OutputSchema: outputs["MovementOutputSchema"],
-}, handler)
-```
-
-The SDK validates the result against it before it reaches the wire (`mcp/server.go`, "validating
-tool output"), so a wrong shape fails at the call instead of confusing the model.
-
-**Describe the wire, not the Go type.** Three cases where they differ, each of which had to be
-fixed in the reference implementation:
-
-- **Money as string.** `Decimal` was `type Decimal = string` - a deliberate alias so no float
-  rounding enters. A `"type": "number"` schema makes the server reject its own output.
-- **The re-wrapped envelope.** `list_movements` returns `movements`, not the API envelope's `data`,
-  because the HTTP client re-wraps after decoding.
-- **`omitempty` fields are optional.** The paging meta serializes with `omitempty`, so a first
-  empty page omits every counter. Declaring them `required` rejects the server's own empty
-  response.
-
-Read the actual type and its JSON tags; do not assume the Go field name is the wire key
-(`per_page` is `perPage`).
-
-### Three things that will bite you
-
-**1. The SDK resolves `OutputSchema` with no loader.** A `$ref` to another document panics at
-`AddTool` - this is startup, not a validation error:
-
-```go
-panic: AddTool "list_movements": output schema: loading ./x.json:
-  cannot resolve remote schemas: no loader passed to Schema.Resolve
-```
-
-Inline every `$ref` at generation time; the resolver then only ever sees one self-contained
-document.
-
-**2. `go-jsonschema` does not follow `$ref` at all.** A referenced property silently becomes
-`interface{}` - the type and enum gone, with no error:
-
-```go
-Type interface{} `json:"type"`   // was {"type":"string","enum":["income","expense"]}
-```
-
-Same fix, different reason. Both paths should share one inliner so there is a single definition
-of "resolved".
-
-**3. `go-jsonschema` does not descend into `allOf`.** Relevant only when you use `allOf` to
-*override* a shared definition's constraint - flatten the single-element wrapper before
-generating, or the property degrades to `interface{}` like any unresolved ref.
-
-Note what is **not** a trap: a `$ref` with a sibling `description` needs no wrapper. In draft
-2020-12 `go-jsonschema` reads it directly and keeps the comment on the generated field.
-
-### Sharing
-
-Three strategies, chosen by how many tools share the vocabulary and whether a generator sits
-between the schema and the code:
-
-1. **One shared `$defs` file** - a single `shared/enums.json` every tool `$ref`s. Best when several
-   tools share the vocabulary and JSON Schema is the source of truth. Detailed below.
-2. **One file per enum** - spread each enum into its own file. The workaround when you cannot use
-   `--only-models`: a shared enum referenced from a consumer file otherwise yields a *third* type
-   named after that consumer (`usea.json` → `UseADialect`) carrying the same values.
-3. **No shared schema files** - define each tool's input as a Go struct with `json` tags and let the
-   SDK derive the schema (work-hour-reports). No `$ref`, no resolved copies, no generator. The
-   accepted set lives as typed Go constants checked in a `switch`; the model learns the values only
-   if the tool `Description` spells them out, so keep them there.
-
-The rest of this section details strategy 1.
-
-Put reusable definitions in one file and reference them:
-
-```
-schema/mcpserver/shared/enums.json
-  $defs: movement_type_input, movement_type_output, currency, decimal, date
-
-schema/mcpserver/movement/create_arguments.json
-  "type": { "$ref": "../shared/enums.json#/$defs/movement_type_input" }
-```
-
-Commit both the sources (with refs) and the resolved copies - the sources so a reader sees the
-sharing, the resolved ones because that is what the generators read. Resolve relative refs against
-the containing file's directory per RFC 3986, not the schema root.
-
-Every `$defs` entry needs a `description`: it is inlined into every schema that references it, so
-it is the only text the model reads about those values.
-
-On nullability: `anyOf: [{$ref}, {type: null}]` degrades to `interface{}` like any other
-indirection. Keep optional properties a plain `$ref` and let `null` live in the definition when the
-field is genuinely nullable - then cover it with a test, because an explicit `null` against an enum
-that does not list `null` is exactly what your optional fields will hit.
-
-### Verify
-
-Test both directions, and prove the rejection tests are not vacuous - mutate the schema and watch
-the test fail:
-
-```go
-func TestOutputSchemaRejectsNumericAmount(t *testing.T) {
-    // amount: "42.50" passes; amount: 42.5 must be refused
-    // flipping the schema's amount to "number" makes this test fail
-}
-```
-
-Also assert the schema is an object with `additionalProperties: false`, that every property has a
-description, and that a cross-file `$ref` was inlined rather than left dangling. A schema linter
-over the source tree catches malformed JSON before generation does - go-jsonschema is lenient and
-will happily emit Go from a broken schema.
-
-Expect existing tests to need conforming fixtures. A fake response missing a field the schema
-requires is exactly the bug the schema exists to catch.
-
----
-
-
-
----
-
 ## 4. Resource + template + subscription
 
 **Python:**
@@ -426,17 +210,25 @@ Subscriptions are managed by FastMCP automatically when you enable them in the s
 **Go:**
 
 ```go
-mcp.AddResource(s, &mcp.Resource{
+s.AddResource(&mcp.Resource{
     URI:      "acme://catalog/categories",
     Name:     "Categories",
     MIMEType: "application/json",
 }, func(ctx context.Context, req *mcp.ReadResourceRequest) (*mcp.ReadResourceResult, error) {
-    return mcp.NewReadResourceResultJSON(req.Params.URI, map[string]any{
-        "categories": []string{"widgets", "gizmos"},
-    }), nil
+    raw, err := json.Marshal(map[string]any{"categories": []string{"widgets", "gizmos"}})
+    if err != nil {
+        return nil, err
+    }
+    return &mcp.ReadResourceResult{
+        Contents: []*mcp.ResourceContents{{
+            URI:      req.Params.URI,
+            MIMEType: "application/json",
+            Text:     string(raw),
+        }},
+    }, nil
 })
 
-mcp.AddResourceTemplate(s, &mcp.ResourceTemplate{
+s.AddResourceTemplate(&mcp.ResourceTemplate{
     URITemplate: "acme://catalog/product/{sku}",
     Name:        "Product",
     MIMEType:    "application/json",
@@ -474,39 +266,48 @@ Need state across calls? Use the explicit-handle pattern ([SKILL.md §8](SKILL.m
 package main
 
 import (
-    "context"
     "log/slog"
     "net/http"
+    "time"
 
     "github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
 func main() {
-    // Spec 2026-07-28: no handshake, no session - the handler factory is
-    // invoked per request. Client identity/capabilities arrive via _meta on
-    // each call, not a stored session; read them off the request if you need them.
+    // Build the server graph once at startup (keep handlers stateless and concurrency-safe).
+    s := mcp.NewServer(&mcp.Implementation{
+        Name:    "acme-shop",
+        Version: "1.0.0",
+    }, nil)
+    register(s) // see §2
+
+    // Spec 2026-07-28 requires Stateless: true. Passing nil leaves Stateless: false,
+    // which rejects 2026-07-28 requests in go-sdk v1.9+.
     handler := mcp.NewStreamableHTTPHandler(
-        func(r *http.Request) *mcp.Server {
-            s := mcp.NewServer(&mcp.Implementation{
-                Name:    "acme-shop",
-                Version: "1.0.0",
-            }, nil)
-            register(s)   // see §2
-            return s
+        func(*http.Request) *mcp.Server { return s },
+        &mcp.StreamableHTTPOptions{
+            Stateless: true,
+            // Set JSONResponse: true if clients do not need SSE event streams.
         },
-        nil, // no stateful/stateless toggle to set - every deployment is stateless now
     )
 
     mux := http.NewServeMux()
-    mux.Handle("/mcp", handler) // POST only; Mcp-Method/Mcp-Name/MCP-Protocol-Version handled by the SDK
+    mux.Handle("/mcp", handler) // POST only; GET/DELETE return 405 in Stateless mode
 
-    srv := &http.Server{Addr: ":8000", Handler: mux}
+    srv := &http.Server{
+        Addr:              ":8000",
+        Handler:           mux,
+        ReadHeaderTimeout: 5 * time.Second,
+        ReadTimeout:       30 * time.Second,
+        IdleTimeout:       120 * time.Second,
+        WriteTimeout:      0, // keep 0 for SSE responses; set 30s if JSONResponse: true
+    }
     slog.Info("listening", "addr", srv.Addr)
     _ = srv.ListenAndServe()
 }
 ```
 
-Don't pre-build a single `mcp.Server` and reuse it across requests - build fresh per invocation (or keep it fully stateless internally) since nothing pins a client to a particular instance anymore. Need cross-call state? Return a handle from a tool and have the model pass it back - see [SKILL.md §8](SKILL.md#8-request-model--the-stateless-core).
+Share the pre-built `*mcp.Server` across requests (matching [SKILL.md §3c](SKILL.md#3c-tool-surface-economy--the-loaded-cost-of-a-tool-list) and [§14.7](#147-go-skeleton---catalog-groups-paths)); `Stateless: true` creates a temporary session per request. Only construct a server per request inside `getServer` when the exposed tool set genuinely varies per request. Need cross-call state? Return an explicit handle from a tool and have the model pass it back - see [SKILL.md §8](SKILL.md#8-request-model--the-stateless-core).
 
 ---
 
@@ -584,46 +385,119 @@ Client config example (Claude Desktop `~/Library/Application Support/Claude/clau
 
 **Client onboarding (2026-07-28):** prefer Client ID Metadata Documents (CIMD) over Dynamic Client Registration - DCR (RFC 7591) is deprecated but still functions during its grace window. If you still register clients via DCR, require `application_type` on registration so `localhost` redirect URIs from desktop/CLI clients aren't rejected. On the authorization-code exchange, validate the `iss` parameter (RFC 9207) against the authorization server you initiated the flow with before redeeming the code - this closes an AS-mix-up hole where a code minted by one AS gets replayed against another.
 
-**Python - minimal middleware sketch:**
+**Python - pure ASGI middleware (never `BaseHTTPMiddleware`, which breaks SSE streaming):**
 
 ```python
-from starlette.middleware.base import BaseHTTPMiddleware
+import asyncio
+import jwt
 from starlette.responses import JSONResponse
 
-class BearerAuthMiddleware(BaseHTTPMiddleware):
-    def __init__(self, app, audience: str, jwks_client):
-        super().__init__(app)
+
+class BearerAuthMiddleware:
+    def __init__(
+        self,
+        app,
+        *,
+        issuer: str,
+        audience: str,
+        jwks_client: jwt.PyJWKClient,
+        required_scope: str,
+        resource_metadata_url: str,
+    ):
+        self.app = app
+        self.issuer = issuer
         self.audience = audience
         self.jwks = jwks_client
+        self.required_scope = required_scope
+        self.www_auth = f'Bearer resource_metadata="{resource_metadata_url}"'
 
-    async def dispatch(self, request, call_next):
-        if request.url.path == "/.well-known/oauth-protected-resource":
-            return await call_next(request)
-        auth = request.headers.get("authorization", "")
-        if not auth.startswith("Bearer "):
-            return JSONResponse({"error": "unauthorized"}, status_code=401,
-                headers={"WWW-Authenticate": f'Bearer resource_metadata="https://mcp.example.com/.well-known/oauth-protected-resource"'})
-        token = auth.removeprefix("Bearer ")
-        claims = self.jwks.verify(token, audience=self.audience)  # RFC 8707 enforcement
-        request.state.user = claims["sub"]
-        return await call_next(request)
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["path"] == "/.well-known/oauth-protected-resource":
+            await self.app(scope, receive, send)
+            return
 
-app.add_middleware(BearerAuthMiddleware, audience="https://mcp.example.com", jwks_client=jwks)
+        headers = dict(scope.get("headers", ()))
+        raw_auth = headers.get(b"authorization", b"").decode("latin-1")
+        scheme, sep, token = raw_auth.partition(" ")
+        if scheme.lower() != "bearer" or not sep or not token:
+            resp = JSONResponse(
+                {"error": "invalid_token"},
+                status_code=401,
+                headers={"WWW-Authenticate": self.www_auth},
+            )
+            await resp(scope, receive, send)
+            return
+
+        try:
+            key = await asyncio.to_thread(self.jwks.get_signing_key_from_jwt, token)
+            claims = jwt.decode(
+                token,
+                key.key,
+                algorithms=["RS256"],
+                issuer=self.issuer,
+                audience=self.audience,  # RFC 8707 enforcement
+                options={"require": ["exp", "sub", "iss", "aud"]},
+            )
+        except jwt.PyJWTError:
+            resp = JSONResponse(
+                {"error": "invalid_token"},
+                status_code=401,
+                headers={"WWW-Authenticate": self.www_auth},
+            )
+            await resp(scope, receive, send)
+            return
+
+        scopes = set(str(claims.get("scope", "")).split())
+        if self.required_scope not in scopes:
+            resp = JSONResponse(
+                {"error": "insufficient_scope"},
+                status_code=403,
+                headers={"WWW-Authenticate": f'{self.www_auth}, error="insufficient_scope"'},
+            )
+            await resp(scope, receive, send)
+            return
+
+        scope.setdefault("state", {})["user"] = claims["sub"]
+        await self.app(scope, receive, send)
 ```
 
 **Go - use `auth` / `oauthex` packages from the SDK:**
 
 ```go
-import "github.com/modelcontextprotocol/go-sdk/auth"
+import (
+    "context"
+    "fmt"
+    "net/http"
 
-verifier := auth.NewJWTVerifier(auth.JWTVerifierConfig{
-    JWKSURL:  "https://auth.example.com/.well-known/jwks.json",
-    Issuer:   "https://auth.example.com",
-    Audience: "https://mcp.example.com",          // RFC 8707 audience binding
-})
+    "github.com/modelcontextprotocol/go-sdk/auth"
+    "github.com/modelcontextprotocol/go-sdk/oauthex"
+)
 
-mux.Handle("/mcp", auth.Require(verifier, handler))   // wraps the StreamableHTTPHandler
-mux.Handle("/.well-known/oauth-protected-resource", auth.ProtectedResourceMetadata(metadata))
+var verifier auth.TokenVerifier = func(ctx context.Context, token string, req *http.Request) (*auth.TokenInfo, error) {
+    // Delegate to a hardened JWT/JWKS verifier checking signature, exp, nbf, iss, and aud.
+    // Wrap verification errors with auth.ErrInvalidToken so RequireBearerToken returns 401.
+    claims, err := verifyJWT(ctx, token, "https://auth.example.com", "https://mcp.example.com")
+    if err != nil {
+        return nil, fmt.Errorf("%w: %v", auth.ErrInvalidToken, err)
+    }
+    return &auth.TokenInfo{
+        UserID:     claims.Subject,
+        Scopes:     claims.Scopes,
+        Expiration: claims.ExpiresAt,
+    }, nil
+}
+
+meta := &oauthex.ProtectedResourceMetadata{
+    Resource:             "https://mcp.example.com",
+    AuthorizationServers: []string{"https://auth.example.com"},
+    ScopesSupported:      []string{"acme.read", "acme.write"},
+}
+
+mux.Handle("/mcp", auth.RequireBearerToken(verifier, &auth.RequireBearerTokenOptions{
+    ResourceMetadataURL: "https://mcp.example.com/.well-known/oauth-protected-resource",
+    Scopes:              []string{"acme.read"},
+})(handler))
+mux.Handle("/.well-known/oauth-protected-resource", auth.ProtectedResourceMetadataHandler(meta))
 ```
 
 Don't hand-roll token parsing. Use the SDK's `auth`/`oauthex` packages (Go) or a hardened JWT lib like `PyJWT` with `audience=` enforced (Python) - the audience check is the load-bearing step.
@@ -714,10 +588,10 @@ async with streamablehttp_client("https://mcp.example.com/mcp",
 **Go:**
 
 ```go
-transport := mcp.NewStreamableClientTransport("https://mcp.example.com/mcp",
-    &mcp.StreamableClientTransportOptions{
-        HTTPClient: oauthClient,   // *http.Client carrying Bearer token (RFC 8707 audience)
-    })
+transport := &mcp.StreamableClientTransport{
+    Endpoint:   "https://mcp.example.com/mcp",
+    HTTPClient: oauthClient, // *http.Client carrying Bearer token (RFC 8707 audience)
+}
 
 client := mcp.NewClient(&mcp.Implementation{Name: "agent", Version: "1.0.0"}, nil)
 sess, err := client.Connect(ctx, transport, nil)
@@ -749,39 +623,259 @@ Client responsibilities the spec puts on you (2026-07-28):
 
 ## 11. SSRF guard for URL-taking tools
 
-Any tool that takes a URL or fetches an LLM-derived host needs this. Drop into your fetch path.
+Any tool that takes a URL or fetches an LLM-derived host needs this. Drop into your fetch path, **disable automatic redirects** (`follow_redirects=False` or re-validate every `301`/`302`/`303`/`307`/`308` hop with `assert_safe_url`), and pin the validated IP at connect/dial time to close DNS-rebinding TOCTOU windows.
 
 ```python
-import ipaddress, socket
+import ipaddress
+import socket
 from urllib.parse import urlparse
 
-BLOCKED_NETS = [
-    ipaddress.ip_network(n) for n in (
-        "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",
-        "127.0.0.0/8", "169.254.0.0/16",         # loopback, link-local (IMDS)
-        "::1/128", "fc00::/7", "fe80::/10",
-    )
-]
 
-def assert_safe_url(url: str, *, allowed_hosts: set[str] | None = None) -> None:
+def assert_safe_url(url: str, *, allowed_hosts: set[str] | None = None) -> list[str]:
     parsed = urlparse(url)
     if parsed.scheme not in {"http", "https"}:
         raise ValueError(f"scheme not allowed: {parsed.scheme}")
-    host = parsed.hostname or ""
-    if allowed_hosts is not None and host not in allowed_hosts:
+    host = (parsed.hostname or "").strip()
+    if not host:
+        raise ValueError("missing host")
+    if allowed_hosts is not None and host.lower() not in {h.lower() for h in allowed_hosts}:
         raise ValueError(f"host not in allowlist: {host}")
+
+    resolved: list[str] = []
     for family in (socket.AF_INET, socket.AF_INET6):
         try:
-            infos = socket.getaddrinfo(host, None, family)
+            infos = socket.getaddrinfo(host, None, family, type=socket.SOCK_STREAM)
         except socket.gaierror:
             continue
         for *_, sockaddr in infos:
             addr = ipaddress.ip_address(sockaddr[0])
-            if any(addr in net for net in BLOCKED_NETS):
-                raise ValueError(f"host resolves to blocked range: {addr}")
+            if isinstance(addr, ipaddress.IPv6Address) and addr.ipv4_mapped is not None:
+                addr = addr.ipv4_mapped  # block ::ffff:127.0.0.1, ::ffff:169.254.169.254
+            if not addr.is_global:
+                # Rejects 0.0.0.0/8, 100.64.0.0/10, RFC 1918, loopback, link-local/IMDS, ::/128, fc00::/7, fe80::/10
+                raise ValueError(f"host resolves to non-global range: {addr}")
+            resolved.append(str(addr))
+    if not resolved:
+        raise ValueError(f"host failed to resolve: {host}")
+    return resolved
 ```
 
-Same shape in Go: parse with `net/url`, resolve with `net.LookupIP`, check each result against `net.IPNet` instances built from the same CIDRs above. Use a dedicated `*http.Client` with `Transport.DialContext` that re-checks at dial time (defense against DNS rebinding).
+Same shape in Go: parse with `net/url`, resolve with `net.DefaultResolver.LookupNetIP`, unwrap with `addr.Unmap()`, and reject `!addr.IsGlobalUnicast() || addr.IsPrivate() || addr.IsLoopback() || addr.IsLinkLocalUnicast() || addr.IsUnspecified()`. Use a dedicated `*http.Client` with `CheckRedirect` re-validating every hop (or returning `http.ErrUseLastResponse`) and `Transport.DialContext` that validates the dialed IP at connect time (defense against DNS rebinding).
+
+---
+
+## 12. Schema-driven tool contracts (Go)
+
+The Go SDK derives `inputSchema` from the `In` struct by reflection and the structured-output
+schema from `Out`. That is the right default for a handful of tools. Past ~10, hand-written
+structs drift from each other and from the API they wrap, and nothing catches it. This is the
+pipeline that fixes that: JSON Schema as the source, Go types generated, tool bodies
+hand-written.
+
+Worked example: `orders-api`, 40+ tools - arguments, outputs, and shared enums authored as JSON Schemas.
+
+### Decide first: authored or derived
+
+**Author the schemas when the tool surface is not the API surface.** An MCP tool is a curated view
+for a model, not an endpoint. In `orders-api`, `tenant_id` does not exist in the client types at all -
+it lives in the URL path and the tool resolves it from the caller's session. `list_orders`
+omits the API's `sort` and `include_archived`. A tool that mirrors its endpoint exactly has nothing to
+curate.
+
+**Derive them when the tool is a thin pass-through** - same fields, same names, nothing added or
+dropped. Then generation is right and you should not hand-maintain a parallel spec.
+
+**Do not share MCP enums with API enums.** An MCP enum is the set a tool *accepts*; an API enum is
+the domain's. `create_order` takes 2 of the 9 order types the API knows. One schema listing
+nine values of which six error is worse than useless - the model reads it as available. Author
+both and let them differ.
+
+The failure mode to watch: reaching for the API's enum to avoid duplication, then shipping a tool
+whose schema advertises nine values it cannot use.
+
+### Layout
+
+Keep schemas at the repo root beside the OpenAPI tree, with generated Go under the module:
+
+```
+openapi/contexts/*.yaml    -> backend/internal/api/handler/*.gen.go
+schema/mcpserver/*/*.json  -> backend/internal/mcpserver/schemas/*.gen.go
+```
+
+Putting `schema/` inside the module inverts the repo's own convention - no other schema tree lives
+there.
+
+### Arguments
+
+`github.com/atombender/go-jsonschema` generates the Go struct. Pin the version (never `@latest`). These flags are load-bearing:
+
+```
+go run github.com/atombender/go-jsonschema@v0.24.0 \
+  -p order -o list.gen.go \
+  --disable-omitzero \                  # drop the omitzero tag
+  --capitalization ID \                 # tenant_id -> TenantID, not TenantId
+  --struct-name-from-title \            # title -> struct name, not the filename
+  --tags json                           # drop yaml/mapstructure
+```
+
+Add `--only-models` only when nothing deserializes these types outside the SDK - see below.
+
+- **`--struct-name-from-title` is not optional.** Without it the type is named after the *file*:
+  `list.json` gives `ListJson`, `list_arguments.json` gives `ListArgumentsJson`. The schema's
+  `title` is what names the type, so every schema needs one.
+- The generated file says `DO NOT EDIT`. Commit it (same as the OpenAPI's generated types) so a
+  plain `go build` works without the generator, and add a check task that regenerates and diffs.
+
+#### `--only-models`: decide by who deserializes the struct
+
+The default emits a custom `UnmarshalJSON` per enum. It is **not** redundant - it is the only
+validation these types get when unmarshaled outside the SDK. It enforces `required`, `minimum`,
+and the enum set:
+
+```go
+func (j *Req) UnmarshalJSON(value []byte) error {
+    if _, ok := raw["name"]; raw != nil && !ok {
+        return fmt.Errorf("field name in Req: required")
+    }
+    ...
+    if plain.N != nil && 5 > *plain.N {
+        return fmt.Errorf("field %s: must be >= %v", "n", 5)
+    }
+```
+
+`--only-models` removes all of it: a `n: 3` against `minimum: 5` then deserializes cleanly. The
+choice is not "duplicate types or clean types":
+
+| Who unmarshals the struct | Flag | Why |
+|---|---|---|
+| Only `mcp.AddTool` | `--only-models` | The SDK already validates the input against the `inputSchema` it derived from this same schema. The rest is dead code. |
+| Also a CLI, a test, a config loader | omit it | There it is the only validation, and dropping it silently accepts bad data. |
+
+Ask who consumes the types before choosing - it is not knowable from the tool code.
+
+The flag also removes a duplicate type. Without it, a shared enum referenced from a consumer file
+yields a *third* type named after that consumer's filename (`usea.json` -> `UseADialect`) carrying
+the same values as the shared one. If you cannot use `--only-models`, give each enum its own file
+so the derived name cannot collide.
+
+### Outputs
+
+Do **not** generate Go for outputs. Declare the schema and hand it to the SDK:
+
+```go
+mcp.AddTool(server, &mcp.Tool{
+    Name:         "get_order",
+    OutputSchema: outputs["OrderOutputSchema"],
+}, handler)
+```
+
+The SDK validates the result against it before it reaches the wire (`mcp/server.go`, "validating
+tool output"), so a wrong shape fails at the call instead of confusing the model.
+
+**Describe the wire, not the Go type.** Three cases where they differ, each of which had to be
+fixed in the reference implementation:
+
+- **Money as string.** `Decimal` was `type Decimal = string` - a deliberate alias so no float
+  rounding enters. A `"type": "number"` schema makes the server reject its own output.
+- **The re-wrapped envelope.** `list_orders` returns `orders`, not the API envelope's `data`,
+  because the HTTP client re-wraps after decoding.
+- **`omitempty` fields are optional.** The paging meta serializes with `omitempty`, so a first
+  empty page omits every counter. Declaring them `required` rejects the server's own empty
+  response.
+
+Read the actual type and its JSON tags; do not assume the Go field name is the wire key
+(`per_page` is `perPage`).
+
+### Three things that will bite you
+
+**1. The SDK resolves `OutputSchema` with no loader.** A `$ref` to another document panics at
+`AddTool` - this is startup, not a validation error:
+
+```go
+panic: AddTool "list_orders": output schema: loading ./x.json:
+  cannot resolve remote schemas: no loader passed to Schema.Resolve
+```
+
+Inline every `$ref` at generation time; the resolver then only ever sees one self-contained
+document.
+
+**2. `go-jsonschema` does not follow `$ref` at all.** A referenced property silently becomes
+`interface{}` - the type and enum gone, with no error:
+
+```go
+Type interface{} `json:"type"`   // was {"type":"string","enum":["standard","rush"]}
+```
+
+Same fix, different reason. Both paths should share one inliner so there is a single definition
+of "resolved".
+
+**3. `go-jsonschema` does not descend into `allOf`.** Relevant only when you use `allOf` to
+*override* a shared definition's constraint - flatten the single-element wrapper before
+generating, or the property degrades to `interface{}` like any unresolved ref.
+
+Note what is **not** a trap: a `$ref` with a sibling `description` needs no wrapper. In draft
+2020-12 `go-jsonschema` reads it directly and keeps the comment on the generated field.
+
+### Sharing
+
+Three strategies, chosen by how many tools share the vocabulary and whether a generator sits
+between the schema and the code:
+
+1. **One shared `$defs` file** - a single `shared/enums.json` every tool `$ref`s. Best when several
+   tools share the vocabulary and JSON Schema is the source of truth. Detailed below.
+2. **One file per enum** - spread each enum into its own file. The workaround when you cannot use
+   `--only-models`: a shared enum referenced from a consumer file otherwise yields a *third* type
+   named after that consumer (`usea.json` -> `UseADialect`) carrying the same values.
+3. **No shared schema files** - define each tool's input as a Go struct with `json` tags and let the
+   SDK derive the schema (for smaller internal servers). No `$ref`, no resolved copies, no generator. The
+   accepted set lives as typed Go constants checked in a `switch`; the model learns the values only
+   if the tool `Description` spells them out, so keep them there.
+
+The rest of this section details strategy 1.
+
+Put reusable definitions in one file and reference them:
+
+```
+schema/mcpserver/shared/enums.json
+  $defs: order_type_input, order_type_output, currency, decimal, date
+
+schema/mcpserver/order/create_arguments.json
+  "type": { "$ref": "../shared/enums.json#/$defs/order_type_input" }
+```
+
+Commit both the sources (with refs) and the resolved copies - the sources so a reader sees the
+sharing, the resolved ones because that is what the generators read. Resolve relative refs against
+the containing file's directory per RFC 3986, not the schema root.
+
+Every `$defs` entry needs a `description`: it is inlined into every schema that references it, so
+it is the only text the model reads about those values.
+
+On nullability: `anyOf: [{$ref}, {type: null}]` degrades to `interface{}` like any other
+indirection. Keep optional properties a plain `$ref` and let `null` live in the definition when the
+field is genuinely nullable - then cover it with a test, because an explicit `null` against an enum
+that does not list `null` is exactly what your optional fields will hit.
+
+### Verify
+
+Test both directions, and prove the rejection tests are not vacuous - mutate the schema and watch
+the test fail:
+
+```go
+func TestOutputSchemaRejectsNumericAmount(t *testing.T) {
+    // amount: "42.50" passes; amount: 42.5 must be refused
+    // flipping the schema's amount to "number" makes this test fail
+}
+```
+
+Also assert the schema is an object with `additionalProperties: false`, that every property has a
+description, and that a cross-file `$ref` was inlined rather than left dangling. A schema linter
+over the source tree catches malformed JSON before generation does - go-jsonschema is lenient and
+will happily emit Go from a broken schema.
+
+Expect existing tests to need conforming fixtures. A fake response missing a field the schema
+requires is exactly the bug the schema exists to catch.
+
+---
 
 ## 13. MCP Apps panel (Go)
 
@@ -973,7 +1067,10 @@ func build(deps Deps, enabled []Group) map[string]*mcp.Server {
 func routes(servers map[string]*mcp.Server) http.Handler {
 	mux := http.NewServeMux()
 	for path, s := range servers {
-		h := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return s }, nil)
+		h := mcp.NewStreamableHTTPHandler(
+			func(*http.Request) *mcp.Server { return s },
+			&mcp.StreamableHTTPOptions{Stateless: true},
+		)
 		mux.Handle(path, h)
 	}
 	return mux

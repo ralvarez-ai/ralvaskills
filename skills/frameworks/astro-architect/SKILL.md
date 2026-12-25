@@ -1,6 +1,6 @@
 ---
 name: astro-architect
-version: 1.2.0
+version: 1.3.0
 description: Astro 6+ standards - islands architecture with zero JS by default, Content Layer collections with loader + Zod schema validation, `<script>` processing, `getStaticPaths`, Actions and Sessions for forms, Server Islands for dynamic islands, per-adapter deployment. Use when scaffolding or reviewing an Astro site, wiring content collections, or auditing where client JS leaked into a static page.
 ---
 
@@ -67,7 +67,7 @@ Full patterns and remote loaders: [RECIPES § Content collections](RECIPES.md#co
 ### Querying
 
 - **`getCollection('projects')`** returns entries **unsorted** - always sort
-  explicitly. `updated` as a `Date` needs `.sort((a, b) => b.data.updated - a.data.updated)`.
+  explicitly. `updated` as a `Date` needs `.sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime())`.
 - **Filter in the query, not after.** `getCollection('projects', ({ data }) => data.pinned)` returns a type-narrowed result and avoids loading bodies you don't render.
 - **`render(entry)`** turns an entry into a component. In Astro 5+, this replaced `entry.render()` on the entry itself.
 - **`getEntry('projects', id)`** fetches one entry; use it for lookup-by-id rather than filtering the whole collection.
@@ -83,6 +83,7 @@ Example: [RECIPES § Script processing](RECIPES.md#script-processing).
 
 - **`define:vars`** passes server values into an inline script; the script is then treated as `is:inline` and cannot import anything.
 - **A `<script>` in `src/components/` is hoisted and rendered once per page**, regardless of how many times the component is used. Do not rely on per-instance initialization - that's what islands are for.
+- **`<ClientRouter />` (View Transitions) script lifecycle:** processed `<script>` tags run once on initial load, and `<head>` `is:inline` theme scripts do not re-run after DOM swaps. Re-apply theme attributes in `astro:after-swap` (before paint) and rebind DOM listeners in `astro:page-load`.
 
 ## 4. Routing
 
@@ -115,7 +116,7 @@ page ships as static HTML, and the marked island fetches its own data at
 runtime. This is the correct tool when one region of a page needs live data and
 the rest does not.
 
-- **`server:defer` on a framework component** defers only that component.
+- **`server:defer` applies to `.astro` components only** - framework components (`.tsx`, `.vue`, `.svelte`) cannot carry `server:defer` directly. Wrap any framework island that needs deferred server data inside a `server:defer` `.astro` component.
 - **Requires an adapter.** Same constraint as Actions.
 - **Don't reach for it on a static site.** If the whole page is static, a
   build-time value is strictly better: no request, no loading state, no failure
@@ -135,13 +136,13 @@ static build.
 
 `output` in `astro.config.mjs`:
 
-- **`static` (default)** - pre-render everything. Deploy to any CDN. No runtime.
-- **`server`** - on-demand by default; opt individual routes back to static with `export const prerender = true`.
-- **Hybrid** - `output: 'server'` plus `prerender` on the routes that don't need a runtime. This is the usual production shape for a site with one dynamic corner.
+- **`static` (default)** - pre-render everything by default. Deploy to any CDN with no runtime. Since Astro 5 (and in Astro 6), `output: 'hybrid'` is merged into `static`: add an adapter and set `export const prerender = false` on individual dynamic routes, endpoints, Actions, or Server Islands.
+- **`server`** - on-demand by default; opt individual static routes back out with `export const prerender = true`. Use only when *most* routes are dynamic, so a route missing `prerender = true` does not accidentally SSR.
 
 **Adding SSR means adding a runtime.** That's a real operational cost - a
 process to keep alive, cold starts, a place for secrets to live. For a portfolio
-or docs site, stay `static` and use Actions only if you accept the adapter.
+or docs site, stay `static` without an adapter and add Actions only if you accept
+the adapter.
 
 - **`astro.config.mjs` needs `site:`** for correct canonical URLs, sitemap
   generation, and RSS feeds. Set it at scaffold time; retrofitting means

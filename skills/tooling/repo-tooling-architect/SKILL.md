@@ -1,6 +1,6 @@
 ---
 name: repo-tooling-architect
-version: 1.16.0
+version: 1.17.0
 description: Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, dependency vulnerability scanning (osv-scanner, govulncheck, pip-audit, pnpm audit), AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, wiring dependency scanners, or checking that its lint gate runs the language's modernise rules.
 ---
 
@@ -39,7 +39,7 @@ insert_final_newline = true
 [*.{go,Makefile}]
 indent_style = tab
 
-[*.{yml,yaml,json}]
+[*.{yml,yaml,json,ts,tsx,js,jsx,mjs,cjs,css,html}]
 indent_size = 2
 
 [*.md]
@@ -120,7 +120,7 @@ Sample `Taskfile.yml`: [RECIPES.md](RECIPES.md#4-sample-taskfileyml).
 
 **The full grammar, the canonical verb/module vocabulary, the aggregate/atomic rule, include rules, and the standard Go-library task set are in [TASKFILE.md](TASKFILE.md).** Read it before adding or renaming a task - the audit of the active repos found the same drift (git submodule names, env ordering, `gen`/`generate`, `cover`/`coverage`, `be`/`fe`) everywhere, and TASKFILE.md is the single answer to it.
 
-For a large enough module to warrant its own file, promote the prefix to a real namespace with `includes:` - Task auto-prefixes every task in the included file, so `docker:up` becomes `task docker:up` whether it's a flat key or defined in `Taskfile.docker.yml`:
+For a large enough module to warrant its own file, split it out with `includes:` using `flatten: true` and fully-qualified keys in the included file (`docker:up` in `Taskfile.docker.yml`) so include order cannot shadow names (see [TASKFILE.md](TASKFILE.md) §6):
 
 Example: [RECIPES.md](RECIPES.md#4-includes-example).
 

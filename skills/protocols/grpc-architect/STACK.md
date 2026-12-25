@@ -8,9 +8,9 @@ This skill pins **protocol-level** versions (gRPC spec, codes) and **Go-specific
 |---|---|---|
 | gRPC protocol | HTTP/2 + Protobuf wire format | Spec |
 | google.golang.org/grpc | 1.81 | Go runtime - see [go-architect](../../languages/go-architect/STACK.md) |
-| protoc-gen-go-grpc | 1.6 | Go service stub generator (referenced from `buf.gen.yaml`) |
-| buf.build/go/protovalidate (Go) | 1.2 | Server-side request validation via interceptor |
-| google.golang.org/grpc/cmd/protoc-gen-go-grpc | 1.6 | gRPC code generation plugin |
+| google.golang.org/grpc/cmd/protoc-gen-go-grpc | 1.6 | Go service stub generator (referenced from `buf.gen.yaml`) |
+| buf.build/go/protovalidate (Go) | 1.2 | Server-side request validation engine |
+| github.com/grpc-ecosystem/go-grpc-middleware/v2 | 2.x | Interceptors (`interceptors/protovalidate`, `recovery`, `logging`) |
 | grpcurl | 1.9 | Command-line client for ad-hoc requests + reflection debugging |
 | grpc-health-protocol | v1 | `grpc.health.v1.Health` service - always on |
 
@@ -18,8 +18,8 @@ This skill pins **protocol-level** versions (gRPC spec, codes) and **Go-specific
 
 - **Vanilla gRPC, not Connect-RPC.** Browser callers and gRPC-Web are out of scope here. If browser support becomes a requirement, [Connect-RPC](https://connectrpc.com) is the documented upgrade path (same `.proto` files, additional generator).
 - **Protocol design comes from [protobuf-architect](../../encoding/protobuf-architect/SKILL.md).** This skill targets the runtime behavior of services that already follow proto3 + Buf conventions.
-- **Validation library:** `protovalidate-go` server-side, via a unary/stream interceptor. Don't hand-write validation in handlers; the field constraints live in `.proto` files (see [protobuf-architect §5](../../encoding/protobuf-architect/SKILL.md#5-validation--protovalidate-cel)).
-- **`grpc-gateway` is out of scope** by default. Connect-RPC is the cleaner answer when REST clients also need to talk to the same service.
+- **Validation library:** `protovalidate-go` server-side via `github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/protovalidate` (unary + stream). Don't hand-write validation in handlers; field constraints live in `.proto` files (see [protobuf-architect §5](../../encoding/protobuf-architect/SKILL.md#5-validation--protovalidate-cel)).
+- **REST is a separate OpenAPI surface, not generated from proto.** `grpc-gateway` is out of scope; use Connect-RPC when browser or gRPC-Web callers need to speak the `.proto` contract directly (see [connectrpc-architect](../connectrpc-architect/SKILL.md)).
 - **Per-language runtimes** (Python `grpcio`, Java `grpc-java`, Rust `tonic`) follow the same protocol conventions; pin those in the consuming project's `pyproject.toml` / `pom.xml` / `Cargo.toml`.
 
 _Last reviewed: 2026-05-21_

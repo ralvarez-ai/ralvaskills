@@ -8,15 +8,17 @@ The status codes architects need to use correctly. Load this reference when desi
 | `201` | Created | Successful POST that created a resource. Include `Location` header pointing to the new resource |
 | `202` | Accepted | Async work queued; response body includes how to check status |
 | `204` | No Content | Successful DELETE with no body, or PATCH returning nothing |
-| `400` | Bad Request | Malformed request (bad JSON, missing required field) - schema problems |
+| `400` | Bad Request | Malformed request (invalid JSON syntax, trailing tokens, wrong encoding, unparseable path param) |
 | `401` | Unauthorized | Missing or invalid credentials. **Not "you're not allowed"** - that's 403 |
 | `403` | Forbidden | Credentials valid but caller can't do this action |
 | `404` | Not Found | Resource doesn't exist (or shouldn't be visible to this caller) |
 | `409` | Conflict | Request can't be applied to current resource state (e.g. duplicate UNIQUE, idempotency-key collision with different body) |
 | `410` | Gone | Resource existed but is permanently removed (vs 404 "never existed") |
-| `412` | Precondition Failed | `If-Match` ETag mismatch - concurrent edit detected (see CONCURRENCY.md) |
+| `412` | Precondition Failed | `If-Match` present but ETag mismatch - concurrent edit detected (see CONCURRENCY.md) |
+| `413` | Content Too Large | Request body exceeds server limit |
 | `415` | Unsupported Media Type | Wrong `Content-Type` header |
-| `422` | Unprocessable Entity | Syntactically valid request but semantically invalid (validation) |
+| `422` | Unprocessable Entity | Syntactically valid request that fails schema/validation/business rules (e.g. missing required field, wrong format, out of range) |
+| `428` | Precondition Required | Required `If-Match` header is missing (client bug, distinct from stale `412`) |
 | `429` | Too Many Requests | Rate limit hit. Include `Retry-After` header |
 | `500` | Internal Server Error | Something genuinely unexpected; include a correlation id, never a stack trace |
 | `503` | Service Unavailable | Temporary unavailability (maintenance, dependency down). Include `Retry-After` |

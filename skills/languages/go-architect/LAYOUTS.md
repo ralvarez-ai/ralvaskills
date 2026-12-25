@@ -57,7 +57,7 @@ Cost: model and use cases share a package, so purity is by convention and by tes
 <feature>/
     core/                 model, rules, ports the rules declare - no framework imports
     <use-case layer>/     operations | usecase | application - named for what it holds
-    adapters/<tech>/      everything touching a technology
+    <tech>/               sibling role/protocol packages (postgres/, client/<proto>/, <proto>/)
 ```
 Use for domain-heavy features only (real invariants, 2+ adapters per port, a model that must be
 compile-time-isolated). Skip any layer a feature does not need. Avoid stutter (`order/core/core`).
@@ -351,7 +351,7 @@ progress. Keep the pair consistent, and rename the *pair*, not one half.
 ## Cross-cutting rules (all layouts)
 
 - **Enforce direction with a test.** Rank the layers (`pkg`/`contracts` < feature root or `core`
-  < use-case layer < implementations/`adapters` < `internal/<binary>` < `cmd`); each may import
+  < use-case layer < implementations < `internal/<binary>` < `cmd`); each may import
   its own rank or lower. Use `**/` patterns, add an import-level check where a package mixes
   layers, and record exceptions in the test so they stay visible and shrink. Across contexts,
   import only another context's public API or contract package.
@@ -366,7 +366,7 @@ progress. Keep the pair consistent, and rename the *pair*, not one half.
   `internal/services/`, `internal/core/` and `internal/domain/` name a category, not the work: every package
   inside ends one level deeper for no gain, and the folder becomes where unrelated things land. Name each
   package for what it does (`internal/obligations`, `internal/filesync`) and let `internal/` be the privacy
-  boundary. A layer folder is meaningful *inside* a feature (`<feature>/core`, `<feature>/adapters`) because it
+  boundary. A layer folder is meaningful *inside* a feature (`<feature>/core`, `<feature>/usecase`) because it
   groups that feature's own pieces - the rule is about the root bucket across contexts. If a bucket is
   unavoidable, its children must be domains (`pkg/services/alerting`, as Grafana does), never "misc".
 

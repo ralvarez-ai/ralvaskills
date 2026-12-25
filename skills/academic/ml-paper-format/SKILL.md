@@ -1,6 +1,6 @@
 ---
 name: ml-paper-format
-version: 2.0.2
+version: 2.1.0
 description: ML conference paper formatting for NeurIPS, ICML, ICLR, and AAAI - official style-file usage, anonymization and camera-ready toggles, page-limit accounting, natbib citations, standard paper skeleton, reproducibility checklists, appendix and supplementary rules, desk-reject checks. Use when writing, formatting, or submitting a machine-learning conference paper.
 ---
 
@@ -29,16 +29,17 @@ Verify rows against the current CFP ([§1](#1-the-one-rule-that-overrides-everyt
 
 | | NeurIPS | ICML | ICLR | AAAI |
 |---|---|---|---|---|
-| Style file | `neurips_<year>.sty` | `icml<year>.sty` | `iclr<year>_conference.sty` | `aaai<yy>.sty` |
+| Style file | `neurips_<year>.sty` | `icml<year>.sty` | `iclr<year>_conference.sty` | `aaai<year>.sty` |
 | Review | Double-blind | Double-blind | Double-blind (OpenReview, public) | Double-blind |
 | Main-text limit | 9 pages | 8 pages | 9 pages | 7 pages |
-| References | Unlimited, excluded | Excluded | Excluded | Counted separately (~2 pages) |
+| References | Unlimited, excluded | Excluded | Excluded | Excluded (refs + checklist; verify CFP) |
 | Camera-ready | +1 page | +1 page | +1 page | Fixed; copyright block required |
-| Final-mode toggle | `\usepackage[final]{neurips_<year>}` | `\usepackage[accepted]{icml<year>}` | `\iclrfinalcopy` | `\pdfinfo` block + copyright |
-| Preprint mode | `[preprint]` option | - | - | - |
-| Mandatory checklist | Yes, in-paper | Impact statement | Reproducibility statement | Reproducibility checklist |
+| Final-mode toggle | `\usepackage[final]{neurips_<year>}` | `\usepackage[accepted]{icml<year>}` | `\iclrfinalcopy` | Default (no `[submission]`); copyright + `\pdfinfo` |
+| Submission toggle | Default (no option) | Default (no option) | Default (omit `\iclrfinalcopy`) | `\usepackage[submission]{aaai<year>}` (REQUIRED) |
+| Preprint mode | `\usepackage[preprint]{neurips_<year>}` | `\usepackage[preprint]{icml<year>}` | - | - |
+| Mandatory checklist | Paper Checklist (excluded) | Impact statement (excluded) | Reproducibility statement (verify CFP) | Reproducibility checklist (excluded) |
 
-**AAAI is the outlier.** Its style file bans packages the others tolerate (`geometry`, `fullpage`, `authblk`, and historically `hyperref`), mandates Type 1 fonts and an embedded `\pdfinfo` block, and runs an automated format checker that rejects on violation. Read AAAI's author kit in full; do not assume NeurIPS habits transfer.
+**AAAI is the outlier.** Its style file (`aaai2026.sty`, 4-digit year) defaults to **non-anonymous camera-ready** - omitting `\usepackage[submission]{aaai2026}` leaks author identities (desk reject). It still **hard-errors on `hyperref`** (as well as `geometry`, `fullpage`, `authblk`, and `navigator`), forbids Type 3 bitmap fonts, mandates embedded Type 1 fonts, a `\pdfinfo` block, and `aaai2026.bst`, and runs an automated format checker that rejects on violation. Read AAAI's author kit in full; do not assume NeurIPS habits transfer.
 
 ## 4. Anonymization
 
@@ -53,7 +54,7 @@ Double-blind failures are desk rejects, not review-score penalties. The submissi
 
 ## 5. Page-limit accounting
 
-The limit applies to **main text**; what counts as main text is venue-defined. References are typically excluded and the appendix always is, but figures, tables, and the checklist usually are not.
+The limit applies to **main text**; what counts as main text is venue-defined. Figures and tables inside the main body count toward the limit. References, the appendix, and the venue's mandatory checklist or impact statement (NeurIPS Paper Checklist, ICML Impact Statement, AAAI Reproducibility Checklist) are typically excluded - confirm placement and limits in the current CFP.
 
 The failure mode is uniform across venues: papers that hit the limit by shrinking. **Every one of these is a rejection risk and some are explicit violations:**
 

@@ -24,8 +24,8 @@ const BENCHMARKS = ["Bench A", "Bench B", "Bench C"];
 const FULL_RESULT = [92.7, 91.1, 92.9];
 
 const ABLATIONS = {
-  retrieval: { label: "Retrieval", result: [60.3, 73.3, 85.1], drop: [35.0, 19.5, 8.4] },
-  repair: { label: "Repair loop", result: [66.2, 64.4, 84.8], drop: [28.6, 29.3, 8.8] }
+  retrieval: { label: "Retrieval", result: [60.3, 73.3, 85.1] },
+  repair: { label: "Repair loop", result: [66.2, 64.4, 84.8] }
 };
 const ABLATION_ORDER = ["retrieval", "repair"];
 
@@ -41,13 +41,17 @@ const COMPONENTS = {
 };
 ```
 
-Derived values (means, ranks, relative changes) are functions over this data. Compute them; do not retype them.
+Derived values (means, ranks, relative changes) are functions over this data. Compute them; do not retype them (if the paper prints a rounded drop, store it separately as `paperDrop` to audit against `dropOf`).
 
 ```js
 const mean = (values) => values.reduce((sum, v) => sum + v, 0) / values.length;
 
+function dropOf(key) {
+  return ABLATIONS[key].result.map((v, i) => ((FULL_RESULT[i] - v) / FULL_RESULT[i]) * 100);
+}
+
 function meanDrop(key) {
-  return mean(ABLATIONS[key].drop);
+  return mean(dropOf(key));
 }
 
 function rankOf(key) {
@@ -63,24 +67,34 @@ Generate the diagram from helpers so coordinates stay in one place and a layout 
 ```js
 const LINE_HEIGHT = 15;
 
+function escXml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function textLines(lines, cx, cy) {
   const first = cy - ((lines.length - 1) * LINE_HEIGHT) / 2 + 4;
   const spans = lines.map((line, i) => {
     const dy = i === 0 ? 0 : LINE_HEIGHT;
-    return `<tspan x="${cx}" dy="${dy}">${line}</tspan>`;
+    return `<tspan x="${cx}" dy="${dy}">${escXml(line)}</tspan>`;
   });
   return `<text x="${cx}" y="${first}">${spans.join("")}</text>`;
 }
 
 function box(id, x, y, w, h, lines, cls) {
   const label = textLines(lines, x + w / 2, y + h / 2);
-  return `<g class="dbox ${cls || ""}" data-id="${id}">` +
+  return `<g class="dbox ${escXml(cls || "")}" data-id="${escXml(id)}">` +
     `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7"/>${label}</g>`;
 }
 
 function edge(d, color, dashed) {
   const style = dashed ? " dash" : "";
-  return `<path class="edge e-${color}${style}" d="${d}" marker-end="url(#mk-${color})"/>`;
+  const c = escXml(color);
+  return `<path class="edge e-${c}${style}" d="${escXml(d)}" marker-end="url(#mk-${c})"/>`;
 }
 ```
 
@@ -133,13 +147,27 @@ function renderDetail() {
 
 Use a headless browser that is already installed rather than adding a dependency. Two checks: no script errors, and one interaction per control.
 
+Add an in-page error collector early in `<head>` (or inject it into the verification copy) so uncaught exceptions fail loudly - `chrome-headless-shell --dump-dom` otherwise exits `0` silently on JS crashes:
+
+```html
+<script>
+  window.__jsErrors = [];
+  addEventListener("error", (e) => window.__jsErrors.push(e.message || String(e.error)));
+  addEventListener("unhandledrejection", (e) => window.__jsErrors.push(String(e.reason)));
+  addEventListener("load", () => {
+    document.documentElement.dataset.jsErrors = JSON.stringify(window.__jsErrors);
+  });
+</script>
+```
+
 ```bash
-# 1. render and dump the DOM
-chrome-headless-shell --no-sandbox --disable-gpu \
-  --virtual-time-budget=3000 --dump-dom file:///path/artifact.html > dom.html
+# 1. render and dump the DOM (add --no-sandbox only in containers lacking user namespaces)
+chrome-headless-shell --disable-gpu --enable-logging=stderr --v=0 \
+  --virtual-time-budget=3000 --dump-dom file:///path/artifact.html > dom.html 2> chrome.err
+grep -q 'data-js-errors="\[\]"' dom.html
 
 # 2. screenshot, then look at it
-chrome-headless-shell --no-sandbox --disable-gpu --window-size=1400,1500 \
+chrome-headless-shell --disable-gpu --window-size=1400,1500 \
   --virtual-time-budget=3000 --screenshot=shot.png file:///path/artifact.html
 ```
 
@@ -159,25 +187,102 @@ Assertions to grep for: the lane has the `removed` class, the detail heading nam
 Fetch the paper's HTML, find the table by its caption, and print cells with math converted to its alt text. Do not read a table from a search snippet.
 
 ```python
-import re
 import html
-import urllib.request
+import re
+from html.parser import HTMLParser
+
 
 def clean(cell):
     cell = re.sub(
         r"<math.*?</math>",
         lambda m: " " + (re.findall(r'alttext="([^"]*)"', m.group(0)) or [""])[0] + " ",
         cell,
-        flags=re.S,
+        flags=re.S | re.I,
     )
     text = re.sub(r"<[^>]+>", "", cell)
     return re.sub(r"\s+", " ", html.unescape(text)).strip()
 
+
+class _TableGridParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.grid = []
+        self._row_idx = -1
+        self._col_idx = 0
+        self._in_cell = False
+        self._colspan = 1
+        self._rowspan = 1
+        self._buf = []
+
+    def _ensure_row(self, r):
+        while len(self.grid) <= r:
+            self.grid.append([])
+
+    def _ensure_col(self, r, c):
+        self._ensure_row(r)
+        while len(self.grid[r]) <= c:
+            self.grid[r].append(None)
+
+    def handle_starttag(self, tag, attrs):
+        t = tag.lower()
+        if t == "tr":
+            self._row_idx += 1
+            self._col_idx = 0
+            self._ensure_row(self._row_idx)
+        elif t in ("td", "th"):
+            attr = {k.lower(): v for k, v in attrs}
+            self._colspan = max(1, int(attr.get("colspan") or 1))
+            self._rowspan = max(1, int(attr.get("rowspan") or 1))
+            self._buf = []
+            self._in_cell = True
+
+    def handle_data(self, data):
+        if self._in_cell:
+            self._buf.append(data)
+
+    def handle_endtag(self, tag):
+        if tag.lower() in ("td", "th") and self._in_cell:
+            self._in_cell = False
+            text = re.sub(r"\s+", " ", "".join(self._buf)).strip()
+            r = self._row_idx
+            self._ensure_row(r)
+            while self._col_idx < len(self.grid[r]) and self.grid[r][self._col_idx] is not None:
+                self._col_idx += 1
+            c = self._col_idx
+            for dr in range(self._rowspan):
+                for dc in range(self._colspan):
+                    self._ensure_col(r + dr, c + dc)
+                    self.grid[r + dr][c + dc] = text
+            self._col_idx += self._colspan
+
+
+def _find_table_for_caption(page, caption):
+    for pattern, cap_pattern in (
+        (r"<figure\b.*?</figure>", r"<figcaption\b.*?</figcaption>"),
+        (r"<table\b.*?</table>", r"<caption\b.*?</caption>"),
+    ):
+        for match in re.finditer(pattern, page, flags=re.S | re.I):
+            block = match.group(0)
+            caps = re.findall(cap_pattern, block, flags=re.S | re.I)
+            if any(caption in clean(c) for c in caps):
+                tbl = re.search(r"<table\b.*?</table>", block, flags=re.S | re.I)
+                if tbl:
+                    return tbl.group(0)
+    raise ValueError(f"caption not found in any table or figure: {caption!r}")
+
+
 def table_rows(page, caption):
-    start = page.find(caption)
-    segment = page[start:start + 60000]
-    rows = re.findall(r"<tr.*?</tr>", segment, flags=re.S)
-    return [[clean(c) for c in re.findall(r"<t[dh].*?</t[dh]>", r, flags=re.S)] for r in rows]
+    table_html = _find_table_for_caption(page, caption)
+    normalized = re.sub(
+        r"<math.*?</math>",
+        lambda m: " " + (re.findall(r'alttext="([^"]*)"', m.group(0)) or [""])[0] + " ",
+        table_html,
+        flags=re.S | re.I,
+    )
+    parser = _TableGridParser()
+    parser.feed(normalized)
+    width = max((len(row) for row in parser.grid), default=0)
+    return [[cell or "" for cell in row] + [""] * (width - len(row)) for row in parser.grid]
 ```
 
 ## 7. Pre-handover checklist
@@ -263,9 +368,12 @@ Print the library versions next to the output and keep the script path in the ar
 
 ```python
 def fits(percent, n, places=2):
-    for k in range(n + 1):
-        if abs(round(100 * k / n, places) - percent) < 10 ** -places / 2 + 1e-9:
-            return k
+    if n <= 0:
+        raise ValueError(f"n must be positive, got {n}")
+    tol = 0.5 * 10 ** -places + 1e-9
+    k = round(percent * n / 100)
+    if 0 <= k <= n and abs(100 * k / n - percent) <= tol:
+        return k
     return None
 
 
@@ -278,6 +386,8 @@ def common_denominators(values, limit=3000):
 
 
 def relative_change(new, base):
+    if base == 0:
+        raise ValueError("relative_change is undefined for base == 0")
     return (new / base - 1) * 100
 ```
 

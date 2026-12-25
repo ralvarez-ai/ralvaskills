@@ -15,7 +15,7 @@ internal/
 ├── users/
 │   ├── handlers.go              # http.Handler / HandlerFunc per route
 │   ├── service.go               # business logic - no net/http imports
-│   ├── repo.go                  # sqlx + queries/*.sql
+│   ├── repo.go                  # sqlc-generated postgres/db (or sqlx + queries/*.sql fallback)
 │   ├── dto.go                   # request / response structs with validate tags
 │   └── queries/
 ├── orders/
@@ -45,13 +45,13 @@ func Register(mux *http.ServeMux, prefix string, svc *Service) {
 ## Graceful shutdown - `http.Server` with all timeouts
 
 ```go
-func Run(handler http.Handler, cfg *config.Config) {
+func Run(handler http.Handler, cfg *config.Config, bgWG *sync.WaitGroup) {
     srv := &http.Server{
         Addr:              cfg.Addr,
         Handler:           handler,
         ReadHeaderTimeout: 5 * time.Second,
         ReadTimeout:       30 * time.Second,
-        WriteTimeout:      30 * time.Second,
+        WriteTimeout:      30 * time.Second, // SSE/streaming routes clear via ResponseController.SetWriteDeadline
         IdleTimeout:       120 * time.Second,
     }
 
@@ -69,6 +69,15 @@ func Run(handler http.Handler, cfg *config.Config) {
     shutdownCtx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
     defer cancel()
     _ = srv.Shutdown(shutdownCtx)
+    if bgWG != nil {
+        done := make(chan struct{})
+        go func() { bgWG.Wait(); close(done) }()
+        select {
+        case <-done:
+        case <-shutdownCtx.Done():
+            slog.Warn("background workers did not finish before shutdown deadline")
+        }
+    }
 }
 ```
 
@@ -101,30 +110,38 @@ handler := Chain(mux,
 ## Auth - in-house JWT middleware (Pattern A)
 
 ```go
-func AuthRequired(secret []byte) Middleware {
+func AuthRequired(secret []byte, issuer, audience string) Middleware {
     return func(next http.Handler) http.Handler {
         return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-            tok := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-            if tok == "" {
+            tok, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+            if !ok || tok == "" {
+                w.Header().Set("WWW-Authenticate", "Bearer")
                 problem.Write(w, r, problem.Unauthorized("missing bearer token"))
                 return
             }
             claims := &auth.Claims{}
             parsed, err := jwt.ParseWithClaims(tok, claims, func(*jwt.Token) (any, error) {
                 return secret, nil
-            }, jwt.WithValidMethods([]string{"HS256"}))
+            },
+                jwt.WithValidMethods([]string{"HS256"}),
+                jwt.WithExpirationRequired(),
+                jwt.WithIssuer(issuer),
+                jwt.WithAudience(audience),
+            )
             if err != nil || !parsed.Valid {
+                w.Header().Set("WWW-Authenticate", "Bearer")
                 problem.Write(w, r, problem.Unauthorized("invalid token"))
                 return
             }
             ctx := context.WithValue(r.Context(), userKey{}, claims.Subject)
+            ctx = context.WithValue(ctx, scopesKey{}, claims.Scopes)
             next.ServeHTTP(w, r.WithContext(ctx))
         })
     }
 }
 ```
 
-**Pattern B - external IdP**: `jwt.ParseWithClaims` with a `Keyfunc` that resolves keys via cached JWKS. Verify `aud` and `iss` explicitly.
+**Pattern B - external IdP**: `jwt.ParseWithClaims` with a `Keyfunc` that resolves keys via cached JWKS plus `WithExpirationRequired()`, `WithIssuer`, and `WithAudience`.
 
 ## Per-route authorization
 
@@ -143,7 +160,7 @@ func RequireScope(scope string) Middleware {
 }
 
 mux.Handle("DELETE /v1/users/{id}",
-    AuthRequired(secret)(RequireScope("users:delete")(http.HandlerFunc(h.delete))))
+    AuthRequired(secret, cfg.Issuer, cfg.Audience)(RequireScope("users:delete")(http.HandlerFunc(h.delete))))
 ```
 
 ## Problem-details writer (RFC 9457)
@@ -159,13 +176,18 @@ type Problem struct {
 }
 
 func Write(w http.ResponseWriter, r *http.Request, p Problem) {
-    p.Instance = r.URL.String()
+    p.Instance = r.URL.Path // omit query string to avoid leaking PII
     if id, ok := r.Context().Value(correlationKey{}).(string); ok {
         p.CorrelationID = id
     }
+    data, err := json.Marshal(p)
+    if err != nil {
+        http.Error(w, `{"title":"Internal Server Error","status":500}`, http.StatusInternalServerError)
+        return
+    }
     w.Header().Set("Content-Type", "application/problem+json")
     w.WriteHeader(p.Status)
-    _ = json.NewEncoder(w).Encode(p)
+    _, _ = w.Write(data)
 }
 ```
 
@@ -190,14 +212,23 @@ func TestCreateUser(t *testing.T) {
 
 ## Concurrency - detached work
 
-Go has no `BackgroundTasks`; detach with `context.Background()`, log errors, set timeouts.
+Go has no `BackgroundTasks`; detach with `context.Background()`, bound concurrency with a semaphore, track with a `sync.WaitGroup` drained after `srv.Shutdown`, log errors, and set timeouts.
 
 ```go
-ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-go func() {
-    defer cancel()
-    if err := h.svc.SendWelcomeEmail(ctx, user.ID); err != nil {
-        slog.ErrorContext(ctx, "welcome email failed", "user_id", user.ID, "err", err)
-    }
-}()
+// Shared on handler: bgWG *sync.WaitGroup, bgSem chan struct{} (buffered to maxWorkers).
+select {
+case h.bgSem <- struct{}{}:
+    h.bgWG.Add(1)
+    ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+    go func() {
+        defer h.bgWG.Done()
+        defer func() { <-h.bgSem }()
+        defer cancel()
+        if err := h.svc.SendWelcomeEmail(ctx, user.ID); err != nil {
+            slog.ErrorContext(ctx, "welcome email failed", "user_id", user.ID, "err", err)
+        }
+    }()
+default:
+    slog.Warn("background worker pool full; dropping welcome email", "user_id", user.ID)
+}
 ```

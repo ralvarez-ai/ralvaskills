@@ -48,8 +48,7 @@ Cancel stale PR runs; queue main and release runs.
 ```yaml
 name: ci
 on:
-  pull_request:
-    paths-ignore: ['docs/**', '**.md']
+  pull_request: # no paths-ignore here if branch protection requires checks
   push:
     branches: [main]
     paths-ignore: ['docs/**', '**.md']
@@ -60,7 +59,45 @@ concurrency:
 
 permissions:
   contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: filter
+        uses: dorny/paths-filter@de90cc6fb38fc0963ad72b210f1f284cd68cea36 # v3.0.2
+        with:
+          filters: |
+            code:
+              - '!docs/**'
+              - '!**/*.md'
+
+  test:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: echo "run tests here"
+
+  ci-gate: # mark this stable job name as the required check
+    needs: [changes, test]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check results
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+        run: |
+          test "$CHANGES_RESULT" = "success"
+          test "$TEST_RESULT" = "success" -o "$TEST_RESULT" = "skipped"
 ```
+
+Keeping `paths-ignore` off `pull_request` prevents docs-only PRs from deadlocking on unreported required checks. Always verify the `dorny/paths-filter` SHA via Renovate before pinning.
 
 ```yaml
 name: scheduled-scan
@@ -223,7 +260,7 @@ Tighten the `sub` claim - `repo:owner/repo:ref:refs/heads/main` is broader than 
     cache: true        # caches ~/go/pkg/mod and the build cache
 ```
 
-**Python (uv)** - `setup-python` with `cache: 'pip'` works for pip; uv has native cache support:
+**Python (uv)** - `setup-python` supports only `'pip'`, `'pipenv'`, and `'poetry'` (not `'uv'`); use `astral-sh/setup-uv` for native `uv` caching:
 
 ```yaml
 - uses: actions/setup-python@v5
@@ -248,13 +285,13 @@ Tighten the `sub` claim - `repo:owner/repo:ref:refs/heads/main` is broader than 
 - run: pnpm install --frozen-lockfile
 ```
 
-**Docker layer cache** - GitHub Actions cache (`type=gha`) for ephemeral, registry cache for production:
+**Docker layer cache** - GitHub Actions cache (`type=gha`) for ephemeral, registry cache for production (BuildKit and Cosign reject uppercase repository names, so lowercase `github.repository` first as in §9):
 
 ```yaml
 - uses: docker/build-push-action@v6
   with:
-    cache-from: type=registry,ref=ghcr.io/${{ github.repository }}:buildcache
-    cache-to:   type=registry,ref=ghcr.io/${{ github.repository }}:buildcache,mode=max
+    cache-from: type=registry,ref=ghcr.io/${{ env.IMAGE_LOWER }}:buildcache
+    cache-to:   type=registry,ref=ghcr.io/${{ env.IMAGE_LOWER }}:buildcache,mode=max
 ```
 
 ---
@@ -267,16 +304,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-14, windows-2022]
+        os: [ubuntu-24.04, macos-15, windows-2022] # macos-14 retired Nov 2, 2026
         go: ['1.26', '1.27']
         exclude:
           - os: windows-2022
-            go: '1.25'           # narrow the matrix; not every cell earns it
+            go: '1.26'           # narrow the matrix; not every cell earns it
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-go@v5
-        with: { go-version: ${{ matrix.go }}, cache: true }
+        with:
+          go-version: ${{ matrix.go }}
+          cache: true
       - run: go test ./...
 ```
 
@@ -305,8 +344,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-go@v5
-        with: { go-version-file: ${{ inputs.go-version-file }}, cache: true }
-      - uses: golangci/golangci-lint-action@v6
+        with:
+          go-version-file: ${{ inputs.go-version-file }}
+          cache: true
+      - uses: golangci/golangci-lint-action@v7
         with: { version: v2.0 }
       - run: go test -race -coverprofile=cover.out ./...
 ```
@@ -352,10 +393,16 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - id: image
+        name: Lowercase image repository
+        env:
+          REPO: ${{ github.repository }}
+        run: echo "name=$(printf '%s' "$REPO" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+
       - id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository }}
+          images: ghcr.io/${{ steps.image.outputs.name }}
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
@@ -371,12 +418,14 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           provenance: true
           sbom: true
-          cache-from: type=registry,ref=ghcr.io/${{ github.repository }}:buildcache
-          cache-to:   type=registry,ref=ghcr.io/${{ github.repository }}:buildcache,mode=max
+          cache-from: type=registry,ref=ghcr.io/${{ steps.image.outputs.name }}:buildcache
+          cache-to:   type=registry,ref=ghcr.io/${{ steps.image.outputs.name }}:buildcache,mode=max
 
       - uses: sigstore/cosign-installer@v3
       - name: Sign image
-        run: cosign sign --yes ghcr.io/${{ github.repository }}@${{ steps.build.outputs.digest }}
+        env:
+          IMAGE_REF: ghcr.io/${{ steps.image.outputs.name }}@${{ steps.build.outputs.digest }}
+        run: cosign sign --yes "$IMAGE_REF"
 ```
 
 ---
@@ -418,14 +467,30 @@ permissions:
 jobs:
   release-please:
     runs-on: ubuntu-24.04
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
-      - uses: googleapis/release-please-action@v4
+      # Option A (preferred): mint a GitHub App token so tag push triggers release.yaml
+      - id: app-token
+        uses: actions/create-github-app-token@v2
         with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - id: release
+        uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 ```
 
-When release-please merges the version-bump PR it creates a `v*` tag, which triggers `release.yaml` (§9).
+**Important:** Events created with the default `GITHUB_TOKEN` do **not** trigger downstream GitHub Actions workflows, so a `v*` tag pushed by `release-please` with `GITHUB_TOKEN` will never start `release.yaml` (§9). Use one of:
+
+1. **GitHub App token** (shown above via `actions/create-github-app-token`).
+2. **Scoped fine-grained PAT** in `secrets.RELEASE_PLEASE_TOKEN` passed as `token:`.
+3. **Same-workflow publish** (call a reusable `workflow_call` publish job gated on `needs.release-please.outputs.release_created == 'true'`).
 
 ---
 
@@ -463,7 +528,9 @@ jobs:
           role-to-assume: ${{ vars.PROD_DEPLOY_ROLE }}
           aws-region: us-east-1
       - name: Promote image
-        run: ./scripts/promote.sh "${{ inputs.image_tag || github.event.release.tag_name }}"
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag || github.event.release.tag_name }}
+        run: ./scripts/promote.sh "$IMAGE_TAG"
 ```
 
 The `environment: production` block enforces the manual reviewer gate and scopes any secrets/vars to prod. The `concurrency` group prevents overlapping prod deploys.

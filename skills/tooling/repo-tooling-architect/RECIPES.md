@@ -8,7 +8,8 @@ Config samples moved out of [SKILL.md](SKILL.md); section numbers match it.
 # Taskfile.yml
 version: '3'
 
-dotenv: ['.env', '.env.local']
+# First file wins in Task (godotenv.Load), so .env.local must precede .env.
+dotenv: ['.env.local', '.env']
 
 tasks:
   default:
@@ -51,19 +52,23 @@ tasks:
 ```yaml
 # Taskfile.yml
 includes:
-  docker: ./Taskfile.docker.yml
-  proto: ./Taskfile.proto.yml
+  docker:
+    taskfile: ./Taskfile.docker.yml
+    flatten: true
+  proto:
+    taskfile: ./Taskfile.proto.yml
+    flatten: true
 ```
 
 ```yaml
 # Taskfile.docker.yml
 version: '3'
 tasks:
-  up:
+  docker:up:
     desc: Start dev stack (DB + app)
     cmds:
       - docker compose up -d
-  down:
+  docker:down:
     desc: Stop dev stack
     cmds:
       - docker compose down
@@ -74,7 +79,7 @@ tasks:
 ```yaml
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.6.0
+    rev: v6.0.0
     hooks:
       - id: trailing-whitespace
         exclude: '\.md$'             # markdown uses trailing space for hard breaks
@@ -86,7 +91,7 @@ repos:
       - id: check-json
 
   - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.21.0
+    rev: v8.30.1
     hooks:
       - id: gitleaks                 # secret detection
 ```
@@ -183,32 +188,46 @@ invocation:
   (or, with `--bind`, mounts) the directory it runs in, so a release task
   run from a checkout with uncommitted files - yours or another agent's -
   ships them under the tag's name. Have the release task clone the tag
-  into a temp directory, put `.secrets` there and run act from the clone:
+  into a fresh temp directory, keep `.secrets` and the event file next to
+  (outside) the clone, and run act from inside the clone:
 
   ```yaml
     ci:local:release:
       vars:
         TAG: {sh: git describe --tags --exact-match 2>/dev/null || echo ""}
-        BUILD_DIR: '/tmp/myapp-release-{{.TAG}}'
       preconditions:
         - sh: '[ -n "{{.TAG}}" ]'
           msg: HEAD is not exactly at a tag - git tag -a vX.Y.Z first
+        - sh: test -f .secrets
+          msg: Missing .secrets - cp .secrets.example .secrets
       cmds:
-        - rm -rf '{{.BUILD_DIR}}'
-        - git clone -q --branch '{{.TAG}}' '{{.ROOT_DIR}}' '{{.BUILD_DIR}}'
-        - defer: rm -rf '{{.BUILD_DIR}}'
-        - install -m 600 .secrets '{{.BUILD_DIR}}/.secrets'
-        - 'echo "{\"ref\": \"refs/tags/{{.TAG}}\"}" > "{{.BUILD_DIR}}/.act-event.json"'
-        - cd '{{.BUILD_DIR}}' && act workflow_dispatch -W .github/workflows/ci.yml --bind -e .act-event.json --secret-file .secrets --artifact-server-path '{{.ROOT_DIR}}/.artifacts' {{.CLI_ARGS}}
+        - |
+          set -eu
+          run_dir="$(mktemp -d)"
+          trap 'rm -rf "$run_dir"' EXIT
+          git clone -q --branch '{{.TAG}}' '{{.ROOT_DIR}}' "$run_dir/clone"
+          install -m 600 .secrets "$run_dir/.secrets"
+          printf '{"ref": "refs/tags/%s"}\n' '{{.TAG}}' > "$run_dir/.act-event.json"
+          cd "$run_dir/clone"
+          act workflow_dispatch -W .github/workflows/ci.yml --bind \
+            -e "$run_dir/.act-event.json" \
+            --secret-file "$run_dir/.secrets" \
+            --artifact-server-path '{{.ROOT_DIR}}/.artifacts' \
+            {{.CLI_ARGS}}
   ```
 
   - Use a **full** clone. A `git worktree` has a `.git` *file* that act's
     copy step cannot follow (`gitfile does not point to a valid
     repository`), and a shallow clone breaks Go's VCS stamping (`error
     obtaining VCS status: exit status 128`).
-  - `defer:` removes the clone, and the secrets in it, whether the run
-    passes or fails; the leading `rm -rf` clears one a killed run left.
-    Artifacts go to the checkout so they outlive the clone.
+  - `trap 'rm -rf "$run_dir"' EXIT` removes the clone and sibling
+    secrets/event files whether the run passes or fails; `mktemp -d` honors
+    `$TMPDIR` and avoids predictable `/tmp` paths. Artifacts go to the
+    checkout so they outlive the temp dir.
+  - Keep `.secrets` and `.act-event.json` **outside** `$run_dir/clone`:
+    untracked files placed inside the `--bind`-mounted clone dirty the
+    working tree (breaking `goreleaser` / stamping `-dirty`) and can leak
+    into a `docker build .` context.
   - Pass `-W` with the one workflow that publishes: without it act runs
     every `workflow_dispatch` workflow together, and a failure in another
     one makes the publish job's `!failure()` guard skip it.

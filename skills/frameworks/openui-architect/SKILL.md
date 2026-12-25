@@ -1,6 +1,6 @@
 ---
 name: openui-architect
-version: 0.1.0
+version: 0.2.0
 description: OpenUI 1.x Generative UI - Zod component libraries, generated system prompts, streamed OpenUI Lang rendering, agent-side vs UI-side tools, typed actions, and trust boundaries. Use when adding an agentic chat that renders generated UI to an app, designing an OpenUI component library, or reviewing an OpenUI integration.
 ---
 
@@ -48,6 +48,11 @@ upstream docs at [openui.com/docs](https://openui.com/docs).
   from `@openuidev/react-lang`, importing `z` from `zod/v4`. Prop key order is the positional
   argument order in OpenUI Lang; `.describe()` text and the component `description` become
   prompt guidance, so write them for the model.
+- **Positional-prop schema evolution is append-only.** Because §4/§5 store raw OpenUI Lang in
+  history, reordering, inserting mid-object, or removing positional props in place shifts
+  arguments and corrupts every historical message. Append new optional fields at the end only;
+  for breaking changes, introduce a new component name or version-dispatch the renderer using
+  the stored `attributes.library` tag.
 - **Wrap the app's design system.** Use tokens and existing components so generated UI matches
   the product. Avoid bare `divs` or generic `Stack`/`Text` primitives that invite free-form
   mini apps. Prefer semantic components (`MetricCard`, `ForecastChart`, `ComparisonTable`)

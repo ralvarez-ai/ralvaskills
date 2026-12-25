@@ -6,26 +6,38 @@ Reference Dockerfiles for the per-language patterns in [SKILL.md](SKILL.md).
 
 ```dockerfile
 # syntax=docker/dockerfile:1.10
-FROM golang:1.27-alpine AS build
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
+ARG TARGETOS
+ARG TARGETARCH
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
 COPY . .
-RUN --mount=type=cache,target=/root/.cache/go-build \
-    CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/app ./cmd/app
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
+    go build -trimpath -ldflags="-s -w" -o /out/app ./cmd/app
 
-FROM gcr.io/distroless/static-debian12:nonroot
+FROM gcr.io/distroless/static-debian13:nonroot
+ENV TZ=Etc/UTC
 COPY --from=build /out/app /app
 USER nonroot:nonroot
+# Distroless has no shell/curl; implement a lightweight self-check subcommand
+# or rely on orchestrator probes (e.g. Kubernetes httpGet).
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD ["/app", "healthcheck"]
 ENTRYPOINT ["/app"]
 ```
+
+Cross-compiling pure-Go binaries with `--platform=$BUILDPLATFORM` avoids slow/flaky QEMU emulation for `arm64`, and mounting `/go/pkg/mod` on `go build` reuses the cached modules from `go mod download`.
 
 ## Python (multi-stage, uv, debian slim)
 
 ```dockerfile
 # syntax=docker/dockerfile:1.10
 FROM python:3.14-slim AS build
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
+# Pin an exact tag (or @sha256 digest) and refresh via Renovate; never :latest.
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /bin/uv
 WORKDIR /app
 ENV UV_LINK_MODE=copy
 RUN --mount=type=cache,target=/root/.cache/uv \
@@ -37,10 +49,12 @@ RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev
 
 FROM python:3.14-slim
 RUN useradd -u 10001 -r app
+ENV TZ=Etc/UTC PATH="/app/.venv/bin:$PATH"
 COPY --from=build --chown=app:app /app /app
 WORKDIR /app
 USER 10001
-ENV PATH="/app/.venv/bin:$PATH"
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
 ENTRYPOINT ["python", "-m", "myapp"]
 ```
 
@@ -48,21 +62,32 @@ ENTRYPOINT ["python", "-m", "myapp"]
 
 ```dockerfile
 # syntax=docker/dockerfile:1.10
-FROM node:22-slim AS build
+FROM node:26-slim AS base
 WORKDIR /app
 COPY package.json package-lock.json ./
+
+FROM base AS build
 RUN --mount=type=cache,target=/root/.npm npm ci
 COPY . .
 RUN npm run build
 
-FROM node:22-slim
+FROM base AS prod-deps
+RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev
+
+FROM node:26-slim
 RUN useradd -u 10001 -r app
+ENV TZ=Etc/UTC NODE_ENV=production
 WORKDIR /app
 COPY --from=build --chown=app:app /app/dist /app/dist
-COPY --from=build --chown=app:app /app/node_modules /app/node_modules
+COPY --from=prod-deps --chown=app:app /app/node_modules /app/node_modules
+COPY --chown=app:app package.json ./
 USER 10001
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD ["node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
 ENTRYPOINT ["node", "dist/index.js"]
 ```
+
+For Debian 13 distroless Node runtimes, swap the final stage to `gcr.io/distroless/nodejs24-debian13:nonroot` or `nodejs26-debian13:nonroot` (drop `useradd`; use `USER nonroot:nonroot`).
 
 ## BuildKit features (reference)
 

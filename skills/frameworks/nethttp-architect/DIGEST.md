@@ -7,21 +7,22 @@ Go stdlib net/http on Go 1.27: enhanced ServeMux, no router framework, feature l
 - handlers.go depends on service.go; never reaches into repo.go.
 - service.go is pure Go, no net/http imports.
 - dto.go holds wire types; never reuse domain structs as DTOs.
-- Routes as `"GET /v1/users/{id}"`; read path values with `r.PathValue`.
+- Routes as `"GET /v1/users/{id}"`; read path values with `r.PathValue`; override default `text/plain` 404/405 with RFC 9457 when required.
 - Be explicit on trailing slash: `"GET /v1/users/{$}"` matches exact path only.
 - No router framework just for syntax sugar; write the prefix per route or use a small helper.
-- Decode with `json.Decoder.DisallowUnknownFields()`; wrap body with `http.MaxBytesReader(w, r.Body, 1<<20)`.
+- Decode with `DisallowUnknownFields()` plus trailing-token `io.EOF` check; wrap body with `http.MaxBytesReader` (`413`). Map syntax/unknown errors -> `400`, `validator.ValidationErrors` -> `422` `errors[]`.
 - One shared `*validator.Validate` on the handler; validate with `validate.Struct`.
-- Use one `writeJSON` helper; set headers before `WriteHeader`; `http.StatusNoContent` for empty bodies.
+- `writeJSON` marshals before `WriteHeader` (so errors do not commit a partial `200`); `http.StatusNoContent` for empty bodies.
 - Return DTOs, not domain types.
 - Explicit constructors; wire deps in main.go; hand-wired for small services, `uber-go/fx` for larger graphs.
-- Set `ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, `IdleTimeout` (mandatory in production); shutdown via `signal.NotifyContext`.
-- Middleware is `func(http.Handler) http.Handler`; standard chain RequestID -> SLog -> Recover -> CORS -> GZip (outermost first): request id first so every response and log line carries it; logger outside Recover so panics are logged as 500s.
-- Auth per route, never global; authorization via RequireScope composed with AuthRequired. With an external IdP, verify `aud` and `iss` explicitly.
-- Errors as RFC 9457 problem+json; Recover emits 500 with correlation id, never a stack trace.
-- Background work: `context.Background()` with timeout, log errors.
+- Set `ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, `IdleTimeout` (clear per SSE/streaming route via `ResponseController.SetWriteDeadline`); shutdown via `signal.NotifyContext`.
+- Middleware chain RequestID -> SLog -> Recover -> CORS -> GZip (outermost first); implement `Unwrap() http.ResponseWriter` on wrappers; trust `X-Forwarded-*` only from explicit proxy CIDRs.
+- Auth per route (`strings.CutPrefix`, `WithExpirationRequired`, `WithIssuer`, `WithAudience`, `WWW-Authenticate`, store `scopes` in ctx); authorization via `RequireScope`.
+- Errors as RFC 9457 `problem+json` (`r.URL.Path`, marshal before `WriteHeader`); `Recover` re-panics `http.ErrAbortHandler` and guards against already-written headers.
+- Background work: `context.Background()` with timeout, bounded semaphore, `sync.WaitGroup` drained after `srv.Shutdown`.
 - Tests: `httptest.NewRecorder` with the handler directly; `testing/synctest` for timing-dependent goroutines.
-- OpenAPI: kin-openapi (the intended choice) or a committed `openapi.yaml`; CI snapshot-tests the spec.
+- OpenAPI 3.1: `kin-openapi` / `huma` (code-first) or `oapi-codegen` / `ogen` (spec-first); never unverified static YAML or `swaggo/swag` v1 Swagger 2.0.
+- DB default: `sqlc` (`sqlx + //go:embed` fallback for dynamic queries).
 
 ## Hard constraints
 - Never leave the four server timeouts unset; defaults are unlimited.

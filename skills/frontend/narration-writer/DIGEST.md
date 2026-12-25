@@ -7,7 +7,8 @@ Writes explainer-video narration and on-screen text in a controlled, STE-style E
 - Narration is data: a script table of scenes (id, seconds, narration, caption, cue). The composition plays audio generated from it and never contains the words.
 - One idea per sentence: 20 words or fewer (25 for a description), active voice with a named actor, simple tenses, plain verbs, no contractions, no idioms. Confirm the numbers in the official text.
 - One word per meaning: glossary first, same term in every scene, a spoken form (`say`) for each acronym and mixed name.
-- Plan at 2.5 words per second: `floor((seconds - lead-in - tail) * rate)`. Then measure the real voice on the slowest scene (not the mean, spoken words) and set that rate in the script; it times scenes and cues alike.
+- Plan at 2.5 words per second: `floor((seconds - lead-in - tail) * rate)`. Measure raw clip duration on the slowest scene (spoken words / audio seconds) and keep that rate for pre-audio planning; audio-backed scenes use per-scene manifest durations (`lead-in + audio + tail + hold`). Gate clips against `seconds - lead-in - tail`.
+- Non-English voice: respell loanwords in one glossary table (single regex pass, longest key first, whole words), match the audience's dialect (e.g. Castilian vs Latin American seseo), and verify phonemes with the engine front end (`g2p` / `espeak-ng`) before generating audio.
 - The screen carries names, numbers and code; the voice carries the reason. No symbols, paths or identifiers in speech.
 - Say what is not real: where the picture is an illustration, the narration says so. Say what does not exist yet: name a stand-in or an unbuilt part in words, as well as on screen.
 - Choose each cue phrase while writing the sentence: unique in the scene, in the order of the pictures, re-checked after every edit. Measure the rate again when the voice changes.

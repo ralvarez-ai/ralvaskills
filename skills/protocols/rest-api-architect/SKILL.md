@@ -1,6 +1,6 @@
 ---
 name: rest-api-architect
-version: 1.4.0
+version: 1.5.0
 description: Cross-language REST conventions - resource URLs, method semantics, status codes, URL-prefix versioning, cursor pagination, snake_case JSON, ISO 8601 timestamps, RFC 9457 errors, Idempotency-Key, ETag/If-Match, OpenAPI as source of truth, and serving a web app from the API process versus a reverse proxy. Framework-agnostic. Use when designing or auditing REST endpoints or choosing how a web app is served.
 ---
 
@@ -66,15 +66,15 @@ Key rules:
 
 ## 8. Idempotency - `Idempotency-Key` mandatory
 
-Every `POST` and `PATCH` requires an `Idempotency-Key` header. Without it the server returns `400 Bad Request`. The server caches the response keyed by `(caller_id, method, path, key)` for 24h and replays on retry; `GET`/`PUT`/`DELETE` are already idempotent by HTTP semantics and don't need it.
+Every mutating business `POST` and `PATCH` requires an `Idempotency-Key` header (exempt auth/token endpoints such as `/oauth/token`, `/oauth/revoke`, `/auth/login`, `/auth/refresh`, and `/logout` - requiring it breaks OAuth2/RFC 7009 callers and caching responses persists issued tokens). Without it, return `400 Bad Request`. The server caches completed non-transient responses keyed by `(caller_id, method, path, key)` for 24h (never cache `401`, `403`, `429`, or `5xx`, and never persist secrets/`Set-Cookie`) and replays on retry; `GET`/`PUT`/`DELETE` are already idempotent by HTTP semantics and don't need it.
 
-Full implementation reference - cache shape, TTL choice, concurrent-request handling, storage options, client guidance, common mistakes - in [IDEMPOTENCY.md](IDEMPOTENCY.md).
+Full implementation reference - cache shape, TTL choice, lock-lease TTL, concurrent-request handling, storage options, client guidance, common mistakes - in [IDEMPOTENCY.md](IDEMPOTENCY.md).
 
 ## 9. Concurrency control - `ETag` + `If-Match` mandatory
 
-Every editable resource exposes an `ETag` on read. Every `PUT` and `PATCH` requires `If-Match` matching the current ETag, or returns `412 Precondition Failed`. `If-None-Match` on `GET` enables `304 Not Modified` caching for free.
+Every editable resource exposes an `ETag` on read. Every `PUT` and `PATCH` requires `If-Match`: return `428 Precondition Required` (RFC 6585) when `If-Match` is missing, and `412 Precondition Failed` when `If-Match` is present but stale (doesn't match the current ETag). `If-None-Match` on `GET` enables `304 Not Modified` caching for free.
 
-Full implementation reference - where the ETag value comes from (default: monotonic version column), strong vs weak, the 412 retry flow, common mistakes - in [CONCURRENCY.md](CONCURRENCY.md).
+Full implementation reference - where the ETag value comes from (default: monotonic version column), strong vs weak (and the proxy gzip-weakening trap), the 428 vs 412 flow, common mistakes - in [CONCURRENCY.md](CONCURRENCY.md).
 
 ## 10. Auth & security headers
 
@@ -115,7 +115,7 @@ Framework-specific implementation: [fastapi-architect §6](../../frameworks/fast
 ## 14. Rate limiting
 
 - **`429 Too Many Requests`** when the limit is hit.
-- **`RateLimit-Limit` / `RateLimit-Remaining` / `RateLimit-Reset`** on every response; **`Retry-After`** on `429` and `503`. When a REST facade wraps an upstream RPC service, preserve `Retry-After` on throttled responses rather than collapsing them to a generic error. Header reference in [PAYLOADS § 4](PAYLOADS.md#4-rate-limit-headers).
+- **`RateLimit-Policy` / `RateLimit`** (Structured Fields, `draft-ietf-httpapi-ratelimit-headers`) on every response; **`Retry-After`** on `429` and `503`. When a REST facade wraps an upstream RPC service, preserve `Retry-After` on throttled responses rather than collapsing them to a generic error. Header reference in [PAYLOADS § 4](PAYLOADS.md#4-rate-limit-headers).
 - **Limit per *caller*** (API key, user id), not per IP - IPs aren't reliable identity.
 
 ## 15. OpenAPI as the source of truth

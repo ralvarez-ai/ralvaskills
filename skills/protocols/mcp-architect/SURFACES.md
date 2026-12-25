@@ -30,8 +30,9 @@ The surfaces can share one endpoint and one catalog, with the surface chosen whe
 
 The other axis of splitting is by capability family, not by size: a complete principal endpoint plus focused endpoints that a client connects only when it needs them (documentation, browser automation, sandbox containers, monitoring, SaaS posture checks). Each connection pays only for the tools of its endpoint, and each family gets the risk model, scopes and release cadence it deserves.
 
-- **The principal stays complete.** A focused endpoint is a subset or a disjoint family, never the only path to a capability.
-- **One catalog, many endpoints.** One catalog file with an owner per group; tests assert groups are disjoint and that no tool name is served by two endpoints.
+- **One catalog, owned groups.** Every tool belongs to exactly one owner group in the catalog (no duplicate definitions or forked implementations). Choose one endpoint topology and test it explicitly:
+  - *Disjoint split* (recommended past ~30 tools or ~35k tokens): each owner group maps to one endpoint URL, and tests assert endpoint tool sets are pairwise disjoint.
+  - *Principal + focused subsets* (when callers want either one full connection or a scoped subset): the principal endpoint mounts all owner groups while focused endpoints mount declared subsets (or isolate high-risk families such as browser/sandbox); tests assert each focused endpoint matches its subset of the same catalog.
 - **Each URL is its own OAuth resource** (RFC 8707): same issuer, distinct audience per endpoint. A token for the principal is refused by the browser endpoint. Declare scopes per endpoint, and give the one with network egress stricter limits than a read-only docs endpoint.
 - **The client selects by URL**, so nothing is stored per session, and an MCP proxy that forwards to one granted URL already supports the split: the operator grants the subset.
 - **Budget and measure each endpoint separately.** One endpoint's tool count never justifies another's.

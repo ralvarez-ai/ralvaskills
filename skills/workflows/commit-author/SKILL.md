@@ -1,6 +1,6 @@
 ---
 name: commit-author
-version: 1.12.2
+version: 1.13.0
 description: Generate concise Conventional Commits messages from a staged diff. Enforces full type set, imperative subject lines, no AI co-author attribution. Use when user wants to commit, asks for a commit message, mentions "commit", or invokes /commit.
 ---
 
@@ -36,8 +36,8 @@ Full Conventional Commits v1.0.0 type set (Angular convention):
 * **Prose review:** For a message that reads as filler or AI boilerplate, apply the rules in [unslop](../../meta/unslop/SKILL.md); the type, subject and trailer rules above still win.
 
 ## 4.1 Merge Commits
-* **Body content:** A bare `Merge branch '...'` message is not enough when the merge brings in meaningful changes. Use the body to summarize all the changes the merge introduces - group them by type or area, and note the key behavioral changes.
-* **Format:** Keep the conventional `<type>(<scope>): <subject>` form (commonly `chore(merge): ...` or `feat: ...`), then list the aggregated changes in the body, hard wrapped at 72 characters.
+* **True merge commit (two or more parents, preserves branch history):** Keep `chore(merge): <subject>` (or the repo's required merge format) so SemVer tools such as `semantic-release` or `release-please` do not double-count commits already in history. Do not leave a bare `Merge branch '...'` message when the merge brings meaningful changes: summarize the aggregated changes in the body grouped by type or area, hard wrapped at 72 characters.
+* **Squash-merge (single commit on the target branch):** Treat it as a regular commit using the highest-impact Conventional Commit type from the squashed changes (e.g., `feat`, `fix`, or a `BREAKING CHANGE:` footer). Never use `chore(merge):` on a squash-merge, because it silently suppresses SemVer bumps and changelog entries.
 * **Footers:** Reference the merged branch or PR and any issues resolved by the combined work.
 
 ## 5. Footers
@@ -53,4 +53,6 @@ Full Conventional Commits v1.0.0 type set (Angular convention):
 * **User-initiated only.** This skill activates *only* when the user explicitly asks to commit - phrases like "commit this", "write the commit message", "let's commit", or invoking `/commit`. **Never volunteer to commit unprompted.** Don't propose commits at the end of a task, don't pre-emptively stage files, and don't run `git add` / `git commit` as cleanup after other work.
 * **Consent to execute.** When asked to draft a commit message: ask whether the user will run the commit themselves or wants you to. **Never run `git commit` without explicit go-ahead** for the specific commit being created.
 * **Scope per ask.** Permission to commit one set of changes is not blanket permission for future commits in the same session.
-* **Signing:** Delegated commits must be GPG signed if configured, unless the user explicitly opts out.
+* **Staged diff only.** Draft commit messages strictly from `git diff --cached` (and `git diff --cached --stat`). Never blindly stage (`git add -A`, `git add .`, `git commit -a`); stage explicit paths only when asked. Before committing, screen staged files for secrets (keys, tokens, `.env`), scratch files, or unintended edits, and stop if any are found.
+* **Hooks and history safety.** Never pass `--no-verify` or bypass commit hooks when a check fails; fix the cause or report the failure and wait. Never run `git commit --amend` after a failed hook (it rewrites the previous commit) or on a commit that may already be pushed; create a new commit instead unless the user explicitly asks to amend an unpushed commit.
+* **Signing:** Delegated commits must honor configured commit signing (GPG, SSH via `gpg.format = ssh`, or X.509 via `gpg.format = x509`), unless the user explicitly opts out. Never pass `--no-gpg-sign` or override `commit.gpgsign` to bypass a signing failure; report the error instead.

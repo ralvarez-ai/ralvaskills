@@ -1,6 +1,6 @@
 ---
 name: mcp-architect
-version: 2.10.1
+version: 2.11.0
 description: MCP (Model Context Protocol) 2026-07-28 server standards - tools, resources, prompts, stateless core (no initialize handshake, no Mcp-Session-Id), Mcp-Method/Mcp-Name routing, MRTR for elicitation/sampling, cacheable lists (ttlMs/cacheScope), OAuth 2.1 (RFC 8707 resources, RFC 9207 issuer), annotations, structured output, JSON-RPC errors, injection/SSRF defenses, Inspector testing. Tool-surface economy: the token budget of the tool list, merging reads, endpoint splits, resources for read-mostly data, Code Mode (search + execute behind a sandbox). Python (FastMCP) and Go (official SDK) recipes. Use when designing, reviewing or scaffolding an MCP server, or when its tool list has grown too large. Go schema-driven contracts - JSON Schemas as the source of truth, types via atombender/go-jsonschema, enums in $defs, and the traps (SDK OutputSchema with no loader; generator ignores $ref). MCP Apps panels only add to a complete text result.
 ---
 
@@ -111,7 +111,7 @@ Every tool definition - name, description, input schema, output schema, annotati
   - a second source for an existing `diff`/`apply` pair → one argument, not a second family.
 - **Never merge** a read-only tool with a destructive one, two previews with different payloads, or per-entity CRUD into a generic `write(entity, op)`. The extra tools are what carry the per-action descriptions and hints that make selection safe.
 - **Resources are cheaper, not free.** They carry no JSON Schema, so they suit small, read-mostly, unfiltered collections; content is paid on read, and some hosts only surface resources the user attaches. Keep the list tool until the client is known to read resources.
-- **Splitting is additive.** New domains go on new endpoints; the original path keeps every tool it had. Share one caller-keyed state store so the active profile/context follows the agent across endpoints, and build the server graph once at startup rather than per request.
+- **Splitting is additive (or strictly disjoint).** Every tool belongs to one owner group in the catalog. When splitting an existing endpoint, keep its tools on the original path and put new domains on new endpoints; for a full domain split or focused sub-endpoints, see [SURFACES.md](SURFACES.md). Share one caller-keyed state store so the active profile/context follows the agent across endpoints, and build the server graph once at startup rather than per request.
 - **Catalog and invariants.** One file names the tools per group. Tests assert group == catalog, groups are disjoint, every tool declares its hints, and each endpoint's instructions cite only its own tools. Docs quote the catalog, never a hand-written count.
 
 Audit procedure, merge checklist and Go skeleton: [RECIPES §14](RECIPES.md#14-tool-surface-audit).
@@ -216,6 +216,9 @@ MCP moved from a bidirectional stateful protocol to request/response stateless (
   1. Instead of completing, your `tools/call` (or `prompts/get`/`resources/read`) handler returns an `InputRequiredResult`: `resultType: "input_required"`, an `inputRequests` map (each a full elicitation or sampling request), and an opaque `requestState` blob.
   2. The client resolves the requests (prompts the user, calls its LLM) and re-issues the *original* call with `inputResponses` (keyed identically) plus the echoed `requestState`.
   3. Because all state rides in the payload, the retry can land on a different server instance and still resume correctly. Encode everything you need to continue into `requestState` - don't rely on any server-side memory of the first call.
+  - **Protect `requestState` as untrusted client-echoed input:** wrap it in AEAD (e.g. AES-256-GCM or XChaCha20-Poly1305) with rotating server keys (`kid`), or HMAC-SHA256 only if non-secret. Never emit raw unsigned JSON.
+  - **Bind continuation context:** include the authenticated caller `sub`, the target `tool` name, and a short `exp` TTL inside the authenticated payload, and verify all three on resume (reject mismatches).
+  - **Prevent replay on side-effecting resumptions:** include a single-use nonce (`jti`) atomically consumed in a shared store (Redis `SET NX` or DB unique row) before executing state-changing steps. Pure read-only resumptions may skip the nonce store.
   - One `InputRequiredResult` can batch an elicitation and a sampling request in a single round trip.
   - Sampling stays human-in-the-loop by design: the client picks the model, can edit the prompt, and can deny. Your server never sees API keys.
 

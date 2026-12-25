@@ -1,6 +1,6 @@
 ---
 name: grill-with-docs
-version: 1.1.3
+version: 1.1.4
 description: Grilling session that stress-tests an existing plan against the project's domain model and updates CONTEXT.md and ADRs as decisions crystallise. Use when a plan exists and needs challenging.
 ---
 
@@ -20,7 +20,7 @@ During codebase exploration, also look for existing documentation:
 
 ### File structure
 
-Most repos have a single context (root `CONTEXT.md`, `docs/adr/`). If a `CONTEXT-MAP.md` exists at the root, the repo has multiple contexts and the map points to where each lives; each context keeps its own `CONTEXT.md` and `docs/adr/`, with system-wide decisions in the root `docs/adr/`. Directory trees: [CONTEXT_FORMAT.md](./CONTEXT_FORMAT.md#directory-layout).
+Most repos have a single context (root `CONTEXT.md`, `docs/adr/`). If a `CONTEXT-MAP.md` exists at the root, the repo has multiple contexts and the map points to where each lives; each context keeps its own `CONTEXT.md`, while all ADRs stay flat in the root `docs/adr/` with `project: <context>` (or `project: global` for system-wide decisions), matching [docs-architect](../docs-architect/SKILL.md). Directory trees: [CONTEXT_FORMAT.md](./CONTEXT_FORMAT.md#directory-layout).
 
 Create files lazily - only when you have something to write. If no `CONTEXT.md` exists, create one when the first term is resolved. If no `docs/adr/` exists, create it when the first ADR is needed.
 
@@ -57,6 +57,14 @@ Only offer to create an ADR when all three are true:
 3. **The result of a real trade-off** - there were genuine alternatives and you picked one for specific reasons
 
 If any of the three is missing, skip the ADR. Use the format in [ADR_FORMAT.md](./ADR_FORMAT.md).
+
+### Record non-ADR decisions in the plan
+
+Most resolved clarifications (constraints, scope tweaks, edge cases, implementation choices) do not belong in `CONTEXT.md` (glossary only) and do not pass all three ADR criteria. Write each one back into the plan file itself (e.g., under a `Decisions` section or the affected slice in `docs/plans/YYYY-MM-DD-*.md`) inline as the branch resolves, so nothing disappears into chat history before `tdd` handoff.
+
+### Exit criterion
+
+Stop grilling when every branch of the plan is either resolved (captured in `CONTEXT.md`, an ADR, or the plan) or explicitly deferred with a follow-up note. Summarize the files updated and confirm readiness before handing off to [tdd](../tdd/SKILL.md).
 
 ---
 

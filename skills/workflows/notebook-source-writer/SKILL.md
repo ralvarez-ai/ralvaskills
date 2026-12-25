@@ -1,6 +1,6 @@
 ---
 name: notebook-source-writer
-version: 1.3.1
+version: 1.3.2
 description: Turn a repository into grounded Markdown sources for Gemini Notebook (NotebookLM) video and audio overviews - one idea per doc, pipelines, code and design ideas with path:line citations, provenance labels, glossary, narrative arc, prompt pack and a stdlib validator. Use when asked to build NotebookLM or Gemini Notebook source docs, explain a repo's pipelines or code for learning, or create a repo-to-video source pack.
 ---
 
@@ -29,7 +29,7 @@ Ask in order and wait for each answer. Skip a question only when the user alread
 3. **Topics.** Pipelines, code walkthroughs, ideas and decisions, or all three? Ask which pipeline or idea matters most.
 4. **Depth.** Orientation (3-5 docs), working knowledge (5-8), or deep (8-12). Fewer deep docs beat many thin ones.
 5. **Language.** The corpus language follows the user; keep code identifiers in their original form.
-6. **Output location.** Default `docs/learning/<slug>/`.
+6. **Output location.** Default `notebook/<slug>/` at the repository root (keeps the corpus outside `docs/` so it never collides with [docs-architect](../docs-architect/SKILL.md)'s `docs_lint.py`). If the user explicitly wants it inside `docs/`, place it under `docs/guides/<slug>/` with standard `docs-architect` frontmatter (`status`, `project`, `date`, `related`).
 7. **NotebookLM output.** Video overview, audio overview, study guide or several? This shapes `PROMPTS.md`.
 
 State the corpus plan (doc list with one line each) and get approval before writing bodies.
@@ -137,7 +137,7 @@ NotebookLM's video flow has three formats and a separate visual look control. Ch
 
 ## 8. NotebookLM handoff
 
-Output layout under `docs/learning/<slug>/`:
+Output layout under `notebook/<slug>/` (at repo root, outside `docs/` so `docs_lint.py` does not flag corpus frontmatter or `PROMPTS.md`):
 
 - `00-overview.md` plus numbered topic docs (`01-<slug>.md`, ...): the uploadable sources.
 - `PROMPTS.md`: not a source, never upload it. It holds the upload order, a video overview prompt, an audio overview prompt, study questions and a post-generation verification checklist.
@@ -154,7 +154,7 @@ Do not upload the repository, README dumps or code files as sources; the corpus 
 
 ## 9. Verify before handing over
 
-1. Run `python3 scripts/check_corpus.py docs/learning/<slug> --repo .` from the skill folder. It checks frontmatter, headings, word budget, placeholders, `path:line` citations and relative links.
+1. Run `python3 scripts/check_corpus.py notebook/<slug> --repo .` from the skill folder (pass `--lang <iso>` for non-English corpora so English heading-substring checks are skipped). It checks frontmatter, `related` paths, headings (including `What we did not verify`), word budget, placeholders, `path:line` citations at `source_commit`, and relative links.
 2. Spot-check a sample of cited `path:line` references against the code at `source_commit`.
 3. Read `00-overview.md` and one topic doc aloud: terms defined, no unverified claims, recap speakable.
 4. Confirm every requested topic has a doc, each doc has one idea, and `PROMPTS.md` asks for nothing absent from the docs.

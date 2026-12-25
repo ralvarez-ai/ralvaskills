@@ -29,9 +29,9 @@ Characteristics:
 ```typescript
 // BAD: Tests implementation details
 test("checkout calls paymentService.process", async () => {
-  const mockPayment = jest.mock(paymentService);
+  const payment = { process: jest.fn() };
   await checkout(cart, payment);
-  expect(mockPayment.process).toHaveBeenCalledWith(cart.total);
+  expect(payment.process).toHaveBeenCalledWith(cart.total);
 });
 ```
 
@@ -45,7 +45,7 @@ Red flags:
 - Verifying through external means instead of interface
 
 ```typescript
-// BAD: Bypasses interface to verify
+// BAD: Bypasses existing public read interface to verify storage shape
 test("createUser saves to database", async () => {
   await createUser({ name: "Alice" });
   const row = await db.query("SELECT * FROM users WHERE name = ?", ["Alice"]);
@@ -59,3 +59,5 @@ test("createUser makes user retrievable", async () => {
   expect(retrieved.name).toBe("Alice");
 });
 ```
+
+**Exception - write-only boundaries:** When the contract itself is an external side effect with no public read API (outbox rows, audit logs, emitted domain events, webhooks, CQRS commands), assert directly on that boundary (persisted outbox row, event sink, or fake) instead of adding test-only getters.

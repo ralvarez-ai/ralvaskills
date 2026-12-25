@@ -6,11 +6,16 @@ Reference templates and the full validation checklist. Load on demand during sca
 
 ```yaml
 ---
-name: <skill-name>             # kebab-case; matches folder name
-version: 1.0.0                 # always 1.0.0 unless tracking a planned feature (0.1.0)
+name: <skill-name>
+version: 1.0.0
 description: <WHAT - short, comma-separated topics> - <version target if applicable>. Use when <trigger phrases>.
 ---
 ```
+
+- Do not put inline `#` comments inside frontmatter: `rsk`'s scalar parser (`internal/skill/registry.go`) does not strip `#` comments, so trailing comments break `name`, `version`, `task skills:check`, and `registrygen`.
+- `name`: kebab-case, matches the folder name.
+- `version`: usually `1.0.0`, or `0.1.0` while tracking a planned feature.
+- Optional `allowed-tools`: inline string (`Read Grep` or `Read, Bash(git status *)`) or YAML block list of `Tool(specifier)` rules; hard caps are 5 entries (`MaxAllowedTools`) and 200 chars per entry (`MaxAllowedToolLength`).
 
 **Description quality (per [SPECS](../../../docs/designs/2026-05-20-technical-specification.md#description-quality)):**
 
@@ -143,13 +148,14 @@ Before declaring scaffold done:
 - [ ] `task skills:check` (`go test ./internal/skill/`) passes
 - [ ] If this renames a published skill: an ADR and one `[aliases]` entry in `registry/aliases.toml`, in the same commit as the directory
 - [ ] No nested `SKILL.md` inside (single discovery point)
-- [ ] All `.md` files in the folder use `UPPER_SNAKE_CASE` (except `SKILL.md` and `STACK.md` themselves)
+- [ ] All `.md` files in the folder use `UPPER_SNAKE_CASE` (per SPECS, root `README.md` is the only exception)
 - [ ] `STACK.md` present if category requires (per SPECS table) and not exempt; or exemption noted in roadmap
 - [ ] `RECIPES.md` created if the skill will house full reference implementations; each long code block in SKILL.md replaced with a one-line pointer
-- [ ] `DIGEST.md` written (under 40 non-blank lines, no frontmatter, ends with `Full guide: invoke the <name> skill.`); `task lint` passes
+- [ ] `DIGEST.md` written (<=40 non-blank lines, <=3200 bytes / ~800 tokens, no frontmatter, no triple-backtick code fences, ends with `Full guide: invoke the <name> skill.`); `task lint` passes
 - [ ] No code block in `SKILL.md` exceeds ~15 lines unless truly load-bearing
 - [ ] All cross-skill links resolve (relative paths point to real files)
-- [ ] No emojis in `.md` files (per project convention)
+- [ ] No em or en dashes under `skills/` except `LICENSE.upstream` (`task lint:dashes` passes)
+- [ ] No emojis in `.md` files under `skills/` (status markers such as `✅` and `📋` belong only in `SPECS.md`)
 - [ ] SPECS.md folder structure entry added with status marker
 - [ ] SPECS.md roadmap row updated to ✅ with one-line summary
 - [ ] SPECS.md bundle rows updated if skill is in any bundle
@@ -191,7 +197,7 @@ Ideas credited without copied text need only the footer.
 
 ## 10. DIGEST.md template
 
-Every skill ships a `DIGEST.md`: the summary `rsk` writes into a project's `.rsk/SKILLS.md` when the skill is pinned, so it loads on every turn. Keep it under 40 non-blank lines, start without frontmatter, and end with the pointer to the full guide (the skill's folder name).
+Every skill ships a `DIGEST.md`: the summary `rsk` writes into a project's `.rsk/SKILLS.md` when the skill is pinned, so it loads on every turn. Keep it under 40 non-blank lines and 3200 bytes (~800 tokens), start without frontmatter, include no triple-backtick code fences (`demote()` prepends `#` to every `#`-prefixed line), and end with the pointer to the full guide (the skill's folder name).
 
 ```markdown
 # <name> digest

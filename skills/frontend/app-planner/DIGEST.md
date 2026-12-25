@@ -1,6 +1,6 @@
 # app-planner (digest)
 
-Plan a website or web app before building: flows, screens and layout, rendering model, framework, boundaries, state, auth, budgets, delivery order.
+Plan a website, web app or native app before building: flows, screens and layout, target matrix, rendering model, framework, boundaries, state, auth, budgets, delivery order, agentic loop.
 
 ## Always-on rules
 
@@ -15,6 +15,6 @@ Plan a website or web app before building: flows, screens and layout, rendering 
 
 - Never enforce authorization only in the client.
 
-Invoke the full skill when: starting a new site or web app, or adding a large area to one.
+Invoke the full skill when: starting a new site, web app or native app, or adding a large area to one.
 
 Full guide: invoke the app-planner skill.

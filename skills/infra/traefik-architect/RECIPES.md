@@ -9,22 +9,32 @@ name: proxy
 services:
   traefik:
     image: traefik:v3.8
-    container_name: traefik
     restart: unless-stopped
+    security_opt: [no-new-privileges:true]
     command:
       - --providers.docker.endpoint=tcp://socket-proxy:2375
       - --providers.docker.exposedbydefault=false
       - --providers.docker.network=proxy
       - --entrypoints.web.address=:80
+      - --entrypoints.metrics.address=:8082
       - --api.dashboard=false
       - --metrics.prometheus=true
-    ports: ["127.0.0.1:80:80"]
+      - --metrics.prometheus.entryPoint=metrics
+      # Behind a tunnel/CDN/LB, trust explicit proxy CIDRs (never insecure=true):
+      # - --entrypoints.websecure.forwardedHeaders.trustedIPs=10.0.0.0/8,172.16.0.0/12
+    ports:
+      - "127.0.0.1:80:80"
+      # Expose metrics only on loopback or scrape over an internal monitoring network:
+      - "127.0.0.1:8082:8082"
     networks: [proxy, socket]
     depends_on: [socket-proxy]
   socket-proxy:
     image: tecnativa/docker-socket-proxy
     restart: unless-stopped
-    environment: { CONTAINERS: 1 }
+    security_opt: [no-new-privileges:true]
+    environment:
+      CONTAINERS: 1
+      POST: 0
     volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
     networks: [socket]
 networks:
@@ -32,26 +42,28 @@ networks:
   socket: { internal: true }
 ```
 
-- Bind `ports` to the machine's private IP instead of `127.0.0.1` to serve other hosts on the LAN or VPN.
-- The `socket` network is `internal`, so the socket proxy has no route out.
-- Pin the image by digest in production and refresh it with Renovate.
+- Bind `ports` to the machine's private IP instead of `127.0.0.1` to serve other hosts on the LAN or VPN; never expose `:8082` publicly.
+- The `socket` network is `internal`, so the socket proxy has no route out. **Warning:** `CONTAINERS=1` exposes every container's `Env` array host-wide via the Docker API - keep secrets out of env vars (use `*_FILE` / Compose `secrets:`).
+- Pin images by digest in production and refresh with Renovate.
 
-## 2. Routed service (no `ports:`)
+## 2. Routed service (no `ports:`, no `container_name:`)
 
 ```yaml
 services:
   grafana:
     image: grafana/grafana
-    container_name: grafana
     networks: [proxy, default]
     labels:
       - traefik.enable=true
-      - traefik.http.routers.grafana.rule=Host(`grafana.${BASE_DOMAIN}`)
-      - traefik.http.routers.grafana.entrypoints=web
-      - traefik.http.services.grafana.loadbalancer.server.port=3000
+      - traefik.http.routers.monitoring-grafana.rule=Host(`grafana.${BASE_DOMAIN}`)
+      - traefik.http.routers.monitoring-grafana.entrypoints=web
+      - traefik.http.services.monitoring-grafana.loadbalancer.server.port=3000
+      - traefik.http.services.monitoring-grafana.loadbalancer.healthcheck.path=/api/health
 networks:
   proxy: { external: true }
 ```
+
+Omitting `container_name:` lets Compose scale replicas and perform zero-downtime recreates; prefix router/service names with `<project>-<service>` to stay globally unique. For plaintext HTTP/2 gRPC backends behind TLS termination, also set `traefik.http.services.<name>.loadbalancer.server.scheme=h2c`.
 
 `.env` per machine: `BASE_DOMAIN=localhost` on a laptop, `BASE_DOMAIN=<machine>.<domain>` on a server.
 
@@ -66,20 +78,52 @@ Add to the Traefik `command`:
 - --entrypoints.websecure.http.tls.certresolver=le
 - --entrypoints.websecure.http.tls.domains[0].main=<machine>.<domain>
 - --entrypoints.websecure.http.tls.domains[0].sans=*.<machine>.<domain>
+- --certificatesresolvers.le.acme.email=ops@example.com
 - --certificatesresolvers.le.acme.dnschallenge.provider=cloudflare
 - --certificatesresolvers.le.acme.storage=/acme/acme.json
+- --providers.file.filename=/etc/traefik/dynamic.yaml
 ```
 
-Pass the provider token by file and persist the store:
+Add port `443`, secret, volume, and top-level declarations to the Traefik compose file:
 
 ```yaml
-environment:
-  CF_DNS_API_TOKEN_FILE: /run/secrets/dns_token
-secrets: [dns_token]
-volumes: [acme:/acme]
+services:
+  traefik:
+    ports:
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+    environment:
+      CF_DNS_API_TOKEN_FILE: /run/secrets/dns_token
+    secrets: [dns_token]
+    volumes:
+      - acme:/acme
+      - ./dynamic.yaml:/etc/traefik/dynamic.yaml:ro
+secrets:
+  dns_token:
+    file: ${SECRETS_DIR}/cloudflare/dns-token
+volumes:
+  acme: {}
 ```
 
-Routed services then use `entrypoints=websecure` and need no per-service certificate label. Other DNS providers use their own variable names; the `_FILE` suffix works for any of them.
+Minimal `/etc/traefik/dynamic.yaml` enforcing TLS 1.2+ and baseline security headers:
+
+```yaml
+tls:
+  options:
+    default:
+      minVersion: VersionTLS12
+http:
+  middlewares:
+    sec-headers:
+      headers:
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        contentTypeNosniff: true
+        frameDeny: true
+        referrerPolicy: strict-origin-when-cross-origin
+```
+
+Ensure `acme.json` stays mode `0600`. Routed services use `entrypoints=websecure`, attach `middlewares=sec-headers@file` where appropriate, and need no per-service certificate label. Other DNS providers use their own variable names; the `_FILE` suffix works for any of them.
 
 ## 4. Lab and test patterns
 

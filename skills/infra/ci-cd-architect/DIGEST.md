@@ -4,15 +4,17 @@ Framework-agnostic CI/CD principles in suggestion mode: trade-offs and common de
 
 ## Always-on rules
 - Default to four pipeline shapes in separate workflows: CI, Release, Deploy, Scheduled.
-- Push to main runs CI and release; path filters skip docs-only changes. `pull_request` runs CI only. `workflow_dispatch` on every workflow you may retrigger.
+- Push to main runs CI and release. `pull_request` runs CI only; never put `paths-ignore` on a workflow owning required checks (docs-only PRs deadlock) - use `dorny/paths-filter` + an always-run gate job. `workflow_dispatch` on every workflow you may retrigger.
 - Every workflow sets `concurrency:`: cancel-in-progress for PRs, queue for main and release.
 - Set `permissions:` at workflow level to `contents: read`; elevate per job.
 - Pin third-party actions by SHA with a `# vX.Y.Z` comment; first-party actions may pin by major tag.
+- Never check out PR head code in `pull_request_target` ("pwn request"). Pass `${{ ... }}` into `run:` via `env:`, quoted.
 - Prefer OIDC over long-lived cloud credentials; scope unavoidable secrets to `environments:` with required reviewers.
 - Private dependencies need scoped tokens; the runner's `GITHUB_TOKEN` grants none for other repos.
-- Cache with the `setup-*` built-in cache; key on the lockfile hash; point `cache-dependency-path` at the real manifest.
+- Cache with the `setup-*` built-in cache (`setup-uv` `enable-cache: true` for `uv`, not `setup-python` `cache: 'uv'`); key on lockfile hash; point `cache-dependency-path` at the real manifest.
 - Verify a cache restores (`Cache restored from key:` on a second run); a cache that never restores is worse than none.
-- Build the image once, push many tags. Sign prod-bound images with Cosign + OIDC.
+- Build the image once, push many tags (lowercase repo names for BuildKit/Cosign). Sign prod-bound images with Cosign + OIDC.
+- `release-please` tags pushed with `GITHUB_TOKEN` won't trigger tag workflows; use a GitHub App token, PAT, or same-workflow publish.
 - Fan out a matrix only where the dimension matters; `fail-fast: false` for compatibility surveys.
 - Required checks live on branch protection, not in workflow YAML; name jobs stably.
 - Quarantine flaky tests (skip + tracking issue); do not retry by default.

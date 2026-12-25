@@ -1,6 +1,6 @@
 ---
 name: ddd-architect
-version: 1.1.2
+version: 1.2.0
 description: Domain-Driven Design - strategic-first (bounded contexts, context mapping) with aggregates, value objects, domain events, repositories. Event sourcing out of scope. Use when shaping a domain model or designing aggregate boundaries.
 ---
 
@@ -49,9 +49,10 @@ The most common DDD mistake is aggregates that are too big.
 ## 5. Repositories
 
 - **One per aggregate root.** `UserRepo`, `OrderRepo` - not `OrderLineRepo` (lines live inside Order).
-- **Collection semantics:** `repo.find_by_id(id)`, `repo.add(aggregate)`, `repo.remove(aggregate)`. Specific queries are named methods (`active_users_signed_up_after(date)`), not a generic query DSL.
-- **Return aggregates, not DTOs.** DTOs are an API-layer concern.
-- **Implementation goes through [sql-architect](../../databases/sql-architect/SKILL.md)** - `psycopg + .sql` (Python) or `sqlx + //go:embed` (Go). No ORM by default; the repo *is* the abstraction over SQL, not a wrapper around an ORM.
+- **Collection semantics:** `repo.find_by_id(id)`, `repo.add(aggregate)`, `repo.remove(aggregate)`. Specific write-side lookups are named methods (`active_user_by_email(email)`), not a generic query DSL.
+- **Optimistic concurrency control:** under PostgreSQL's default `READ COMMITTED`, parallel writes to the same aggregate silently overwrite each other. Require a monotonic `version` column on aggregate writes (`UPDATE orders SET ..., version = version + 1 WHERE id = $1 AND version = $2`, returning a conflict error on 0 rows affected) or `SELECT ... FOR UPDATE` for high-contention writes.
+- **Return aggregates on writes; bypass for reads.** Repositories hydrate full aggregates for write-side invariant enforcement. For list, search, and reporting views, bypass aggregate hydration with direct SQL projections returning DTOs to avoid over-fetching and N+1 latency.
+- **Implementation goes through [sql-architect](../../databases/sql-architect/SKILL.md)** - `psycopg + .sql` (Python) or `sqlc` (Go default; `sqlx + //go:embed` `.sql` fallback per [go-architect §12](../../languages/go-architect/SKILL.md#12-database-access---sqlc-default-sqlx--goembed-alternative)). No ORM by default; the repo *is* the abstraction over SQL, not a wrapper around an ORM.
 
 ## 6. Domain events
 
@@ -60,7 +61,7 @@ Domain events express *something significant happened* in the domain - `OrderPla
 - **Past tense.** `OrderPlaced`, not `PlaceOrder`. Events describe what already happened.
 - **Immutable.** Once published, never modified.
 - **Minimal payload.** IDs + the few facts subscribers genuinely need. Don't dump the entire aggregate state.
-- **Published by the aggregate root**, after the transaction commits. Don't publish inside the transaction - readers will see events for state that may roll back.
+- **Recorded in memory by the aggregate root; persisted via transactional outbox.** Aggregates append domain events to an uncommitted in-memory list (drained by the caller, e.g. `pull_events()`) and never perform I/O or know about commits. The application service/repository persists the aggregate and writes the outbox rows atomically in the **same DB transaction** (per [event-driven-architect §4](../../messaging/event-driven-architect/SKILL.md#4-outbox-pattern---mandatory-for-db-write--event-emit)); a separate relay or CDC process publishes to the broker after commit. Neither direct publish-inside-tx nor publish-after-commit without an outbox is safe - dual-write silently drops events on crash after commit.
 - **Cross-context integration** runs on domain events: Ordering emits `OrderPlaced`; Fulfillment subscribes and reacts. Transport is usually a message bus (see [event-driven-architect](../../messaging/event-driven-architect/SKILL.md)).
 - **In-process eventing** is fine for same-context reactions.
 

@@ -24,40 +24,34 @@ myworkspace/
 │   │   │       ├── order.go
 │   │   │       ├── repository.go         # secondary port - lives in domain (DIP)
 │   │   │       └── errors.go
-│   │   ├── app/
+│   │   ├── usecase/
 │   │   │   └── order/
 │   │   │       └── place_order.go
-│   │   └── adapters/
-│   │       ├── primary/
-│   │       │   └── http/
-│   │       │       └── handler.go
-│   │       └── secondary/
-│   │           └── postgres/
-│   │               └── order_repo.go
+│   │   ├── rest/
+│   │   │   └── handler.go                # inbound HTTP handler (package rest)
+│   │   ├── postgres/
+│   │   │   └── order_repo.go             # outbound Postgres store (sqlc default)
+│   │   └── bootstrap/
+│   │       └── wire.go                   # composition root for order
 │   │
 │   └── checkout/                          # orchestrator context - own module
-│       ├── app/
+│       ├── usecase/
 │       │   ├── ports.go                   # its OWN ports - not order's
 │       │   └── checkout.go
-│       └── adapters/
-│           ├── primary/
-│           │   └── http/
-│           │       └── handler.go
-│           └── secondary/
-│               ├── orderclient/            # implements app.OrderCreator via HTTP
-│               ├── inventoryclient/
-│               └── paymentclient/
-│
-├── app/                                    # composition roots - one per deployable
-│   ├── order/wire.go
-│   └── checkout/wire.go
+│       ├── rest/
+│       │   └── handler.go
+│       ├── orderclient/                   # implements usecase.OrderCreator via HTTP
+│       ├── inventoryclient/
+│       ├── paymentclient/
+│       └── bootstrap/
+│           └── wire.go                    # composition root for checkout
 │
 └── cmd/
-    ├── order/main.go                        # thin entrypoint
+    ├── order/main.go                      # thin entrypoint
     └── checkout/main.go
 ```
 
-Every arrow points inward: `domain` imports nothing; `app` imports only `domain`; `adapters/*` import `app`+`domain` and satisfy their interfaces with compile-time assertions; `checkout` never imports `order` - only HTTP, decoded through the same `pkg/problem` mapper both services share.
+Every arrow points inward: `domain` imports nothing; `usecase` imports only `domain`; sibling implementation packages (`rest`, `postgres`, `orderclient`) import `usecase`+`domain` and satisfy their interfaces with compile-time assertions; `checkout` never imports `order` - only HTTP, decoded through the same `pkg/problem` mapper both services share.
 
 ## `domain/money/money.go` - shared value object (deliberate Shared Kernel)
 
@@ -117,7 +111,7 @@ var (
 )
 ```
 
-## `internal/order/app/order/place_order.go` - thin orchestration
+## `internal/order/usecase/order/place_order.go` - thin orchestration
 
 No explicit primary port here: `PlaceOrderService` has exactly one production caller (the HTTP handler below), so per [hexagonal-architecture §7](../../design/hexagonal-architecture/SKILL.md#7-when-not-to-use-it) an interface would be ceremony without payoff. Introduce one (`PlaceOrderer`, declared here since this is the layer offering the capability) only when a second caller genuinely needs to swap it - e.g. a handler test injecting a fake.
 
@@ -149,9 +143,9 @@ func (s *PlaceOrderService) PlaceOrder(ctx context.Context, cmd PlaceOrderComman
 }
 ```
 
-## `internal/order/adapters/secondary/postgres/order_repo.go` - driven adapter
+## `internal/order/postgres/order_repo.go` - driven implementation
 
-Default: `sqlc`-generated queries (`db.Queries`, built from `query.sql` + the migrated schema - see §12). The repo adapter is a thin translation layer between `db.Order` (generated row struct) and `domain.Order` (the aggregate).
+Default: `sqlc`-generated queries (`db.Queries`, built from `query.sql` + the migrated schema - see §12). The repo package is a thin translation layer between `db.Order` (generated row struct) and `domain.Order` (the aggregate). Translate `sql.ErrNoRows` (or `pgx.ErrNoRows` under pgx) to `domain.ErrNotFound` so storage errors never leak upward.
 
 ```go
 package postgres
@@ -160,9 +154,17 @@ var _ domain.Repository = (*OrderRepo)(nil) // makes the contract checkable at c
 
 type OrderRepo struct{ queries *db.Queries }
 
+func NewOrderRepo(queries *db.Queries) *OrderRepo {
+    return &OrderRepo{queries: queries}
+}
+
 func (r *OrderRepo) Save(ctx context.Context, o domain.Order) error {
     _, err := r.queries.SaveOrder(ctx, db.SaveOrderParams{
-        ID: o.ID, Customer: o.Customer, Total: o.Total.Amount, Status: o.Status,
+        ID:       o.ID,
+        Customer: o.Customer,
+        Total:    o.Total.Amount,
+        Currency: o.Total.Currency,
+        Status:   o.Status,
     })
     return err
 }
@@ -170,9 +172,17 @@ func (r *OrderRepo) Save(ctx context.Context, o domain.Order) error {
 func (r *OrderRepo) FindByID(ctx context.Context, id domain.ID) (domain.Order, error) {
     row, err := r.queries.GetOrderByID(ctx, id)
     if err != nil {
-        return domain.Order{}, err
+        if errors.Is(err, sql.ErrNoRows) {
+            return domain.Order{}, domain.ErrNotFound
+        }
+        return domain.Order{}, fmt.Errorf("find order %s: %w", id, err)
     }
-    return domain.Order{ID: row.ID, Customer: row.Customer, Total: domain.NewMoney(row.Total), Status: row.Status}, nil
+    return domain.Order{
+        ID:       row.ID,
+        Customer: row.Customer,
+        Total:    money.Money{Amount: row.Total, Currency: row.Currency},
+        Status:   row.Status,
+    }, nil
 }
 ```
 
@@ -181,6 +191,10 @@ Alternative (`sqlx` + `//go:embed`, for query shapes sqlc can't express as a sta
 ```go
 type OrderRepo struct{ db *sqlx.DB }
 
+func NewOrderRepo(db *sqlx.DB) *OrderRepo {
+    return &OrderRepo{db: db}
+}
+
 //go:embed queries/save_order.sql
 var saveOrderSQL string
 
@@ -188,49 +202,65 @@ var saveOrderSQL string
 var findOrderByIDSQL string
 
 func (r *OrderRepo) Save(ctx context.Context, o domain.Order) error {
-    _, err := r.db.ExecContext(ctx, saveOrderSQL, o.ID, o.Customer, o.Total.Amount, o.Status)
+    _, err := r.db.ExecContext(ctx, saveOrderSQL, o.ID, o.Customer, o.Total.Amount, o.Total.Currency, o.Status)
     return err
 }
 
 func (r *OrderRepo) FindByID(ctx context.Context, id domain.ID) (domain.Order, error) {
     var o domain.Order
-    err := r.db.GetContext(ctx, &o, findOrderByIDSQL, id)
-    return o, err
+    if err := r.db.GetContext(ctx, &o, findOrderByIDSQL, id); err != nil {
+        if errors.Is(err, sql.ErrNoRows) {
+            return domain.Order{}, domain.ErrNotFound
+        }
+        return domain.Order{}, fmt.Errorf("find order %s: %w", id, err)
+    }
+    return o, nil
 }
 ```
 
-## `internal/order/adapters/primary/http/handler.go` - driving adapter
+## `internal/order/rest/handler.go` - driving HTTP handler
 
-RFC 9457 is applied exactly at this boundary - the domain and app layers never format a wire response.
+RFC 9457 is applied exactly at this boundary - the domain and usecase layers never format a wire response. Package is named `rest` (not `http`) so it never shadows `net/http`.
 
 ```go
-package http
+package rest
 
-type Handler struct{ svc *orderapp.PlaceOrderService }
+const maxRequestBytes = 1 << 20 // 1 MiB
+
+type Handler struct{ svc *orderusecase.PlaceOrderService }
+
+func NewHandler(svc *orderusecase.PlaceOrderService) *Handler {
+    return &Handler{svc: svc}
+}
 
 func (h *Handler) PlaceOrder(w http.ResponseWriter, r *http.Request) {
-    var cmd orderapp.PlaceOrderCommand
+    r.Body = http.MaxBytesReader(w, r.Body, maxRequestBytes)
+    var cmd orderusecase.PlaceOrderCommand
     if err := json.NewDecoder(r.Body).Decode(&cmd); err != nil {
         problem.Write(w, problem.BadRequest("invalid request body"))
         return
     }
     id, err := h.svc.PlaceOrder(r.Context(), cmd)
     if err != nil {
-        problem.WriteFromError(w, err) // maps domain/app errors → RFC 9457
+        problem.WriteFromError(w, err) // maps domain/usecase errors -> RFC 9457
         return
     }
-    json.NewEncoder(w).Encode(struct {
+    w.Header().Set("Content-Type", "application/json")
+    w.WriteHeader(http.StatusCreated)
+    if err := json.NewEncoder(w).Encode(struct {
         ID string `json:"id"`
-    }{id.String()})
+    }{id.String()}); err != nil {
+        slog.ErrorContext(r.Context(), "encode place order response", "err", err)
+    }
 }
 ```
 
-## `internal/checkout/app/ports.go` - the orchestrator's own ports
+## `internal/checkout/usecase/ports.go` - the orchestrator's own ports
 
 Unlike `order`'s optional primary port, these are load-bearing from day one: `checkout` has no other way to reach `order`/inventory/payment, and each port already has two real implementations (the HTTP client below, and a fake used to unit-test the orchestration logic without booting three services).
 
 ```go
-package app
+package usecase
 
 type OrderCreator interface {
     CreateOrder(ctx context.Context, customer string, total money.Money) (string, error)
@@ -245,7 +275,7 @@ type PaymentCharger interface {
 
 ```go
 // checkout.go
-package app
+package usecase
 
 type CheckoutService struct {
     orders    OrderCreator
@@ -271,44 +301,59 @@ func (s *CheckoutService) Checkout(ctx context.Context, cmd CheckoutCommand) err
 }
 ```
 
-## `internal/checkout/adapters/secondary/orderclient/client.go` - crosses the real service boundary
+## `internal/checkout/orderclient/client.go` - crosses the real service boundary
 
 An anticorruption layer per [ddd-architect §8](../../design/ddd-architect/SKILL.md#8-anticorruption-layers-acl): translates at the boundary, never lets `order`'s wire model leak into `checkout`.
 
 ```go
 package orderclient
 
-var _ app.OrderCreator = (*Client)(nil)
+const maxResponseBytes = 1 << 20 // 1 MiB
+
+var _ usecase.OrderCreator = (*Client)(nil)
 
 type Client struct {
     base *url.URL
     hc   *http.Client
 }
 
+func NewClient(base *url.URL, hc *http.Client) *Client {
+    return &Client{base: base, hc: hc}
+}
+
 func (c *Client) CreateOrder(ctx context.Context, customer string, total money.Money) (string, error) {
-    resp, err := c.hc.Post(c.base.String()+"/orders", "application/json", encode(customer, total))
+    req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.base.String()+"/orders", encode(customer, total))
+    if err != nil {
+        return "", fmt.Errorf("orderclient: build request: %w", err)
+    }
+    req.Header.Set("Content-Type", "application/json")
+    resp, err := c.hc.Do(req)
     if err != nil {
         return "", fmt.Errorf("orderclient: %w", err)
     }
-    defer resp.Body.Close()
+    defer func() {
+        _, _ = io.Copy(io.Discard, resp.Body) // drain so keep-alive sockets are reused
+        _ = resp.Body.Close()
+    }()
+    limited := io.LimitReader(resp.Body, maxResponseBytes)
     if resp.StatusCode >= 400 {
-        return "", problem.DecodeAsError(resp.Body) // decodes the RFC 9457 body back into a Go error
+        return "", problem.DecodeAsError(limited) // decodes the RFC 9457 body back into a Go error
     }
-    return decodeID(resp.Body)
+    return decodeID(limited)
 }
 ```
 
-## `app/order/wire.go` - composition root
+## `internal/order/bootstrap/wire.go` - composition root
 
 ```go
-package app
+package bootstrap
 
 func Run(ctx context.Context, cfg Config) error {
-    db := mustConnect(cfg.DB)
-    repo := &postgres.OrderRepo{DB: db}
-    svc := orderapp.NewPlaceOrderService(repo)
-    handler := &orderhttp.Handler{Svc: svc}
-    return startServer(ctx, cfg.Addr, handler)
+    conn := mustConnect(cfg.DB) // sets MaxOpenConns, MaxIdleConns, ConnMaxLifetime, ConnMaxIdleTime (SKILL §18)
+    repo := postgres.NewOrderRepo(db.New(conn))
+    svc := orderusecase.NewPlaceOrderService(repo)
+    handler := rest.NewHandler(svc)
+    return startServer(ctx, cfg.Addr, handler) // &http.Server{} with explicit timeouts (SKILL §18)
 }
 ```
 
@@ -317,9 +362,9 @@ func Run(ctx context.Context, cfg Config) error {
 ```go
 func main() {
     cfg := loadConfig()
-    ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+    ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
     defer stop()
-    if err := app.Run(ctx, cfg); err != nil {
+    if err := bootstrap.Run(ctx, cfg); err != nil {
         slog.Error("order service exited", "err", err)
         os.Exit(1)
     }

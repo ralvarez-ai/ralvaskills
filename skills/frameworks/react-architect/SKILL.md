@@ -1,6 +1,6 @@
 ---
 name: react-architect
-version: 1.7.0
+version: 1.8.0
 description: React 19 standards - TypeScript strict, feature-based components, hooks-first composition, TanStack Query for server state, zustand for cross-tree client state, Suspense + ErrorBoundary at every async boundary, Radix for a11y. Use when writing or reviewing React components, hooks, or client-side state.
 ---
 
@@ -16,6 +16,7 @@ Targets **React 19** with **TypeScript strict**. Type-level, module and tooling 
 - **No type assertions (`as`)** except at validated I/O boundaries (after a Zod parse, etc.).
 - **`noUncheckedIndexedAccess`** is on - `arr[0]` is `T | undefined`, you handle the undefined. Catches a whole class of runtime crashes.
 - **`exactOptionalPropertyTypes`** distinguishes `{x?: string}` from `{x: string | undefined}`. Pick the right one per use case.
+- **`erasableSyntaxOnly` and `isolatedModules`** stay on for type-stripping runtimes and single-file transforms (Vitest, SWC, Oxc); keep `noEmit: true` on standalone app configs, not on referenced `tsc -b` library projects.
 - **Discriminated unions over enum + cast.** `type Status = {kind: "loading"} | {kind: "ok"; data: T} | {kind: "err"; msg: string}`.
 
 ## 2. Project structure - feature-based
@@ -42,7 +43,7 @@ Skeleton: [RECIPES.md § Component skeleton - `Props` type + loading/error guard
 - **`Props` type colocated**, named `<Component>Props`.
 - **Loading / error / empty states are real components**, not inline ternaries with cryptic JSX.
 - **`aria-*` attributes** when the role isn't implicit.
-- **Event handlers passed as props**, not constructed inside the component (which would change identity every render and break `memo`).
+- **Pass callback props for reuse; skip preemptive `useCallback`.** Inline handlers are fine by default when React Compiler is enabled; memoize a handler only after profiling or when an explicitly memoized child / effect dependency requires a stable reference.
 
 ### Composition over configuration
 
@@ -115,7 +116,8 @@ Skeleton: [RECIPES.md § Zustand store - focused, single-purpose](RECIPES.md#zus
 React 19's recommendation is: **every async boundary has a Suspense + ErrorBoundary above it.** Skeleton: [RECIPES.md § Suspense + ErrorBoundary at a route](RECIPES.md#suspense--errorboundary-at-a-route).
 
 - **`<Suspense>` for loading**, `<ErrorBoundary>` for errors. The two together replace per-component `if (isPending) ... if (isError) ...` ladders.
-- **TanStack Query supports Suspense mode** (`useSuspenseQuery`) - pairs cleanly with the boundary pattern.
+- **TanStack Query supports Suspense mode (`useSuspenseQuery`) - always pair `<ErrorBoundary>` with `<QueryErrorResetBoundary>`.** Wire `onReset={reset}` from `QueryErrorResetBoundary` (or `useQueryErrorResetBoundary()`) to `<ErrorBoundary>`; resetting the boundary without resetting Query's error cache immediately re-throws the cached error in a loop.
+- **Wrap query-key state transitions in `startTransition`** so changing filters or tabs keeps the current view visible instead of flashing back to the Suspense fallback.
 - **Granularity matters.** A single big Suspense for the whole page means one slow query blocks everything. A Suspense per logical region means each fills in as ready.
 
 ## 7. Forms

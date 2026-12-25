@@ -1,7 +1,7 @@
 ---
 name: latex-architect
-version: 1.1.3
-description: LaTeX document standards on TeX Live 2026 - latexmk-only builds, preamble and package-order discipline, biblatex + biber bibliographies, semantic cross-references (cleveref, siunitx, booktabs), float and math conventions, chktex/latexindent gates. Use when writing, building, structuring, or reviewing LaTeX documents, papers, reports, or theses.
+version: 1.2.0
+description: LaTeX document standards on TeX Live 2026 - latexmk-only builds, preamble and package-order discipline, biblatex + biber bibliographies, semantic cross-references (zref-clever, siunitx, booktabs), float and math conventions, chktex/latexindent gates. Use when writing, building, structuring, or reviewing LaTeX documents, papers, reports, or theses.
 ---
 
 # LaTeX Architect
@@ -62,7 +62,7 @@ Tree and root-file skeleton in [RECIPES §1](RECIPES.md#1-project-tree--root-fil
 4. Content: `graphicx`, `booktabs`, `siunitx`, `listings`/`minted`.
 5. Bibliography: `biblatex`.
 6. **`hyperref` second-to-last** - it redefines a large surface of internal commands and must see the final versions.
-7. **`cleveref` last** - it must load after `hyperref`. This one ordering constraint causes more silent breakage than any other.
+7. **`zref-clever` last** (TeX Live 2026 default) - load after `hyperref`. `cleveref` has been unmaintained since 2018 and breaks under LaTeX2e 2024-11+ kernel changes in TeX Live 2025-2026 (shared `\newtheorem` counters and `\crefalias` silently emit wrong labels). On legacy templates that must stay on `cleveref`, pair shared counters with `aliascnt` and verify rendered theorem/lemma labels.
 
 Additional rules:
 
@@ -78,10 +78,10 @@ Preamble skeleton in [RECIPES §3](RECIPES.md#3-preamble-skeleton).
 
 The rule underneath all of these: **write meaning, let packages render it.** Anything you type as literal formatting becomes a manual-update liability when the document is restructured.
 
-- **`\cref`/`\Cref` (cleveref) over hand-written `Figure~\ref{...}`.** The package emits the right word and the right capitalization, and `\cref{fig:a,fig:b}` handles ranges and lists automatically. Never write the word "Figure" next to a `\ref` by hand.
+- **`\zcref`/`\zCref` (`zref-clever`) over hand-written `Figure~\ref{...}`.** The package emits the right word and capitalization, and `\zcref{fig:a,fig:b}` handles ranges and lists automatically. Never write the word "Figure" next to a `\ref` by hand. Use `cleveref` (`\cref`/`\Cref`) only on legacy templates that already load it, with the `aliascnt` workaround for shared counters on TeX Live 2025-2026.
 - **`\label` immediately after `\caption`**, never before - a label placed before the caption picks up the enclosing section's counter instead of the float's, producing references to the wrong number with no error.
-- **Label prefixes by type**: `fig:`, `tab:`, `eq:`, `sec:`, `alg:`, `app:`. Makes `\cref` misuse visible on sight.
-- **`siunitx` for every number with a unit** - `\SI{9.8}{\meter\per\second\squared}`, `\num{1e-3}`. Consistent spacing, correct minus signs, and one place to switch decimal separator.
+- **Label prefixes by type**: `fig:`, `tab:`, `eq:`, `sec:`, `alg:`, `app:`. Makes `\zcref` (or legacy `\cref`) misuse visible on sight.
+- **`siunitx` v3 macros for every number with a unit** - `\qty{9.8}{\meter\per\second\squared}`, `\unit{\percent}`, `\num{1e-3}` (never deprecated v2 `\SI`/`\si`). Consistent spacing, correct minus signs, and one place to switch decimal separator.
 - **`booktabs` rules only** (`\toprule`, `\midrule`, `\bottomrule`). No `\hline`, no vertical rules - vertical rules in tables are a typographic error, not a preference.
 - **`~` before every reference and citation** (`Figure~\ref`, `Smith~\cite{x}`) to prevent a line break between the word and its number.
 - Quotes: `` `single' `` and ` ``double'' `` - never the `"` character, which renders as two right-quotes.

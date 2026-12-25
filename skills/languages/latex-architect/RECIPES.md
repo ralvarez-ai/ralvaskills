@@ -60,14 +60,15 @@ The root file contains no prose. Every content edit happens in `sections/`, so t
 `.latexmkrc` (biblatex + biber default):
 
 ```perl
-$pdf_mode        = 1;      # pdflatex
+$pdf_mode        = 1;      # pdflatex (4 = lualatex, 5 = xelatex)
 $bibtex_use      = 2;      # run biber/bibtex and clean its output on -c
 $biber           = 'biber %O %S';
 $out_dir         = 'build';
 $emulate_aux     = 1;      # keep aux files in $out_dir under older TeX Live
-$pdflatex        = 'pdflatex -interaction=nonstopmode -halt-on-error -file-line-error %O %S';
+# Apply nonstop/halt flags to all engines (pdflatex, lualatex, xelatex) so CI never hangs on errors.
+set_tex_cmds( '-interaction=nonstopmode -halt-on-error -file-line-error %O %S' );
 
-# Treat these as fatal in CI: uncomment to fail the build on any warning.
+# Treat unresolved references/citations as fatal in CI (or pass -Werror on the CLI).
 # $warnings_as_errors = 1;
 
 $clean_ext = 'bbl nav out snm synctex.gz run.xml bcf fls fdb_latexmk';
@@ -129,7 +130,10 @@ Commit `.latexmkrc`, `.chktexrc`, `.latexindent.yaml`, `refs.bib`, and everythin
 \usepackage[hidelinks,breaklinks=true]{hyperref}
 
 % --- cross-references (LAST, after hyperref) --------------------------
-\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{zref-clever}
+\zcsetup{cap, noabbrev}
+% Legacy templates stuck on cleveref need `aliascnt` for shared \newtheorem
+% counters under TeX Live 2025-2026 LaTeX2e kernels.
 ```
 
 While drafting, add `\usepackage[l2tabu, orthodox]{nag}` at the very top and remove it before submission.
@@ -182,8 +186,10 @@ Citation commands differ: `\citep{x}` parenthetical, `\citet{x}` textual. `\auto
 `.chktexrc` - suppress only what you have deliberately reviewed:
 
 ```
-% Suppress: 8 (wrong dash), 46 (\rm etc.) are kept ON deliberately.
-CmdLine { -n 3 }   % "You should put a space in front of parenthesis" - noisy
+# Suppress only warnings you have deliberately reviewed.
+# Warnings 8 (wrong dash) and 46 (\rm etc.) are kept ON deliberately.
+# 36: "You should put a space in front of parenthesis" (noisy in prose/citations).
+CmdLine { -n 36 }
 ```
 
 `.latexindent.yaml`:
@@ -213,9 +219,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Lint
-        run: chktex -q -l .chktexrc main.tex sections/*.tex
+        run: chktex -q -l .chktexrc main.tex
       - name: Build
-        run: latexmk -pdf main.tex
+        run: latexmk -Werror main.tex
       - uses: actions/upload-artifact@v4
         with:
           name: paper
@@ -235,7 +241,7 @@ Table with `booktabs` + `siunitx` column alignment on the decimal point:
   \label{tab:results}
   \begin{tabular}{l S[table-format=2.1] S[table-format=1.2]}
     \toprule
-    Model & {Accuracy (\si{\percent})} & {Latency (\si{\second})} \\
+    Model & {Accuracy (\unit{\percent})} & {Latency (\unit{\second})} \\
     \midrule
     Baseline & 81.4 & 1.20 \\
     \model   & 88.7 & 0.94 \\
@@ -267,4 +273,4 @@ Side-by-side figures with `subcaption`:
 \end{figure}
 ```
 
-Reference with `\cref{fig:loss,fig:acc}`, which renders as "Figures 1a and 1b" without you writing either word.
+Reference with `\zcref{fig:loss,fig:acc}`, which renders as "Figures 1a and 1b" without you writing either word.

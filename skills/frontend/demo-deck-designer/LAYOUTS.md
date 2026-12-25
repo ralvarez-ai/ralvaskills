@@ -31,7 +31,7 @@ A single sentence beneath the title. Used on cover and on dense slides where the
 ### 1.4 `slide-footer`
 Three-part footer at the bottom of every non-cover slide: `section_label · brand_mark · page`. The `page` uses the format `NN / TT` where NN is the current slide number (excluding cover) and TT is the total non-cover slide count.
 
-Example: `Documentation · PlantTalk · 05 / 07`.
+Example: `Documentation · Acme · 05 / 07`.
 
 ### 1.5 `card`
 Repeating unit inside grids. Fields:
@@ -45,7 +45,7 @@ Repeating unit inside grids. Fields:
 ### 1.6 `callout-band`
 Full-width emphasized statement at slide bottom. Icon + 1 sentence with one bolded phrase. Used to deliver the slide's takeaway when the body is dense.
 
-Example: `[icon] **Zero new infrastructure.** PlantTalk reads the APIs of what you already have running.`
+Example: `[icon] **Zero new infrastructure.** Acme reads the APIs of what you already have running.`
 
 ### 1.7 `pill-tags`
 Inline keyword tags (≤4 per cluster). Use to summarize scope, supported items, or qualifiers. Each pill is 1-3 words.
@@ -114,7 +114,7 @@ Each layout lists: `purpose`, `when to use`, `when NOT to use`, `required fields
 **Required fields:** `eyebrow`, `title-with-accent`, `cards[]` (3-6 of `card` primitive)
 **Optional fields:** `lede`, `callout-band` below the grid
 **Shape:** title at top, uniform card grid below. Card count drives grid layout: 3 → 1 row, 4 → 2×2 or 1×4, 6 → 2×3.
-**Anti-pattern:** mixing two card sizes in the same grid. Use `feature-comparison` or `card-grid + small-row` instead.
+**Anti-pattern:** mixing two card sizes in the same grid. Use `feature-comparison` instead, or propose a new layout per §5.
 
 ### 2.6 `profile-grid`
 **Purpose:** introduce a team, panel, or set of stakeholders.
@@ -215,7 +215,7 @@ Walk the questions in order; stop at the first match.
 These apply to every layout unless the user explicitly overrides. The reference HTML demonstrates them, but they're meant as defaults that any deck can adopt.
 
 - **Accent rule.** Every content slide title has exactly one `<em>` accent phrase. The accent is the takeaway word - what stays in the audience's memory.
-- **Eyebrow rule.** Every non-cover, non-divider slide has an `eyebrow`. Short, names the section.
+- **Eyebrow rule.** Every non-cover, non-divider slide has an `eyebrow` (optional on `closing-cta`). Short, names the section.
 - **Footer rule.** Every non-cover slide has the 3-part `slide-footer`. Page numbering excludes the cover.
 - **Single-takeaway rule.** A slide has one job. If the spec needs two unrelated titles or two unrelated bullets blocks, split into two slides.
 - **Card count caps.** `card-grid` ≤6, `profile-grid` ≤6, `recap-numbered` ≤6, `diagram-hub-spoke` ≤6 nodes, `stat-row` ≤5. Beyond the cap, split or summarize.

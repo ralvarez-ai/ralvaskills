@@ -1,6 +1,6 @@
 ---
 name: app-planner
-version: 2.1.0
+version: 2.1.1
 description: Plan a website, web app or native app before building it - requirements, top flows, screen map, target platform and form-factor matrix, layouts, static vs SSR vs SPA, framework choice, boundaries, data and state, auth, quality budgets, delivery order, agentic design loop. Use when starting a new site, web or native app, or adding a new set of screens to one. One feature is feature-planner; a portfolio concept is website-concept-designer.
 ---
 
@@ -44,7 +44,7 @@ Decide per route, starting from static and moving only when a requirement forces
 
 ## 5. Framework
 
-Follow from §4, then team and existing stack: Astro or [Hugo](../../frameworks/hugo-architect/SKILL.md) for content sites; Next.js when server rendering or a server layer is needed with React; React with Vite for a SPA over an existing API; [wails](../../frameworks/wails-architect/SKILL.md) only when a desktop or mobile shell is justified. Record why, and the strongest alternative rejected.
+Follow from §4, then team and existing stack: Astro or [Hugo](../../frameworks/hugo-architect/SKILL.md) for content sites; Next.js when server rendering or a server layer is needed with React; React with Vite for a SPA over an existing API; native apps with [android-architect](../../frameworks/android-architect/SKILL.md) (Jetpack Compose), SwiftUI, or a cross-platform option (Compose Multiplatform, React Native, Flutter) when native UX or device APIs matter; [wails](../../frameworks/wails-architect/SKILL.md) for a thin desktop shell (note Wails v3 mobile is experimental - keep a PWA or native wrapper fallback). Record why, and the strongest alternative rejected.
 
 ## 6. Boundaries and structure
 
@@ -60,11 +60,11 @@ Place each piece of state once: URL (what should survive reload and sharing), se
 
 ## 8. Auth and access
 
-Session in `HttpOnly`, `Secure`, `SameSite` cookies by default; tokens in `localStorage` need a written reason. Name the roles and what each sees, define the expired-session and forbidden screens, and enforce access on the server for every request.
+Web sessions use `HttpOnly`, `Secure`, `SameSite` cookies by default with CSRF and `Origin` checks for state-changing or cross-origin requests; tokens in `localStorage` need a written reason. Native apps use OIDC + PKCE via the system browser with tokens stored in the OS keychain (Android Keystore / Apple Keychain). Wails webviews drop `Set-Cookie` on custom schemes, so hold cookies in a Go jar or use OIDC with a loopback redirect ([wails-architect §4](../../frameworks/wails-architect/SKILL.md#4-session-cookies-the-custom-scheme-trap)). Name the roles and what each sees, define the expired-session and forbidden screens, and enforce access on the server for every request.
 
 ## 9. Quality budgets
 
-Set them now, with the check that enforces each: Web Vitals ([MOTION §1](../ui-ux-architect/MOTION.md#1-budgets)), a JavaScript size per route, WCAG 2.2 AA, supported browsers and widths, languages, test levels (unit for logic, integration by role, e2e for top flows), error reporting and analytics.
+Set them now, with the check that enforces each: for web, Web Vitals ([MOTION §1](../ui-ux-architect/MOTION.md#1-budgets)), a JavaScript size per route, supported browsers and widths; for native apps, cold-start time, frame drops/jank, binary or install size, and minimum supported OS version/API level; across all targets, WCAG 2.2 AA (and platform equivalents), languages, test levels (unit for logic, integration by role, e2e for top flows), error reporting and analytics.
 
 ## 10. Delivery order
 

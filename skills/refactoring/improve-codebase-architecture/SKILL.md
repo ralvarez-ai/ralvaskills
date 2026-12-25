@@ -1,6 +1,6 @@
 ---
 name: improve-codebase-architecture
-version: 1.2.3
+version: 1.2.4
 description: Find deepening and consolidation opportunities in a codebase, informed by CONTEXT.md and docs/adr/. Use when asked to improve architecture, make code more testable or AI-navigable.
 ---
 
@@ -50,7 +50,7 @@ Then use the Agent tool with `subagent_type=Explore` to walk the codebase. Don't
 
 For measured evidence (dead code, unused exports, duplication, oversized files), run [codebase-hygiene-reviewer](../../quality/codebase-hygiene-reviewer/SKILL.md) first and treat its report as input, not as a verdict.
 
-Apply the **deletion test** to anything you suspect is shallow: would deleting it concentrate complexity, or just move it? A "yes, concentrates" is the signal you want.
+Apply the **deletion test** to anything you suspect is shallow: imagine deleting it. If complexity vanishes, it was a pass-through; if complexity reappears across N callers, it was earning its keep. (Merging pass-throughs is what concentrates complexity.)
 
 ### 2. Present candidates as an HTML report
 

@@ -1,6 +1,6 @@
 ---
 name: grpc-architect
-version: 1.2.0
+version: 1.3.0
 description: Vanilla gRPC standards - .proto services, status.Error with standard codes, domain→code mapping, interceptor chain (auth/log/recovery/validation/metrics), client deadlines, context propagation, reflection off in prod, bufconn testing. Language-agnostic; Go examples. Use when designing or reviewing a gRPC service.
 ---
 
@@ -14,7 +14,7 @@ One service per file, named after the resource. Methods are verb-noun, request a
 
 - **`<Verb><Noun>Request` / `<Verb><Noun>Response`** naming for every method's I/O message. Even when the response is a single resource, prefer `CreateUserResponse { User user = 1; }` over returning `User` directly - leaves room to add fields without bumping the major version.
 - **Pagination via cursor**, mirroring [rest-api-architect §5](../../protocols/rest-api-architect/SKILL.md#5-pagination--cursor-not-offset). `ListUsersRequest { string cursor = 1; int32 limit = 2; }` → `ListUsersResponse { repeated User users = 1; string next_cursor = 2; }`.
-- **`google.protobuf.Empty`** only as a response type for "fire and forget" actions with no useful return. Never as input.
+- **`google.protobuf.Empty`** only as a response type for "fire and forget" actions with no useful return, and never as input. Under strict `buf lint STANDARD` (`RPC_RESPONSE_STANDARD_NAME`, `RPC_REQUEST_RESPONSE_UNIQUE`), define an empty `<Verb><Noun>Response {}` per method instead of reusing `google.protobuf.Empty`.
 
 ## 2. Error handling - `status.Error` with codes
 
@@ -97,9 +97,11 @@ Every gRPC call has a deadline. Clients set; servers respect; downstream calls i
 - **Keys are case-insensitive ASCII;** values are strings (binary metadata uses the `-bin` suffix).
 - **Standardize one correlation-id header** (e.g. `x-request-id`) - interceptor reads it on entry, injects into context, logs against it.
 
-## 8. Reflection
+## 8. Health, reflection & graceful shutdown
 
 Reflection enables `grpcurl` and IDE plugins to introspect the service without the `.proto` file - **on in dev, off in production**. It leaks the entire service surface. Skeleton in [RECIPES.md](RECIPES.md). The health service (`grpc.health.v1`) is always on - load balancers and orchestrators need it.
+
+- **Graceful shutdown sequence:** on `SIGTERM`/`SIGINT`, mark `grpc.health.v1` as `NOT_SERVING` (via `healthSrv.Shutdown()` or `SetServingStatus`), optionally wait briefly for LB drain propagation, then call `srv.GracefulStop()` under a bounded timer (e.g. 25-30s) and fall back to `srv.Stop()` so open streams never hang until `SIGKILL`. Skeleton in [RECIPES.md](RECIPES.md).
 
 ## 9. Testing - `bufconn` for in-process
 
@@ -125,12 +127,12 @@ REST is the better default when:
 - **Cache-friendly reads** - HTTP caching (ETag, Cache-Control) is built-in; gRPC has no equivalent.
 - **Small scope** - for one CRUD service, a Gin/FastAPI REST API is shorter to build.
 
-The two coexist: gRPC for east-west backend traffic, REST for north-south client-facing endpoints. **Connect-RPC** lets one set of `.proto` files serve gRPC, gRPC-Web, and Connect (browser-friendly) - worth considering as the upgrade path. `grpc-gateway` is an alternative for REST/JSON facades but adds spec complexity and error-translation discipline.
+The two coexist: gRPC for east-west backend traffic, REST for north-south client-facing endpoints. **REST is a separate public OpenAPI surface, not generated from proto** - don't transpile `.proto` to REST with `grpc-gateway` (see [connectrpc-architect §1](../connectrpc-architect/SKILL.md#1-the-value-proposition---one-handler-three-protocols)). When browser or gRPC-Web callers need to speak the `.proto` contract directly, use **Connect-RPC**.
 
 ## 11. Transport security, keepalive & resource limits
 
 - **TLS by default:** Require TLS outside explicit dev/loopback plaintext networks. On clients, prefer `google.golang.org/grpc/credentials/oauth` (`TokenSource` + `WithPerRPCCredentials`) or a shared credentials helper with `RequireTransportSecurity() == true`; never silently pair bearer tokens with `insecure.NewCredentials()` and `RequireTransportSecurity() == false`.
 - **Reuse `grpc.ClientConn`:** Create one client connection per target service at startup and share it across goroutines - HTTP/2 multiplexes concurrent RPCs over a single connection.
-- **Keepalive:** Configure `keepalive.ServerParameters` and `keepalive.EnforcementPolicy` on servers (and `ClientParameters` where needed) so dead TCP sockets are reaped and idle load balancers don't silently drop connections.
+- **Keepalive:** Configure `keepalive.ServerParameters` (including `MaxConnectionAge`, e.g. 15-30m, and `MaxConnectionAgeGrace`, e.g. 30s-1m, so long-lived HTTP/2 connections rotate across pods behind L4 load balancers after scale-out/deploys) and `keepalive.EnforcementPolicy` on servers (plus `ClientParameters` where needed) so dead TCP sockets are reaped and idle load balancers don't silently drop connections.
 - **Message size bounds:** Set explicit `MaxRecvMsgSize` and `MaxSendMsgSize` on both server and client to guard memory against oversized frames.
 - **Interceptor parity:** Extract bearer tokens via `metadata.FromIncomingContext` in both unary **and** stream interceptors whenever a service exposes streaming RPCs.

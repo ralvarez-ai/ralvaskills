@@ -5,7 +5,7 @@ Templates for [SKILL.md](SKILL.md). Names and paths are generic; adapt them to t
 ## 1. Output layout
 
 ```text
-docs/learning/<slug>/
+notebook/<slug>/
   00-overview.md          # anchor source: what the repo does, three ideas, map of docs
   01-<topic>.md           # one pipeline, subsystem, concept or decision
   02-<topic>.md
@@ -15,7 +15,7 @@ docs/learning/<slug>/
 
 - Upload `00-overview.md` and the numbered docs. Never upload `PROMPTS.md`.
 - Number docs in reading order; `order` in frontmatter matches the filename prefix.
-- Keep `docs/learning/` out of the project's ADR/plan flow; it is a teaching corpus, not a decision log.
+- Keep `notebook/` at the repo root, outside `docs/`, so it does not trip `docs-architect`'s `docs_lint.py`. If a project requires the corpus inside `docs/`, place it under `docs/guides/<slug>/` with standard `docs-architect` frontmatter (`status`, `project`, `date`, `related`).
 
 ## 2. Corpus plan template
 
@@ -246,9 +246,10 @@ Visual elements:
 Run from the skill directory or by path:
 
 ```bash
-python3 scripts/check_corpus.py docs/learning/<slug> --repo .
-python3 scripts/check_corpus.py docs/learning/<slug> --repo . --strict
-python3 scripts/check_corpus.py docs/learning/<slug> --repo . --max-words 2500
+python3 scripts/check_corpus.py notebook/<slug> --repo .
+python3 scripts/check_corpus.py notebook/<slug> --repo . --strict
+python3 scripts/check_corpus.py notebook/<slug> --repo . --max-words 2500
+python3 scripts/check_corpus.py notebook/<slug> --repo . --lang es --strict
 ```
 
 Checks (stdlib only, read-only):
@@ -257,14 +258,15 @@ Checks (stdlib only, read-only):
 |---|---|
 | `00-overview.md` and `PROMPTS.md` exist | error |
 | Frontmatter has `title`, integer `order`, `source_commit` | error |
+| Frontmatter `related` paths resolve inside repo/corpus | error |
 | H1 present and matches `title` | error |
 | `order` unique; filename prefix matches `order` | error / warning |
 | Word count under `--max-words` (default 2500) | error |
 | Word count under 300 | warning |
-| Placeholder markers `TODO`, `TBD`, `FIXME`, `XXX` | error |
-| Inline-code `path:line` or `path:start-end` resolves in `--repo` and is in range | error |
-| Relative markdown links resolve | error |
-| Recommended headings (`Why it matters`, `Glossary`, mechanism, `Non-obvious details`, `Recap`) | warning |
+| Placeholder markers `TODO`, `TBD`, `FIXME`, `XXX` (outside fenced/inline code) | error |
+| Inline-code `path:line` or `path:start-end` stays within `--repo`, resolves at `source_commit` (when present in git) and is in range | error |
+| Relative markdown links resolve (outside fenced/inline code) | error |
+| Recommended headings (`Why it matters`, `Glossary`, `What we did not verify`, `Recap`; plus mechanism and `Non-obvious details` on topic docs; skipped when `--lang` is non-English) | warning |
 | All docs share one `source_commit`; it looks like a commit hash | warning |
 | `PROMPTS.md` mentions a video and an audio prompt | warning |
 

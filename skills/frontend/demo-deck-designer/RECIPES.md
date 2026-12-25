@@ -68,7 +68,7 @@ Different layouts have different ordering principles. Apply the one that matches
 | `diagram-hub-spoke` | Nodes numbered clockwise from top-left |
 | `recap-numbered` | Same order as the slides being recapped |
 | `stat-row` | Largest-impact stat first (or chronological if it's a timeline) |
-| `mode-comparison` | "Before" / "offline" on the left; "after" / "online" on the right |
+| `mode-comparison` | Right column stacked top-to-bottom: "before" / "offline" first, "after" / "online" second; left column holds the intro `lede` + `bullets` |
 | `showcase-split` | Visual on the left, text on the right (Western reading flow) |
 
 ## 5. Body word budget per layout
@@ -77,7 +77,7 @@ Different layouts have different ordering principles. Apply the one that matches
 |---|---|
 | `cover`, `section-divider`, `quote` | ≤40 words total |
 | `title-paragraph`, `closing-cta` | ≤80 words total |
-| `title-bullets`, `card-grid`, `profile-grid` | ≤120 words across all bullets / cards |
+| `title-bullets`, `card-grid`, `profile-grid`, `feature-comparison` | ≤120 words across all bullets / cards (plus optional `common_row`) |
 | `diagram-hub-spoke`, `showcase-split`, `mode-comparison` | ≤140 words across all node / card bodies |
 | `recap-numbered`, `stat-row` | ≤80 words (these are summaries - brevity is the point) |
 
@@ -104,7 +104,7 @@ Before handing the `.md` to the user, verify:
 - [ ] Language confirmed in the interview is used consistently across every slide (titles, eyebrows, bullets, footers, alt text)
 - [ ] Every content slide title has exactly one `<em>` accent phrase ([LAYOUTS § 4](LAYOUTS.md))
 - [ ] Every slide cites a `Layout:` from [LAYOUTS § 2](LAYOUTS.md) - no invented names
-- [ ] Every non-cover slide has an `eyebrow` and a `slide-footer` (`section_label · brand_mark · page`)
+- [ ] Every non-cover slide has a `slide-footer` (`section_label · brand_mark · page`), and every non-cover, non-divider slide (optional on `closing-cta`) has an `eyebrow`
 - [ ] Page numbering excludes the cover (`01 / TT`, …)
 - [ ] Every slide has explicit `Visual hierarchy` ordering
 - [ ] Every non-final slide has a `Transition` line

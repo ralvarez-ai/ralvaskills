@@ -7,9 +7,9 @@ ML notebooks as a thin, numbered story over a `src/<pkg>` package, with disk cac
 - Package holds constants (`config.py`), `StrEnum` experiment axes, frozen dataclasses for specs and results, factories that take every input as an argument.
 - Setup cell first with `%autoreload 2`; `## N.` headings in markdown only; an italic caption before every code cell.
 - Deliverable sections first; extras as `## N. Experiment (outside the deliverable): ...`; summary of all results last; `_Interpretation: pending._` until written.
-- Caches: data guard on the exact path read; `joblib.Memory` `fit_cached` defined in the package, returning fit time; searches cached per name under `results/tuning/<variant>/`.
-- Split once with `RANDOM_STATE`; fit only on train inside a `Pipeline`; select with CV, report on test once.
-- Acceptance: Restart and Run All passes, second run fast. Headless `nbconvert --execute` to a separate file, replace only if cell sources are unchanged.
+- Caches: data guard on the exact path read; `joblib.Memory` `fit_cached` defined in the package (clone before fit, return fit time; bump `cache_version` or clear on transformer/helper edits); searches cached atomically under `results/tuning/<variant>/`.
+- Split once with `RANDOM_STATE` using the right splitter (`stratify=y`, `GroupShuffleSplit`/`GroupKFold`, or chronological/`TimeSeriesSplit`); fit only on train inside a `Pipeline`; select with CV, report on test once.
+- Acceptance: Restart and Run All passes, second run fast. Headless `nbconvert --execute` via `--output-dir <tmpdir> --output <stem>.executed.ipynb`; replace atomically only if cell sources are unchanged.
 - Results long (one row per run, every axis labelled), displayed wide; no duplicate runs; rank, secondary ranks and delta vs baseline.
 - English everywhere; short cells with one main output.
 

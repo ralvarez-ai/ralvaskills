@@ -61,6 +61,9 @@ docs/internal/
 .opencode/
 
 # Python/TS cache and build artifacts
+__pycache__/
+*.pyc
+.ruff_cache/
 node_modules/
 dist/
 coverage/

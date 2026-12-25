@@ -18,7 +18,7 @@ Download per submission, from the venue, for the target year.
 | NeurIPS | Author kit linked from the current CFP at `neurips.cc` - provides `neurips_<year>.sty`, `neurips_<year>.tex`, and the paper checklist |
 | ICML | Author instructions at `icml.cc` - `icml<year>.sty`, `icml<year>.bst`, example paper |
 | ICLR | `github.com/ICLR/Master-Template` - per-year `iclr<year>_conference.sty` and `.bst` |
-| AAAI | AAAI author kit from the current AAAI conference site - includes `aaai<yy>.sty`, `aaai<yy>.bst`, and the formatting instructions PDF, which must be read in full |
+| AAAI | AAAI author kit from the current AAAI conference site - includes `aaai<year>.sty` (4-digit year, e.g. `aaai2026.sty`), `aaai<year>.bst`, and the formatting instructions PDF, which must be read in full |
 
 Verification before you start writing: compile the venue's **unmodified example paper** first. If that fails, the problem is your toolchain, not your document - solve it before there is any content to lose.
 

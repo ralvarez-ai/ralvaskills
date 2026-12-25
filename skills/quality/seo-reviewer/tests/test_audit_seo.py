@@ -30,6 +30,7 @@ GOOD_HEAD = """<!doctype html>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://acme.dev/">
 <meta property="og:image" content="https://acme.dev/og.png">
+<meta property="og:image:alt" content="Acme widget in the snow">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -194,6 +195,70 @@ class AuditTest(unittest.TestCase):
         empty = tempfile.mkdtemp(prefix="seo-audit-empty-")
         self.dirs.append(empty)
         self.assertIsNone(audit_seo.audit(empty))
+
+    def test_minified_reordered_html_and_svg_title_and_data_alt(self):
+        html = (
+            "<!doctype html><html lang=en><head>"
+            "<meta charset=utf-8><meta name=viewport content='width=device-width'>"
+            "<meta content='Minified desc' name=DESCRIPTION>"
+            "<link href='https://acme.dev/' rel='canonical'>"
+            "<meta property='og:title' content='Acme'>"
+            "<meta property='og:type' content='website'>"
+            "<meta property='og:url' content='https://acme.dev/'>"
+            "<meta property='og:image' content='https://acme.dev/og.png'>"
+            "<meta property='og:image:alt' content='Acme'>"
+            "<meta name='twitter:card' content='summary_large_image'>"
+            "<script type='application/ld+json'>{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"Organization\"},{\"@type\":\"WebSite\"}]}</script>"
+            "</head><body><h1>Widgets</h1><svg><title>Icon</title></svg>"
+            "<img src='a.png' data-alt='not alt'></body></html>"
+        )
+        report = audit_seo.audit(self.site(head=html))
+        self.assertEqual(report["lang"], "en")
+        self.assertEqual(report["canonical"], "https://acme.dev/")
+        self.assertEqual(report["description"], "Minified desc")
+        self.assertIsNone(report["title"])
+        self.assertIn("title-missing", codes(report))
+        self.assertEqual(report["img_missing_alt"], 1)
+        self.assertEqual(report["jsonld_types"], ["Organization", "WebSite"])
+
+    def test_indexing_blockers_relative_og_drift_and_sitemap_validation(self):
+        head = (
+            GOOD_HEAD
+            .replace("</head>", '<meta name="robots" content="noindex, follow"></head>')
+            .replace('content="https://acme.dev/og.png"', 'content="/og.png"')
+            .replace(
+                '<meta property="og:url" content="https://acme.dev/">',
+                '<meta property="og:url" content="https://acme.dev/other/">',
+            )
+            .replace('<meta property="og:image:alt" content="Acme widget in the snow">\n', "")
+        )
+        robots = "User-agent: *\nDisallow: /\n\nSitemap: https://acme.dev/sitemap.xml\n"
+        report = audit_seo.audit(self.site(
+            head=head, robots=robots,
+            sitemap="<!doctype html><html><body>spa</body></html>\n",
+        ))
+        found = codes(report)
+        self.assertIn("robots-noindex", found)
+        self.assertIn("robots-disallow-all", found)
+        self.assertIn("og-image-relative", found)
+        self.assertIn("og-image-alt-missing", found)
+        self.assertIn("og-url-canonical-mismatch", found)
+        self.assertIn("sitemap-html", found)
+
+    def test_empty_and_invalid_sitemap_and_subpages(self):
+        empty_sm = '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>'
+        self.assertIn("sitemap-empty", codes(audit_seo.audit(self.site(sitemap=empty_sm))))
+        self.assertIn("sitemap-invalid", codes(audit_seo.audit(self.site(sitemap="<broken"))))
+
+        d = self.site()
+        os.makedirs(os.path.join(d, "about"), exist_ok=True)
+        with open(os.path.join(d, "about", "index.html"), "w", encoding="utf-8") as f:
+            f.write("<html><head></head><body><h1>About</h1></body></html>")
+        with open(os.path.join(d, "404.html"), "w", encoding="utf-8") as f:
+            f.write('<html><head><meta name="robots" content="noindex"></head><body><h1>404</h1></body></html>')
+        report = audit_seo.audit(d)
+        self.assertEqual([p["path"] for p in report["pages"]], ["about/index.html"])
+        self.assertTrue(any(fl.get("page") == "about/index.html" and fl["code"] == "title-missing" for fl in report["flags"]))
 
 
 class ExitCodeTest(unittest.TestCase):

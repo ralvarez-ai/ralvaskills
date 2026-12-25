@@ -5,15 +5,15 @@
 | Dependency | Version | Purpose |
 |---|---|---|
 | astro | 6.x latest (7.x when stable) | Framework |
-| typescript | 5.x latest | Static typing - strict mode mandatory via `astro/tsconfigs/strict` |
+| typescript | 7.0.2 | Static typing - strict mode mandatory via `astro/tsconfigs/strict` (check Astro/`@astrojs/check` peer deps if still targeting 5/6) |
 | @astrojs/check | 0.9.x | `astro check` - editor + CLI type diagnostics |
 | @astrojs/sitemap | 3.x latest | Sitemap generation; requires `site:` in config |
 | @astrojs/rss | 4.x latest | RSS feed for content collections |
 | @astrojs/mdx | 4.x latest | MDX support - only if content needs live components |
 | @astrojs/node | 9.x latest | Node adapter - self-hosted on-demand deployment |
 | @astrojs/image | - | **Not needed.** `astro:assets` is built in; the standalone package is deprecated |
-| @biomejs/biome | 2.x latest | Lint + format |
-| vitest | 3.x latest | Unit tests |
+| @biomejs/biome | 2.6.9 | Lint + format |
+| vitest | 5.1.2 | Unit tests (verify Astro container plugin peers if constrained) |
 | @playwright/test | 1.x latest | E2E against `astro preview`, not `astro dev` |
 
 ## Framework islands
@@ -39,11 +39,13 @@ If the project already standardizes on React for islands, use
   run both for the same data.
 - **`site:` in `astro.config.mjs` is effectively mandatory** - canonical URLs,
   sitemap, and RSS all depend on it.
-- **Stay on `output: 'static'` unless a route genuinely needs a runtime.**
+- **TypeScript 7 baseline** aligns with [typescript-architect](../../languages/typescript-architect/STACK.md): extend `astro/tsconfigs/strict` with `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noPropertyAccessFromIndexSignature`, `isolatedModules`, and `erasableSyntaxOnly: true` (keep `noEmit: true` on standalone app configs, not referenced `tsc -b` library projects). Keep TS at 5/6 only if your Astro or `@astrojs/check` version declares a narrower peer range.
+- **Stay on `output: 'static'` without an adapter unless a route genuinely needs a runtime.**
+  For mostly-static hybrid sites in Astro 5/6, keep `output: 'static'`, add an adapter, and mark dynamic routes `export const prerender = false`.
   Actions, Sessions, and Server Islands all require an adapter. Adding one adds
   a process to keep alive, cold starts, and a home for secrets.
 - **Run `astro check` before every commit.** It is the only thing catching
   frontmatter-adjacent type errors at the boundary.
 
-_Last reviewed: 2026-09-30_
-_Skill version at last review: 1.0.0_
+_Last reviewed: 2026-12-25_
+_Skill version at last review: 1.3.0_

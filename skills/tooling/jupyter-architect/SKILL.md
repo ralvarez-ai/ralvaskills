@@ -1,6 +1,6 @@
 ---
 name: jupyter-architect
-version: 1.0.1
+version: 1.1.0
 description: Jupyter ML notebook standards: thin numbered notebook driven by a src/<pkg> package (constants, StrEnum variants, frozen dataclasses, model factories), joblib disk caches for fits and searches, run-all from an empty kernel, headless nbconvert, ranked results tables; scikit-learn 1.9, JupyterLab 4.6. Use when creating, refactoring, speeding up or reviewing a Jupyter notebook for ML coursework or experiments.
 ---
 
@@ -54,11 +54,12 @@ Three layers, each with an explicit key. A cache whose key misses something that
 | Layer | Mechanism | Key | Invalidation |
 |---|---|---|---|
 | Data | existence guard on the extracted file | file path | delete `data/` |
-| Fits | `joblib.Memory` in the package (`fit_cached`) | hash of model params, `X`, `y`, function code | automatic |
+| Fits | `joblib.Memory` in the package (`fit_cached`) | hash of model params, `X`, `y`, wrapper code, `cache_version` | params/data/wrapper only; bump `cache_version` or clear on transformer/helper edits |
 | Searches | one `.joblib` per model under `results/tuning/<variant>/` + `tuning_log.csv` | name + variant directory | manual: delete the folder |
 
 - **The data guard checks the same path the reader opens.** A guard on `data/x.csv` while reading `data/x/x.csv` re-downloads on every run.
 - **Define cached functions in the package, never in a cell.** joblib keys a function by its module and source; a function defined in a cell is keyed by the cell, so a headless run and the kernel never share entries.
+- **`joblib.Memory` does not hash called package internals.** It hashes only `fit_cached`'s own wrapper body, not custom transformers (`src/<pkg>/features.py`), helper functions, or library upgrades invoked inside `fit()`. Editing a custom transformer under `%autoreload 2` silently returns stale models - pass an explicit `cache_version` key or run `task nb:cache:clear` whenever transformer/helper code changes.
 - **Return the fit time with the model**: `fit_cached(model, X, y) -> (model, seconds)`. Tables keep the real cost even on a cache hit.
 - **Search caches do not invalidate themselves.** Put every axis that changes the search in the path (feature set, target transform), log the best params, and delete the folder when the search space changes.
 - **Caches live in `results/`** and are disposable; `task nb:cache:clear` removes them.
@@ -67,7 +68,7 @@ Helpers in [RECIPES §3](RECIPES.md#3-cache-helpers).
 
 ## 6. Reproducibility and leakage
 
-- **Split once**, at the top, with `RANDOM_STATE` from `config.py`. The split never changes after the first commit; experiments reuse it.
+- **Split once**, at the top, with `RANDOM_STATE` from `config.py`. The split never changes after the first commit; experiments reuse it. Match the splitter to the data structure: `stratify=y` (`StratifiedKFold` for CV) for imbalanced classification, `GroupShuffleSplit`/`GroupKFold` for grouped entities (user/patient/site), and a chronological split/`TimeSeriesSplit` for time-ordered data (never shuffle future rows into train).
 - **Fit only on train, inside a `Pipeline`.** Imputers, scalers, encoders, feature transformers and target transforms are steps, so cross-validation refits them per fold.
 - **Select with CV, report on test once.** Hyperparameters, variants and thresholds are chosen on CV scores; the test set only reports.
 - **`random_state` on every estimator, splitter and search.** Parallelism goes at the search level (`n_jobs=-1`) with estimators at `n_jobs=1`, never both.
@@ -76,7 +77,7 @@ Helpers in [RECIPES §3](RECIPES.md#3-cache-helpers).
 ## 7. Execution
 
 - **Acceptance test: Restart Kernel and Run All passes.** The first run may be long; the second must be fast because every expensive step is cached.
-- **Headless runs write to a separate file**: `jupyter nbconvert --to notebook --execute <nb> --output /tmp/<nb>.executed.ipynb --ExecutePreprocessor.timeout=-1`. Copy it over the original only if the cell sources are unchanged; compare sources, not file hashes, because JupyterLab rewrites outputs and metadata. Script in [RECIPES §5](RECIPES.md#5-headless-run-and-safe-replace).
+- **Headless runs write to a separate temp file**: `jupyter nbconvert --to notebook --execute <nb> --output-dir <tmpdir> --output <stem>.executed.ipynb --ExecutePreprocessor.timeout=-1` (`--output` expects a filename, not an absolute path; use `tempfile.mkdtemp()` / `TemporaryDirectory()`). Replace the original atomically only if the cell sources are unchanged; compare sources, not file hashes, because JupyterLab rewrites outputs and metadata. Script in [RECIPES §5](RECIPES.md#5-headless-run-and-safe-replace).
 - **Taskfile tasks**: `jupyter:start`, `nb:run`, `nb:cache:clear`. Long runs go to the background with a log file. Task list in [RECIPES §4](RECIPES.md#4-taskfile-tasks).
 - **Never edit the `.ipynb` on disk while it is open in JupyterLab** without telling the user: autosave writes the browser copy back over the edit. Close the tab or use File, Reload Notebook from Disk at once. Editing package `.py` files has no such race, which is one more reason logic lives there.
 - **Commit notebooks with outputs** when they are the deliverable; keep outputs small enough to review (§9).

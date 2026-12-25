@@ -119,11 +119,9 @@ def verdict(kind: str, lines: int, chars: int, cfg: Cfg, movable: bool = True) -
             return Level.SEVERE
         return Level.WARN if chars > cfg.line else None
     if kind == "run":
-        if lines >= cfg.severe_run or chars > cfg.severe_block_chars:
+        if lines >= cfg.severe_run or (not movable and chars > cfg.move_chars):
             return Level.SEVERE
-        if lines >= cfg.run or chars > cfg.block_chars:
-            return Level.WARN
-        return None
+        return Level.WARN if lines >= cfg.run else None
     if kind == "block":
         if lines >= cfg.severe_block_lines or chars > cfg.severe_block_chars:
             return Level.SEVERE
@@ -169,6 +167,11 @@ def write_baseline(path: str, rows: list[Finding]) -> None:
         )
 
 
+def _is_module_docstring(source: str, start: int) -> bool:
+    prefix = source.splitlines()[: max(0, start - 1)]
+    return all(not line.strip() or line.lstrip().startswith("#") for line in prefix)
+
+
 def is_contract(kind: str, body: str, source: str, start: int) -> bool:
     """True when the block documents the API or a tool prints it, so moving it
     would take the contract away from the call site."""
@@ -178,8 +181,8 @@ def is_contract(kind: str, body: str, source: str, start: int) -> bool:
             for line in body.split("\n")
         ):
             return True
-        return bool(start <= 3 and "__doc__" in source)
-    return bool(kind == "run" and re.match(r"^\s*Package [A-Za-z_]", body))
+        return bool(_is_module_docstring(source, start) and "__doc__" in source)
+    return bool(kind in ("run", "block") and re.match(r"^[\s*]*Package [A-Za-z_]", body))
 
 
 def is_directive(text: str) -> bool:
@@ -381,9 +384,13 @@ def iter_files(roots, excludes, tracked_only: bool):
     for root in roots:
         if tracked_only:
             for path in _git_ls_files(root):
-                if path and path not in seen:
-                    seen.add(path)
-                    yield path
+                if not path or path in seen:
+                    continue
+                rel_parts = os.path.relpath(path, root).split(os.sep)[:-1]
+                if any(part in excludes or part.endswith(".wt") for part in rel_parts):
+                    continue
+                seen.add(path)
+                yield path
             continue
         for dirpath, dirnames, filenames in os.walk(root):
             dirnames[:] = sorted(d for d in dirnames if d not in excludes and not d.endswith(".wt"))

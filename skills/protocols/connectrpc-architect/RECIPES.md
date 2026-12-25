@@ -6,13 +6,15 @@ Reference implementations for the patterns in [SKILL.md](SKILL.md).
 
 ```proto
 // acme/shop/users/v1/users.proto
+// Every RPC uses unique <Verb><Noun>Request / <Verb><Noun>Response messages
+// to pass `buf lint STANDARD` (RPC_RESPONSE_STANDARD_NAME / RPC_REQUEST_RESPONSE_UNIQUE).
 service UserService {
-  rpc GetUser(GetUserRequest) returns (User);
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
   rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
-  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);        // cursor-paginated
-  rpc UpdateUser(UpdateUserRequest) returns (User);
-  rpc DeleteUser(DeleteUserRequest) returns (google.protobuf.Empty);
-  rpc WatchUsers(WatchUsersRequest) returns (stream UserEvent);       // server-stream
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);          // cursor-paginated
+  rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
+  rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);       // empty response message
+  rpc WatchUsers(WatchUsersRequest) returns (stream WatchUsersResponse); // server-stream
 }
 ```
 
@@ -42,26 +44,30 @@ import (
     "acme/shop/gen/users/v1/usersv1connect"
 )
 
-func newMux(svc UserService, authSvc AuthService) (http.Handler, error) {
+func newMux(svc UserService, authSvc AuthService, cfg Config) (http.Handler, error) {
     otelInterceptor, err := otelconnect.NewInterceptor()
     if err != nil {
         return nil, err
     }
 
-    chain := connect.ChainUnaryInterceptors(
-        recoveryInterceptor(),            // 1. panic → CodeInternal
-        requestIDInterceptor(),           // 2. correlation id in ctx + response header
-        loggingInterceptor(),             // 3. structured access log
-        authInterceptor(authSvc),         // 4. authenticate (principal in ctx)
-        validate.NewInterceptor(),        // 5. protovalidate rules from the .proto
-        otelInterceptor,                  // 6. metrics + traces
-    )
-
     mux := http.NewServeMux()
     path, handler := usersv1connect.NewUserServiceHandler(
         &userServer{svc: svc},
-        connect.WithInterceptors(chain),
-        connect.WithSendGzip(),
+        connect.WithRecover(func(ctx context.Context, spec connect.Spec, _ http.Header, r any) error {
+            // 1. panic -> CodeInternal (covers unary + streaming; preserves http.ErrAbortHandler)
+            slog.ErrorContext(ctx, "panic", "method", spec.Procedure, "panic", r)
+            return connect.NewError(connect.CodeInternal, errInternal)
+        }),
+        connect.WithInterceptors(
+            requestIDInterceptor(),    // 2. correlation id in ctx + response/error meta
+            loggingInterceptor(),      // 3. structured access log
+            authInterceptor(authSvc),  // 4. authenticate (principal in ctx)
+            validate.NewInterceptor(), // 5. protovalidate rules from the .proto
+            otelInterceptor,           // 6. metrics + traces
+        ),
+        connect.WithReadMaxBytes(4<<20),   // required: default is unlimited
+        connect.WithSendMaxBytes(4<<20),
+        connect.WithCompressMinBytes(1024), // gzip responses >= 1 KiB (WithSendGzip is client-only)
     )
     mux.Handle(path, handler)
 
@@ -73,6 +79,22 @@ func newMux(svc UserService, authSvc AuthService) (http.Handler, error) {
         mux.Handle(grpcreflect.NewHandlerV1Alpha(reflector))
     }
     return mux, nil
+}
+
+// newServer configures HTTP/1.1 + plaintext HTTP/2 (Go 1.24+) behind a TLS-terminating LB.
+// For direct TLS, omit SetUnencryptedHTTP2 and call ListenAndServeTLS instead.
+func newServer(addr string, handler http.Handler) *http.Server {
+    var protocols http.Protocols
+    protocols.SetHTTP1(true)
+    protocols.SetUnencryptedHTTP2(true) // required for plaintext gRPC and client/bidi streams
+    return &http.Server{
+        Addr:              addr,
+        Handler:           handler,
+        Protocols:         &protocols,
+        ReadHeaderTimeout: 5 * time.Second,
+        IdleTimeout:       120 * time.Second,
+        WriteTimeout:      0, // never set flat WriteTimeout on streaming servers; use RPC deadlines
+    }
 }
 ```
 
@@ -98,18 +120,26 @@ func toConnect(err error) error {
     }
 }
 
-// Attach machine-readable detail (read with connect.DetailsFromError on the client).
+// Attach machine-readable detail (read via errors.As(err, &cerr) and cerr.Details()).
 func validationError(requestID string, fields []*errdetails.BadRequest_FieldViolation) error {
     cerr := connect.NewError(connect.CodeInvalidArgument, errors.New("invalid request"))
-    detail, derr := connect.NewErrorDetail(&errdetails.BadRequest{FieldViolations: fields})
-    if derr == nil {
+    cerr.Meta().Set("X-Request-Id", requestID)
+    if detail, derr := connect.NewErrorDetail(&errdetails.BadRequest{FieldViolations: fields}); derr == nil {
         cerr.AddDetail(detail)
+    }
+    if info, derr := connect.NewErrorDetail(&errdetails.ErrorInfo{
+        Reason:   "VALIDATION_FAILED",
+        Metadata: map[string]string{"request_id": requestID},
+    }); derr == nil {
+        cerr.AddDetail(info)
     }
     return cerr
 }
 ```
 
-## Interceptors - recovery + request-id
+## Interceptors - request-id (unary + streaming)
+
+Use `connect.WithRecover(...)` (above) for panic recovery instead of a unary-only interceptor - it covers streaming RPCs and re-panics `http.ErrAbortHandler`.
 
 ```go
 type ctxKey int
@@ -118,33 +148,51 @@ const requestIDKey ctxKey = iota
 
 var errInternal = errors.New("internal error")
 
-func recoveryInterceptor() connect.UnaryInterceptorFunc {
-    return func(next connect.UnaryFunc) connect.UnaryFunc {
-        return func(ctx context.Context, req connect.AnyRequest) (resp connect.AnyResponse, err error) {
-            defer func() {
-                if r := recover(); r != nil {
-                    slog.Error("panic", "method", req.Spec().Procedure, "panic", r)
-                    resp, err = nil, connect.NewError(connect.CodeInternal, errInternal)
-                }
-            }()
-            return next(ctx, req)
+type requestIDInterceptorImpl struct{}
+
+func requestIDInterceptor() connect.Interceptor { return requestIDInterceptorImpl{} }
+
+func attachRequestIDError(err error, id string) error {
+    var cerr *connect.Error
+    if !errors.As(err, &cerr) {
+        cerr = connect.NewError(connect.CodeOf(err), err)
+    }
+    cerr.Meta().Set("X-Request-Id", id)
+    return cerr
+}
+
+func (requestIDInterceptorImpl) WrapUnary(next connect.UnaryFunc) connect.UnaryFunc {
+    return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
+        id := req.Header().Get("X-Request-Id")
+        if id == "" {
+            id = newID()
         }
+        resp, err := next(context.WithValue(ctx, requestIDKey, id), req)
+        if err != nil {
+            return nil, attachRequestIDError(err, id) // resp is nil on error
+        }
+        if resp != nil {
+            resp.Header().Set("X-Request-Id", id)
+        }
+        return resp, nil
     }
 }
 
-func requestIDInterceptor() connect.UnaryInterceptorFunc {
-    return func(next connect.UnaryFunc) connect.UnaryFunc {
-        return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-            id := req.Header().Get("X-Request-Id")
-            if id == "" {
-                id = newID()
-            }
-            resp, err := next(context.WithValue(ctx, requestIDKey, id), req)
-            if resp != nil {
-                resp.Header().Set("X-Request-Id", id)
-            }
-            return resp, err
+func (requestIDInterceptorImpl) WrapStreamingClient(next connect.StreamingClientFunc) connect.StreamingClientFunc {
+    return next
+}
+
+func (requestIDInterceptorImpl) WrapStreamingHandler(next connect.StreamingHandlerFunc) connect.StreamingHandlerFunc {
+    return func(ctx context.Context, conn connect.StreamingHandlerConn) error {
+        id := conn.RequestHeader().Get("X-Request-Id")
+        if id == "" {
+            id = newID()
         }
+        conn.ResponseHeader().Set("X-Request-Id", id)
+        if err := next(context.WithValue(ctx, requestIDKey, id), conn); err != nil {
+            return attachRequestIDError(err, id)
+        }
+        return nil
     }
 }
 ```
@@ -155,14 +203,22 @@ func requestIDInterceptor() connect.UnaryInterceptorFunc {
 func (s *userServer) WatchUsers(
     ctx context.Context,
     req *connect.Request[usersv1.WatchUsersRequest],
-    stream *connect.ServerStream[usersv1.UserEvent],
+    stream *connect.ServerStream[usersv1.WatchUsersResponse],
 ) error {
     after := req.Msg.GetStartAfterId() // resume token - reconnect from a known point
+    events, unsubscribe := s.subscribe(ctx, after)
+    defer unsubscribe()
     for {
         select {
         case <-ctx.Done():
+            if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+                return connect.NewError(connect.CodeDeadlineExceeded, ctx.Err())
+            }
             return connect.NewError(connect.CodeCanceled, ctx.Err())
-        case ev := <-s.events(after):
+        case ev, ok := <-events:
+            if !ok {
+                return nil
+            }
             after = ev.GetId()
             if err := stream.Send(ev); err != nil {
                 return err // Send already carries the right code (e.g. client canceled)
@@ -182,8 +238,9 @@ defer cancel()
 
 resp, err := client.GetUser(ctx, connect.NewRequest(&usersv1.GetUserRequest{Id: id}))
 if err != nil {
-    if connect.CodeOf(err) == connect.CodeNotFound {
-        // branch on the code; details via connect.DetailsFromError
+    var cerr *connect.Error
+    if errors.As(err, &cerr) && cerr.Code() == connect.CodeNotFound {
+        // branch on cerr.Code(); inspect details via cerr.Details() and d.Value()
     }
     return err
 }
@@ -198,7 +255,7 @@ _ = resp.Msg
 // One client factory per transport of the same Go port.
 type transport struct {
     name  string
-    build func(t *testing.T) usersv1connect.UserServiceClient
+    build func(t *testing.T, svc UserService) usersv1connect.UserServiceClient
 }
 
 func newConnectClient(t *testing.T, svc UserService) usersv1connect.UserServiceClient {
@@ -206,13 +263,17 @@ func newConnectClient(t *testing.T, svc UserService) usersv1connect.UserServiceC
     mux := http.NewServeMux()
     path, h := usersv1connect.NewUserServiceHandler(&userServer{svc: svc})
     mux.Handle(path, h)
-    srv := httptest.NewServer(mux)
+    // Enable HTTP/2 so gRPC and client/bidi stream tests work (plain httptest.NewServer is HTTP/1.1 only).
+    srv := httptest.NewUnstartedServer(mux)
+    srv.EnableHTTP2 = true
+    srv.StartTLS()
     t.Cleanup(srv.Close)
     return usersv1connect.NewUserServiceClient(srv.Client(), srv.URL)
 }
 
 func TestUserServiceConformance(t *testing.T) {
     t.Parallel()
+    svc := newTestUserService(t)
     transports := []transport{
         {"connect", newConnectClient},
         {"grpc", newGRPCBufconnClient},  // bufconn - see grpc-architect
@@ -221,7 +282,7 @@ func TestUserServiceConformance(t *testing.T) {
     for _, tc := range transports {
         t.Run(tc.name, func(t *testing.T) {
             t.Parallel()
-            client := tc.build(t)
+            client := tc.build(t, svc)
             t.Run("not_found", func(t *testing.T) {
                 t.Parallel()
                 _, err := client.GetUser(t.Context(),

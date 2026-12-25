@@ -195,11 +195,22 @@ const activeCategories = Object.entries(byCategory).filter(([, v]) => v.length >
 
 ```ts
 // src/content.config.ts
+const repoSchema = z.array(
+  z.object({
+    name: z.string(),
+    stargazers_count: z.number(),
+  }),
+);
+
 const releases = defineCollection({
   loader: async () => {
-    const res = await fetch('https://api.github.com/users/ralvarezdev/repos');
-    const repos = await res.json();
-    return repos.map((repo: any) => ({
+    const res = await fetch('https://api.github.com/users/acme/repos');
+    if (!res.ok) {
+      throw new Error(`GitHub API failed: ${res.status} ${res.statusText}`);
+    }
+    const raw: unknown = await res.json();
+    const repos = repoSchema.parse(raw);
+    return repos.map((repo) => ({
       id: repo.name,
       name: repo.name,
       stars: repo.stargazers_count,
@@ -228,8 +239,9 @@ import node from '@astrojs/node';
 export default defineConfig({
   // Required for correct canonical URLs, sitemap, and RSS.
   site: 'https://example.com',
-  // 'static' (default) or 'server'
-  output: 'server',
+  // Astro 5/6 hybrid default: static unless a route opts into SSR with `export const prerender = false`.
+  // Switch to `output: 'server'` (+ `prerender = true` on static routes) only when most routes are dynamic.
+  output: 'static',
   adapter: node({ mode: 'standalone' }),
   redirects: {
     '/blog': '/writing',
@@ -240,20 +252,21 @@ export default defineConfig({
 });
 ```
 
-Per-route opt-out back to static:
+Per-route opt-in to on-demand SSR:
 
 ```astro
 ---
-// src/pages/about.astro
-export const prerender = true;
+// src/pages/account.astro
+export const prerender = false;
 // ...
 ---
 ```
 
 - **`site:` is not optional in practice.** Without it, canonical URLs, the
   sitemap, and RSS entries generate relative or wrong-absolute URLs.
-- **`output: 'static'` + an adapter is contradictory.** If everything is static,
-  drop the adapter and deploy to a CDN.
+- **Keep an adapter only when at least one route uses SSR, Actions, Sessions,
+  or Server Islands.** If every route is pre-rendered, drop the adapter and
+  deploy to a CDN.
 
 ## Theme tokens via custom properties
 
@@ -269,23 +282,33 @@ const { title } = Astro.props;
     <title>{title}</title>
     <script is:inline>
       (function () {
-        var t = localStorage.getItem('theme') || 'tokyo-night';
-        document.documentElement.setAttribute('data-theme', t);
+        function applyTheme() {
+          var t = localStorage.getItem('theme') || 'tokyo-night';
+          document.documentElement.setAttribute('data-theme', t);
+        }
+        applyTheme();
+        // Re-apply before paint when <ClientRouter /> swaps the document.
+        document.addEventListener('astro:after-swap', applyTheme);
       })();
     </script>
   </head>
   <body>
     <slot />
-    <script is:inline>
-      // No framework. The picker writes an attribute; CSS does the rest.
-      document.querySelectorAll<HTMLElement>('[data-set-theme]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          var theme = btn.dataset.setTheme;
-          if (!theme) return;
-          document.documentElement.setAttribute('data-theme', theme);
-          localStorage.setItem('theme', theme);
+    <script>
+      // Processed script (supports TS, never is:inline when using generics).
+      function bindThemeButtons() {
+        document.querySelectorAll<HTMLElement>('[data-set-theme]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const theme = btn.dataset.setTheme;
+            if (!theme) return;
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+          });
         });
-      });
+      }
+      bindThemeButtons();
+      // Rebind after <ClientRouter /> soft navigations.
+      document.addEventListener('astro:page-load', bindThemeButtons);
     </script>
   </body>
 </html>
@@ -339,7 +362,7 @@ const { title } = Astro.props;
 
 ```ts
 // src/actions/index.ts
-import { defineAction } from 'astro:actions';
+import { ActionError, defineAction } from 'astro:actions';
 import { z } from 'astro/zod';
 
 export const server = {
@@ -354,7 +377,7 @@ export const server = {
       // Re-verify auth here - the calling context is not a trust boundary.
       const session = await context.session?.get('user');
       if (!session) {
-        return { ok: false, error: 'Not authenticated' } as const;
+        throw new ActionError({ code: 'UNAUTHORIZED', message: 'Sign in required.' });
       }
 
       await deliverEmail(input); // server-only - never bundled
@@ -367,25 +390,32 @@ export const server = {
 ```astro
 ---
 // src/pages/contact.astro
-import { actions } from 'astro:actions';
+export const prerender = false;
+import { actions, isInputError } from 'astro:actions';
 
 const result = Astro.getActionResult(actions.contact);
 if (result && !result.error) {
   // POST / redirect / GET - prevents resubmission on refresh.
   return Astro.redirect('/thanks');
 }
-const errors = result?.error?.fields;
+const inputErrors = isInputError(result?.error) ? result.error.fields : undefined;
+const formError = result?.error && !isInputError(result.error) ? result.error.message : undefined;
 ---
-<form method="POST" action="?_action=contact">
+<form method="POST" action={actions.contact}>
+  {formError && <p role="alert">{formError}</p>}
+  <label>Name <input type="text" name="name" required /></label>
+  {inputErrors?.name && <p role="alert">{inputErrors.name.join(', ')}</p>}
   <label>Email <input type="email" name="email" required /></label>
-  {errors?.email && <p role="alert">{errors.email}</p>}
+  {inputErrors?.email && <p role="alert">{inputErrors.email.join(', ')}</p>}
+  <label>Message <textarea name="message" minlength={10} maxlength={2000} required /></label>
+  {inputErrors?.message && <p role="alert">{inputErrors.message.join(', ')}</p>}
   <button type="submit">Send</button>
 </form>
 ```
 
 - Static-build and plain-`<form>` rules: SKILL.md §5.
-- **Discriminated-union returns** (`{ ok: true } | { ok: false }`) so the page
-  can branch in the template.
+- **Throw `ActionError` for auth/domain failures** so `result.error` is set and
+  the success redirect never runs; narrow Zod field failures with `isInputError()`.
 
 ## Islands: choosing a client directive
 

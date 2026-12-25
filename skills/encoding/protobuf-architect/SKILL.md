@@ -1,6 +1,6 @@
 ---
 name: protobuf-architect
-version: 1.2.0
+version: 1.3.0
 description: Protocol Buffers (proto3) standards - Buf-style package naming, protovalidate (CEL), buf toolchain for lint/breaking/generation, field-number reservation, well-known types. Language-agnostic schema design. Use when designing or evolving .proto files.
 ---
 
@@ -13,7 +13,7 @@ Language-agnostic schema standards. Proto files target **proto3** + `buf` toolch
 Buf-style hierarchical packages - `<org>.<product>.<resource>.<version>`. Mirrors the on-disk path. One service or coherent message group per file. Tree + package declaration in [RECIPES.md](RECIPES.md).
 
 - **Package = directory path.** `acme/shop/users/v1/` → `package acme.shop.users.v1;`. Enforced by `buf lint`.
-- **Per-language `option *_package`** declarations live in every file. Set them up-front; don't refactor later (it's a breaking change).
+- **Prefer Buf Managed Mode for language package options.** With Managed Mode enabled in `buf.gen.yaml` (see [RECIPES.md](RECIPES.md)), **omit manual `option *_package` / `csharp_namespace` declarations** from `.proto` files so Managed Mode owns them consistently without silent overrides or language coupling. Only add manual `option *_package` declarations if you deliberately opt out of Managed Mode - and then keep them identical across every file in the package, set up front.
 - **One `service`** definition per file; supporting messages can live alongside or in sibling files.
 
 ## 2. Message design
@@ -68,11 +68,11 @@ Common lint catches:
 - Field name isn't `snake_case`
 - Enum value not prefixed with enum name
 - Missing `*_UNSPECIFIED = 0`
-- Missing per-language `option *_package`
+- Inconsistent per-language `option *_package` across files in the same package (e.g. `PACKAGE_SAME_GO_PACKAGE` - `STANDARD` checks intra-package consistency, not presence)
 
 ## 8. Breaking-change detection - `buf breaking` in CI
 
-`buf breaking --against '.git#branch=main,subdir=proto'` blocks merges that introduce breaking changes without an intentional new `vN` package. `FILE`-level rules (the default) treat the file as the unit of compatibility - appropriate when generated code is consumed file-by-file. Stricter `PACKAGE` and `WIRE` modes exist; pick `FILE` unless you have a reason to differ.
+`buf breaking --against '.git#branch=main,subdir=proto'` blocks merges that introduce breaking changes without an intentional new `vN` package. Buf's breaking categories run from **strictest to loosest**: `FILE` (default - per-file generated-source compatibility; prevents moving declarations across files) > `PACKAGE` (per-package source compatibility; allows moving declarations between files in the same package) > `WIRE_JSON` (binary wire + JSON compatibility) > `WIRE` (loosest - binary wire compatibility only; allows JSON-breaking renames). Keep `FILE` unless you have a reason to accept a looser contract.
 
 - **Run on every PR.**
 - **The check compares against the main branch state.** Workflows that want to compare against a tagged release can pass `--against '.git#tag=v1.5.0,subdir=proto'`.

@@ -44,16 +44,18 @@ With a `[build-system]`, `uv sync` installs the project in editable mode, so `im
 
 ```python
 # src/housing/config.py
+import os
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+ROOT_DIR = Path(__file__).resolve().parents[2]
 TARGET = "median_house_value"
 RANDOM_STATE = 42
 TEST_SIZE = 0.2
-DATA_DIR = Path("data")
-RESULTS_DIR = Path("results")
+DATA_DIR = Path(os.environ.get("DATA_DIR", ROOT_DIR / "data"))
+RESULTS_DIR = Path(os.environ.get("RESULTS_DIR", ROOT_DIR / "results"))
 
 
 class FeatureSet(StrEnum):
@@ -105,11 +107,14 @@ def make_model(estimator, preprocessor) -> Pipeline:
 
 ```python
 # src/housing/cache.py
+import os
+import tempfile
 import time
 
 import joblib
 import pandas as pd
 from joblib import Memory
+from sklearn.base import clone
 from sklearn.model_selection import RandomizedSearchCV
 
 from housing.config import RANDOM_STATE, RESULTS_DIR
@@ -118,15 +123,32 @@ memory = Memory(RESULTS_DIR / "cache", verbose=0)
 
 
 @memory.cache
-def fit_cached(model, X, y):
-    """Fit and return (fitted model, seconds of the original fit)."""
+def fit_cached(model, X, y, cache_version: str = "v1"):
+    """Fit a clone and return (fitted model, seconds of the original fit).
+
+    Bump cache_version (or clear results/cache) after editing custom
+    transformers, helper functions, or library versions called inside fit().
+    """
+    fitted = clone(model)
     start = time.perf_counter()
-    model.fit(X, y)
-    return model, time.perf_counter() - start
+    fitted.fit(X, y)
+    return fitted, time.perf_counter() - start
+
+
+def _atomic_dump(payload, path):
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    os.close(fd)
+    try:
+        joblib.dump(payload, tmp_name, compress=3)
+        os.replace(tmp_name, path)
+    except BaseException:
+        if os.path.exists(tmp_name):
+            os.unlink(tmp_name)
+        raise
 
 
 def tune(spec, pipeline, X, y, cv, results_dir):
-    """Randomized search cached by name under results_dir (one folder per variant)."""
+    """Randomized search cached atomically by name under results_dir (one folder per variant)."""
     results_dir.mkdir(parents=True, exist_ok=True)
     path = results_dir / f"{spec.name}.joblib"
     if path.exists():
@@ -137,13 +159,21 @@ def tune(spec, pipeline, X, y, cv, results_dir):
     )
     start = time.perf_counter()
     search.fit(X, y)
+    payload = {
+        "estimator": search.best_estimator_,
+        "cv_rmse": float(-search.best_score_),
+        "search_s": round(time.perf_counter() - start, 3),
+        "best_params": search.best_params_,
+    }
     log = results_dir / "tuning_log.csv"
     pd.DataFrame([{
-        "model": spec.name, "cv_rmse": -search.best_score_,
-        "search_s": round(time.perf_counter() - start), "best_params": search.best_params_,
+        "model": spec.name,
+        "cv_rmse": payload["cv_rmse"],
+        "search_s": payload["search_s"],
+        "best_params": payload["best_params"],
     }]).to_csv(log, mode="a", header=not log.exists(), index=False)
-    joblib.dump(search.best_estimator_, path, compress=3)
-    return search.best_estimator_
+    _atomic_dump(payload, path)
+    return payload
 ```
 
 Summary table from long results:
@@ -156,7 +186,16 @@ import pandas as pd
 
 
 def summary_table(results, baseline_rmse):
-    df = pd.DataFrame([{**asdict(r) | r.labels} for r in results]).drop(columns="labels")
+    if not results:
+        return pd.DataFrame(
+            columns=[
+                "model", "features", "hyperparams", "rmse", "mae", "r2",
+                "fit_s", "delta_pct", "rank_mae", "rank_r2",
+            ]
+        )
+    df = pd.DataFrame([r.labels | asdict(r) for r in results]).drop(
+        columns=["labels"], errors="ignore"
+    )
     df = df.drop_duplicates(subset=[c for c in df.columns if c not in {"rmse", "mae", "r2", "fit_s"}])
     df["delta_pct"] = 100 * (df["rmse"] / baseline_rmse - 1)
     df["rank_mae"] = df["mae"].rank(method="min").astype(int)
@@ -175,7 +214,7 @@ tasks:
     cmd: uv run jupyter lab --no-browser --port {{.PORT | default "8888"}}
 
   nb:run:
-    desc: Execute the notebook headless into /tmp, replace it only if sources are unchanged
+    desc: Execute the notebook headless into a temp dir, replace atomically only if sources are unchanged
     cmd: uv run python scripts/run_notebook.py {{.NB | default "ej3.ipynb"}}
 
   nb:cache:clear:
@@ -190,28 +229,48 @@ tasks:
 ```python
 # scripts/run_notebook.py
 import json
+import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 
-def sources(path):
-    return ["".join(c["source"]) for c in json.loads(Path(path).read_text())["cells"]]
+def sources(path: Path) -> list[str]:
+    return ["".join(c["source"]) for c in json.loads(path.read_text(encoding="utf-8"))["cells"]]
 
 
-nb = Path(sys.argv[1])
-out = Path("/tmp") / f"{nb.stem}.executed.ipynb"
+def atomic_replace(src: Path, dst: Path) -> None:
+    fd, tmp_name = tempfile.mkstemp(dir=dst.parent, prefix=f".{dst.stem}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as out_f, src.open("rb") as in_f:
+            shutil.copyfileobj(in_f, out_f)
+        os.replace(tmp_name, dst)
+    except BaseException:
+        if os.path.exists(tmp_name):
+            os.unlink(tmp_name)
+        raise
+
+
+nb = Path(sys.argv[1]).resolve()
+tmpdir = Path(tempfile.mkdtemp(prefix="nb-run-"))
+out_name = f"{nb.stem}.executed.ipynb"
+out = tmpdir / out_name
 before = sources(nb)
 subprocess.run(
     # this interpreter's nbconvert, not whichever `jupyter` is first on PATH
-    [sys.executable, "-m", "nbconvert", "--to", "notebook", "--execute", str(nb),
-     "--output", str(out), "--ExecutePreprocessor.timeout=-1"],
+    [
+        sys.executable, "-m", "nbconvert", "--to", "notebook", "--execute", str(nb),
+        "--output-dir", str(tmpdir), "--output", out_name,
+        "--ExecutePreprocessor.timeout=-1",
+    ],
     check=True,
 )
 if sources(nb) != before:
     sys.exit(f"{nb} changed during the run; executed copy left at {out}")
-shutil.copyfile(out, nb)
+atomic_replace(out, nb)
+shutil.rmtree(tmpdir)
 print(f"{nb} updated with fresh outputs")
 ```
 

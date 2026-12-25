@@ -19,7 +19,7 @@ The Remotion-specific half of a teaching video. What to teach, the scene rule, p
 
 - Charts are components that take data and a theme and draw SVG from `useCurrentFrame()`. Wire one into a scene through an optional field on a kind (for example `chart` on a `cards` scene), validated by the schema.
 - Colours in SVG and inline styles are theme CSS variables (`var(--token)`); a JS object of colours that the stylesheet cannot see drifts.
-- Scene timing: a scene lasts `max(animation, words / rate + lead-in + tail)` in frames, `Math.round(seconds * fps)`, with the measured rate from the narration script.
+- Scene timing (before audio exists): a scene lasts `max(animation, words / rate + lead-in + tail)` in frames, `Math.round(seconds * fps)`, with the measured rate from the narration script. Once audio exists, use the manifest's measured durations as in §2 (`lead-in + measured voice + tail + hold`).
 
 ## 4. Embedding a Manim clip
 
@@ -38,35 +38,43 @@ Render the clip silent, copy it to `public/clips/`, play it with `<Video>` from 
 A request, a check that can fail or a message between two parties is drawn as something that travels ([VISUAL.md](../../frontend/explainer-designer/VISUAL.md)). In Remotion that is SVG driven by `interpolate`, with no extra package. Make each of these a scene kind of its own (`sequence`, `checklist`, `columns`) with its schema, not a special case of `cards`. Typechecked against Remotion 4.
 
 ```tsx
+import {useId} from 'react';
 import {interpolate, useCurrentFrame} from 'remotion';
 
 type Point = {x: number; y: number};
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
-// An arrow that draws itself from `start` over `length` frames, with its label above it.
+// An arrow that draws itself from `start` over `length` frames, with an arrowhead and its label above it.
 export const Message = ({from, to, start, length = 15, color, label}: {from: Point; to: Point; start: number; length?: number; color: string; label: string}) => {
   const frame = useCurrentFrame();
+  const markerId = `arrow-${useId().replace(/:/g, '')}`;
   const progress = interpolate(frame, [start, start + length], [0, 1], clamp);
   const end = {x: from.x + (to.x - from.x) * progress, y: from.y + (to.y - from.y) * progress};
   return (
     <g opacity={progress > 0 ? 1 : 0}>
-      <line x1={from.x} y1={from.y} x2={end.x} y2={end.y} stroke={color} strokeWidth={4} />
-      <text x={(from.x + to.x) / 2} y={from.y - 12} fill={color} fontSize={26} textAnchor="middle">{label}</text>
+      <defs>
+        <marker id={markerId} viewBox="0 0 10 10" refX={9} refY={5} markerWidth={6} markerHeight={6} orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill={color} />
+        </marker>
+      </defs>
+      <line x1={from.x} y1={from.y} x2={end.x} y2={end.y} stroke={color} strokeWidth={4} markerEnd={`url(#${markerId})`} />
+      <text x={(from.x + to.x) / 2} y={(from.y + to.y) / 2 - 12} fill={color} fontSize={26} textAnchor="middle">{label}</text>
     </g>
   );
 };
 
-// A packet that travels and stays at the end. Two Packets in a row make a pass (down a list) or a bounce (back to the start).
-export const Packet = ({from, to, start, length = 20, color}: {from: Point; to: Point; start: number; length?: number; color: string}) => {
+// A packet that appears at `start` and travels to `to`. Hidden before `start` and (unless `stay` is true) once it finishes so chained Packets do not overlap.
+export const Packet = ({from, to, start, length = 20, color, stay = false}: {from: Point; to: Point; start: number; length?: number; color: string; stay?: boolean}) => {
   const frame = useCurrentFrame();
+  if (frame < start || (!stay && frame >= start + length)) return null;
   const x = interpolate(frame, [start, start + length], [from.x, to.x], clamp);
   const y = interpolate(frame, [start, start + length], [from.y, to.y], clamp);
   return <circle cx={x} cy={y} r={12} fill={color} />;
 };
 ```
 
-- **A sequence diagram:** one vertical line per actor, one `Message` per sentence with `start` at the cue's frame, 0.45 to 0.55 of the height of a row between messages.
-- **A check list with a bounce:** a dot per check turns from the neutral colour to the pass colour as the packet reaches its row; the failing check turns the fail colour and a second `Packet` takes it back to the start, with the reason beside it. Reset the dots between two attempts.
+- **A sequence diagram:** one vertical line per actor, one `Message` per sentence with `start` at the cue's frame, and vertical spacing comfortably taller than the label (at least 64 to 80 px between messages at 1080p for 26 px labels).
+- **A check list with a bounce:** a dot per check turns from the neutral colour to the pass colour as the packet reaches its row; the failing check turns the fail colour and a second `Packet` (starting where the first ends, with `stay` only on the final segment) takes it back to the start, with the reason beside it. Reset the dots between two attempts.
 - **Columns by maturity:** a header, a rule and a stack of chips per column; delay each chip by subtracting frames (`frame - cueFrame - index * 8`) as the narration lists it.
 - **Legibility floor:** pick a minimum font size for the final frame (for example 24 px at 1920x1080, a smaller one only for a short status tag) and check the theme, not each scene: a label under it cannot be read on a phone.
 - **Maturity badge:** a status badge with a tone per state (`built`, `open`, `proposed`, `illustrative`) carries what the chip says about provenance and what a part's maturity is; one badge per part, not per video.

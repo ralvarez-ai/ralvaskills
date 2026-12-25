@@ -15,7 +15,7 @@ internal/
 ├── users/
 │   ├── handlers.go              # gin.HandlerFunc per route
 │   ├── service.go               # business logic - no gin imports
-│   ├── repo.go                  # sqlx + queries/*.sql
+│   ├── repo.go                  # sqlc-generated postgres/db (or sqlx + queries/*.sql fallback)
 │   ├── dto.go                   # request / response structs with validate tags
 │   └── queries/
 │       ├── get_user_by_id.sql
@@ -46,11 +46,14 @@ func Register(rg *gin.RouterGroup, svc *Service) {
 ## Graceful shutdown
 
 ```go
-func Run(r *gin.Engine, cfg *config.Config) {
+func Run(r *gin.Engine, cfg *config.Config, bgWG *sync.WaitGroup) {
     srv := &http.Server{
         Addr:              cfg.Addr,
         Handler:           r,
         ReadHeaderTimeout: 5 * time.Second,
+        ReadTimeout:       30 * time.Second,
+        WriteTimeout:      30 * time.Second, // set 0 + ResponseController deadlines for SSE/streaming
+        IdleTimeout:       120 * time.Second,
     }
 
     ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -67,53 +70,68 @@ func Run(r *gin.Engine, cfg *config.Config) {
     shutdownCtx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
     defer cancel()
     _ = srv.Shutdown(shutdownCtx)
+    if bgWG != nil {
+        done := make(chan struct{})
+        go func() { bgWG.Wait(); close(done) }()
+        select {
+        case <-done:
+        case <-shutdownCtx.Done():
+            slog.Warn("background workers did not finish before shutdown deadline")
+        }
+    }
 }
 ```
 
 ## Auth middleware - Pattern A (in-house JWT)
 
 ```go
-func AuthRequired(secret []byte) gin.HandlerFunc {
+func AuthRequired(secret []byte, issuer, audience string) gin.HandlerFunc {
     return func(c *gin.Context) {
-        tok := strings.TrimPrefix(c.GetHeader("Authorization"), "Bearer ")
-        if tok == "" {
+        tok, ok := strings.CutPrefix(c.GetHeader("Authorization"), "Bearer ")
+        if !ok || tok == "" {
+            c.Header("WWW-Authenticate", "Bearer")
             problem.Render(c, problem.Unauthorized("missing bearer token"))
-            c.Abort()
             return
         }
         claims := &auth.Claims{}
         parsed, err := jwt.ParseWithClaims(tok, claims, func(*jwt.Token) (any, error) {
             return secret, nil
-        }, jwt.WithValidMethods([]string{"HS256"}))
+        },
+            jwt.WithValidMethods([]string{"HS256"}),
+            jwt.WithExpirationRequired(),
+            jwt.WithIssuer(issuer),
+            jwt.WithAudience(audience),
+        )
         if err != nil || !parsed.Valid {
+            c.Header("WWW-Authenticate", "Bearer")
             problem.Render(c, problem.Unauthorized("invalid token"))
-            c.Abort()
             return
         }
         c.Set("user_id", claims.Subject)
+        c.Set("scopes", claims.Scopes)
         c.Next()
     }
 }
 ```
 
-**Pattern B - external IdP**: `jwt.ParseWithClaims` with a `jwt.Keyfunc` resolving keys via a JWKS client. Cache the JWKS in-process with TTL.
+**Pattern B - external IdP**: `jwt.ParseWithClaims` with a `jwt.Keyfunc` resolving keys via a JWKS client (cache in-process with TTL) plus `WithExpirationRequired()`, `WithIssuer`, and `WithAudience`.
 
 ## Authorization per route
 
 ```go
 func RequireScope(scope string) gin.HandlerFunc {
     return func(c *gin.Context) {
-        scopes := c.MustGet("scopes").([]string)
+        raw, _ := c.Get("scopes")
+        scopes, _ := raw.([]string)
         if !slices.Contains(scopes, scope) {
             problem.Render(c, problem.Forbidden())
-            c.Abort()
             return
         }
         c.Next()
     }
 }
 
-usersGroup.DELETE("/:id", AuthRequired(secret), RequireScope("users:delete"), h.delete)
+usersGroup.DELETE("/:id", AuthRequired(secret, cfg.Issuer, cfg.Audience), RequireScope("users:delete"), h.delete)
 ```
 
 ## Problem-details renderer (RFC 9457)
@@ -129,8 +147,9 @@ type Problem struct {
 }
 
 func Render(c *gin.Context, p Problem) {
-    p.Instance = c.Request.URL.String()
+    p.Instance = c.Request.URL.Path // omit query string to avoid leaking PII
     p.CorrelationID = c.GetString("correlation_id")
+    c.Abort()
     c.Data(p.Status, "application/problem+json", mustJSON(p))
 }
 ```
@@ -159,12 +178,14 @@ func TestCreateUser(t *testing.T) {
 Outermost first; order matters.
 
 ```go
-r := gin.New()  // not gin.Default - we set logging ourselves
+gin.SetMode(gin.ReleaseMode)
+r := gin.New() // not gin.Default - we set logging and RFC 9457 recovery ourselves
+_ = r.SetTrustedProxies(cfg.TrustedProxies) // explicit proxy CIDRs, or nil when exposed directly
 r.Use(
-    middleware.RequestID(),             // 1. assign correlation_id
-    middleware.SLog(),                  // 2. structured access log
-    gin.Recovery(),                     // 3. convert panics → 500 problem
-    middleware.CORS(cfg.CORS),          // 4. preflight handling
-    gzip.Gzip(gzip.DefaultCompression), // 5. response compression
+    middleware.RequestID(),                    // 1. assign correlation_id
+    middleware.SLog(),                         // 2. structured access log
+    gin.CustomRecovery(problemRecovery),       // 3. convert panics -> 500 RFC 9457 problem
+    middleware.CORS(cfg.CORS),                 // 4. preflight handling
+    gzip.Gzip(gzip.DefaultCompression),        // 5. response compression
 )
 ```

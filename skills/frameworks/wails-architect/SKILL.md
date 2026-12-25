@@ -1,6 +1,6 @@
 ---
 name: wails-architect
-version: 1.0.3
+version: 1.1.0
 description: Wails v3.1 shell around an existing web app - embedded SPA build, same-origin API proxy with server-held session cookies (WebKit drops Set-Cookie on custom schemes), per-OS window chrome, Android fetch shim and insets, packaging and Play signing. Use when scaffolding or reviewing a Wails desktop/mobile shell, or when sign-in fails inside the webview.
 ---
 
@@ -40,7 +40,7 @@ Register a single `http.Handler` in `application.AssetOptions.Handler` and route
 The webview loads the page from a custom scheme. **WebKit ignores `Set-Cookie` on responses from a custom-scheme handler.** Login returns 200 with both cookies and every later request carries none, so the user is signed out immediately.
 
 - **Do not rewrite the cookie attributes** (`Secure`, `Domain`, `SameSite`). The cookie is never stored, so no attribute can save it.
-- **Hold the session in Go:** a jar keyed by name + path with expiry (RFC 6265 path match) attaches `Cookie` on outgoing requests and removes `Set-Cookie` from responses. The page never holds a token.
+- **Hold the session in Go:** a jar keyed by name + path with expiry (RFC 6265 path match and `Max-Age` precedence) attaches `Cookie` on outgoing requests and removes `Set-Cookie` from responses. Set `CheckRedirect: http.ErrUseLastResponse` on the proxy client so `Set-Cookie` on 302 login redirects is captured rather than followed, and strip RFC 9110 hop-by-hop headers. The page never holds a token.
 - **In memory means logout on restart.** That is acceptable for a first release; persist to the OS keychain when a restart should keep the session. Wails v3 has no keychain API.
 - **If the API supports it, prefer OIDC with a loopback redirect:** the shell holds tokens instead of proxying someone else's cookies.
 - **Verify with a wrong password:** the page must show the API's own `401` message ("invalid credentials"), not "Network error." That single test proves the response path and the proxy.
@@ -60,7 +60,7 @@ Return `application.WebviewWindowOptions` from one function that switches on `ru
 A phone has no environment, and its webview is stricter than the desktop one. Handle both before testing the UI.
 
 - **API address in code.** `os.Getenv` is always empty on a phone. Set the deployed URL in a constant and override per build with `-ldflags "-X main.defaultAPI=..."`; the emulator reaches the host at `10.0.2.2`.
-- **Fetch shim.** The Android webview hands the asset handler every request as a **bodiless `GET`** and turns any status but 200 into "asset not found", so a sign-in `POST` never reaches the API. Inject a script that wraps `window.fetch` for the API routes and sends method, headers and body over the Wails bridge to a Go service that runs it through the same handler. Desktop does not use it.
+- **Fetch shim.** The Android webview hands the asset handler every request as a **bodiless `GET`** and turns any status but 200 into "asset not found", so a sign-in `POST` never reaches the API. Inject a script that wraps `window.fetch` for the API routes and sends method, headers and body over the Wails v3 bridge (`Call.ByName` from `/wails/runtime.js` or `@wailsio/runtime`) to a Go service that runs it through the same handler (without importing `net/http/httptest` in production). Desktop does not use it.
 - **Shim limits:** `fetch` only - no `XMLHttpRequest`, `EventSource`, streaming bodies, redirect following or abort propagation. Say so in the UI/docs.
 - **System-bar insets.** Android 15+ draws edge-to-edge; pad the root view from `WindowInsetsCompat`. The scaffold's `MainActivity` can carry the patch, but `wails3 task common:update:build-assets` overwrites it - reapply after every scaffold update.
 - **Full JDK 21**, not a runtime-only JRE: Gradle needs `javac`, and `jlink` fails on a newer JDK. Set `JAVA_HOME`. If the emulator dies with `SIGSEGV`, start it with `-gpu host`.

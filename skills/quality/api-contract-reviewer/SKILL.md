@@ -1,6 +1,6 @@
 ---
 name: api-contract-reviewer
-version: 1.2.0
+version: 1.3.0
 description: Reviews REST + gRPC contracts for stability, versioning, completeness, backwards compatibility. References rest-api-architect / protobuf-architect / grpc-architect for rules; runs `buf breaking` / `oasdiff breaking`. Severity-keyed findings. Use when reviewing a new endpoint, proto change, or before a breaking-change release.
 ---
 
@@ -24,8 +24,9 @@ Same shape as [security-reviewer §2](../security-reviewer/SKILL.md#2-output-for
 |---|---|---|---|---|
 | Critical | Breaking change to v1 | `proto/orders/v1/order.proto:23` | Field `status` type changed `string` → `int32` | Revert; introduce `status_v2` as a new field in v1, deprecate `status`, or bump to v2 |
 | High | Versioning mismatch | `openapi.yaml` | Endpoint `/orders` lacks `/v1/` prefix | Add `/v1/` prefix per rest-api-architect §4 |
-| Medium | Missing OpenAPI example | `openapi.yaml:42` | `CreateOrderRequest` has no `example:` | Add a realistic example - drives SDK gen + docs |
-| Low | Inconsistent error shape | `openapi.yaml` | 404 returns `{detail: ...}` while 422 returns RFC 9457 | Standardize on RFC 9457 per rest-api-architect §7 |
+| Medium | Missing OpenAPI example | `openapi.yaml:42` | `CreateOrderRequest` has no `examples:` | Add a realistic example - drives SDK gen + docs |
+| High | Inconsistent error shape | `openapi.yaml` | 404 returns `{detail: ...}` while 422 returns RFC 9457 | Standardize on RFC 9457 per rest-api-architect §7 |
+| Low | Missing parameter description | `openapi.yaml:68` | Query param `status` lacks `description:` | Document allowed values and default behavior |
 ```
 
 Severity guide:
@@ -37,7 +38,7 @@ Severity guide:
 
 ## 3. Review approach
 
-1. **Mechanical pass** (REST: `oasdiff breaking`; gRPC: `buf breaking`) - surfaces wire-breaking changes.
+1. **Mechanical pass** (REST: `oasdiff breaking --flatten-allof`; gRPC: `buf breaking`, plus manual review for `protovalidate` CEL changes it ignores) - surfaces wire-breaking changes.
 2. **Convention pass** - read the spec / proto files against the architect rules in §4.
 3. **Completeness pass** - every endpoint, every model, every error has the metadata clients need (examples, descriptions, types).
 
@@ -49,8 +50,8 @@ Per [rest-api-architect §4](../../protocols/rest-api-architect/SKILL.md#4-versi
 
 - **REST:** every endpoint under `/v1/`, `/v2/`, etc. Not in headers, not in query params.
 - **gRPC / proto:** version is part of the package path (`acme.shop.orders.v1`), never appended to message names (`OrderV1` is wrong).
-- **Additive changes don't bump the version** - new optional field, new endpoint, new enum value, new RPC method. Stay in the existing version.
-- **Breaking changes always bump the major version** - field removal, type change, semantic change, required-field tightening. New `vN` package + run side-by-side.
+- **Additive changes don't bump the version** - new optional *request* field (with a default), new *response* field (when clients ignore unknown fields), new endpoint, new RPC method. A new **enum value** is additive only when consumers handle unknown values (open-enum / default fallback; proto forward-decoding per `protobuf-architect §4` does not automatically apply to REST/OpenAPI SDKs).
+- **Breaking changes always bump the major version** - field removal or rename, type change, semantic change, **tightening a request** (optional -> required, nullable -> non-null, narrower range/pattern/length, removing an enum or `oneOf` variant), or **loosening a response** (required -> optional, non-null -> nullable, adding an enum or `oneOf` variant that breaks strict deserializers or exhaustive switches). New `vN` package + run side-by-side.
 - **Deprecate before remove** - add `[deprecated = true]` (proto) or `deprecated: true` (OpenAPI), set `Deprecation` / `Sunset` headers (RFC 9745 / 8594) for REST.
 
 ### Field & method hygiene (proto)
@@ -59,6 +60,9 @@ Per [protobuf-architect §3](../../encoding/protobuf-architect/SKILL.md#3-field-
 
 - **Field numbers never reused.** Removed field → `reserved N;` + `reserved "name";`.
 - **Field type never changed.** `int32 → string` is wire-breaking even if the runtime value fits both.
+- **Field renames break JSON encodings.** Even when `WIRE` mode passes, renaming a field breaks ProtoJSON, `json_name`, and Connect-JSON clients. Never rename in place.
+- **No `oneof` moves or `repeated` <-> scalar changes.** Moving a field into or out of `oneof` breaks source compatibility and merge semantics; toggling `repeated` breaks generated APIs and message semantics.
+- **`protovalidate` CEL tightening is breaking.** Adding `(buf.validate.field).required = true`, lowering `max_len`, or tightening patterns/CEL rules passes `buf breaking` but breaks live callers - check these diffs manually.
 - **Field numbers 1-15** reserved for fields read on every request (1-byte wire encoding).
 - **Enum: `*_UNSPECIFIED = 0` mandatory.** Enum value names `UPPER_SNAKE_CASE` prefixed with the enum name.
 - **No primitive wrappers** (`StringValue`, `Int32Value`) - use `optional` instead.
@@ -125,9 +129,9 @@ Run these on the diff before the read pass; their output goes into the report.
 
 | Tool | Catches |
 |---|---|
-| `buf breaking --against '.git#branch=main,subdir=proto'` | Wire-breaking changes in `.proto` files |
+| `buf breaking --against '.git#branch=main,subdir=proto'` | Wire/source-breaking changes in `.proto` files (blind spot: ignores `protovalidate` CEL tightening; `WIRE` mode also misses JSON-breaking field renames) |
 | `buf lint` | proto3 style + Buf-style package naming |
-| `oasdiff breaking <old> <new> --fail-on ERR` | Wire-breaking changes in OpenAPI 3.0/3.1/3.2 (additions, removals, type and nullability changes); `WARN` marks changes the spec alone cannot confirm |
+| `oasdiff breaking <old> <new> --flatten-allof --fail-on ERR` | Wire-breaking changes in OpenAPI 3.0/3.1/3.2 (additions, removals, type and nullability changes, including changes hidden behind `allOf`); `WARN` marks changes the spec alone cannot confirm |
 | `oasdiff changelog <old> <new>` | Every consumer-visible change, breaking and additive, for the report |
 | `oasdiff validate openapi.yaml` | Per-RFC spec validity: bad types, missing required fields, unresolved `$ref`s |
 | `redocly lint openapi.yaml` | OpenAPI 3.1 style and completeness rules (`oasdiff validate` does not lint) |

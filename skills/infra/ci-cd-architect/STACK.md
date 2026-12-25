@@ -23,7 +23,7 @@ Lean stack - this skill is principles-first; the rows below track the third-part
 | aquasecurity/trivy-action | 0.28 | Image + filesystem vulnerability scanning |
 | gitleaks/gitleaks-action | v2 | Secret scanning |
 | sigstore/cosign-installer | v3 | Image signing with OIDC (no key material) |
-| golangci/golangci-lint-action | v6 | Go lint aggregator (v2 of the lint binary) |
+| golangci/golangci-lint-action | v7 | Go lint aggregator (minimum action major for `golangci-lint` v2; v8+ requires >= v2.1.0, v9 requires Node 24) |
 | gh CLI | 2.62 | Manual workflow dispatch + release scripting |
 
 ## Notes
@@ -34,5 +34,5 @@ Lean stack - this skill is principles-first; the rows below track the third-part
 - **Cosign + OIDC** is the default signing path - no long-lived keys checked in.
 - Image base / runtime versions belong to [docker-architect/STACK.md](../docker-architect/STACK.md); not duplicated here.
 
-_Last reviewed: 2026-05-22_
-_Skill version at last review: 1.0.0_
+_Last reviewed: 2026-12-25_
+_Skill version at last review: 1.5.0_

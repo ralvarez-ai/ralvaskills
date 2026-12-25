@@ -1,9 +1,11 @@
 ---
 name: logic-cleaner
-version: 1.1.1
+version: 1.1.2
 description: Expression-level code cleanup - guard clauses, naming, magic values, conditional simplification, duplication. Language-agnostic. Out of scope: architecture, module decomposition. Use when user asks to clean code, simplify expressions, flatten nesting, or invokes /logic-cleaner.
 ---
 # Universal Logic & Code Cleanliness Standards
+
+Keep existing tests green before and after every cleanup. If the code lacks tests, add characterization tests first or skip the rewrite - expression-level cleanup must preserve observable behavior.
 
 ## 1. Control Flow
 * **Flattening:** Maximum 2 levels of indentation per function. Extract deeper logic into helpers.
@@ -12,12 +14,12 @@ description: Expression-level code cleanup - guard clauses, naming, magic values
 
 ## 2. Conditionals
 * **Phrasing:** Enforce positive phrasing; avoid double negatives (e.g., use `isPending`, not `isNotFinished`).
-* **Extraction:** Extract conditions with more than two logical operators into well-named boolean variables or functions.
+* **Extraction:** Extract conditions with more than two logical operators into well-named helper functions or boolean variables. Preserve short-circuit evaluation (`&&`/`||`, `and`/`or`): never hoist operands guarded by an earlier check (e.g. `u != nil && u.Active && check(u)`) into eager boolean variables; wrap them in a helper function instead.
 * **Simplification:** Apply De Morgan's Laws to simplify negated compound conditions (e.g., convert `!(A || B)` to `!A && !B`).
 
 ## 3. State & Mutation
 * **Scope:** Declare variables as close to their first use as possible. Never shadow variables from an outer scope.
-* **Immutability:** Treat function parameters as strictly read-only. Never reassign them; assign results to new variables instead.
+* **Immutability:** Treat function parameters as read-only - never mutate caller-owned mutable arguments in place (e.g. Python `list`/`dict`, Go slice/map/pointer, JS objects), and avoid reassigning parameter variables; copy first or assign results to new variables instead.
 
 ## 4. Naming
 * **Rules:** Avoid abbreviations (`req`, `idx`) unless universal (e.g., `ctx` in Go). Use symmetric pairs for related concepts (`start`/`stop`, `open`/`close`).

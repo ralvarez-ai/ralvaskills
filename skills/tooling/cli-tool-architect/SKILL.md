@@ -1,6 +1,6 @@
 ---
 name: cli-tool-architect
-version: 1.2.0
+version: 1.3.0
 description: Cross-language CLI standards - subcommand structure, flag/env/config/default precedence, TOML in XDG, stdout-data/stderr-logs split, --output json|yaml, exit codes, NO_COLOR, completions. Go (cobra+pflag+viper) and Python (typer) recipes. Use when designing or reviewing a CLI.
 ---
 
@@ -24,6 +24,7 @@ Language-agnostic conventions for command-line tools. Go-specific recipes use `s
 - **Short flags only for the top 5 most-used.** `-v`, `-h`, `-f`, `-o`. Don't shortify every flag - `tool deploy -e prod -r us-east-1 -p high -d` becomes unreadable; long form is self-documenting.
 - **Boolean flags are pure switches:** `--dry-run`, not `--dry-run=true`. Negate with `--no-foo` if both states need an explicit form.
 - **Plural for repeatable flags:** `--tag debug --tag perf` becomes `--tags debug,perf` or `--tag` repeatable. Pick one and document.
+- **Never pass secrets as CLI flags or positional args.** `--token secret` leaks via `ps`, `/proc/<pid>/cmdline`, and shell history. Read secrets from an environment variable, `--token-stdin`, or a `0600` file (`--token-file`).
 
 ## 3. Flag / env / config-file / defaults precedence
 
@@ -40,11 +41,13 @@ flag > env var > config file > built-in default
 ## 4. Configuration file - TOML in XDG location
 
 - **Default format: TOML** - readable, supports comments, modern default (Rust/Cargo, Python `pyproject.toml`, `uv.lock`).
-- **Default location: XDG Base Directory spec.**
-  - Config: `$XDG_CONFIG_HOME/<tool>/config.toml`, falling back to `~/.config/<tool>/config.toml`
-  - Cache: `$XDG_CACHE_HOME/<tool>/`, falling back to `~/.cache/<tool>/`
-  - Data: `$XDG_DATA_HOME/<tool>/`, falling back to `~/.local/share/<tool>/`
-  - Windows: `%APPDATA%\<tool>\config.toml` (per [XDG-on-Windows convention](https://specifications.freedesktop.org/basedir-spec/latest/) translated to platform).
+- **Default location: XDG Base Directory spec (with explicit macOS choice).**
+  - Linux/BSD:
+    - Config: `$XDG_CONFIG_HOME/<tool>/config.toml`, falling back to `~/.config/<tool>/config.toml`
+    - Cache: `$XDG_CACHE_HOME/<tool>/`, falling back to `~/.cache/<tool>/`
+    - Data: `$XDG_DATA_HOME/<tool>/`, falling back to `~/.local/share/<tool>/`
+  - macOS: `github.com/adrg/xdg` and `platformdirs` default to OS-native paths (`~/Library/Application Support/<tool>/`, `~/Library/Caches/<tool>/`) when `XDG_*` env vars are unset. Pick one convention and document it; if you want `~/.config/<tool>/` on macOS (like `git`/`gh`/`rsk`), check `XDG_CONFIG_HOME` and fall back to `~/.config/<tool>/` explicitly rather than relying on those libraries' defaults.
+  - Windows: `%APPDATA%\<tool>\config.toml`.
 - **Discovery order for the config file:**
   1. `--config <path>` flag (explicit override)
   2. `TOOL_CONFIG` env var
@@ -81,7 +84,7 @@ Human-readable text is the default. Every command returning structured data must
 
 - **`-o` short form is standard** (`kubectl`, `gh`, `oc`).
 - **JSON output is stable and documented** - clients depend on it. Schema changes are breaking.
-- **JSONL for list operations** - one line per record, so `tool list -o json | grep` works.
+- **`--output json` emits valid JSON** (an object for `get`, an array for `list`) so `jq '.[]'` and `json.loads()` work. Add `--output jsonl` for large or streaming list operations (one JSON object per line, for `grep` and streaming `jq`).
 - **YAML for human eyeballing** of nested data; rarely useful for pipes.
 
 Invocation examples in [RECIPES § Output format flag examples](RECIPES.md#output-format-flag-examples).
@@ -97,11 +100,10 @@ Standard semantics across the ecosystem - full table in [RECIPES § Exit-code re
 
 ## 9. Color & TTY behavior
 
-- **Auto-detect TTY:** color on when stdout is a terminal, off when piped (`tool list | less` should not contain ANSI escapes).
-- **Respect `NO_COLOR`** environment variable ([no-color.org](https://no-color.org)). Set → no color, regardless of TTY detection.
-- **Respect `--no-color` flag** as an explicit override.
-- **Respect `FORCE_COLOR`** when set (CI logs in tools like GitHub Actions render ANSI).
-- **`--color=auto|always|never`** for full control (matches `git`, `grep`, `ls`).
+- **Auto-detect TTY per stream:** check each fd independently (`stdout` for data output, `stderr` for logs and progress). Piping `tool list | jq` makes `stdout` non-TTY while `stderr` may still be a TTY.
+- **Respect `NO_COLOR`** environment variable ([no-color.org](https://no-color.org)): disable color only when `NO_COLOR` is present **and non-empty** (`os.Getenv("NO_COLOR") != ""`). An empty `NO_COLOR=` does not disable color.
+- **Respect `--no-color` flag** and **`--color=auto|always|never`** (matches `git`, `grep`, `ls`) as explicit overrides that win over `NO_COLOR` and `FORCE_COLOR`.
+- **Respect `FORCE_COLOR`** when set and non-empty (CI logs in tools like GitHub Actions render ANSI).
 - **Don't go wild with color.** A status column (`green: OK`, `red: FAILED`, `yellow: WARN`) is great. Rainbow output is not.
 
 ## 10. Logging - structured to stderr
@@ -118,9 +120,9 @@ For long-running operations only - anything that takes more than ~2 seconds.
 
 - **Spinner** for indeterminate work ("connecting to API...").
 - **Progress bar** when total is known ("uploading 1.2 GB / 4 GB").
-- **Suppress when not a TTY** - same auto-detection as color. Piping shouldn't fill the output with `\r` overwrites.
+- **Suppress when `stderr` is not a TTY** - check the stream progress writes to (`stderr`), not `stdout`. Piping shouldn't fill logs with `\r` overwrites.
 - **Don't conflict with log output.** Pause/reposition the spinner when printing a log line, or write progress to a single line that's overwritten in place.
-- **Cancellation:** Ctrl-C should immediately stop work, clean up, and exit 130.
+- **Cancellation:** Ctrl-C should immediately stop work, clean up, and exit 130. If you trap SIGINT (Go `signal.NotifyContext`, Python `except KeyboardInterrupt`), the runtime no longer exits 130 automatically - exit `130` explicitly after cleanup.
 
 ## 12. Shell completions
 
@@ -155,6 +157,7 @@ Tell the user what failed, why, and what to try next. Three-line format + struct
 - **Suggest the fix** when the cause is unambiguous. `Did you mean: tool depoly → deploy?` (Levenshtein distance from known subcommands).
 - **Distinguish user errors from tool bugs.** "Invalid flag value" → user error, exit 2. "Internal: nil pointer in handler" → bug, exit 1 with a "please file an issue" hint.
 - **Safe batch-sync / push guards.** When pushing staged changes to a remote API, compare a content hash against the live remote state and refuse stale entries, block writes to locked or published windows, and require confirmation or `--dry-run`.
+- **Non-interactive confirmation contract.** Before prompting on destructive or push operations, check whether `stdin` is a TTY. When non-TTY, refuse to prompt and exit `2` with a hint unless `--yes` / `-y` / `--force` (or `--dry-run`) is passed.
 
 ## 16. Language-specific recipes
 

@@ -15,8 +15,8 @@ Spend tokens where they buy accuracy. Cut what persists (context, cache, always-
 - Two-failure rule: second failed attempt at the same thing, stop and escalate. Before a third fix, write down the premise the failed fixes share and test it directly.
 - Lookups of 1-3 tool calls stay inline; delegate only with a brief (goal, ruled out, where to look, output shape, word cap).
 - Mechanical work (renames, checklist audits, repeated edits): script first, else cheap worker per batch. Verify with a command, not the worker's word.
-- Default Sonnet at medium effort; escalate via subagent, then fresh session with handoff note. Switch model in place only while context is small.
-- Effort: low for mechanical, medium default, high for real reasoning.
+- Default Sonnet at medium effort; escalate via subagent, then fresh session with handoff note. Switch model (up or down) or effort mid-session only while context is small: both invalidate the prompt prefix cache.
+- Effort: low for mechanical, medium default, high for real reasoning. Set it at session start or in a subagent rather than toggling mid-thread.
 - Poll inside the 5-minute cache TTL or far beyond it, or let a script wait and report once.
 - After a long break, `/clear` rather than resume a large context.
 - Install only the skills and MCP servers a project uses.

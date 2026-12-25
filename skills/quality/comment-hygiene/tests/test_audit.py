@@ -97,6 +97,44 @@ class ScanTest(unittest.TestCase):
             rows = self.findings(path)
             self.assertEqual([r[0] for r in rows], ["severe"])
 
+    def test_go_block_package_doc_is_not_moved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "doc.go")
+            body = " ".join(["word"] * 450)
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("/*\n * Package x does things.\n *\n * " + body + "\n */\npackage x\n")
+            rows = self.findings(path)
+            self.assertEqual([r[0] for r in rows], ["severe"])
+
+    def test_python_cli_docstring_after_license_header_is_not_moved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "cli.py")
+            body = " ".join(["word"] * 450)
+            header = "#!/usr/bin/env python3\n# MIT\n# Acme Corp\n# All terms apply\n\n"
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(header + '"""' + body + '\n"""\nimport argparse\nargparse.ArgumentParser(description=__doc__)\n')
+            rows = self.findings(path)
+            self.assertEqual([r[0] for r in rows], ["severe"])
+
+    def test_short_run_not_flagged_by_block_chars(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "short.py")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("# " + "a" * 85 + "\n# " + "b" * 85 + "\n# " + "c" * 85 + "\nx = 1\n")
+            self.assertEqual(self.findings(path), [])
+
+    def test_tracked_only_honors_default_and_custom_excludes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run(["git", "init", "-q", tmp], check=True)
+            for rel in ("vendor/lib.go", "mygen/gen.go", "src/ok.go"):
+                full = os.path.join(tmp, rel)
+                os.makedirs(os.path.dirname(full), exist_ok=True)
+                with open(full, "w", encoding="utf-8") as fh:
+                    fh.write("package x\n")
+            subprocess.run(["git", "-C", tmp, "add", "."], check=True)
+            files = list(self.mod.iter_files([tmp], self.mod.DEFAULT_EXCLUDES | {"mygen"}, True))
+            self.assertEqual([os.path.relpath(f, tmp) for f in files], [os.path.join("src", "ok.go")])
+
     def test_fingerprint_is_stable_across_line_shifts(self):
         a = self.mod.fingerprint("x.go", "run", "one\n  two")
         b = self.mod.fingerprint("x.go", "run", "one two")

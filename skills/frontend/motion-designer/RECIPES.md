@@ -4,8 +4,10 @@ CSS, SVG, sandbox and ADR skeletons referenced from [SKILL.md](SKILL.md).
 
 ## 1. Motion tokens and reduced-motion override (no `!important`)
 
-Use a higher-specificity container attribute selector so both OS preference and an explicit
-sandbox toggle drop travel without lint warnings:
+Opt preset animations **in** behind `@media (prefers-reduced-motion: no-preference)` and
+`:not([data-motion-reduced='true'])` (or use `@layer`) so a later preset rule never overrides
+the reduced-motion reset. Always pair `animation-duration: 0.01ms` with
+`animation-iteration-count: 1` and `scroll-behavior: auto`, and suppress `::view-transition-*`:
 
 ```css
 :root {
@@ -24,10 +26,21 @@ sandbox toggle drop travel without lint warnings:
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+
   .stage .preview-card {
     animation-duration: 0.01ms;
+    animation-iteration-count: 1;
     transition-duration: 0.01ms;
     transform: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
   }
 }
 
@@ -41,11 +54,16 @@ sandbox toggle drop travel without lint warnings:
 ## 2. Pure-CSS motion sandbox state pattern
 
 Toggle presets with `data-preset` and force replay by incrementing a React `key` (or removing
-and re-adding a CSS class after `void el.offsetWidth` in vanilla JS):
+and re-adding a CSS class after `void el.offsetWidth` in vanilla JS). Scope preset rules with
+`no-preference` and `:not([data-motion-reduced='true'])` so they cannot override section 1.
+`clip-path` is paint-only (not compositor-only in Firefox or on SVG `<clipPath>`), so reserve
+it for small, profiled surfaces:
 
 ```css
-.stage .preview-card[data-preset='chamfer-wipe'] {
-  animation: chamfer-wipe var(--motion-slow) var(--ease-snap) both;
+@media (prefers-reduced-motion: no-preference) {
+  .stage:not([data-motion-reduced='true']) .preview-card[data-preset='chamfer-wipe'] {
+    animation: chamfer-wipe var(--motion-slow) var(--ease-snap) both;
+  }
 }
 
 @keyframes chamfer-wipe {
@@ -65,18 +83,30 @@ so reviewers judge the motion contract, not just vibes.
 
 ## 3. SVG stroke-draw and centered inner transform
 
-Normalize path length so every stroke animates with `0..1` offsets, and anchor inner shapes to
-their own bounding box:
+Keep the settled visible stroke as the default. Gate the collapsed start state behind a
+JS-ready class (`.motion-ready`) and `prefers-reduced-motion: no-preference`, buffer the dash
+slightly above `1` (or use `102` with `pathLength="100"`) so float rounding leaves no dot, and
+hide round/square caps via `opacity: 0` while collapsed:
 
 ```css
 .draw-line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset var(--motion-slow) var(--ease-enter);
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+  opacity: 1;
 }
 
-.is-visible .draw-line {
-  stroke-dashoffset: 0;
+@media (prefers-reduced-motion: no-preference) {
+  .motion-ready .draw-line {
+    stroke-dasharray: 1.05;
+    stroke-dashoffset: 1.05;
+    opacity: 0;
+    transition: stroke-dashoffset var(--motion-slow) var(--ease-enter), opacity var(--motion-instant) linear;
+  }
+
+  .motion-ready .is-visible .draw-line {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
 }
 
 .logo-rotor {
@@ -91,15 +121,19 @@ Attach `pathLength="1"` to each `<path class="draw-line">` in the SVG markup.
 ## 4. Progressive scroll-driven reveal
 
 Keep the settled visible state as the default so unsupported browsers never stall at
-`opacity: 0`:
+`opacity: 0`. Always place `animation-timeline` and `animation-range` **after** the `animation`
+shorthand (putting `animation` later resets `animation-timeline` to `auto`). Use
+`entry 0% entry 100%` so bottom-of-page cards finish revealing at max scroll instead of
+stalling mid-range (as `cover 28%` can on short viewports):
 
 ```css
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .reveal-card {
       animation: card-rise linear both;
+      /* Must stay after the animation shorthand above. */
       animation-timeline: view();
-      animation-range: entry 0% cover 28%;
+      animation-range: entry 0% entry 100%;
     }
   }
 }

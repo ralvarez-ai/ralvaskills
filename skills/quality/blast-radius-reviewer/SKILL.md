@@ -1,6 +1,6 @@
 ---
 name: blast-radius-reviewer
-version: 1.0.0
+version: 1.0.1
 description: Find what a change could break somewhere else before it ships, beyond the diff, and prove the one fact it is safe because of by running real code instead of writing it up. Use for "blast radius of X", "what could this break", or reviewing a small diff you don't trust yet.
 ---
 
@@ -26,26 +26,31 @@ For each fact the change's safety depends on, get it as far down this list as is
 
 Level 4 is usually one small script that imports the same library the app ships and calls the exact function you are worried about.
 
+### Keep proof runs safe and clean
+
+- **Isolate side effects.** Before running a Level 4 script or Level 5 repro, check whether ambient `.env` files, package `init()` functions or imports can touch real systems. Never hit production or shared databases, queues, webhooks or billing; use mocks, fakes or a local test fixture.
+- **Keep the reviewed worktree clean.** Put temporary probe scripts in `$TMPDIR` (never in the reviewed repository), or remove them before finishing.
+
 ## 2. Steps
 
 1. **Read the change.** The diff, the symbols it adds, changes and deletes, and what it now does differently, including the part the diff doesn't spell out. Pull the PR and its commits.
 2. **Find the one fact it is safe because of.** Most changes that look risky are safe because of a single fact, like "this call only drops already-dead cache entries and does nothing else". If it holds, most risky cases are cleared at once. Spend your time here, not on a long list of maybes.
-3. **Look where grep stops.** Read the source of the library you call, and check its pinned version and any local patch. Work out when things run: microtasks, unmount and teardown, framework scheduling. Follow what a symbol search misses: the JSON an API returns, a database column, a wire format, another language reading the same bytes, a feature flag, code three hops downstream. When a `.codegraph/` directory exists, start with `codegraph_explore` on the changed symbols to get callers and the call path in one call, then spend your own reading on what the graph cannot see.
+3. **Look where grep stops.** Read the source of the library you call, and check its pinned version and any local patch. Work out when things run: microtasks, unmount and teardown, framework scheduling. Follow what a symbol search misses: the JSON an API returns, a database column, a wire format, another language reading the same bytes, a feature flag, code three hops downstream. Check mixed-version skew during rolling deploys and rollbacks: old pods reading new cache, session, queue or DB payloads, and new pods reading old ones. A single-version test passes even when rollout or rollback crashes production. When a `.codegraph/` directory exists, start with `codegraph_explore` on the changed symbols to get callers and the call path in one call, then spend your own reading on what the graph cannot see.
 4. **Be honest about each risk.** Give it a real chance of happening and a real cost if it does. Keep the risks you confirmed. List the ones you checked and cleared separately. Cite a real `file:line`; a search that finds nothing is still an answer; never make up a caller or an API.
-5. **Prove the one fact.** Write a script or test that runs the real code, run it, and paste what happened.
+5. **Prove the one fact.** Write a script or test in `$TMPDIR` that runs the real code with isolated config (no ambient `.env` or real external side effects), run it, paste what happened, and delete any scratch file before finishing.
 6. **For a big or wide change, get a second opinion.** Optionally brief a fresh subagent with the diff and the question, without your conclusion, and merge its answer with yours. A second reader catches different real bugs. Skip it for a small diff.
 
 ## 3. What to hand back
 
 - **What it does.** What changed, including the part that isn't obvious.
-- **The one fact it is safe because of.** State it, say which level of the ladder you reached, and show the proof. If you couldn't prove it, write *unproven*.
+- **The one fact it is safe because of.** State it, say which level of the ladder you reached, and show the proof. Mark it *proven*, *unproven* (couldn't verify), or *disproven* (execution confirmed breakage; paste the failing output).
 - **Risks.** Each names how it breaks, the `file:line`, how likely and how bad, and how to check. Paste the proof for the ones that matter.
 - **Cleared.** What you checked and why it is fine.
 - **Before you merge.** The cheapest test or repro that catches the real bug, including the script you wrote.
 
 Write it through [`unslop`](../../meta/unslop/SKILL.md), cite real code, and strip anything private before it goes anywhere public.
 
-**Reply:** the writeup above, with the one safety fact either proven or marked unproven.
+**Reply:** the writeup above, with the one safety fact marked *proven*, *unproven*, or *disproven*.
 
 ## 4. Related skills
 

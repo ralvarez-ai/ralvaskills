@@ -1,6 +1,6 @@
 ---
 name: code-design-refactor
-version: 1.1.3
+version: 1.1.4
 description: Design-level refactoring - extraction, decoupling, SRP, encapsulation, primitive obsession; language-agnostic. Use when restructuring code at the module, class or function level.
 ---
 
@@ -51,7 +51,7 @@ When two modules know more about each other than they should.
 - **Direct → indirect through a port.** If A imports concrete B but only needs *some* behavior, A should declare the interface it needs and let B (or a test fake) implement it. Aligns with [hexagonal-architecture §3](../../design/hexagonal-architecture/SKILL.md#3-where-to-put-port-definitions): the interface lives where it's *consumed*.
 - **Two-way → one-way.** If A imports B and B imports A, the design is wrong. Find the higher-level concept they both belong to, or invert the dependency.
 - **Pass dependencies, don't fetch them.** Replace `service = SomeRegistry.get()` with `def __init__(self, service: SomeService)`. Makes testing trivial and dependencies visible.
-- **Don't decouple speculatively.** The "rule of three" (per [logic-cleaner §6](../logic-cleaner/SKILL.md#6-duplication-rule-of-three)) applies: one consumer = no need for a port; two = possibly; three = yes.
+- **Don't decouple speculatively.** Define a port per single consumer only when at least two adapters justify the seam (typically production + test fake). Per [hexagonal-architecture](../../design/hexagonal-architecture/SKILL.md) and [improve-codebase-architecture/DEEPENING.md](../improve-codebase-architecture/DEEPENING.md): one adapter = hypothetical seam; two adapters = real seam. Don't share one port across unrelated consumers just to satisfy the rule of three (that breeds fat interfaces).
 
 ## 6. SRP - single responsibility
 
@@ -88,7 +88,7 @@ The fix is a tiny immutable type:
 
 Examples (Python `Email` dataclass, Go `NewEmail`): [REFERENCE.md](REFERENCE.md).
 
-The validation now lives at construction; every call site receives an `Email` that's been validated; type confusion (`Email` passed where `Username` is expected) is a compile error in Go, a clear runtime error in Python.
+The validation now lives at construction; every call site receives an `Email` that's been validated; passing `Email` where `Username` is expected is a compile error in Go and a static type-check error in Python (`mypy`/`ty`; Python dataclass annotations are not enforced at runtime). In Go, wrap the primitive in a struct with an unexported field so raw literals and `Email(raw)` casts cannot bypass `NewEmail`.
 
 ## 9. Refactors to skip
 

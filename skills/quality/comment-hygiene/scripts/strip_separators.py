@@ -40,8 +40,23 @@ BOX: Final = re.compile(r"(^|\s)[\u2500-\u257f]{3,}(?=$|\s)")
 
 DIRECTIVE: Final = re.compile(
     r"^(?:!|go:|nolint|noqa|type:|@ts-|@jsx|eslint|prettier|biome-ignore|istanbul|"
-    r"region|endregion|fmt:|pragma|vite-ignore|webpack|@preserve|@license|"
+    r"(?:region|endregion)\b|fmt:|pragma|vite-ignore|webpack|@preserve|@license|"
     r"sourceMappingURL)",
+    re.IGNORECASE,
+)
+
+LICENSE: Final = re.compile(
+    r"copyright|licensed under|spdx-license-identifier|permission is hereby granted|"
+    r"apache license|mozilla public license|gnu (?:lesser )?general public license|"
+    r"all rights reserved|redistribution and use in source and binary forms",
+    re.IGNORECASE,
+)
+
+HEREDOC_EXTENSIONS: Final = frozenset({".sh", ".bash", ".zsh", ".pl", ".rb", ".groovy", ".gradle"})
+HEREDOC_OPEN: Final = re.compile(
+    r"(?<!<)<<(?:(?P<indent>[-~])\s*(?P<q1>['\"]?)(?P<d1>[A-Za-z_][A-Za-z0-9_]*)(?P=q1)"
+    r"|\s*(?P<q2>['\"])(?P<d2>[A-Za-z_][A-Za-z0-9_]*)(?P=q2)"
+    r"|(?P<d3>[A-Za-z_][A-Za-z0-9_]*))(?=$|\s|[;&|)])"
 )
 
 DEFAULT_EXCLUDES: Final = frozenset({
@@ -99,8 +114,15 @@ class ParsedLine:
     last: bool
 
     @classmethod
-    def parse(cls, raw: str, index: int, count: int, family: Family) -> ParsedLine:
-        opener, closer = _delimiters(family)
+    def parse(
+        cls,
+        raw: str,
+        index: int,
+        count: int,
+        family: Family,
+        delimiters: tuple[str, str] | None = None,
+    ) -> ParsedLine:
+        opener, closer = delimiters if delimiters is not None else _delimiters(family)
         line = raw.rstrip("\n")
         indent = re.match(r"^(\s*)", line).group(1)
         first, last = index == 0, index == count - 1
@@ -112,7 +134,7 @@ class ParsedLine:
         star = False
         if not first:
             match = re.match(r"\s*\*+\s?", body)
-            if match and family == Family.SLASH:
+            if match and opener == "/*":
                 star = True
                 body = body[match.end():]
         return cls(raw=raw, indent=indent, star=star, body=body, first=first, last=last)
@@ -174,6 +196,7 @@ def is_decoration(body: str) -> bool:
 def rewrite_line(line: str, family: str | Family) -> str | None:
     """Return the rewritten line, None to delete it, or the line unchanged."""
     raw = line.rstrip("\n")
+    eol = "\n" if line.endswith("\n") else ""
     match = re.match(r"^(\s*)(//+|#+|--|;)(.*)$", raw)
     if match:
         indent, marker, body = match.groups()
@@ -183,24 +206,31 @@ def rewrite_line(line: str, family: str | Family) -> str | None:
             return line
         if family == Family.SLASH and not marker.startswith("//"):
             return line
-        if (DIRECTIVE.match(body.lstrip()) or body.lstrip().startswith("|")
+        if (DIRECTIVE.match(body.lstrip()) or LICENSE.search(body)
+                or body.lstrip().startswith("|")
                 or re.search(r"coding[:=]", body) or not is_decoration(body)):
             return line
         label = label_of(body)
-        return f"{indent}{marker} {label}\n" if label else None
+        return f"{indent}{marker} {label}{eol}" if label else None
     match = re.match(r"^(\s*)/\*(.*)\*/\s*$", raw)
     if match and family in (Family.SLASH, Family.HTML):
         indent, body = match.groups()
+        if (DIRECTIVE.match(body.lstrip()) or LICENSE.search(body)
+                or re.search(r"coding[:=]", body)):
+            return line
         if is_decoration(body):
             label = label_of(body)
-            return f"{indent}/* {label} */\n" if label else None
+            return f"{indent}/* {label} */{eol}" if label else None
         return line
     match = re.match(r"^(\s*)<!--(.*)-->\s*$", raw)
     if match and family in (Family.SLASH, Family.HTML):
         indent, body = match.groups()
+        if (DIRECTIVE.match(body.lstrip()) or LICENSE.search(body)
+                or re.search(r"coding[:=]", body)):
+            return line
         if is_decoration(body):
             label = label_of(body)
-            return f"{indent}<!-- {label} -->\n" if label else None
+            return f"{indent}<!-- {label} -->{eol}" if label else None
         return line
     return line
 
@@ -212,7 +242,12 @@ def rewrite_block(block: Sequence[str], family: Family) -> list[str] | None:
     left untouched. Lines without a separator stay byte-identical.
     """
     opener, closer = _block_delimiters(block)
-    parsed = [ParsedLine.parse(raw, i, len(block), family) for i, raw in enumerate(block)]
+    parsed = [
+        ParsedLine.parse(raw, i, len(block), family, (opener, closer))
+        for i, raw in enumerate(block)
+    ]
+    if any(LICENSE.search(p.body) or DIRECTIVE.match(p.body.lstrip()) for p in parsed):
+        return None
     if not any(is_decoration(p.body) for p in parsed):
         return None
     out: list[str] = []
@@ -221,37 +256,208 @@ def rewrite_block(block: Sequence[str], family: Family) -> list[str] | None:
         if not is_decoration(p.body):
             out.append(p.raw)
             continue
+        eol = "\n" if p.raw.endswith("\n") else ""
         label = label_of(p.body)
         if not label:
             drop_first = drop_first or p.first
             drop_last = drop_last or p.last
             continue
+        suffix = f" {closer}" if p.last else ""
         if p.first:
-            out.append(f"{p.indent}{opener} {label}\n")
+            out.append(f"{p.indent}{opener} {label}{suffix}{eol}")
         elif p.star:
-            out.append(f"{p.indent}* {label}\n")
+            out.append(f"{p.indent}* {label}{suffix}{eol}")
         else:
-            out.append(f"{p.indent}{label}\n")
+            out.append(f"{p.indent}{label}{suffix}{eol}")
     if not out:
         return []
     if drop_first:
         text = out[0].lstrip()
-        if text.startswith("*"):
+        if opener == "/*" and text.startswith("*"):
             text = text.lstrip("*").lstrip()
         out[0] = parsed[0].indent + f"{opener} {text}"
     if drop_last:
-        out[-1] = out[-1].rstrip("\n") + f" {closer}\n"
+        eol = "\n" if out[-1].endswith("\n") else ("\n" if parsed[-1].raw.endswith("\n") else "")
+        out[-1] = out[-1].rstrip("\n") + f" {closer}{eol}"
     return out
 
 
-def process(text: str, family: Family) -> tuple[str, list[Finding]]:
+def _advance_hash_state(
+    line: str,
+    triple_quote: str | None,
+    heredoc: tuple[str, bool] | None,
+    allow_heredoc: bool,
+) -> tuple[str | None, tuple[str, bool] | None]:
+    """Update triple-quote and heredoc state after consuming one HASH-family line."""
+    if heredoc is not None:
+        delim, strip_ws = heredoc
+        candidate = line.rstrip("\r\n")
+        if (candidate.lstrip("\t ") if strip_ws else candidate) == delim:
+            return triple_quote, None
+        return triple_quote, heredoc
+    raw = line.rstrip("\r\n")
+    i = 0
+    n = len(raw)
+    if triple_quote is not None:
+        while i < n:
+            if raw[i] == "\\":
+                i += 2
+                continue
+            if raw.startswith(triple_quote, i):
+                triple_quote = None
+                i += 3
+                break
+            i += 1
+        if triple_quote is not None:
+            return triple_quote, None
+    pending: tuple[str, bool] | None = None
+    while i < n:
+        ch = raw[i]
+        if ch == "#":
+            break
+        if raw.startswith('"""', i) or raw.startswith("'''", i):
+            q = raw[i:i + 3]
+            i += 3
+            closed = False
+            while i < n:
+                if raw[i] == "\\":
+                    i += 2
+                    continue
+                if raw.startswith(q, i):
+                    i += 3
+                    closed = True
+                    break
+                i += 1
+            if not closed:
+                return q, None
+            continue
+        if ch in ('"', "'"):
+            q = ch
+            i += 1
+            while i < n and raw[i] != q:
+                i += 2 if raw[i] == "\\" else 1
+            i += 1
+            continue
+        if allow_heredoc and ch == "<" and raw.startswith("<<", i) and pending is None:
+            m = HEREDOC_OPEN.match(raw, i)
+            if m:
+                delim = m.group("d1") or m.group("d2") or m.group("d3")
+                pending = (delim, bool(m.group("indent")))
+                i = m.end()
+                continue
+        i += 1
+    return None, pending
+
+
+def _advance_backtick(line: str, in_backtick: bool) -> bool:
+    """Update backtick raw/template string state after consuming one SLASH-family line."""
+    raw = line.rstrip("\r\n")
+    i = 0
+    n = len(raw)
+    while i < n:
+        ch = raw[i]
+        if in_backtick:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == "`":
+                in_backtick = False
+            i += 1
+            continue
+        if raw.startswith("//", i):
+            break
+        if raw.startswith("/*", i):
+            close = raw.find("*/", i + 2)
+            if close < 0:
+                break
+            i = close + 2
+            continue
+        if ch in ('"', "'"):
+            q = ch
+            i += 1
+            while i < n and raw[i] != q:
+                i += 2 if raw[i] == "\\" else 1
+            i += 1
+            continue
+        if ch == "`":
+            in_backtick = True
+        i += 1
+    return in_backtick
+
+
+def _comment_marker(line: str, family: Family) -> str | None:
+    stripped = line.lstrip()
+    if family == Family.HASH and stripped.startswith("#"):
+        return "#"
+    if family == Family.SLASH and stripped.startswith("//"):
+        return "//"
+    if family == Family.DASH and stripped.startswith("--"):
+        return "--"
+    return None
+
+
+def _process_comment_run(
+    run_lines: list[tuple[int, str]],
+    family: Family,
+    out: list[str],
+    findings: list[Finding],
+) -> None:
+    if any(LICENSE.search(text) for _, text in run_lines):
+        out.extend(text for _, text in run_lines)
+        return
+    for lineno, text in run_lines:
+        new_line = rewrite_line(text, family)
+        if new_line != text:
+            findings.append(Finding(
+                line=lineno, kind="line", old=text.rstrip("\n"),
+                new=(new_line or "").rstrip("\n"),
+            ))
+        if new_line is not None:
+            out.append(new_line)
+
+
+def process(
+    text: str,
+    family: Family,
+    *,
+    allow_heredoc: bool = True,
+) -> tuple[str, list[Finding]]:
     """Return the rewritten text and the findings that changed it."""
     lines = text.splitlines(keepends=True)
     out: list[str] = []
     findings: list[Finding] = []
+    triple_quote: str | None = None
+    heredoc: tuple[str, bool] | None = None
+    in_backtick = False
     i = 0
     while i < len(lines):
         line = lines[i]
+        if family == Family.HASH:
+            was_in_string = triple_quote is not None or heredoc is not None
+            triple_quote, heredoc = _advance_hash_state(
+                line, triple_quote, heredoc, allow_heredoc,
+            )
+            if was_in_string or triple_quote is not None:
+                out.append(line)
+                i += 1
+                continue
+        elif family == Family.SLASH:
+            was_in_backtick = in_backtick
+            in_backtick = _advance_backtick(line, in_backtick)
+            if was_in_backtick or in_backtick:
+                out.append(line)
+                i += 1
+                continue
+        marker = _comment_marker(line, family)
+        if marker is not None:
+            run_lines: list[tuple[int, str]] = [(i + 1, line)]
+            j = i + 1
+            while j < len(lines) and _comment_marker(lines[j], family) == marker:
+                run_lines.append((j + 1, lines[j]))
+                j += 1
+            _process_comment_run(run_lines, family, out, findings)
+            i = j
+            continue
         stripped = line.lstrip()
         block_open = family in (Family.SLASH, Family.HTML) and (
             (stripped.startswith("/*") and "*/" not in stripped)
@@ -272,6 +478,9 @@ def process(text: str, family: Family) -> tuple[str, list[Finding]]:
                     out.extend(rewritten)
                     i = j + 1
                     continue
+                out.extend(lines[i: j + 1])
+                i = j + 1
+                continue
         new_line = rewrite_line(line, family)
         if new_line != line:
             findings.append(Finding(
@@ -346,7 +555,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 text = fh.read()
         except (OSError, UnicodeDecodeError):
             continue
-        new, findings = process(text, fam)
+        ext = os.path.splitext(path)[1].lower()
+        new, findings = process(text, fam, allow_heredoc=ext in HEREDOC_EXTENSIONS)
         if not findings or new == text:
             continue
         files += 1

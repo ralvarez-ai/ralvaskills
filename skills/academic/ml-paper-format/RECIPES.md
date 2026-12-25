@@ -4,16 +4,16 @@ Skeletons referenced from [SKILL.md](SKILL.md). General LaTeX skeletons (project
 
 ## 1. Root file per venue
 
-The structure is identical across venues; only the style-file line and the final-mode toggle change. Download the `.sty` from the official source - see [assets/VENUE_TEMPLATES.md](assets/VENUE_TEMPLATES.md).
+Root structure differs across venues in title/author macros, column layout, final/submission toggles, and `.bst` files. Download the `.sty` and `.bst` from the official source - see [assets/VENUE_TEMPLATES.md](assets/VENUE_TEMPLATES.md).
 
 **NeurIPS.** One option controls all three modes; the default (no option) is anonymous submission:
 
 ```latex
 \documentclass{article}
 
-\usepackage{neurips_2025}            % submission: anonymous
-% \usepackage[final]{neurips_2025}   % camera-ready: de-anonymized
-% \usepackage[preprint]{neurips_2025} % arXiv preprint
+\usepackage{neurips_2026}              % submission: anonymous
+% \usepackage[final]{neurips_2026}     % camera-ready: de-anonymized
+% \usepackage[preprint]{neurips_2026}  % arXiv preprint
 
 \usepackage[T1]{fontenc}
 \usepackage{microtype}
@@ -35,29 +35,47 @@ The structure is identical across venues; only the style-file line and the final
 \input{sections/abstract}
 \input{sections/introduction}
 % ...
-\bibliographystyle{plainnat}
+\bibliographystyle{plainnat}           % or venue .bst if shipped in the kit
 \bibliography{refs}
 \appendix
 \input{sections/appendix}
 \end{document}
 ```
 
-**ICML.** Accepted mode is a package option, and the anonymity declaration is a separate command:
+**ICML.** Uses a two-column title block (`\twocolumn[\icmltitle{...}\begin{icmlauthorlist}...\end{icmlauthorlist}\vskip 0.3in]`), `\printAffiliationsAndNotice{}`, and `icml2026.bst` (not `plainnat`). Submission is default; `[preprint]` and `[accepted]` are package options:
 
 ```latex
-\usepackage{icml2025}              % submission
-% \usepackage[accepted]{icml2025}  % camera-ready
+\usepackage{icml2026}              % submission: anonymous
+% \usepackage[preprint]{icml2026}  % arXiv preprint (non-anonymous)
+% \usepackage[accepted]{icml2026}  % camera-ready
 \icmltitlerunning{Short Title}
+% Inside document:
+\twocolumn[
+  \icmltitle{Title}
+  \begin{icmlauthorlist}
+    \icmlauthor{Author Name}{inst}
+  \end{icmlauthorlist}
+  \icmlaffiliation{inst}{Institution}
+  \icmlcorrespondingauthor{Author Name}{email@example.com}
+  \vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+% Bibliography:
+\bibliographystyle{icml2026}
+\bibliography{refs}
 ```
 
-**ICLR.** Final mode is a command, not an option - putting it in the wrong place silently does nothing:
+**ICLR.** Final mode is a command, not an option - putting it in the wrong place silently does nothing. Pair with `iclr2026_conference.bst`:
 
 ```latex
-\usepackage{iclr2025_conference, times}
+\usepackage{iclr2026_conference, times}
 % \iclrfinalcopy   % uncomment for camera-ready ONLY
+% Bibliography:
+\bibliographystyle{iclr2026_conference}
+\bibliography{refs}
 ```
 
-**AAAI.** The most constrained: no `geometry`, no `fullpage`, no `authblk`, Type 1 fonts only, and a mandatory `\pdfinfo` block. Copy AAAI's own skeleton verbatim from the author kit rather than adapting one of the above.
+**AAAI.** The most constrained: defaults to **non-anonymous camera-ready** unless `\usepackage[submission]{aaai2026}` is passed; **hard-errors on `hyperref`** (plus `geometry`, `fullpage`, `authblk`, `navigator`); forbids Type 3 bitmap fonts; requires `\pdfinfo` and `\bibliographystyle{aaai2026}`. Copy AAAI's own skeleton verbatim from the author kit rather than adapting one of the above.
 
 ## 2. Contributions list
 
@@ -106,20 +124,22 @@ Mechanical checks, runnable from the repo root before upload:
 # Page count of the main text (subtract appendix pages manually)
 pdfinfo build/main.pdf | grep Pages
 
-# Every font embedded - AAAI rejects on non-embedded fonts
-pdffonts build/main.pdf | awk 'NR>2 && $NF=="no" {print "NOT EMBEDDED:", $1}'
+# Every font embedded and no Type 3 bitmap fonts - AAAI rejects on either
+# pdffonts columns end with: emb sub uni object_num object_gen -> emb is $(NF-4)
+pdffonts build/main.pdf | awk 'NR>2 && $(NF-4)=="no" {print "NOT EMBEDDED:", $0}'
+pdffonts build/main.pdf | awk 'NR>2 && $0 ~ /[[:space:]]+Type 3[[:space:]]+/ {print "TYPE 3 FONT:", $0}'
 
 # Author metadata leaked from the editor or OS
 pdfinfo build/main.pdf | grep -Ei 'Author|Creator|Producer|Title'
 
-# Unresolved references compile to "?" - catch them in the log, not the PDF
-grep -Ei 'undefined (reference|citation)|LaTeX Warning: Reference' build/main.log
+# Unresolved references and per-citation natbib warnings compile to "?"
+grep -Ei 'undefined (reference|citation)|citation .* undefined|LaTeX Warning: Reference' build/main.log
 
-# Deanonymization slips in the source
-grep -rniE 'our (previous|prior|earlier) work|github\.com/|acknowledg' sections/
+# Deanonymization slips across root and section sources
+grep -rniE 'our (previous|prior|earlier) work|github\.com/|acknowledg' main.tex sections/
 ```
 
-Strip leaked metadata at build time by setting it explicitly rather than by post-processing:
+Strip leaked metadata at build time by setting it explicitly rather than by post-processing (**NeurIPS/ICML/ICLR only - never use `hyperref` or `\hypersetup` with AAAI**, where `aaai2026.sty` hard-errors on it; use AAAI's `\pdfinfo{}` with blank/omitted `/Author` and `/Title`, or clean metadata externally with `exiftool`/`qpdf`):
 
 ```latex
 \hypersetup{pdfauthor={}, pdftitle={}, pdfsubject={}, pdfkeywords={}}

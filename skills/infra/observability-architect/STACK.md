@@ -22,9 +22,9 @@
 - **Logs + traces: OTLP** via OTel collectors. Vendor-neutral; swap backends without touching code.
 - **Naming convention:** Prometheus/OpenMetrics `<namespace>_<subsystem>_<name>_<unit>_<type>` with `_seconds`, `_bytes`, `_total`, `_ratio` suffixes (never `_ms`, never `_count`).
 - **Cardinality cap:** `< 100` distinct values per label, soft cap. No per-request unique IDs as labels (`user_id`, `request_id` belong in logs/traces, not metric labels).
-- **Sampling:** head sampling at 10% (`OTEL_TRACES_SAMPLER=parentbased_traceidratio`, `OTEL_TRACES_SAMPLER_ARG=0.1`) with 100% on errors. Tail sampling via OTel Collector is the upgrade.
+- **Sampling:** head sampling (`OTEL_TRACES_SAMPLER=parentbased_traceidratio`, `OTEL_TRACES_SAMPLER_ARG=0.1`) drops 90% of error traces too - an SDK `SpanProcessor` cannot retroactively keep head-dropped spans. 100% error retention requires exporting `always_on` to an OTel Collector with `tail_sampling`.
 - **Redaction:** SDK-level filters for PII (email, name, phone, address) and secrets (passwords, tokens, cookies). Configured at startup; reviewed on every deploy.
-- **Resource attributes:** `service.name`, `service.version`, `deployment.environment` on every signal - drives correlation across deploys.
+- **Resource attributes:** `service.name`, `service.version`, `deployment.environment.name` on every signal - drives correlation across deploys.
 
-_Last reviewed: 2026-05-21_
-_Skill version at last review: 1.0.0_
+_Last reviewed: 2026-12-25_
+_Skill version at last review: 1.2.0_

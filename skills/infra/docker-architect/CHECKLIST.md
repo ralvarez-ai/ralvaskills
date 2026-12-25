@@ -7,9 +7,9 @@ Use this checklist when scaffolding a new project with Docker and Compose. Answe
 - [ ] **Multi-stage build?** (builder + runtime; never ship toolchain to final image)
 - [ ] **Language selected?** (Go → distroless, Python/Node → slim debian)
 - [ ] **Base image pinned by digest** in production? (not just tag)
-  - Go: `gcr.io/distroless/static-debian12:nonroot@sha256:...`
-  - Python: `python:3.14-slim@sha256:...`
-  - Node: `node:22-slim@sha256:...`
+  - Go: `gcr.io/distroless/static-debian13:nonroot@sha256:...`
+  - Python: `python:3.14-slim@sha256:...` (pinned `uv` tag/digest in builder)
+  - Node: `node:26-slim@sha256:...` (Active LTS; `node:24-slim` Maintenance LTS)
 - [ ] **Non-root USER** in final stage? (UID ≥ 10000, or distroless `:nonroot` tag)
 - [ ] **`.dockerignore` created** with `.git/`, `node_modules/`, `.venv/`, secrets, IDE files?
 - [ ] **BuildKit features used?**
@@ -40,9 +40,10 @@ Use this checklist when scaffolding a new project with Docker and Compose. Answe
 - [ ] **Logging configured**?
   - [ ] `json-file` with size + count rotation, or `journald`
 - [ ] **TZ environment variable set** (`TZ=Etc/UTC`)?
-- [ ] **HEALTHCHECK on every long-running service**?
-  - [ ] HTTP: `curl -f http://localhost:3000/healthz`
+- [ ] **`HEALTHCHECK` on every long-running service** (no `curl` assumed on distroless/slim)?
+  - [ ] HTTP: binary self-check (`["/app", "healthcheck"]`), stdlib probe (`python`/`node`), or orchestrator `httpGet`
   - [ ] Database: `pg_isready`, `mysqladmin ping`, `redis-cli ping`
+- [ ] **Exec-form `ENTRYPOINT`/`CMD`** (for PID 1 `SIGTERM`) and **`stop_grace_period`** set?
 - [ ] **Ports published only for a client outside Docker?** No database, cache or broker in prod; HTTP through the proxy; dev ports on `127.0.0.1`, dynamic or in a reserved range
 
 ## Security
@@ -52,6 +53,7 @@ Use this checklist when scaffolding a new project with Docker and Compose. Answe
 - [ ] **Distroless or non-root USER** enforced in Compose?
 - [ ] **Read-only root filesystem** for stateless services (`--read-only`)?
 - [ ] **Drop unnecessary capabilities** (`--cap-drop=ALL --cap-add=NET_BIND_SERVICE`)?
+- [ ] **`no-new-privileges:true`** (`security_opt: [no-new-privileges:true]`) enabled?
 - [ ] **Single-process containers** (or `--init` / `tini` if spawning children)?
 
 ## Scanning & Registry
@@ -82,4 +84,4 @@ Use this checklist when scaffolding a new project with Docker and Compose. Answe
 
 ---
 
-**Before first deployment, review [SKILL.md](SKILL.md) § 1-12 and language-specific recipes in [RECIPES.md](RECIPES.md).**
+**Before first deployment, review [SKILL.md](SKILL.md) § 1-13 and language-specific recipes in [RECIPES.md](RECIPES.md).**

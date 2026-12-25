@@ -1,6 +1,6 @@
 ---
 name: guardrail-builder
-version: 1.0.0
+version: 1.1.0
 description: Find the mistakes agents keep repeating in a repo and make each one impossible, in order - architecture, types, a lint whose error names the fix, a test, docs last - and keep a rule-to-enforcer table in AGENTS.md. Use when the operator corrects you for the same thing twice, or asks to harden a repo against agent mistakes.
 ---
 
@@ -17,7 +17,7 @@ Read recent commits, reverts, review comments, agent instruction files, and comm
 ## 2. Fix each class at the highest level that works
 
 1. **Eliminate it with architecture.** Give each piece of state one owner and each task one supported way. Hide internals so the wrong import fails. Replace hand-synced lists with one source of truth. Delete old ways and dead code an agent would copy.
-2. **Enforce it with types so the bad state can't be written.** If bad code still compiles, add a lint or CI check whose error names the file, type or function to use instead. If the pattern is already common, fail only when a change adds more.
+2. **Enforce it with types so the bad state can't be written.** If bad code still compiles, add a lint or CI check whose error names the file, type or function to use instead. If the pattern is already common, add a checked-in **per-file baseline ratchet** (counts keyed by file, or by file plus rule/symbol fingerprint - never a single global count, which hides new violations introduced when old ones drop elsewhere) that only shrinks and fails when any file exceeds its baseline or introduces an unbaselined key.
 3. **Test the behavior.** Fix or delete any test that still passes when the behavior it checks breaks, or that fails when only the internals change. See [`test-designer`](../../quality/test-designer/SKILL.md).
 4. **Write docs or agent rules last, only for judgment calls.** Nothing fails when an agent skips them.
 
@@ -25,7 +25,9 @@ Configuration beats instructions: prefer a setting, then a hook, then a sentence
 
 ## 3. Fix and prove
 
-Fix the most frequent classes now, one commit each. Prove each new check fails on a real past mistake. Run the same command locally and in CI. Exceptions go on the offending line with a reason, an expiry date and a human's approval.
+Fix the most frequent classes after the user approves the plan, one change set per class (never run `git commit` without explicit per-commit confirmation; follow [commit-author](../commit-author/SKILL.md)). Prove each new check both ways: it must **fail on a real past mistake** (true positive) and **pass on valid edge-case fixtures** (false positive) so noisy rules are caught before merge instead of being disabled. Run the same command locally and in CI.
+
+Exceptions go on the offending line with a reason, an expiry date, and a human's approval - and a CI/lint check must parse those dates and fail once an exception expires (a comment-only expiry date is not enforced). Agents must never bypass a guardrail with bare inline suppressions (`nolint`, `noqa`, `@ts-ignore`, `eslint-disable`), broaden ignore globs, or weaken/delete a check to make CI pass; fix the root cause or escalate for an approved expiring waiver.
 
 ## 4. Keep the rule table
 

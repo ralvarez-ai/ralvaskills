@@ -1,7 +1,7 @@
 ---
 name: observability-architect
-version: 1.1.1
-description: Application-side observability - structured logs, Prometheus metrics, OTel traces, signal correlation, head sampling, PII discipline, RED+USE. Use when instrumenting code, naming metrics, or auditing what a service emits.
+version: 1.2.0
+description: Application-side observability - structured logs, Prometheus metrics, OTel traces, signal correlation, sampling (head vs Collector tail sampling), PII discipline, RED+USE. Use when instrumenting code, naming metrics, or auditing what a service emits.
 ---
 
 # Observability Architecture - Signal Production
@@ -22,7 +22,7 @@ The *design goal* is **correlation**: from any signal you can pivot to the other
 
 **Correlation mechanism: trace_id everywhere.**
 
-- Every metric exposes the current `trace_id` as an exemplar (Prometheus exemplars).
+- **Counters and Histograms** (not Gauges) expose the current `trace_id` as a Prometheus exemplar when emitted in **OpenMetrics** format (`EnableOpenMetrics: true` in `prometheus/client_golang`) and scraped by Prometheus running with `--enable-feature=exemplar-storage`.
 - Every trace span carries the operation name, attributes, and status.
 
 If you skip the correlation, you have three independent data lakes - useful in isolation, painful to cross-reference. Concrete wiring in [RECIPES §1](RECIPES.md#1-correlation-trace_id-in-log-lines).
@@ -41,7 +41,7 @@ Follow the [Prometheus / OpenMetrics convention](https://prometheus.io/docs/prac
 - `<type>` suffix for cumulative counters: `_total`. Gauges and histograms don't take a type suffix.
 
 ```
-orders_http_requests_total{method="POST", route="/v1/orders", status="201"}
+orders_http_requests_total{method="POST", route="/v1/orders", status_class="2xx"}
 orders_http_request_duration_seconds_bucket{le="0.5", route="/v1/orders"}
 orders_db_connections_active        # gauge, no suffix
 ```
@@ -80,7 +80,7 @@ OTel for traces is unambiguously the right choice - vendor-neutral, well-instrum
 
 - **Auto-instrumentation first.** OTel libs for net/http, gin, FastAPI, requests, psycopg, grpc cover 80% of useful spans for free. Add manual spans only where business boundaries deserve them.
 - **Span naming:** verb + resource. `POST /v1/orders`, `db.query`, `kafka.publish`. **Templatized**, low cardinality.
-- **Attribute keys follow [OTel semantic conventions](https://opentelemetry.io/docs/specs/semconv/):** `http.method`, `http.status_code`, `db.system`, `messaging.system`. Don't invent your own.
+- **Attribute keys follow [OTel semantic conventions](https://opentelemetry.io/docs/specs/semconv/):** `http.request.method`, `http.response.status_code`, `http.route`, `db.system.name`, `messaging.system` (not the deprecated experimental `http.method`, `http.status_code`, `db.system`). Don't invent your own.
 - **Set span status on errors:** `span.SetStatus(codes.Error, msg)` - backends colorize error spans.
 - **Don't trace everything.** Per-call spans for hot loops kill performance. Trace the request boundary, major sub-operations (DB call, external API call, queue publish), and failure paths.
 
@@ -89,18 +89,18 @@ OTel for traces is unambiguously the right choice - vendor-neutral, well-instrum
 Three rules to make signals jump between each other:
 
 1. **`trace_id` and `span_id` in every log line.** Pull from the OTel SDK's current context - every modern logging integration supports this.
-2. **Prometheus exemplars** on histograms (especially latency). When a slow bucket increments, the exemplar records the `trace_id`. Grafana lets you click from a histogram bucket directly to the trace.
+2. **Prometheus exemplars** on **Counters and Histograms** (not Gauges), especially latency histograms. When a slow bucket increments, the exemplar records the `trace_id`. Requires OpenMetrics exposition (`EnableOpenMetrics: true`) and Prometheus `--enable-feature=exemplar-storage`; Grafana then links a histogram bucket directly to the trace.
 3. **`service.name` and `service.version`** as resource attributes on traces + as labels on metrics + as fields on logs. Ties signals across deploys and versions.
 
 Wiring snippets in [RECIPES §1](RECIPES.md#1-correlation-trace_id-in-log-lines).
 
 ## 6. Sampling
 
-- **Head sampling at 10%** in production. Deterministic per `trace_id` so a request is either fully sampled or fully dropped - no half-traces.
-- **100% sampling on errors** - always keep the trace when span status is error. Cheap, decisive ROI.
+- **Head sampling drops traces at `Start`.** With `parentbased_traceidratio=0.1`, 90% of traces are created as non-recording spans (`is_recording() == false`) and **cannot** be retroactively sampled or exported by an SDK `SpanProcessor.OnEnd` when an error happens later. If you use head sampling alone, you keep only ~10% of error traces, **not** 100%.
+- **100% error-trace retention requires tail sampling in the OTel Collector.** Configure services to export 100% (`always_on`) to an OTel Collector running the `tail_sampling` processor (keep `status_code == ERROR`, slow traces above a latency threshold, plus a 10% probabilistic baseline). Trade-off: Collector memory + trace-ID-aware load balancing across Collector replicas.
+- **Head sampling at 10%** (`parentbased_traceidratio=0.1`) is still valid when you accept keeping 10% of errors to avoid Collector tail-sampling infra.
 - **100% sampling in non-prod** (dev, staging) - volume is low; you want full visibility.
-- **Tail sampling via the OTel Collector** is the upgrade when 10% head misses interesting low-volume endpoints. Adds Collector infrastructure. Defer until needed.
-- **Configure via env vars** - see [RECIPES §5](RECIPES.md#5-sampling--env-var-configuration).
+- **Configure via env vars + Collector config** - see [RECIPES §5](RECIPES.md#5-sampling---env-var-and-collector-configuration).
 
 ## 7. What NOT to emit
 
@@ -109,7 +109,7 @@ Wiring snippets in [RECIPES §1](RECIPES.md#1-correlation-trace_id-in-log-lines)
 - No email addresses, names, addresses, phone numbers in attributes or fields. Use `email_domain` (`acme.com`) to slice by tenant.
 - No passwords, tokens, API keys, session cookies - not in headers, not in payloads. Use redaction filters at the SDK level - defense in depth, since one careless `log.Info("creating user", user)` can leak it all.
 - No full payloads. Log size and shape, never contents.
-- No internal IDs that could be re-identified. UUID v7 IDs are fine in metric labels (they don't leak meaning per [sql-architect §1](../../databases/sql-architect/SKILL.md#1-schema-design)); raw `auth_token_id` is not.
+- **Never put UUIDs (including UUID v7), user IDs, request IDs, or any per-entity/per-request ID in Prometheus metric labels** - unbounded cardinality OOMs the TSDB. UUID v7 IDs are allowed only in **logs and traces** (they don't leak business meaning per [sql-architect §1](../../databases/sql-architect/SKILL.md#1-schema-design)); raw `auth_token_id` is unsafe in any signal.
 
 Configure your SDK redaction list at startup; review it on every deploy.
 
@@ -122,7 +122,7 @@ What to measure for *every* service.
 | Signal | Question | Metric |
 |---|---|---|
 | **R**ate | How many requests/sec? | `<svc>_http_requests_total` over time |
-| **E**rrors | How many fail? | `<svc>_http_requests_total{status=~"5.."}` |
+| **E**rrors | How many fail? | `<svc>_http_requests_total{status_class="5xx"}` |
 | **D**uration | How long do they take? | `<svc>_http_request_duration_seconds` histogram |
 
 ### USE - for resource-driven services
@@ -138,7 +138,7 @@ What to measure for *every* service.
 - **One SLO per critical user journey.** Not per endpoint - per *journey*. "User can place an order in < 500ms 99% of the time."
 - **Error budget** = `1 - SLO`. Track burn rate; alert on fast burn.
 - **Don't write more than 3-5 SLOs per service.** More and no one watches any of them.
-- **Multi-window, multi-burn-rate alerts** (Google SRE handbook): 2% in 1h + 5% in 6h = page. Avoids both alert noise and slow detection.
+- **Multi-window, multi-burn-rate alerts** (Google SRE Workbook Ch. 5; see [grafana-architect §5](../grafana-architect/SKILL.md#5-alerting---grafana-unified-alerting)): page on `(1h > 14.4x AND 5m > 14.4x) OR (6h > 6x AND 30m > 6x)`; ticket on `(3d > 1x AND 6h > 1x)`. Avoids both alert noise and slow detection.
 
 ## 9. Language wiring
 

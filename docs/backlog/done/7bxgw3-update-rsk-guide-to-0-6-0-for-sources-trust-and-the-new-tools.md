@@ -23,3 +23,5 @@ this item asks for: no Skill sources section, no `rsk resolve` /
 `source list|scan|add|trust|test|remove`, no `--trust` / `--from` / `--private` / `--shared`
 rules, no local layers (`rsk.local.*`), no source tools in the MCP table. The version half is
 stale-done; the content work remains open.
+
+Completed 2026-12-25: implemented in `rsk-guide` `0.7.0` (`SKILL.md`, `DIGEST.md`, `REFERENCE.md`). Added `rsk resolve`, `rsk source add|list|remove|test|scan|trust|untrust`, `rsk sync`, `rsk tools`, `--trust`/`--from`/`--save`/`--private`/`--shared`, local layers (`rsk.local.*`, `CLAUDE.local.md`), all 9 MCP tools (private sources hidden), removed `rsk unpin`, replaced dead `docs/SPECS.md` reference, and aligned `DIGEST.md` within the 3200B budget.

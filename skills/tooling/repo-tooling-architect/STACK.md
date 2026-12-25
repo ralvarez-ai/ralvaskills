@@ -9,7 +9,7 @@
 | Task | 3.51 | **Default** task runner (`Taskfile.yml`) + dotenv loader |
 | just | 1.51 | **Alternative** task runner (`justfile`) - Makefile-style brevity |
 | pre-commit | 4.6 | Pre-commit hook framework - minimal hook set only |
-| gitleaks | 8.21 | Secret detection (called by pre-commit) |
+| gitleaks | 8.30 | Secret detection (called by pre-commit) |
 | trivy | 0.70 | Filesystem and image scanning: vulnerabilities, secrets, misconfiguration (`scan:fs`, `scan:secrets`, `scan:config`) |
 | osv-scanner | 2.8 | Cross-ecosystem lockfile vulnerability scan - every manifest ecosystem in one pass, with fix versions (`scan:deps`); Go findings drop unreachable code |
 | govulncheck | 1.10 | Go dependency vulnerabilities, reachable-only (`scan:go`); older releases pull an `x/tools` SSA builder that panics on Go 1.27 syntax |
@@ -23,7 +23,7 @@
 - **Task runner:** `Task` is the default for native cross-platform support (built-in POSIX sh on Windows), incremental builds via `sources:`/`generates:`, and `--watch` mode. `just` is the alternative when Makefile-style recipe brevity is preferred. The canonical task naming grammar, verb/module vocabulary, aggregate rule, include rules and the standard Go-library task set live in [TASKFILE.md](TASKFILE.md).
 - **Env loading:** delegated to `Task`'s `dotenv:` for non-secrets; external secret manager (1Password CLI / doppler / cloud) for real secrets. **No `direnv`** in either default or alternative stack.
 - **Pre-commit hooks: minimal only.** Trailing whitespace, EOF fixer, large-files-check, merge-conflict, YAML / JSON validation, gitleaks. Language linters stay in editor (on save) and CI.
-- **Dependency vulnerability scanners:** osv-scanner pins in `mise.toml` (`osv-scanner = "2.8"`) for the cross-ecosystem lockfile sweep (`scan:deps`); govulncheck pins for Go reachability (`"go:golang.org/x/vuln/cmd/govulncheck"`); Python uses `pip-audit` per project (`uv tool install pip-audit`) and Node uses the `pnpm audit` built into pnpm - neither needs a repo pin.
+- **Dependency vulnerability scanners:** osv-scanner pins in `mise.toml` (`osv-scanner = "2.8"`) for the cross-ecosystem lockfile sweep (`scan:deps`); govulncheck pins for Go reachability (`"go:golang.org/x/vuln/cmd/govulncheck"`); Python uses `uv audit --frozen` for uv-managed repos (else `pip-audit` via `uv tool install pip-audit` or `osv-scanner`), and Node uses the `pnpm audit` built into pnpm - neither needs a repo pin.
 - **Both `mise` and `proto` are committed:** the pinning file is the source of truth. CI uses the same tool, the same versions.
 - **`.editorconfig` and `.gitignore`** are always included; no version to pin.
 - **`act` is opt-in, not default:** GitHub Actions stays the default CI target. `act` only enters the stack when Actions billing specifically becomes a blocker - see §8.

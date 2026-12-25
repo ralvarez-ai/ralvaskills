@@ -6,7 +6,7 @@ Only navigates (GET). Never clicks, types or submits. Needs `playwright` and `Pi
 Manifest (TOML):
 
     base = "http://localhost:5173"          # or file:///abs/dir
-    widths = [1440, 390]                    # default
+    widths = [320, 390, 768, 1440]          # default
     themes = ["light", "dark"]              # default ["light"]
     theme_key = "ui-theme"                  # optional localStorage key the app reads
     storage_state = "auth.json"             # optional Playwright storage state
@@ -34,7 +34,7 @@ from PIL import Image, ImageDraw
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
 
-HEIGHTS = {390: 844, 768: 1024, 1440: 900, 1920: 1080}
+HEIGHTS = {320: 568, 390: 844, 768: 1024, 1440: 900, 1920: 1080}
 SHEET_MAX_HEIGHT = 1500
 GUTTER, LABEL = 8, 18
 
@@ -88,7 +88,7 @@ def capture(manifest: dict, root: Path, out: Path, args: argparse.Namespace) -> 
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for width in manifest.get("widths", [1440, 390]):
+        for width in manifest.get("widths", [320, 390, 768, 1440]):
             for theme in manifest.get("themes", ["light"]):
                 context = browser.new_context(
                     viewport={"width": width, "height": HEIGHTS.get(width, 900)},
@@ -101,7 +101,9 @@ def capture(manifest: dict, root: Path, out: Path, args: argparse.Namespace) -> 
                 )
                 context.add_init_script(CLS_JS)
                 if key := manifest.get("theme_key"):
-                    context.add_init_script(f"localStorage.setItem({json.dumps(key)}, {json.dumps(theme)})")
+                    context.add_init_script(
+                        f"try {{ localStorage.setItem({json.dumps(key)}, {json.dumps(theme)}); }} catch {{}}"
+                    )
                 if script := manifest.get("init_script"):
                     context.add_init_script(script)
                 for route in routes:

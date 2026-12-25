@@ -1,6 +1,6 @@
 ---
 name: narration-writer
-version: 2.2.0
+version: 2.2.1
 description: Narration and on-screen text for explainer videos in a controlled, STE-style English (about 80% of ASD-STE100) - short active sentences, one word per meaning, a glossary, spoken-form rules, per-scene word budgets, audio-length gates and a stdlib lint script. Also for voiceovers in another language, where English terms need a spoken form the voice can read. Use when writing voiceover or captions for Remotion or Manim videos, simplifying dense technical prose, or fitting narration to scene timing.
 ---
 
@@ -50,14 +50,13 @@ Writes the words of an explainer video: voiceover and on-screen text, in a contr
 ## 5. Spoken form
 
 - **Keep a pronunciation map.** Each term gets a `say` form: acronyms as letters ("P L C"), mixed names spelled out, "C plus plus". Check the map with the real engine.
-- **Non-English voice: respell the loanwords.** A voice reads a word with the sounds of its own language. An English term in Spanish (or French, German) script comes out letter by letter or with English vowels: "tmpfs" as five letters, "commit" with an English "i", "sandbox" with an English "a". Keep the term on screen, and give the voice a respelling in the target language's spelling: "tmpfs" becomes "temp efe ese", "fsync" becomes "efe sinc", "sandbox" becomes "sándboks", "SQLite" becomes "ese cu lite". Prefer a native word when one exists ("espacio de trabajo", not "workspace").
-- **One glossary, one pass.** Keep the respellings in one table in the script file, and let the generator apply it to the spoken text in a single regex pass, longest key first, whole words only. A respelling is then never respelt again, and screen text is never changed. Use per-scene overrides only for a phrase that a word table cannot express.
+- **Non-English voice: respell the loanwords.** A voice reads a word with the sounds of its own language. An English term in Spanish (or French, German) script comes out letter by letter or with English vowels: "tmpfs" as five letters, "commit" with an English "i", "sandbox" with an English "a". Keep the term on screen, and give the voice a respelling in the target language's spelling: "tmpfs" becomes "temp efe ese", "fsync" becomes "efe sinc", "sandbox" becomes "sándboks", "SQLite" becomes "sekuelaít". Prefer a native word when one exists ("espacio de trabajo", not "workspace").
+- **One glossary, one pass.** Keep the respellings in one table in the script file (or one shared JSON lexicon per language when several videos share a voice; see below), and let the generator apply it to the spoken text in a single regex pass, longest key first, whole words only. A respelling is then never respelt again, and screen text is never changed. Use per-scene overrides only for a phrase that a word table cannot express.
 - **Check the respelling with the voice's own front end, not your ear.** Print the phonemes the engine will produce before generating audio: for Kokoro, `KPipeline(lang_code=...).g2p(text)`; for espeak, `espeak-ng -v <lang> -q --ipa "<form>"`. A form whose phonemes match the word you want is a good form; one that spells out letters or drops a sound is not.
-- **Pick the dialect with the voice.** Castilian Spanish phonemizers read "c" before "e" or "i" as θ ("cero", "cinco"); Latin American speech does not. Decide the accent the audience expects, and either choose a voice and phonemizer that match it or respell the words. Do not discover it after the render.
+- **Pick the dialect with the voice (Spanish checks).** Castilian Spanish phonemizers read "c" before "e" or "i" as θ ("cero", "cinco"); a Latin American audience expects "s", so choose a matching voice/phonemizer or respell those words before generating audio. For Kokoro Spanish, English diphthongs like "ai" can collapse to a short "i", so write the stressed vowel explicitly (for example "sekuelaít" for SQLite) and verify every respelling with the front end's phonemes.
 - **No symbols in speech.** Arrows, comparison signs, paths and identifiers are said as what they mean. Keep the exact identifier in the caption, and the spoken form in the narration. A short id such as `w1` is said "worker one"; a name in camel case is spelled at its capitals ("Report F B"); a status code such as `401` is said as words.
-- **Spanish voice, three checks.** (1) Seseo: a Castilian phonemizer reads "c" before "e" or "i" as θ ("cero", "cinco"); a Latin American audience expects "s", so set the seseo option of the script or respell. (2) Kokoro has no English diphthongs: "ai" comes out as a short "i", so write the stressed vowel instead ("sekuelaít" for SQLite). (3) Check every respelling with the front end's phonemes before generating audio.
 - **Silence between sentences is room tone, not digital zero.** A digital gap sounds like the voice was cut. Put a low, smooth noise (about −70 dBFS after normalization, low-passed) in the gaps, bring each sentence to one level, and fade each sentence over about 50 ms. Judge the level by ear: a noise floor that is audible on headphones is a defect, so lower it or drop it.
-- **One dictionary per language, not per script.** The shared lexicon is `video/lexicon/es-kokoro.json` (loaded by `planttalkvideo.lexicon`): each term with its spoken form, the phonemes checked with the engine's front end, and a note. Scripts read it; a script adds or replaces entries for its own words with `Lexicon.extend`. Add a term there, not in a script.
+- **Shared lexicon when multiple videos share a language and voice.** For one standalone video, keep the respellings in the script file's glossary. When several videos share one language and voice, move them into one shared JSON file (for example `lexicon/es.json`) holding each term's spoken form, checked phonemes, and notes; let each script extend or override only its own video-specific terms.
 - **Plain punctuation.** Full stops and commas. Avoid parentheses, dashes and semicolons: engines pause on them unpredictably.
 
 ## 6. Pipeline
@@ -67,7 +66,7 @@ Writes the words of an explainer video: voiceover and on-screen text, in a contr
 3. **Draft each scene** at the 80% dial, inside its budget.
 4. **Lint:** run `scripts/narration_lint.py` on the script. Errors block; warnings are heuristics, not verdicts. Usage in [RECIPES.md](RECIPES.md#4-the-lint-script).
 5. **Generate audio per scene** with the chosen engine. Cache by hash of text, voice and settings so unchanged scenes are not regenerated.
-6. **Gate on length, then fix the cause.** Measure each audio file; if it is longer than the scene minus the tail, there are two honest fixes. If the script is over budget, cut words. If the picture is correct and only the rate was optimistic, lower `rate` in the script file to the measured slowest rate and rebuild the scene times: audio that already exists stays valid. Do not speed the voice up or trim it to fit.
+6. **Gate on length, then fix the cause.** Measure each audio file; if it is longer than the scene minus lead-in and tail, there are two honest fixes. If the script is over budget, cut words and regenerate. If the script is fine and only the planned rate was optimistic, use the measured per-scene audio durations from the manifest (`lead-in + audio_seconds + tail + hold`) for this video so fast scenes are not padded with dead silence; also lower `rate` in the script file to the measured slowest rate for pre-audio planning of future scenes. Do not speed the voice up or trim it to fit.
 7. **Wire it in:** one `<Audio>` per scene inside its sequence ([RECIPES.md](RECIPES.md#5-wiring-audio-in-remotion)).
 8. **Review:** listen once, and check each sentence against its source.
 
@@ -92,7 +91,7 @@ Provider choice, cost, privacy and voice rights belong to the owner. Keys live i
 - [ ] In a non-English script, every English term the voice would read has a respelling, and the engine's phonemes for each respelling were printed and read.
 - [ ] The voice's dialect (for example Castilian "c" as θ) matches the audience, or the words are respelt for it.
 - [ ] Each scene is within its word budget, and its measured audio is within its seconds.
-- [ ] The script's `rate` is the measured slowest rate, not the planning guess.
+- [ ] The script's `rate` is the measured slowest rate for pre-audio planning (while audio-backed scenes use measured manifest durations).
 - [ ] No symbol, path or identifier is spoken.
 - [ ] Every claim traces to a source shown or cited with the video.
 - [ ] Anything not recorded is said to be an illustration, and a stand-in or an unbuilt part is named as such.

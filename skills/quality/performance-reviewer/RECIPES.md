@@ -8,10 +8,10 @@ Tooling reference, example findings, and severity guide. Loaded on demand.
 | Severity | Rule | Location | Evidence | Fix |
 |---|---|---|---|---|
 | Critical | N+1 query | `orders/service.py:42` | Loop over orders calls `customer_repo.get_by_id` per order | Batch - `customer_repo.get_by_ids(ids)`; one SELECT for the set |
-| High | Blocking I/O in async | `users/handler.go:18` | `time.Sleep(d)` inside an HTTP handler | Use `time.After(d)` + `select` with ctx, or remove the sleep |
-| Medium | Missing index | `EXPLAIN orders.status` | Seq Scan on 12M rows, filter status='pending' | `CREATE INDEX ix_orders_status_pending ON orders(status) WHERE deleted_at IS NULL` |
+| High | Uncancelable sleep in handler | `users/handler.go:18` | `time.Sleep(d)` inside an HTTP handler | Wait with `timer := time.NewTimer(d); defer timer.Stop()` + `select` on `r.Context().Done()`, or remove the sleep (note: Go goroutines are M:N, so this ignores cancellation rather than stalling an event loop) |
+| Medium | Missing index | `EXPLAIN orders.status` | Seq Scan on 12M rows, filter status='pending' | `CREATE INDEX CONCURRENTLY ix_orders_status_pending ON orders (status) WHERE status = 'pending' AND deleted_at IS NULL` (outside a transaction block) |
 | Low | Hot-path allocation | `pprof: alloc_objects` | `[]byte` allocated per request in error path | Reuse a `sync.Pool`-managed buffer |
-| Info | Pagination grows linearly | `customer_list` | OFFSET 100000 takes 2 s | Switch to cursor pagination per sql-architect §5 |
+| Info | Pagination grows linearly | `customer_list` | OFFSET 100000 takes 2 s | Switch to cursor pagination per sql-architect §4 |
 ```
 
 ## 2. Severity guide

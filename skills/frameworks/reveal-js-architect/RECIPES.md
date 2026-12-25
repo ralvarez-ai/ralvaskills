@@ -23,18 +23,22 @@ deck/
 <!doctype html>
 <html>
 <head>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reset.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/theme/black.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/plugin/highlight/monokai.css">
   <link rel="stylesheet" href="css/custom.css">
 </head>
 <body>
   <div class="reveal"><div class="slides">
+    <!-- External slides.md requires an HTTP server (browsers block fetch over file://).
+         For direct file:// viewing, inline Markdown with <section data-markdown><textarea data-template>...</textarea></section>. -->
     <section data-markdown="slides.md" data-separator="^\n---\n$" data-separator-vertical="^\n--\n$"></section>
   </div></div>
   <script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/plugin/markdown/markdown.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/plugin/notes/notes.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/plugin/highlight/highlight.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/plugin/markdown.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/plugin/notes.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/plugin/highlight.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
@@ -74,8 +78,10 @@ npm + Vite project instead (`js/main.js` as the Vite entry, referenced from `ind
 
 ```js
 import Reveal from 'reveal.js';
+import 'reveal.js/reset.css';
 import 'reveal.js/reveal.css';
 import 'reveal.js/theme/black.css';
+import 'reveal.js/plugin/highlight/monokai.css';
 
 import Markdown from 'reveal.js/plugin/markdown';
 import Highlight from 'reveal.js/plugin/highlight';
@@ -91,13 +97,13 @@ Reveal.initialize({
 });
 ```
 
-**The 6.0.1 package `exports` map has no `dist/` prefix and no `.esm.js` suffix** on these subpaths - `reveal.js/dist/reveal.css` and `reveal.js/plugin/notes/notes.esm.js` (patterns that work with the CDN build above) both 404 under npm/Vite. Verify with `npm view reveal.js@6.0.1 exports` before assuming a path.
+**The 6.0.1 package `exports` map has no `dist/` prefix and no `.esm.js` suffix** on these subpaths - `reveal.js/dist/reveal.css` and `reveal.js/plugin/notes/notes.esm.js` both 404 under npm/Vite (while the CDN build above loads `dist/plugin/<name>.js` and `dist/plugin/highlight/monokai.css`). Verify with `npm view reveal.js@6.0.1 exports` before assuming a path.
 
 ## React project skeleton
 
 ```
 src/
-├── App.tsx              # <Reveal> root, plugin config
+├── App.tsx              # <Deck> root, plugin/config props
 ├── slides/
 │   ├── IntroSlide.tsx     # one component per <Slide>
 │   ├── DataSlide.tsx      # example: slide fed by live app state
@@ -109,21 +115,31 @@ src/
 `App.tsx`:
 
 ```tsx
-import { Reveal, Slide, Fragment } from '@revealjs/react';
+import { Deck, Slide, Stack, Fragment } from '@revealjs/react';
+import 'reveal.js/reset.css';
 import 'reveal.js/reveal.css';
 import 'reveal.js/theme/black.css';
+import RevealHighlight from 'reveal.js/plugin/highlight';
+import 'reveal.js/plugin/highlight/monokai.css';
+import RevealNotes from 'reveal.js/plugin/notes';
 
 export function App() {
   return (
-    <Reveal plugins={{ highlight: true, notes: true }} transition="slide">
+    <Deck
+      plugins={[RevealHighlight, RevealNotes]}
+      config={{ hash: true, transition: 'slide' }}
+    >
       <Slide>
         <h1>Title</h1>
-        <Fragment><p>Revealed second</p></Fragment>
+        <Fragment as="p">Revealed second</Fragment>
       </Slide>
-      <Slide>{/* next section */}</Slide>
-    </Reveal>
+      <Stack>
+        <Slide><h2>Sub-slide 1</h2></Slide>
+        <Slide><h2>Sub-slide 2</h2></Slide>
+      </Stack>
+    </Deck>
   );
 }
 ```
 
-Vertical slides nest a `<Slide>` array under a parent group per the library's own grouping prop - check `@revealjs/react`'s current API surface (0.2.x is pre-1.0 and the grouping API may still shift) before relying on it for a production deck.
+Use `<Stack>` around `<Slide>` children for vertical slides, and `as="p"` / `as="div"` or `asChild` on `<Fragment>` whenever wrapping block elements (`<Fragment>` renders a `<span>` by default). Check `@revealjs/react`'s current API surface before production use (0.2.x is pre-1.0 and props may still shift).

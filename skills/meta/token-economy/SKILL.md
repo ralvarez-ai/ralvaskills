@@ -1,6 +1,6 @@
 ---
 name: token-economy
-version: 1.1.3
+version: 1.2.0
 description: Token and cost control for coding agents - context and cache hygiene, batching, subagents for mechanical work, escalation, session measurement, guardrails, RTK/CodeGraph audit. Use when saving tokens, cost or context.
 ---
 
@@ -127,10 +127,11 @@ The strong model writes the pattern and checks the result, never the repetitions
     ([RECIPES §5](RECIPES.md#5-subagent-brief)).
   - **Fresh session at the higher tier** when it needs many turns or the context is polluted;
     write a handoff note ([RECIPES §4](RECIPES.md#4-handoff-note)).
-  - **Switch model in place** only while the context is small: it discards the cache.
-- **Come back down** once the hard part is decided.
+  - **Switch model in place** only while the context is small: switching up *or* down invalidates the prompt prefix cache and forces a cold rebuild on the next turn.
+- **Coming back down** after the hard part is decided has the same cache-invalidation cost: delegate the hard part to a subagent, or start a fresh session with a handoff note, rather than switching in place on a deep context.
 - **Effort:** low for mechanical, medium by default, high for real reasoning; `xhigh` / `max`
-  only when the user asks.
+  only when the user asks. Changing effort or thinking budget mid-session in the main thread
+  also invalidates the prompt prefix cache; delegate to a subagent or start a fresh session instead.
 
 ## 6. Cheap models (DeepSeek V4.1 Flash and similar)
 
@@ -182,10 +183,13 @@ command and `check` doubles as the audit.
 
 - **Config:** `bash scripts/audit.sh [project-dir]` (read-only) reports `OK` / `GAP` / `WARN` for
   tools and their wiring, the `Explore` override, always-loaded instruction size (following
-  `@imports`), whole `SKILL.md` files imported at start, injecting hooks, and MCP servers.
+  `@imports` and OpenCode `instructions`), whole `SKILL.md` files imported at start, `hooks`
+  in `settings.json` (including `prompt`/`agent` handlers), and MCP servers (including OpenCode 2
+  `mcp.servers` and `.jsonc` configs).
 - **A session:** `python3 scripts/session-usage.py [session-id]` (Claude Code, read-only) sums
-  the transcripts: requests, uncached input, cache reads and writes per TTL, output and
-  thinking, the largest context sent, per subagent, plus the characters each hook injected.
+  the transcripts: requests, uncached input, cache reads and writes per TTL (plus `w_unk` when
+  a transcript lacks the 5m/1h breakdown), output and thinking, the largest context sent, per
+  subagent, plus the characters each hook injected.
   Live views: `/context` and `/cost`; tool views: `ctx stats`, `rtk gain`.
 - **Before and after.** Measure a comparable session before a change and after; vendor savings
   figures are their own benchmarks.

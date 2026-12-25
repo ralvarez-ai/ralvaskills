@@ -14,7 +14,9 @@ not pasted into each template.
 | Render errors | Zero console errors and zero page errors; every image and font loaded |
 | File naming | Deterministic from the spec name and variant overrides; no hand-named finals |
 
-Check dimensions and format with the bundled helper:
+Check dimensions, format and JPEG component count (rejecting CMYK/grayscale) with the bundled
+helper. `check_images.py` does not parse ICC profiles, so verify sRGB at export time or with
+Pillow/ImageMagick:
 
 ```sh
 python3 scripts/check_images.py --format jpeg --expect 1080x1350 out/*.jpg
@@ -49,6 +51,8 @@ python3 scripts/check_images.py --ratio 4:5 out/*.png
 
 - Normal text: 4.5:1. Large text and meaningful graphics or interface boundaries: 3:1 (WCAG 2.2
   AA SC 1.4.3 and SC 1.4.11).
+- Serve templates over a local `127.0.0.1` HTTP server when running automated contrast or axe
+  checks; Chromium's `file://` opaque origin blocks cross-file `document.styleSheets` reads.
 - Resolve the actual ground: walk up the DOM until an opaque background colour is found. If the
   ground is a gradient, photo or texture, treat it as unknown and require a solid panel or a
   manual check. Do not compute contrast against a token that the element does not actually sit
@@ -63,9 +67,12 @@ python3 scripts/check_images.py --ratio 4:5 out/*.png
 
 ## 5. Photo alpha and asset checks
 
-- On any non-white palette, sample the four corners of each visible photo. If at least three
-  corners have alpha above 200, the image has an opaque box: fail and send it to cutout or
-  segmentation.
+- On any non-white palette, sample the four corners of each visible photo marked as a cutout
+  slot (for example `data-photo-mode="cutout"`). If at least three corners have alpha above 200,
+  the cutout has an opaque box: fail and send it to cutout or segmentation. Exclude full-bleed
+  or framed real-scene photography (for example `data-photo-mode="scene"`), which intentionally
+  has `alpha = 255` at all four corners. Run Playwright corner-alpha checks over a local
+  `127.0.0.1` HTTP server; `file://` taints `<canvas>` `getImageData()`.
 - Flat studio backgrounds can be flood-filled from the border; enclosed white (handles, loops)
   and busy backgrounds need a model-based remover. Never accept a white interior on a dark
   ground.

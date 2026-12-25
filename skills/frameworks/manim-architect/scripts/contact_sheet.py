@@ -5,7 +5,7 @@
     python3 contact_sheet.py video.mp4 video.sections.json out.png --at 0.97 --cols 3 --width 640
     python3 contact_sheet.py video.mp4 --every 5                       # no sections file: a frame every 5 s
 
-Frame position is a fraction of each scene (default 0.97: the finished drawing, before the fade-out; 0.85 can catch a late fade half drawn).
+Frame position is a fraction of each scene (default 0.97: the finished drawing when `end` is recorded before any trailing fade-out; pass a smaller `--at` if a section includes the fade, and note 0.85 can catch a late fade half drawn).
 Run it for every version and keep the sheets next to the videos (`v1.sheet.png`, `v2.sheet.png`):
 two sheets side by side show what a rework changed. Each tile is labelled with its scene id when
 ffmpeg has drawtext; otherwise the order and ids are printed instead.
@@ -44,12 +44,16 @@ def moments(video: Path, sections: Path | None, at: float, every: float) -> list
 
 def label_args(text: str, width: int) -> list[str]:
     font = next((f for f in FONTS if Path(f).exists()), None)
-    face = f"fontfile={font}:" if font else ""  # no file: ffmpeg falls back to fontconfig's default
+    if font:
+        font_escaped = font.replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
+        face = f"fontfile='{font_escaped}':"
+    else:
+        face = ""  # no file: ffmpeg falls back to fontconfig's default
     safe = text.replace("\\", "").replace(":", " ").replace("'", "")
     return [
         "-vf",
         (
-            f"scale={width}:-1,drawtext={face}text='{safe}':x=8:y=8:fontsize=22:"
+            f"scale={width}:-1,drawtext={face}expansion=none:text='{safe}':x=8:y=8:fontsize=22:"
             "fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=4"
         ),
     ]
@@ -57,12 +61,15 @@ def label_args(text: str, width: int) -> list[str]:
 
 def frame(video: Path, t: float, target: Path, name: str, width: int) -> None:
     base = ["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", str(video), "-frames:v", "1"]
-    labelled = base + label_args(name, width) + [str(target)]
-    if label_args(name, width) and run(labelled).returncode == 0:
+    largs = label_args(name, width)
+    labelled = base + largs + [str(target)]
+    if run(labelled).returncode == 0 and target.exists() and target.stat().st_size > 0:
         return
+    if target.exists():
+        target.unlink()
     plain = run(base + ["-vf", f"scale={width}:-1", str(target)])  # no drawtext in this ffmpeg
-    if plain.returncode != 0:
-        sys.exit(plain.stderr.strip() or f"ffmpeg failed at {t:.2f}s")
+    if plain.returncode != 0 or not target.exists() or target.stat().st_size == 0:
+        sys.exit(plain.stderr.strip() or f"ffmpeg produced no frame at {t:.2f}s for {name!r}")
 
 
 def main() -> int:
@@ -81,6 +88,15 @@ def main() -> int:
     items = moments(a.video, a.sections, a.at, a.every)
     if not items:
         sys.exit("no scenes")
+    total = duration(a.video)
+    max_t = max(0.0, total - 0.05)
+    clamped_items: list[tuple[str, float]] = []
+    for name, t in items:
+        if t > max_t:
+            print(f"warning: clamping {name!r} from {t:.2f}s to {max_t:.2f}s (video duration {total:.2f}s)", file=sys.stderr)
+            t = max_t
+        clamped_items.append((name, max(0.0, t)))
+    items = clamped_items
     with tempfile.TemporaryDirectory() as tmp:
         for i, (name, t) in enumerate(items):
             frame(a.video, t, Path(tmp) / f"{i:03d}.png", name, a.width)

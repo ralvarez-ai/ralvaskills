@@ -1,6 +1,6 @@
 ---
 name: test-designer
-version: 1.8.1
+version: 1.9.0
 description: Test suite design - separate logic tests (fast, in-process, deterministic) from e2e tests (few, real boundaries), ban sleep-based waits, injectable clocks, readiness polling, redundancy pruning, CPU-cost control, resource caps for parallel agents, flake triage. Use when designing, splitting, reviewing or fixing a test suite, or when tests sleep, wait fixed times, flake, eat the CPU or freeze the machine when several agents run them.
 ---
 
@@ -44,7 +44,7 @@ A test must never pass or fail because of how long it waited.
 
 ## 4. Make time and randomness injectable
 
-- **Inject a clock** (`now()`, `sleep()`, `timer`) into code with timeouts, retries, TTLs, debounce, schedules or backoff. Production passes the real one; logic tests pass a fake that advances on command.
+- **Inject a clock** (`now()`, `sleep()`, `timer`) into code with timeouts, retries, TTLs, debounce, schedules or backoff. Production passes the real one; logic tests pass a fake that advances on command. In Go 1.25+, prefer `testing/synctest` (`synctest.Test` / `synctest.Wait`) to virtualize time and wait for goroutine quiescence inside a bubble instead of hand-rolling fake clocks for concurrent code (see [go-architect §9](../../languages/go-architect/SKILL.md#9-testing)).
 - **Test the retry/backoff policy as arithmetic**: assert the sequence of requested delays from the fake clock, never real elapsed time.
 - **Inject randomness and IDs** (seeded RNG, fixed UUID source) so output is reproducible.
 - **Never read ambient time or env inside business logic**; take it as a parameter or dependency. That one change makes most time-based tests unnecessary.
@@ -96,7 +96,7 @@ When a test is intermittent, classify before touching it:
 1. **Hidden wait** - sleep or timeout standing in for a signal. Fix: section 3.
 2. **Shared state** - order dependence, leaked data, reused port. Fix: isolate per test.
 3. **Ambient time/randomness** - midnight, DST, month-end, unseeded RNG. Fix: section 4.
-4. **Real race in the product** - the test is right and the code is wrong. Fix the code.
+4. **Real race in the product** - the test is right and the code is wrong. Reproduce with race detection (e.g. `go test -race -count=10`) and fix the code.
 5. **Environment** - resource starvation, version drift. Fix the environment, pin versions.
 
 Never "fix" by raising a timeout or adding a retry unless the diagnosis is that the ceiling was too low for a genuinely slow, signalled operation.

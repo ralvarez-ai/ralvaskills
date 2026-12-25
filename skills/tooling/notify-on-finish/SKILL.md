@@ -1,6 +1,6 @@
 ---
 name: notify-on-finish
-version: 0.1.1
+version: 0.1.2
 allowed-tools:
   - Bash(${CLAUDE_SKILL_DIR}/scripts/notify-on-finish *)
   - Bash(notify-on-finish *)
@@ -57,7 +57,7 @@ notify-on-finish --status          # TSV: STATE  CODE  DURATION  LABEL  LOG
 notify-on-finish --status --json   # same, for scripts
 ```
 
-`STATE` is `running`, `done`, `failed` (exit 1-127) or `killed` (signal, code ≥ 128). The log path is in the last column: read the tail of it, never the whole file, when reporting a failure.
+`STATE` is `running`, `done`, `failed` (exit 1-127), `killed` (signal, code ≥ 128), or `stale` (recorded as `running` but its PID is no longer alive). The log path is in the last column: read the tail of it, never the whole file, when reporting a failure.
 
 Report back as: outcome, duration, the one line that matters (last error line on failure), and the log path. Nothing else.
 

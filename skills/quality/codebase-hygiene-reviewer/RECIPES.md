@@ -4,18 +4,18 @@ Commands and the report template. Loaded on demand.
 
 ## 1. Tool matrix
 
-| Goal | Go | TypeScript / React |
-|---|---|---|
-| Health gate (run first) | `go build ./... && go vet ./...` | `tsc --noEmit` |
-| Unreachable code | `deadcode -test ./...` | `knip --include files` |
-| Unused exports | `deadcode -test ./...` (exported funcs no root reaches) | `knip --include exports` |
-| Duplicate exports | | `knip --include duplicates` |
-| Unused deps | `go mod tidy -diff` | `knip --include dependencies` |
-| Unexported unused | `golangci-lint run --enable-only=unused ./...` | `tsc --noEmit` with `noUnusedLocals` |
-| Structural clones (one module) | `golangci-lint run --enable-only=dupl ./...` | `jscpd` (see § 5) |
-| Clones across modules / repos, non-code files | `jscpd` (see § 5) | `jscpd` (see § 5) |
-| Size / complexity | `funlen`, `gocognit`, `maintidx`, revive `file-length-limit` | ESLint `max-lines`, `complexity` |
-| Files tracked | `git ls-files '*.go'` | `git ls-files '*.ts' '*.tsx'` |
+| Goal | Go | TypeScript / React | Python |
+|---|---|---|---|
+| Health gate (run first) | `go build ./... && go vet ./...` | `tsc --noEmit` | `python3 -m compileall .` and `mypy`/`pyright` |
+| Unreachable code | `deadcode -test ./...` | `knip --include files` | `vulture .` (with whitelist) |
+| Unused exports | `deadcode -test ./...` (exported funcs no root reaches) | `knip --include exports` | `vulture .` (public names need consumer check) |
+| Duplicate exports | | `knip --include duplicates` | |
+| Unused deps | `go mod tidy -diff` | `knip --include dependencies` | `deptry .` |
+| Unexported unused | `golangci-lint run --enable-only=unused ./...` | `tsc --noEmit` with `noUnusedLocals` | `ruff check --select F401,F841` |
+| Structural clones (one module) | `golangci-lint run --enable-only=dupl ./...` | `jscpd` (see § 5) | `jscpd` (see § 5) |
+| Clones across modules / repos, non-code files | `jscpd` (see § 5) | `jscpd` (see § 5) | `jscpd` (see § 5) |
+| Size / complexity | `funlen`, `gocognit`, `maintidx`, revive `file-length-limit` | ESLint `max-lines`, `complexity` | `ruff check --select C901` |
+| Files tracked | `git ls-files '*.go'` | `git ls-files '*.ts' '*.tsx'` | `git ls-files '*.py'` |
 
 Exclude generated paths in the tool config, not by deleting hits from the report afterwards.
 
@@ -28,7 +28,7 @@ Exclude generated paths in the tool config, not by deleting hits from the report
 deadcode -test -filter='<library-module-path>' ./...
 ```
 
-`-filter` restricts the report to packages matching the regexp, so the output reads "library symbols this consumer never reaches". A symbol is a deletion candidate only when **every** consumer reports it unreachable.
+`-filter` restricts the report to packages matching the regexp, so the output reads "library symbols this consumer never reaches". Because `deadcode` only loads packages imported by that consumer, a consumer that does not import `lib/pkgA` emits zero lines for `lib/pkgA` and never reports its dead symbols. A symbol is a deletion candidate only when every consumer **that imports its package** reports it unreachable.
 
 Package coverage (who imports what):
 
@@ -36,7 +36,7 @@ Package coverage (who imports what):
 go list -deps -test ./... | grep '<library-module-path>' | sort -u
 ```
 
-Packages in the library that appear in no consumer's list are candidates for removal or for being made internal.
+Packages in the library that appear in no consumer's list are candidates for removal or for being made internal. Also run `deadcode` under each target `GOOS`/`GOARCH` and relevant `-tags` (for example `-tags integration`) before treating a symbol as dead.
 
 ## 3. TypeScript: generated and ignored paths
 

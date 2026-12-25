@@ -1,6 +1,6 @@
 # Idempotency - `Idempotency-Key` Reference
 
-Every `POST` and `PATCH` requires an `Idempotency-Key` header. Without it the server returns `400 Bad Request`. This file is the implementation reference; the rule itself is stated in [SKILL.md](SKILL.md) §8.
+Every mutating business `POST` and `PATCH` requires an `Idempotency-Key` header. Without it the server returns `400 Bad Request`. **Exempt auth/token endpoints** (`/auth/login`, `/auth/refresh`, `/auth/revoke`, `/auth/logout`, `/oauth/token`, `/oauth/revoke`): requiring `Idempotency-Key` breaks standard OAuth2/RFC 7009 callers and caching their responses persists bearer/refresh tokens in the store. This file is the implementation reference; the rule itself is stated in [SKILL.md](SKILL.md) §8.
 
 ## Request shape
 
@@ -16,9 +16,11 @@ Content-Type: application/json
 
 | Scenario | Behavior |
 |---|---|
-| First request with this key | Execute, store response (status + body + headers), return it |
+| First request with this key | Execute; store completed response (`2xx` or deterministic `4xx` domain/validation errors, never `401`/`403`/`429`/`5xx` and never `Set-Cookie`/tokens), return it |
 | Replay: same key + same caller + same method + same path + same body | Return the cached response unchanged; **do not re-execute** |
 | Same key + same caller + same method + same path but **different body** | `409 Conflict` with `type: ".../idempotency_key_conflict"` |
+| In-flight duplicate (first request still running) | Return `409 Conflict` (or `425 Too Early`) with `Retry-After` rather than blocking workers indefinitely |
+| Transient failure (`5xx`, `429`) or auth failure (`401`, `403`) | **Do not cache**; release the lock so the client can safely retry with the same key |
 | Key arrives after TTL has expired | Treated as first request; new execution |
 | `GET`, `PUT`, `DELETE` | `Idempotency-Key` ignored - these methods are idempotent by HTTP semantics |
 
@@ -55,16 +57,17 @@ The cache must be **strongly consistent across replicas** - a replay landing on 
 
 Two concurrent requests with the same key:
 
-1. First wins the "lock" (Redis `SET NX`, Postgres `INSERT ON CONFLICT DO NOTHING`).
-2. Second request **blocks** until the first completes, then reads and returns the cached response.
+1. First acquires an in-flight lock with a **short lease TTL** (e.g. 30-60s, slightly above handler timeout) using Redis `SET key "in_flight" NX EX 60` or a Postgres row with `lease_expires_at`, and always releases or replaces the lock in `defer`/`finally`. Without a lease TTL, a mid-flight process crash wedges the key for 24h.
+2. Second request **does not block indefinitely** (unbounded waits exhaust server workers). Either return `409 Conflict` (or `425 Too Early`) with `Retry-After: 1` immediately, or wait up to a short bounded deadline (e.g. 2s) before returning `409`.
+3. Only commit the 24h cached entry on a completed non-transient response; delete the lock if the handler panics or returns `401`/`403`/`429`/`5xx`.
 
 Don't let both execute - that defeats the entire point.
 
 ## Client guidance (for SDKs)
 
 - Generate one UUID v4 per **logical operation** (not per HTTP attempt). Reuse across retries.
-- Discard the key once you've received a `2xx` or `409` from the server - neither will change with another attempt.
-- On `5xx` or network failure, retry with the **same** key.
+- Discard the key once you've received a `2xx` or deterministic `4xx` (including `409` body-conflict after fixing the request) - replaying won't change the outcome.
+- On `5xx`, `429`, or network failure, retry with the **same** key (servers must not cache those statuses).
 
 ## What `Idempotency-Key` does NOT do
 

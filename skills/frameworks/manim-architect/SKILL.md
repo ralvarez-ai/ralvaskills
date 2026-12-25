@@ -1,6 +1,6 @@
 ---
 name: manim-architect
-version: 1.3.1
+version: 1.3.2
 description: Manim Community 0.22 explainer scenes for formal objects that change shape - graphs explored, formulas built piece by piece, tables filled in, traces unrolled - with LaTeX formulas fitted to the frame, a base class that times scenes from the narration and writes a sections file, a cue helper (checked for order in hand-drawn scenes too), flow scenes (sequence diagrams, check lists with a bounce, layers, bars, maturity columns), a legibility budget, a teaching-helper package, audio muxed per scene, 1080p review renders and the traps that waste hours (morphing text, a highlight that fills a shape, a failing formula failing the whole render, unredirected output). Use when writing, structuring, rendering or reviewing Manim scenes, alone or as a companion to a Remotion video.
 ---
 
@@ -35,12 +35,12 @@ Targets **Manim Community 0.22** on Python 3.13+, run with `uv`. Produces scene 
 - **When the narration says "then", the drawing moves.** A request and its answer, a check that can fail, a message between two services are drawn as something travelling along the path, not as a table; patterns in [RECIPES.md](RECIPES.md#8-flow-scenes).
 - **A highlight must not fill a shape.** `Indicate` colours the whole shape while it runs, so a frame sampled then shows a solid block; scale the shape or change its stroke instead.
 - **Teach a formula with one real case first** (pick an item by a stated rule, show its numbers, then apply to all); see [TRAPS.md](TRAPS.md#2-a-worked-number-before-the-general-formula).
-- **Every scene is closed to the same state**: everything fades out in a fixed time, and the last frame of a scene is the finished drawing.
+- **Every scene is closed to the same state**: record the section `end` before the fade-out so the sampled end frame (97%) is the finished drawing, then fade everything out in a fixed time (skipping `FadeOut` when `self.mobjects` is empty).
 
 ## 4. Rendering
 
-- **Draft first:** `-ql` (480p15) for iteration, `-qh` at 1920x1080 and 30 fps for review and delivery. Judge the look only at final size.
-- **Pick the render by its quality folder.** Manim keeps the 480p30 draft and the 1080p30 final in the same media folder. Taking "the first mp4 with this name" can copy the draft into the delivery path. Read the folder for the quality asked, and check the output height with `ffprobe` after every final render (1920x1080 for delivery).
+- **Draft first:** `-ql` (480p15) for iteration, `-qh --fps 30` at 1920x1080 and 30 fps for review and delivery (bare `-qh` defaults to 1080p60). Judge the look only at final size.
+- **Pick the render by its quality folder.** Manim keeps the `480p15` draft (`-ql`) and the `1080p30` final (`-qh --fps 30`) in the same media folder. Taking "the first mp4 with this name" can copy the draft into the delivery path. Read the folder for the quality asked, and check the output height with `ffprobe` after every final render (1920x1080 for delivery).
 - **Audio edges.** Each take fades in and out (about 50 ms) and its gaps are room tone at about -73 dBFS, not digital zero, so no sentence clicks or cuts off. A fade-out with `areverse` in an ffmpeg graph broke the muxer's timestamps; fade out with the take's length instead.
 - **With audio, render after the audio exists.** A draft made before it plans each scene at the narration's rate; the length gate against the audio only means something after a render that read the audio's lengths.
 - **Always redirect Manim's output to a log file** (`> render.log 2>&1`): it prints a progress line per animation and floods a session. Read the tail on failure.
@@ -48,7 +48,7 @@ Targets **Manim Community 0.22** on Python 3.13+, run with `uv`. Produces scene 
 - **No unseeded randomness** in scenes: a seeded generator, or fixed coordinates, so two renders are the same.
 - **Parallel renders** need separate media directories (and separate working trees if the code differs).
 - **Audio** is placed in a separate step: read the sections file, delay each scene's audio to its start plus the lead-in with `adelay`, mix with `amix=normalize=0`, copy the video stream. Generated audio never enters the Manim code ([RECIPES.md](RECIPES.md#3-muxing-the-audio)).
-- **Review** with one contact sheet per version: `python3 scripts/contact_sheet.py video.mp4 video.sections.json` writes `video.sheet.png`, a labelled frame near the end of every scene (default 97%: at 85% a late fade or cue looks broken when it is not), so a version is judged without playing it (explainer-designer, section 7, says what to look for). Keep the sheets of v1 and v2 side by side; open the dense scenes at full size.
+- **Review** with one contact sheet per version: `python3 scripts/contact_sheet.py video.mp4 video.sections.json` writes `video.sheet.png`, a labelled frame near the end of every scene (default 97%, assuming `end` is recorded before any trailing fade-out; at 85% a late fade or cue looks broken when it is not), so a version is judged without playing it (explainer-designer, section 7, says what to look for). Keep the sheets of v1 and v2 side by side; open the dense scenes at full size.
 
 ## 5. Anti-patterns
 

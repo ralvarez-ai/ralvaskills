@@ -5,7 +5,7 @@ scripts.
 
 ## 1. Scan
 
-Go and Python (pure Python 3.9+, no dependencies):
+Go and Python (pure Python 3.11+, no dependencies):
 
 ```bash
 python3 scripts/audit_comments.py --root . --format md --out /tmp/comment-report.md

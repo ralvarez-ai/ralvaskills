@@ -1,6 +1,6 @@
 ---
 name: storybook-architect
-version: 0.4.1
+version: 0.5.0
 description: Storybook 11 standards - CSF3 stories, decorator and toolbar layers, play-function interaction tests, Vitest and a11y addons, MSW fixtures, visual regression, CI, and the agent skill/MCP surface. Use when writing or reviewing stories, configuring .storybook/, or deciding where UI proposals live.
 ---
 
@@ -18,8 +18,8 @@ Targets **Storybook 11** on **Node 22.12+** with TypeScript 5.9 or 6.x. Type-lev
 ## 2. Setup and versions
 
 - Storybook 11 with Node 22.12+. Upgrade with `npx storybook@latest upgrade`; never hand-edit generated addon entries or the framework's builder config. With TypeScript 7 installed, Storybook currently warns and drops Controls/args table inference unless TypeScript 6's compiler API is present; keep `tsc` type-checking as the gate and note the caveat when reviewing Controls.
-- Enable the addons the team actually uses: `@storybook/addon-a11y`, `@storybook/addon-vitest`, optionally `@storybook/addon-mcp`. Each addon is a maintenance cost.
-- `.storybook/main.ts` stays minimal: `stories`, `addons`, `framework`, and a `docs` block. Everything else belongs in `preview.ts` or the story.
+- Enable the addons the team actually uses: `@storybook/addon-docs`, `@storybook/addon-a11y`, `@storybook/addon-vitest`, optionally `@storybook/addon-mcp`. Each addon is a maintenance cost.
+- `.storybook/main.ts` stays minimal: `stories`, `addons`, `framework` and `staticDirs` (when serving `mockServiceWorker.js` or public assets). `docs.autodocs` was removed in Storybook 9+; autodocs is tag-driven via `tags: ["autodocs"]` in `preview.tsx` or story meta (requires `@storybook/addon-docs`). Everything else belongs in `preview.tsx` or the story.
 - Pin the toolchain in `mise.toml` and record versions in [STACK.md](STACK.md), not in the skill body.
 
 ## 3. Story taxonomy and file layout
@@ -46,7 +46,7 @@ export const Loading: Story = { args: { ...Default.args, loading: true } };
 - Order by level, not alphabetically: `Docs/`, `Foundations/`, `Primitives/`, `Components/`, `Features/`, `Screens/`, `Flows/`, `Labs/`. The title is a path, so the hierarchy is deliberate.
 - **`Docs/`** holds the introduction, tokens, accessibility and contribution MDX. **`Labs/`** holds proposal stories that are deleted once the direction is decided.
 - Group a feature's stories under its feature name (`Features/Billing/InvoiceList`), never a flat list of component names.
-- Set the order once in `preview.ts` with `storySort`; don't rely on discovery order.
+- Set the order once in `preview.tsx` with `storySort`; don't rely on discovery order.
 
 ```ts
 parameters: {
@@ -63,8 +63,8 @@ parameters: {
 
 ## 5. Decorators and the preview layer
 
-- **Layer decorators and add only what the lower layer lacks**: global providers in `preview.ts` (theme, router, i18n, style), feature context in a meta, one-off wrappers in a single story.
-- Theme, palette, density and viewport are **toolbar globals**, not one story per combination. Declare `globalTypes` once and read `context.globals` in the decorator. Responsive preview stories switch `globals.viewport` (not fake CSS container widths) and omit extra wrapper chrome so captures reflect the real viewport. For Docs pages showing multiple breakpoints side by side, render real `<iframe>` containers so CSS `@media` queries fire (`<div>` width boxes only trigger container queries).
+- **Layer decorators and add only what the lower layer lacks**: global providers in `preview.tsx` (theme, router, i18n, style), feature context in a meta, one-off wrappers in a single story.
+- Theme, palette, density and viewport are **toolbar globals**, not one story per combination. Declare `globalTypes` once and read `context.globals` in the decorator. Because Vitest `test run` only executes stories under `initialGlobals`, pair toolbar globals with explicit theme-override stories (`globals: { theme: "dark" }`), Chromatic `modes`, or a Vitest global matrix so dark and alternate palettes are exercised in CI. Responsive preview stories switch `globals.viewport` (not fake CSS container widths) and omit extra wrapper chrome so captures reflect the real viewport. For Docs pages showing multiple breakpoints side by side, render real `<iframe>` containers so CSS `@media` queries fire (`<div>` width boxes only trigger container queries).
 - **Preview CSS must match the production default style layer.** Toolbar toggles may switch styles for comparison, but never define the sole copy of the default token layer inside `.storybook/preview.css`; otherwise promoted layouts diverge from the app's root `data-*` attributes.
 - **Shared lab chrome kit:** multi-view redesign labs reuse one shared shell, card, note-grid and icon wrapper so proposals compare layout differences on identical chrome.
 - Decorators render the **real providers**, not hand-rolled fake contexts; a story that passes only because the provider was faked proves nothing.
@@ -89,7 +89,7 @@ parameters: {
 ## 8. Accessibility
 
 - The a11y addon (axe) must be clean for every story. In CI set `parameters: { a11y: { test: "error" } }` so violations fail instead of warn.
-- Check contrast **per theme and palette variant**, not only the default toolbar state.
+- Check contrast **per theme and palette variant**, not only the default toolbar state (`initialGlobals`). Use explicit override stories (`globals: { theme: "dark" }`), Chromatic `modes`, or a multi-mode Vitest project so non-default themes run in CI.
 - Cover the keyboard path in a play function or document it in the story's `parameters.docs.description`.
 
 ## 9. Visual regression

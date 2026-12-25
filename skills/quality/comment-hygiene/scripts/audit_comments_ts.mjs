@@ -49,6 +49,25 @@ const DIRECTIVE =
 const LICENSE =
   /copyright|licensed under|spdx-license-identifier|permission is hereby granted|apache license|all rights reserved|redistribution and use in source and binary forms/i;
 
+const VALID_FORMATS = new Set(["text", "md", "tsv"]);
+const INT_FLAGS = new Map([
+  ["--line", "line"],
+  ["--run", "run"],
+  ["--block-lines", "blockLines"],
+  ["--block-chars", "blockChars"],
+  ["--severe-line", "severeLine"],
+  ["--severe-run", "severeRun"],
+  ["--severe-block-lines", "severeBlockLines"],
+  ["--severe-block-chars", "severeBlockChars"],
+  ["--move-chars", "moveChars"],
+  ["--move-lines", "moveLines"],
+]);
+
+function usageError(msg) {
+  console.error(msg);
+  process.exit(2);
+}
+
 function parseArgs(argv) {
   const args = {
     roots: [],
@@ -59,10 +78,15 @@ function parseArgs(argv) {
     typescript: null,
     baseline: null,
     writeBaseline: null,
+    baselineMin: LEVELS.WARN,
+    cfg: { ...DEFAULTS },
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    const next = () => argv[++i];
+    const next = () => {
+      if (i + 1 >= argv.length) usageError(`missing value for ${a}`);
+      return argv[++i];
+    };
     if (a === "--root") args.roots.push(next());
     else if (a === "--exclude") args.excludes.push(next());
     else if (a === "--format") args.format = next();
@@ -70,18 +94,32 @@ function parseArgs(argv) {
     else if (a === "--fail-on") args.failOn = next();
     else if (a === "--baseline") args.baseline = next();
     else if (a === "--write-baseline") args.writeBaseline = next();
+    else if (a === "--baseline-min") args.baselineMin = next();
     else if (a === "--typescript") args.typescript = next();
-    else if (a === "--help" || a === "-h") {
+    else if (INT_FLAGS.has(a)) {
+      const raw = next();
+      if (!/^\d+$/.test(raw)) usageError(`invalid integer for ${a}: ${raw}`);
+      args.cfg[INT_FLAGS.get(a)] = Number(raw);
+    } else if (a === "--help" || a === "-h") {
       console.log(
         "Usage: node audit_comments_ts.mjs [--root DIR]... [--exclude DIR]... " +
-          "[--format text|md|tsv] [--out FILE] [--fail-on severe|warn] " +
-          "[--typescript PATH]",
+          "[--format text|md|tsv] [--out FILE] [--fail-on warn|severe|move] " +
+          "[--baseline FILE] [--write-baseline FILE] [--baseline-min warn|severe|move] " +
+          "[--line N] [--run N] [--block-lines N] [--block-chars N] " +
+          "[--severe-line N] [--severe-run N] [--severe-block-lines N] [--severe-block-chars N] " +
+          "[--move-chars N] [--move-lines N] [--typescript PATH]",
       );
       process.exit(0);
     } else {
-      console.error(`unknown argument: ${a}`);
-      process.exit(2);
+      usageError(`unknown argument: ${a}`);
     }
+  }
+  if (!VALID_FORMATS.has(args.format)) usageError(`invalid --format: ${args.format}`);
+  if (args.failOn !== null && !(args.failOn in LEVEL_RANK)) {
+    usageError(`invalid --fail-on: ${args.failOn} (expected warn, severe, or move)`);
+  }
+  if (!(args.baselineMin in LEVEL_RANK)) {
+    usageError(`invalid --baseline-min: ${args.baselineMin} (expected warn, severe, or move)`);
   }
   if (!args.roots.length) args.roots.push(".");
   return args;
@@ -229,23 +267,27 @@ function main() {
         push(kind, start, endLine, body);
         run = [];
       };
+      const isContract = (kind, body) =>
+        kind === "block" && /^\s*@(?:param|returns?|throws|yields|template|typeParam)\b/m.test(body);
       const push = (kind, start, end, body) => {
         body = body.trim();
         if (!body || LICENSE.test(body)) return;
         const lines = end - start + 1;
         const chars = body.length;
+        const movable = !isContract(kind, body);
+        const cfg = args.cfg;
         let level = null;
-        if (kind !== "line" && (chars > DEFAULTS.moveChars || lines >= DEFAULTS.moveLines)) {
+        if (movable && kind !== "line" && (chars > cfg.moveChars || lines >= cfg.moveLines)) {
           level = LEVELS.MOVE;
         } else if (kind === "line") {
-          if (chars > DEFAULTS.severeLine) level = LEVELS.SEVERE;
-          else if (chars > DEFAULTS.line) level = LEVELS.WARN;
+          if (chars > cfg.severeLine) level = LEVELS.SEVERE;
+          else if (chars > cfg.line) level = LEVELS.WARN;
         } else if (kind === "run") {
-          if (lines >= DEFAULTS.severeRun || chars > DEFAULTS.severeBlockChars) level = LEVELS.SEVERE;
-          else if (lines >= DEFAULTS.run || chars > DEFAULTS.blockChars) level = LEVELS.WARN;
+          if (lines >= cfg.severeRun || (!movable && chars > cfg.moveChars)) level = LEVELS.SEVERE;
+          else if (lines >= cfg.run) level = LEVELS.WARN;
         } else {
-          if (lines >= DEFAULTS.severeBlockLines || chars > DEFAULTS.severeBlockChars) level = LEVELS.SEVERE;
-          else if (lines >= DEFAULTS.blockLines || chars > DEFAULTS.blockChars) level = LEVELS.WARN;
+          if (lines >= cfg.severeBlockLines || chars > cfg.severeBlockChars) level = LEVELS.SEVERE;
+          else if (lines >= cfg.blockLines || chars > cfg.blockChars) level = LEVELS.WARN;
         }
         if (level) {
           rows.push([level, "ts", kind, start, end, chars, file, preview(body), fingerprint(file, kind, body)]);
@@ -289,20 +331,29 @@ function main() {
   }
 
   if (args.writeBaseline) {
+    const floor = LEVEL_RANK[args.baselineMin];
+    const filtered = rows
+      .filter((r) => LEVEL_RANK[r[0]] >= floor)
+      .sort((a, b) => (a[6] < b[6] ? -1 : a[6] > b[6] ? 1 : a[3] - b[3]));
     const lines = ["# comment-hygiene baseline v1"];
-    for (const r of rows.slice().sort((a, b) => (a[6] < b[6] ? -1 : a[6] > b[6] ? 1 : a[3] - b[3]))) {
+    for (const r of filtered) {
       lines.push(`${r[8]}\t${r[1]}\t${r[2]}\t${r[3]}-${r[4]}\t${r[5]}\t${r[6]}`);
     }
     fs.writeFileSync(args.writeBaseline, lines.join("\n") + "\n");
-    console.error(`wrote ${args.writeBaseline} with ${rows.length} findings`);
+    console.error(`wrote ${args.writeBaseline} with ${filtered.length} findings`);
     return;
   }
 
   let suppressed = 0;
   if (args.baseline) {
+    let content = "";
+    try {
+      content = fs.readFileSync(args.baseline, "utf8");
+    } catch (err) {
+      if (err && err.code !== "ENOENT") throw err;
+    }
     const known = new Set(
-      fs
-        .readFileSync(args.baseline, "utf8")
+      content
         .split("\n")
         .filter((l) => l.trim() && !l.startsWith("#"))
         .map((l) => l.split("\t")[0]),

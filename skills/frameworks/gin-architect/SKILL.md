@@ -1,6 +1,6 @@
 ---
 name: gin-architect
-version: 1.2.0
+version: 1.3.0
 description: Framework-specific delta on rest-api-architect - Gin 1.12 on Go 1.27. Feature layout, struct-tag validation, RFC 9457 errors, in-house JWT or external IdP, route groups for URL-prefix versioning, OpenAPI. Read rest-api-architect first for the cross-cutting REST conventions. Use when scaffolding or reviewing a Gin service.
 ---
 
@@ -36,9 +36,12 @@ type CreateUserReq struct {
 }
 ```
 
+- **`binding.EnableDecoderDisallowUnknownFields = true`** at startup - rejects unknown JSON fields instead of silently dropping them (matches `fastapi-architect` `extra="forbid"` and `nethttp-architect` `DisallowUnknownFields`).
+- **Cap body size:** wrap `c.Request.Body` with `http.MaxBytesReader(c.Writer, c.Request.Body, 1<<20)` (via route middleware or helper) and map `*http.MaxBytesError` to `413 Content Too Large` (per [rest-api-architect §10](../../protocols/rest-api-architect/SKILL.md#10-auth--security-headers)).
+- **Split `400` vs `422`:** map `validator.ValidationErrors` to `422 Unprocessable Entity` with RFC 9457 `errors[]`; map JSON syntax/type/unknown-field errors to `400 Bad Request`.
 - **`binding:"required"`** on every field that isn't truly optional.
 - **Custom validators** registered once at startup: `validate.RegisterValidation("uuid_v7", isUUIDv7)`.
-- **`binding:"omitempty"`** on PATCH partial-update DTOs - let absent fields mean "leave unchanged."
+- **`PATCH` nullability:** `binding:"omitempty"` alone cannot distinguish omitted vs zero-value vs explicit `null`. Use an `Optional[T]` wrapper (`Present`/`Null`/`Value` flags implementing `UnmarshalJSON`) when clients can clear nullable fields (per [rest-api-architect §12](../../protocols/rest-api-architect/SKILL.md#12-content-negotiation--encoding)).
 - **Use specific binders** (`ShouldBindJSON`, `ShouldBindQuery`, `ShouldBindUri`), not generic `ShouldBind`. Never bind the same payload twice in middleware and handler - store it via `c.Set()` / `c.Get()`.
 
 ## 4. Response shaping
@@ -73,7 +76,7 @@ Open shared resources in `main.go`, never per-request. Close them on shutdown si
 A central `problem` package emits `application/problem+json` (per [rest-api-architect §7](../../protocols/rest-api-architect/SKILL.md#7-error-contracts--rfc-9457-problem-details)). Handlers either call `problem.Render(c, p)` directly or `c.Error(err)` and let the recovery middleware convert. Renderer in [RECIPES.md](RECIPES.md).
 
 - **One handler per domain-error family** - map known sentinel errors to `Problem` types in a single switch.
-- **`gin.Recovery`** with a custom `RecoveryHandler` that emits a 500 `Problem` with `correlation_id` - never a stack trace.
+- **`gin.CustomRecovery(handle gin.RecoveryFunc)`** that emits a 500 RFC 9457 `Problem` with `correlation_id` - never bare `gin.Recovery()` (empty 500) and never a stack trace.
 
 ## 9. Middleware order
 
@@ -81,14 +84,14 @@ Outermost first; order matters.
 
 Skeleton (`gin.New()` + `RequestID`, `SLog`, `Recovery`, `CORS`, `gzip`) in [RECIPES.md](RECIPES.md#middleware-order).
 
-- **Never `gin.Default()`** in production - call `gin.SetMode(gin.ReleaseMode)`, start from `gin.New()`, and wire `slog` + `gin.Recovery()` instead (its default logger writes unstructured text synchronously to stdout).
+- **Never `gin.Default()`** in production - call `gin.SetMode(gin.ReleaseMode)`, start from `gin.New()`, and wire `slog` + `gin.CustomRecovery(problemRecovery)` instead (its default logger writes unstructured text synchronously to stdout, and default `Recovery()` returns an empty 500).
 - **Lock down trusted proxies:** Gin trusts all proxies by default, allowing `X-Forwarded-For` spoofing. Call `r.SetTrustedProxies([]string{...})` explicitly (or `nil` when not behind a proxy).
 - **Keep global middleware lean:** attach auth, rate-limiting, and body limits to the `r.Group()` routes that need them.
 - **Recovery before CORS** - a panic that bypasses CORS handler returns no headers; the browser shows a misleading CORS error.
 
 ## 10. Concurrency, not "background tasks"
 
-Go has no FastAPI-style `BackgroundTasks`. To run work after the response, derive a new `context.Context` from `context.Background()` (request context is cancelled the moment the response writes), set a timeout, log errors. Anything serious (retryable, distributed, scheduled) belongs in a real task queue, not a goroutine.
+Go has no FastAPI-style `BackgroundTasks`. To run work after the response, derive a new `context.Context` from `context.Background()` (request context is cancelled the moment the response writes), set a timeout, and log errors. **Track detached goroutines with a `sync.WaitGroup` drained after `srv.Shutdown(shutdownCtx)`** under a shutdown deadline (`srv.Shutdown` only waits for HTTP handlers), and **bound concurrency with a semaphore channel** so load spikes cannot exhaust goroutines or DB connections. Anything serious (retryable, distributed, scheduled) belongs in a real task queue, not a goroutine.
 
 ## 11. Testing
 
@@ -99,7 +102,7 @@ Go has no FastAPI-style `BackgroundTasks`. To run work after the response, deriv
 
 ## 12. OpenAPI generation
 
-- **Default: `swaggo/swag`** - `// @` annotation comments above handlers; `swag init` generates `docs/swagger.json` and `swagger.yaml`. Predictable, mature.
-- **For full OpenAPI 3.1 control: `getkin/kin-openapi`** - write the spec in code; serve it; use it to validate requests at runtime. More work but no annotation noise.
+- **Default: OpenAPI 3.1** - code-first with `getkin/kin-openapi` (build/serve spec + runtime validation) or `danielgtaylor/huma/v2`, or spec-first with `oapi-codegen` / `ogen` generating strict handlers from OpenAPI 3.1.
+- **Avoid `swaggo/swag` v1 for new services:** it emits **Swagger 2.0 only**, which breaks [rest-api-architect §15](../../protocols/rest-api-architect/SKILL.md#15-openapi-as-the-source-of-truth)'s OpenAPI 3.1 contract and `oasdiff breaking` CI gate (OpenAPI 3.x only).
 - **CI snapshot-tests the spec** (per [rest-api-architect §15](../../protocols/rest-api-architect/SKILL.md#15-openapi-as-the-source-of-truth)).
-- **Internal endpoints excluded** with `// @Hidden` (swag) or by not registering them in the spec route group.
+- **Internal endpoints excluded** by not registering them in the public spec route group.

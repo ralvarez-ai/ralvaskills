@@ -14,12 +14,18 @@ class Email:
 ```
 
 ```go
-type Email string
+type Email struct {
+    value string
+}
 
 func NewEmail(s string) (Email, error) {
     if !strings.Contains(s, "@") {
-        return "", fmt.Errorf("invalid email: %q", s)
+        return Email{}, fmt.Errorf("invalid email: %q", s)
     }
-    return Email(s), nil
+    return Email{value: s}, nil
 }
+
+func (e Email) String() string { return e.value }
 ```
+
+The unexported `value` field prevents external callers from bypassing `NewEmail` with `Email(raw)` or untyped string literals; guard against the zero value `Email{}` at boundaries (or add an `IsZero()` method) and prefer `NewEmail` inside the defining package too. In Python, `Email` vs `Username` confusion is caught by static type checkers (`mypy`/`ty`), not at runtime unless checked explicitly.

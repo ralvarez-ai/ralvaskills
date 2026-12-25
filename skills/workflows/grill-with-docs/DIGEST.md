@@ -10,9 +10,10 @@ Grilling session that stress-tests an existing plan or design against the domain
 - When the user describes how something works, check the code. Surface any contradiction.
 - Update CONTEXT.md inline as each term resolves. Do not batch.
 - CONTEXT.md is a glossary only: no implementation details, specs, scratch notes or implementation decisions. Include only terms specific to this context.
-- Offer an ADR only when all three hold: hard to reverse, surprising without context, the result of a real trade-off.
+- Offer an ADR only when all three hold: hard to reverse, surprising without context, the result of a real trade-off. Store all ADRs flat in root `docs/adr/NNNN-slug.md` with `docs-architect` frontmatter (`adr`, `status`, `date`, `project`, optional `supersedes`/`superseded_by`/`related`).
+- Record resolved non-ADR decisions (constraints, edge cases, scope tweaks) inline in the plan file. Exit once every branch is resolved or explicitly deferred; summarize updated files before handing off to `tdd`.
 - Create files lazily: CONTEXT.md when the first term resolves, `docs/adr/` when the first ADR is needed.
-- If CONTEXT-MAP.md exists, read it first. If the topic's context is unclear, ask.
+- If CONTEXT-MAP.md exists, read it first (per-context `CONTEXT.md`, flat root `docs/adr/`). If the topic's context is unclear, ask.
 
 ## Hard constraints
 - Never treat CONTEXT.md as a spec, scratch pad or repository for implementation decisions.

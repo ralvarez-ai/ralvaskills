@@ -1,6 +1,6 @@
 ---
 name: kotlin-architect
-version: 1.3.2
+version: 1.4.0
 description: Kotlin 2.5 language and toolchain standards - K2 compiler, explicit API and null safety, sealed errors, structured concurrency and Flow, kotlinx.serialization, Gradle Kotlin DSL and version catalogs, KSP, ktlint and detekt, KMP-ready day-one library choices and seams. Use when writing, reviewing or scaffolding Kotlin JVM or multiplatform code.
 ---
 
@@ -13,7 +13,7 @@ Language and toolchain conventions for Kotlin services, CLIs, libraries and mult
 - **K2 only.** Kotlin 2.4 removed K1; do not keep `-language-version 1.x` or legacy compiler flags. Upgrade the Kotlin plugin instead of pinning old frontend behaviour.
 - **`val` first, `var` only for local mutation.** Prefer immutable collections (`listOf`, `mapOf`, `setOf`) and `copy` on data classes over mutating shared state.
 - **`sealed interface` for closed hierarchies**, so `when` is exhaustive without `else`. Use `enum class` with `entries` (never `values()`) when every case shares one shape and carries no payload.
-- **`data class` for value carriers**, not for entities with behaviour or invariants that a constructor must reject. Use a regular class with a private constructor plus a factory when validation is needed.
+- **`data class` for value carriers**, not for entities with behaviour or invariants that a constructor must reject. Use a regular class with a private constructor plus a factory when validation is needed. Avoid `Array`/`ByteArray` properties in `data class` (generated `equals`/`hashCode` uses reference equality `===`) - use `List<T>` / immutable byte wrappers (`ByteString`), or override with `contentEquals`/`contentHashCode`.
 - **`@JvmInline value class` for domain ids and units** (for example `UserId`, `DurationMs`), with one factory that validates. Experimental full value classes (`-Xfull-value-classes`) are not production defaults.
 - **Context parameters** are stable since 2.4. Use them for cross-cutting receivers; keep required dependencies as explicit parameters on public APIs.
 - **Name-based destructuring** uses `(val x, val y)` and is stable in `only-syntax` mode; positional `val (x, y)` keeps position semantics. Prefer component names that match property names.
@@ -31,7 +31,7 @@ Language and toolchain conventions for Kotlin services, CLIs, libraries and mult
 - **`require`/`check`/`error`** express preconditions (`require` argument, `check` state, `error` unreachable). Do not catch them in production code.
 - **`runCatching` swallows `CancellationException`.** Never wrap suspending work without rethrowing cancellation; use `try`/`finally` or `catch (e: CancellationException) { throw e }`.
 - **Do not create exceptions for control flow.** A missing optional value is `null` or a sealed result, not a thrown "NotFound".
-- **Override `equals`/`hashCode`/`toString`** through `data class` where possible; never rely on identity equality for domain values.
+- **Override `equals`/`hashCode`/`toString`** through `data class` where possible; never rely on identity equality for domain values. Do not store raw `Array`/`ByteArray` inside a `data class` without overriding `equals`/`hashCode` via `contentEquals`/`contentHashCode` (otherwise `==`, `Map`/`Set` lookup, and `StateFlow` conflation silently fail).
 
 ## 3. Coroutines and Flow
 
@@ -40,18 +40,18 @@ Language and toolchain conventions for Kotlin services, CLIs, libraries and mult
 - **Inject dispatchers** (`CoroutineDispatcher` or `Dispatchers` wrapper) so tests substitute `StandardTestDispatcher`. Use `Dispatchers.IO` for blocking I/O, `Dispatchers.Default` for CPU work, `Dispatchers.Main` only for UI.
 - **`runBlocking` only in `main` entry points and tests.** Test coroutines with `runTest`, advance virtual time, and never sleep.
 - **Suspending code is cooperative:** long CPU loops call `ensureActive()` or `yield()`; blocking calls run on `Dispatchers.IO` or via `runInterruptible`.
-- **`Flow` is cold; `StateFlow` is hot state; `SharedFlow` is hot events.** Expose `Flow`/`StateFlow` from APIs, not `Channel` unless you need a single-consumer queue. Collect in the caller's scope, not a fire-and-forget `launch` inside the producer.
+- **`Flow` is cold; `StateFlow` is hot state; `SharedFlow` is hot events.** Expose `Flow`/`StateFlow` from APIs, not `Channel` unless you need a single-consumer queue. Collect in the caller's scope, not a fire-and-forget `launch` inside the producer. Default `MutableSharedFlow()` (`replay = 0`, `extraBufferCapacity = 0`) makes `tryEmit` return `false` and silently drop events when no collector is suspended - set explicit `extraBufferCapacity`/`onBufferOverflow`, or expose a buffered `Channel` via `receiveAsFlow()` for single-consumer events. Remember `Flow.catch {}` is upstream-only (never catches downstream `collect`), and wrapping `emit()` in `try/catch` inside `flow {}` breaks exception transparency.
 - **`flowOn` changes only upstream context.** Downstream collection runs in the collector's context; do not add `flowOn(Dispatchers.IO)` expecting to move the consumer.
-- **Timeouts and cancellation propagate:** use `withTimeout` around slow operations, let `CancellationException` unwind, and close resources in `finally` or `use`.
+- **Timeouts and cancellation propagate:** use `withTimeout` around slow operations, let `CancellationException` unwind, and close resources in `finally` or `use`. Two traps: (1) `suspend` cleanup in a cancelled coroutine's `finally` immediately throws `CancellationException` unless wrapped in `withContext(NonCancellable) { ... }` (never `launch(NonCancellable)`); (2) `TimeoutCancellationException` extends `CancellationException`, so an uncaught `withTimeout` inside a child coroutine is treated as normal cancellation (or cancels the enclosing scope when rethrown) - use `withTimeoutOrNull` or catch `TimeoutCancellationException` before `CancellationException`.
 
 ## 4. Serialization and boundaries
 
 - **kotlinx.serialization only in new Kotlin code.** `@Serializable` DTOs live at the edge (HTTP, queue, file, config) and map into domain types; do not annotate domain entities with wire concerns.
-- **Configure `Json` once**, explicitly: `ignoreUnknownKeys`, `encodeDefaults`, `explicitNulls` set on purpose. Defaults change behaviour silently across versions.
+- **Configure `Json` once**, explicitly: `ignoreUnknownKeys`, `encodeDefaults`, `explicitNulls`, and `coerceInputValues` set on purpose. Defaults change behaviour silently across versions, and `ignoreUnknownKeys = true` ignores unknown JSON keys only - unknown enum values still throw `SerializationException` unless `coerceInputValues = true` pairs with a default fallback (or a custom serializer maps unknowns).
 - **Name wire fields with `@SerialName`** when the contract is `snake_case`; keep Kotlin property names idiomatic. `@Transient` is the explicit exclusion.
 - **Sealed polymorphism** uses a stable class discriminator (`@JsonClassDiscriminator`) and only sealed/object or registered subclasses. Avoid open polymorphism unless a custom module is required.
 - **No Gson, Jackson or Moshi in new Kotlin code** (reflection and null-platform leaks); keep them only for Java-interop modules already using them.
-- **Value classes need a serializer** when they appear in DTOs; give the id type one serializer module rather than unwrapping it across the boundary.
+- **Value classes need a serializer** when they appear in DTOs: `@Serializable @JvmInline value class` generates one and needs no `SerializersModule`, whereas unannotated domain value classes registered in a `SerializersModule` still fail compilation unless DTO fields use `@Contextual` (or `@UseContextualSerialization`). Keep one serializer per id type rather than unwrapping it across the boundary.
 - **OpenAPI Generator Kotlin clients:** guard `Serializer.kotlinxSerializationJsonConfiguration` with an `AtomicBoolean` (setting it twice throws `IllegalStateException`); pass `enumPropertyNaming = UPPERCASE` (prevents `"value"` colliding with `val value: String`) and map `AnyType -> JsonElement` (prevents serialization ICEs). Isolate generated code in its own module and disable `explicitApi` / `allWarningsAsErrors` strictly there if generator templates emit JDK deprecations (such as `URLAdapter.kt`).
 - **R8 keep rules for `kotlinx.serialization`:** keep `**$$serializer`, `Companion`, and `serializer(...)` for both generated DTOs and internal `@Serializable` cache/local-persistence models, or release builds silently break serialization.
 - **Escape tabular exports:** when writing CSV/TSV without a library, quote fields per RFC 4180 (commas, quotes, CR/LF) and share column headers as constants.
@@ -84,7 +84,7 @@ Language and toolchain conventions for Kotlin services, CLIs, libraries and mult
 - **`kotlin.test` with JUnit 5** (or Kotest 6 when the team already uses it). Put shared test fixtures in a test-only module or `testFixtures`, not in `main`.
 - **Coroutine tests use `runTest`** with injected `TestDispatcher`s. `delay` is virtual; never add wall-clock sleeps to wait for a coroutine.
 - **Flow assertions with Turbine** (`test { awaitItem() ... awaitComplete() }`) instead of collecting into a list and polling.
-- **Fakes over mocks at boundaries.** MockK only for interfaces or final classes you cannot fake; never mock data classes or value objects. For HTTP repository tests on JVM without extra dependencies, JDK `com.sun.net.httpserver.HttpServer` works well as a loopback fake inside `runTest`.
+- **Fakes over mocks at boundaries.** MockK only for interfaces or final classes you cannot fake; never mock data classes or value objects. For HTTP unit tests inside `runTest`, prefer `ktor-client-mock` `MockEngine` (KMP-compatible and keeps virtual time intact); real OS-thread TCP servers (`com.sun.net.httpserver.HttpServer`, MockWebServer) desync socket latency from `runTest` virtual `delay`/`withTimeout` and tie tests to the JVM, so reserve loopback servers for integration tests.
 - **Integration tests own their data** and use Testcontainers or a temporary directory; no shared mutable database. See [test-designer](../../quality/test-designer/SKILL.md) for tiering and parallelism.
 
 ## 8. Tooling and gates

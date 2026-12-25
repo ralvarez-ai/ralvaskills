@@ -1,10 +1,10 @@
 # OpenUI Architecture (digest)
 
-OpenUI 1.x Generative UI: Zod component library, prompt generated from a library spec, streamed OpenUI Lang rendered per message, tools and typed actions inside a strict trust boundary.
+OpenUI 1.x Generative UI: Zod component library, generated prompt, streamed OpenUI Lang, tools and typed actions inside a strict trust boundary.
 
 ## Always-on rules
 - GenUI earns its place for varying layout, charts, tables and forms; plain text for simple answers, static React for fixed screens.
-- The component library is the contract: `defineComponent` with Zod (`zod/v4`), semantic app components over design tokens, small set (5-12), key order equals positional argument order.
+- The component library is the contract: `defineComponent` with Zod (`zod/v4`), semantic app components over tokens, small set (5-12), append-only key order (positional args; new component or version dispatch for breaking changes).
 - Containers nest via `.ref` or unions and `renderNode`; actions use `action()` and `useTriggerAction()`; reactive state uses `reactive()` and `useStateField()` only where needed.
 - Export one LibrarySpec JSON from the library module; generate the system prompt from it (`generateSystemPrompt` or CLI), commit the artifact and gate drift in CI.
 - Non-JS backends embed the generated prompt and stream OpenUI Lang as text; never import React on the server.
@@ -26,6 +26,6 @@ OpenUI 1.x Generative UI: Zod component library, prompt generated from a library
 - Never hand-write component syntax in the system prompt; generate it from the library.
 - Never hand-roll the stored-message markers; use `buildMessage` and `parseMessage`.
 
-Invoke the full skill when: designing or integrating OpenUI into an app, defining or reviewing a component library or generated prompt, adding streaming renderer, actions or tools, or auditing trust boundaries and evals for generative UI.
+Invoke the full skill when: designing or integrating OpenUI, defining a component library or prompt, adding streaming, actions or tools, or auditing GenUI trust boundaries and evals.
 
 Full guide: invoke the openui-architect skill.

@@ -1,6 +1,6 @@
 ---
 name: docker-architect
-version: 1.7.1
+version: 1.8.0
 description: Docker standards - multi-stage builds, per-language base defaults (distroless Go, slim Python/Node), BuildKit cache mounts, non-root, multi-arch amd64+arm64, digest-pinned bases, Trivy scanning, Compose v2, port publishing (loopback, dynamic, ephemeral range), Docker Sandboxes (sbx) for isolated coding agents. Use when writing or reviewing Dockerfiles or Compose files, or running an agent in a sandbox.
 ---
 
@@ -14,7 +14,7 @@ Targets **Docker Engine 29**, **Compose v2**, **BuildKit** (default). Commands u
 - **Layer order = least → most volatile.** Pin OS deps first, then language deps, then source. Source code changes invalidate the fewest layers possible.
 - **`.dockerignore` is mandatory.** Excludes `.git/`, `node_modules/`, `.venv/`, build outputs, secrets, IDE files. Bad `.dockerignore` is the most common cause of bloated images and accidentally-leaked secrets.
 - **Non-root USER.** Final stage runs as a dedicated, non-root user (UID ≥ 10000). Distroless `:nonroot` tag handles this; for Debian-based, `useradd -u 10001 -r app && USER 10001`.
-- **`HEALTHCHECK`** on every long-running service. Use the simplest possible probe (HTTP `/healthz`, `pg_isready`, etc.). Compose `depends_on` conditions depend on healthchecks being correct.
+- **`HEALTHCHECK`** on every long-running service. Distroless has no shell or `curl`, and `-slim` images omit `curl` - use a binary self-check subcommand (`["/app", "healthcheck"]`), a runtime stdlib HTTP probe (`python`/`node`), `pg_isready`, or orchestrator probes (e.g. Kubernetes `httpGet`). Compose `depends_on` conditions depend on healthchecks being correct.
 - **No `RUN apt-get update` without install + cleanup in the same layer:** `RUN apt-get update && apt-get install -y --no-install-recommends X && rm -rf /var/lib/apt/lists/*`.
 
 ## 2. Base image selection
@@ -23,9 +23,9 @@ Per-language defaults:
 
 | Language | Default base | Why |
 |---|---|---|
-| **Go** | `gcr.io/distroless/static-debian12:nonroot` | Static binary, ~2 MB image, non-root by default, no shell (smaller attack surface). Reach for `scratch` only after auditing CA certs + tzdata yourself. |
-| **Python** | `python:3.14-slim` (debian slim) | `uv` in a builder stage, copy `.venv` to runtime. Avoid alpine - musl breaks several scientific wheels. |
-| **Node** | `node:22-slim` (debian slim) | Alpine breaks too many native modules. LTS only in production. |
+| **Go** | `gcr.io/distroless/static-debian13:nonroot` | Static binary, ~2 MB image, non-root by default, no shell (smaller attack surface). Reach for `scratch` only after auditing CA certs + tzdata yourself. |
+| **Python** | `python:3.14-slim` (debian slim) | Pinned `uv` in a builder stage, copy `.venv` to runtime. Avoid alpine - musl breaks several scientific wheels. |
+| **Node** | `node:26-slim` (debian slim) | Active LTS (EOL Apr 2029); `node:24-slim` is Maintenance LTS (EOL Apr 2028). Node 22 hits EOL Apr 2027 - avoid for new projects. Alpine breaks too many native modules. |
 
 **Always pin by digest in production:** `FROM python:3.14-slim@sha256:abc...`. Tags are mutable; digests aren't. Refresh digests via Renovate / Dependabot and review the diff.
 
@@ -39,6 +39,7 @@ BuildKit is the default builder in Docker 29 - use **cache mounts** (survive lay
 
 - **No secrets baked in.** Build-time secrets go through `--mount=type=secret`. Runtime secrets come from the orchestrator (env, mounted file, secrets manager).
 - **Drop capabilities** at runtime when possible (`--cap-drop=ALL --cap-add=NET_BIND_SERVICE`).
+- **Prevent privilege escalation** with `--security-opt=no-new-privileges:true` (Compose: `security_opt: [no-new-privileges:true]`) so setuid/setgid binaries inside the container cannot gain extra privileges.
 - **Read-only root filesystem** for stateless services (`--read-only` + tmpfs for `/tmp`).
 - **Scan every image in CI** (see §10).
 
@@ -54,13 +55,14 @@ Always build `linux/amd64` + `linux/arm64`. Cloud is largely arm64-friendly now 
 - **`depends_on` with conditions** (example in [RECIPES.md](RECIPES.md#compose-depends_on-with-conditions)) requires `db` to define a working `healthcheck`. `depends_on` without `condition:` only orders startup - doesn't wait for readiness.
 - **Named volumes for stateful data** (`db-data:`), bind mounts only for source-code hot-reload in dev.
 - **Networks:** declare them explicitly; don't rely on the default network for anything non-trivial.
-- **Secrets and configs:** use `secrets:` and `configs:` top-level blocks for production-shaped local runs. A secret read by a **non-root** container is a bind mount it opens directly, so the host file must be `644`, not `600`. A frontend stage that fetches a private registry must `COPY` its `.npmrc` (and `pnpm-workspace.yaml`) **before** `pnpm install`, or the token/policy is missing at install time.
+- **Secrets and configs:** use `secrets:` and `configs:` top-level blocks for production-shaped local runs. A non-root Compose secret on non-swarm is a bind mount opened directly by the container UID - avoid blanket `644` (world-readable on shared hosts and rejected by strict apps). Prefer `0400`/`0600` owned by the reader UID, `0640` + `group_add`, rootless Docker, or an init-copy to `tmpfs` (see [secrets-architect](../secrets-architect/SKILL.md)). A frontend stage that fetches a private registry must `COPY` its `.npmrc` (and `pnpm-workspace.yaml`) **before** `pnpm install`, or the token/policy is missing at install time.
 
 ## 7. Runtime defaults
 
 - **Resource limits** on every service (`deploy.resources.limits.memory`, `cpus`). Unbounded containers eat hosts.
 - **Logging driver:** `json-file` with size + count rotation, or `journald` on Linux hosts. Production typically forwards to a log aggregator.
 - **Restart policy:** `unless-stopped` for long-running services; `no` for batch jobs.
+- **Exec-form `ENTRYPOINT`/`CMD` + graceful shutdown:** always use JSON exec form (`ENTRYPOINT ["/app"]`, `CMD ["node", "dist/index.js"]`), never shell form (`CMD node ...`), which wraps `/bin/sh -c` as PID 1 and swallows `SIGTERM` until Docker sends `SIGKILL` after the grace timeout. Set `stop_grace_period` (e.g. `30s`) to match the app's drain timeout.
 - **Init process:** single-process containers; no init system unless the app forks. When the app spawns child processes, add `--init` / `tini` (or `init: true` in Compose) - prevents zombie processes.
 - **TZ:** set `TZ=Etc/UTC` explicitly in the image; never rely on host timezone.
 - **Programmatic Docker access:** application and worker code that inspects containers, reads stats or logs, or manages volumes and networks should call the Engine SDK (`github.com/moby/moby/client` + `stdcopy.StdCopy` in Go; `docker` SDK in Python) instead of shelling out to `docker` and parsing `--format` templates. Reserve the CLI for `docker compose` orchestration or runners that also support rootless `podman`.

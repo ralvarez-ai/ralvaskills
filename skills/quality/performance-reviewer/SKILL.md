@@ -1,6 +1,6 @@
 ---
 name: performance-reviewer
-version: 1.2.0
+version: 1.3.0
 description: Cross-language perf review - N+1, missing indexes, blocking I/O in async, allocation hot paths, unbounded memory, slow algorithms. Findings grounded in EXPLAIN / pprof / py-spy / metrics. Use when reviewing for perf or investigating a slow endpoint.
 ---
 
@@ -36,7 +36,7 @@ The single most common perf bug. Per [sql-architect §5](../../databases/sql-arc
 
 - **N+1 detection.** A list endpoint that fires one query for parents, then one per parent for children. Look for `for x in xs: y = repo.get(x.id)`. Fix: batch with `IN (?, ?, ?)`, a single JOIN, or a DataLoader-style batcher.
 - **In tests:** log every SQL statement; a handler emitting > 3 queries per request is suspect.
-- **Missing indexes.** Per [sql-architect §3](../../databases/sql-architect/SKILL.md#3-indexing-strategy): index every FK; index columns used in `WHERE`; composite column order is most-selective-first.
+- **Missing indexes.** Per [sql-architect §3](../../databases/sql-architect/SKILL.md#3-indexing-strategy): index every FK; index columns used in `WHERE`; composite column order is equality columns first, then sort/range columns (ESR rule).
 - **`EXPLAIN ANALYZE` shows the truth.** Look for `Seq Scan` on large tables, `Sort` operations spilling to disk, `actual rows` >> `plan rows` (stale stats - run `ANALYZE`).
 - **Pagination by OFFSET is O(N).** Switch to cursor per [sql-architect §4](../../databases/sql-architect/SKILL.md#4-query-patterns).
 - **Connection pooling** - any handler opening a connection per request is a bug. Pool in the lifespan.
@@ -48,7 +48,7 @@ The Python async equivalent of N+1.
 - **`time.sleep` inside `async def`** - blocks the event loop. Use `await asyncio.sleep(d)`.
 - **`requests.get(...)` inside `async def`** - blocking HTTP. Use `httpx.AsyncClient`.
 - **Sync DB driver (`psycopg2`) inside `async def`** - blocking. Use `psycopg 3` async.
-- **Detection:** `asyncio.get_event_loop().slow_callback_duration = 0.1` in dev logs callbacks over 100 ms.
+- **Detection:** Enable asyncio debug mode in dev (`asyncio.run(..., debug=True)`, `PYTHONASYNCIODEBUG=1`, or `loop.set_debug(True)`), then tune threshold via `asyncio.get_running_loop().slow_callback_duration = 0.1` inside a running coroutine or lifespan (`0.1` s is already the default, and slow-callback logging is a no-op without debug mode).
 - **`asyncio.to_thread(blocking_fn, args)`** when you genuinely must call a sync API.
 - **`asyncio.TaskGroup`**, not bare `asyncio.gather` - handles cancellation and exception aggregation properly per [python-architect §4](../../languages/python-architect/SKILL.md#5-concurrency--resources).
 
@@ -56,7 +56,7 @@ The Python async equivalent of N+1.
 
 - **Unbounded goroutine spawn.** A loop firing `go func()` per item without backpressure. Use a worker pool or `errgroup` with `SetLimit(n)`.
 - **`sync.WaitGroup.Go(fn)`** per [go-architect §7](../../languages/go-architect/SKILL.md#7-concurrency) - Go 1.25+, cleaner than `Add(1) / defer Done()`.
-- **Channels with wrong direction or buffer.** Unbuffered + goroutine on each side = deadlock waiting to happen.
+- **Channels with wrong direction or buffer.** Unbuffered channels with a goroutine on each side are normal rendezvous synchronization; deadlocks and leaks come from sending/receiving on the same goroutine, missing a peer, or blocking without `select` on `ctx.Done()`.
 - **`context.Background()` in handlers** - request context not propagated; cancellation never reaches downstream calls.
 - **Allocation hot paths.** `pprof` heap profile; if `runtime.makeslice` / `runtime.newobject` tops `alloc_objects`, reuse buffers via `sync.Pool`.
 - **Slice growth** - appending without `make([]T, 0, capacity)` reallocates. If you know the size, set it.
@@ -79,9 +79,9 @@ The Python async equivalent of N+1.
 ### Network / external calls
 
 - **Missing timeouts** - every outbound HTTP / DB / queue / RPC call has a context deadline. Unbounded waits cause cascading failures.
-- **No retry with backoff** - flaky downstream gets hammered in a tight loop. Jittered exponential backoff is mandatory.
+- **No retry with backoff** - flaky downstream gets hammered in a tight loop. Retry only idempotent operations on transient errors, with jittered exponential backoff, a cap, and a retry budget (per [backend-performance-architect §6](../backend-performance-architect/SKILL.md#6-rung-4---tail-latency-and-graceful-degradation)).
 - **HTTP keep-alive disabled** - TLS handshake per request. Reuse the client.
-- **Single-flight** - N concurrent requests for the same key dedupe via `singleflight` (Go) / a request-scoped cache (Python). Otherwise a cache miss for a hot key floods downstream.
+- **Single-flight** - N concurrent requests for the same key dedupe via `singleflight` (Go) / a process-scoped shared in-flight map (`dict[K, asyncio.Future]` or `asyncio.Task`, cleaned up in `finally`) or distributed coalescing (Python). A request-scoped cache only dedupes repeats within one request, not concurrent misses.
 
 ### Sampling and observability cost
 

@@ -24,7 +24,41 @@ trunc() {
 }
 
 json_esc() {
-  printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e 's/\t/\\t/g'
+  LC_ALL=C awk '
+    BEGIN {
+      for (i = 1; i < 32; i++) {
+        ctrl[sprintf("%c", i)] = sprintf("\\u%04x", i)
+      }
+      ctrl["\b"] = "\\b"
+      ctrl["\f"] = "\\f"
+      ctrl["\n"] = "\\n"
+      ctrl["\r"] = "\\r"
+      ctrl["\t"] = "\\t"
+    }
+    {
+      if (NR > 1) printf "\\n"
+      n = length($0)
+      for (i = 1; i <= n; i++) {
+        c = substr($0, i, 1)
+        if (c == "\\") printf "\\\\"
+        else if (c == "\"") printf "\\\""
+        else if (c in ctrl) printf "%s", ctrl[c]
+        else printf "%s", c
+      }
+    }
+  ' <<<"$1"
+}
+
+effective_state() { # effective_state <meta>
+  st=$(kv state "$1")
+  if [ "$st" = running ]; then
+    pid=$(kv pid "$1")
+    case ${pid:-} in
+    '' | '-' | *[!0-9]*) ;;
+    *) kill -0 "$pid" 2>/dev/null || st=stale ;;
+    esac
+  fi
+  printf '%s' "${st:-?}"
 }
 
 write_meta() { # write_meta <file>  (reads k=v pairs from stdin, atomic replace)
@@ -37,7 +71,7 @@ write_meta() { # write_meta <file>  (reads k=v pairs from stdin, atomic replace)
 
 notify() { # notify <title> <body> <urgency> <icon>
   if command -v notify-send >/dev/null 2>&1; then
-    notify-send -a "$APP" -u "$3" -i "$4" "$1" "$2" >/dev/null 2>&1 && return 0
+    notify-send -a "$APP" -u "$3" -i "$4" -- "$1" "$2" >/dev/null 2>&1 && return 0
   fi
   if command -v gdbus >/dev/null 2>&1; then
     gdbus call --session --dest org.freedesktop.Notifications \
@@ -46,7 +80,9 @@ notify() { # notify <title> <body> <urgency> <icon>
       "$APP" 0 "$4" "$1" "$2" '[]' '{}' 5000 >/dev/null 2>&1 && return 0
   fi
   if command -v osascript >/dev/null 2>&1; then
-    osascript -e "display notification \"$2\" with title \"$1\"" >/dev/null 2>&1 && return 0
+    osascript -e 'on run argv' \
+      -e 'display notification (item 2 of argv) with title (item 1 of argv)' \
+      -e 'end run' -- "$1" "$2" >/dev/null 2>&1 && return 0
   fi
   return 1
 }
@@ -118,14 +154,15 @@ __run() {
     ;;
   failed)
     title="$label"
-    body="✘ FALLÓ (exit $code) · $d"
+    body="✘ FAILED (exit $code) · $d"
     [ -n "$last" ] && body="$body · $(trunc "$last" 90)"
     urgency=critical
     icon=dialog-error
     ;;
   *)
     title="$label"
-    body="✘ interrumpido (señal $code) · $d"
+    sig=$((code - 128))
+    body="✘ killed (signal $sig) · $d"
     urgency=critical
     icon=dialog-error
     ;;
@@ -149,18 +186,22 @@ status_table() {
   now=$(date +%s)
   for f in "$STATE_DIR"/*.meta; do
     [ -e "$f" ] || continue
-    st=$(kv state "$f")
+    st=$(effective_state "$f")
     code=$(kv code "$f")
     dur=$(kv duration "$f")
     label=$(kv label "$f")
     log=$(kv log "$f")
     start=$(kv start "$f")
+    case ${start:-} in '' | '-' | *[!0-9]*) start=0 ;; esac
     if [ "$st" = running ]; then
-      dur=$(fmt_dur $((now - ${start:-now})))
+      dur=$(fmt_dur $((now - start)))
+    elif [ "$st" = stale ]; then
+      dur=-
     else
-      dur=$(fmt_dur "${dur:-0}")
+      case ${dur:-} in '' | '-' | *[!0-9]*) dur=0 ;; esac
+      dur=$(fmt_dur "$dur")
     fi
-    printf '%s\t%s\t%s\t%s\t%s\t%s\n' "${st:-?}" "${code:--}" "$dur" "$start" "$label" "$log"
+    printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$st" "${code:--}" "$dur" "$start" "$label" "$log"
   done | sort -t $'\t' -k4,4nr | cut -f1-3,5,6
 }
 
@@ -169,21 +210,32 @@ status_json() {
   first=1
   now=$(date +%s)
   printf '['
-  for f in "$STATE_DIR"/*.meta; do
-    [ -e "$f" ] || continue
-    st=$(kv state "$f")
-    code=$(kv code "$f")
-    dur=$(kv duration "$f")
-    start=$(kv start "$f")
-    if [ "$st" = running ]; then dur=$((now - ${start:-now})); fi
-    case ${code:-} in '' | '-') code=null ;; *) code=${code//[!0-9]/} ;; esac
-    case ${dur:-} in '' | '-') dur=0 ;; esac
+  while IFS=$'\t' read -r _ obj; do
+    [ -n "$obj" ] || continue
     [ "$first" = 1 ] || printf ','
     first=0
-    printf '{"state":"%s","code":%s,"duration":%s,"label":"%s","log":"%s"}' \
-      "$(json_esc "$st")" "$code" "$dur" \
-      "$(json_esc "$(kv label "$f")")" "$(json_esc "$(kv log "$f")")"
-  done
+    printf '%s' "$obj"
+  done < <(
+    for f in "$STATE_DIR"/*.meta; do
+      [ -e "$f" ] || continue
+      st=$(effective_state "$f")
+      code=$(kv code "$f")
+      dur=$(kv duration "$f")
+      start=$(kv start "$f")
+      case ${start:-} in '' | '-' | *[!0-9]*) start=0 ;; esac
+      if [ "$st" = running ]; then
+        dur=$((now - start))
+      elif [ "$st" = stale ]; then
+        dur=0
+      else
+        case ${dur:-} in '' | '-' | *[!0-9]*) dur=0 ;; esac
+      fi
+      case ${code:-} in '' | '-') code=null ;; *) code=${code//[!0-9]/}; [ -n "$code" ] || code=null ;; esac
+      printf '%s\t{"state":"%s","code":%s,"duration":%s,"label":"%s","log":"%s"}\n' \
+        "$start" "$(json_esc "$st")" "$code" "$dur" \
+        "$(json_esc "$(kv label "$f")")" "$(json_esc "$(kv log "$f")")"
+    done | sort -t $'\t' -k1,1nr
+  )
   printf ']\n'
 }
 
@@ -233,7 +285,7 @@ launch() {
   mkdir -p "$STATE_DIR" || exit 1
   find "$STATE_DIR" -type f -mtime +30 -delete 2>/dev/null
 
-  id=$(date +%Y%m%dT%H%M%S)-$$
+  id=$(date -u +%Y%m%dT%H%M%S)-$$
   meta=$STATE_DIR/$id.meta
   log=$STATE_DIR/$id.log
   start=$(date +%s)
@@ -246,7 +298,7 @@ launch() {
   export NOTIFY_ON_FINISH_QUIET NOTIFY_ON_FINISH_SILENT NOTIFY_ON_FINISH_NO_NOTIFY
 
   if [ "$WAIT" = 1 ]; then
-    ( __run "$meta" -- "$@" )
+    ( __run "$meta" -- "$@" ) </dev/null
     code=$?
     printf '%s · %s · %s\n' "$LABEL" "$([ "$code" -eq 0 ] && echo OK || echo "exit $code")" \
       "$(fmt_dur $(( $(date +%s) - start )))" >&2
@@ -269,6 +321,7 @@ launch() {
 WAIT=0
 LABEL=""
 MODE=run
+JSON=0
 
 while [ $# -gt 0 ]; do
   case $1 in
@@ -278,7 +331,7 @@ while [ $# -gt 0 ]; do
   --no-notify) export NOTIFY_ON_FINISH_NO_NOTIFY=1; shift ;;
   --wait | -w) WAIT=1; shift ;;
   --status) MODE=status; shift ;;
-  --json) MODE=status_json; shift ;;
+  --json) JSON=1; shift ;;
   --doctor) MODE=doctor; shift ;;
   --clean) MODE=clean; shift ;;
   -h | --help) usage; exit 0 ;;
@@ -289,15 +342,21 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+if [ "$JSON" = 1 ] && [ "$MODE" != status ]; then
+  echo "$PROG: --json is only supported with --status" >&2
+  exit 2
+fi
+
 case $MODE in
-status) status_table ;;
-status_json) status_json ;;
+status)
+  if [ "$JSON" = 1 ]; then status_json; else status_table; fi
+  ;;
 doctor) doctor ;;
 clean)
   n=0
   for f in "$STATE_DIR"/*.meta; do
     [ -e "$f" ] || continue
-    [ "$(kv state "$f")" = running ] && continue
+    [ "$(effective_state "$f")" = running ] && continue
     rm -f "$f" "${f%.meta}.log" "${f%.meta}.launch"
     n=$((n + 1))
   done

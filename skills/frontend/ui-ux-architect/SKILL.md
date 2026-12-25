@@ -1,6 +1,6 @@
 ---
 name: ui-ux-architect
-version: 1.11.1
+version: 1.12.0
 description: UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, mobile app craft (navigation, gestures, reach, keyboards, offline), cross-platform token mapping, agentic AI interfaces, browser IDEs, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.
 ---
 
@@ -34,7 +34,7 @@ Non-negotiable. Every shipped component meets WCAG 2.2 Level AA; AAA where reaso
 
 - **Semantic HTML first.** A `<button>` is a button; a `<div onClick>` is a bug. `<nav>`, `<main>`, `<article>`, `<aside>`, `<header>`, `<footer>` mark landmarks.
 - **Every interactive element is keyboard-operable.** `Tab` to focus, `Enter`/`Space` to activate, `Escape` to dismiss, arrow keys inside composite widgets. No mouse-only behavior.
-- **Visible focus indicator on every focusable element.** Don't `outline: none` without replacing it. Tailwind: `focus-visible:ring-2 focus-visible:ring-offset-2`.
+- **Visible focus indicator on every focusable element.** Don't `outline: none` without replacing it (in Tailwind v4, never use `outline-none` with a shadow ring; use `focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2` or `focus-visible:outline-2 focus-visible:outline-offset-2`).
 - **Color contrast** ≥ 4.5:1 for normal text, ≥ 3:1 for large text and UI components. Enforced by `axe-core` in CI; rejected at build.
 - **Form labels.** Every `<input>` has a `<label htmlFor>`; placeholder text is *not* a label.
 - **ARIA only when semantic HTML can't say it.** `aria-label` for icon-only buttons, `aria-describedby` for inline help, `role="alert"` for live announcements. Don't sprinkle `role="button"` - write `<button>`.

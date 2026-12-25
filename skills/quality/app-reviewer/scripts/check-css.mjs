@@ -21,7 +21,7 @@
  *   foreignPrefixes: ["hljs-"]          class families drawn outside the sources
  *   dynamicPrefixes: ["btn-"]           classes built at runtime
  *   varPrefixes:    ["--ptc-"]          variable families defined outside the roots
- *   importantOk:    "styles/motion.css" the one file allowed to use !important
+ *   importantOk:    "src/styles/motion.css" the one file (relative to cwd) allowed to use !important; omit to ban everywhere
  *   tokenFiles:     "styles/(base|tokens)" regex: files that define values, not use them
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -46,7 +46,7 @@ const inlineVars = new Map(Object.entries(config.inlineVars ?? {}));
 const foreign = config.foreignPrefixes ?? [];
 const dynamicExtra = config.dynamicPrefixes ?? [];
 const varPrefixes = config.varPrefixes ?? [];
-const importantOk = config.importantOk ?? null;
+const importantOk = config.importantOk || null;
 const tokenFiles = config.tokenFiles ? new RegExp(config.tokenFiles) : null;
 const SOURCE = /\.(ts|tsx|js|jsx|mjs|html|vue|svelte)$/;
 
@@ -68,6 +68,112 @@ const cssText = new Map(css.map((f) => [f, readFileSync(f, "utf8")]));
 const comment = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "");
 const where = (file) => relative(process.cwd(), file);
 
+/** Replace string literals and url(...) arguments with empty shells, keeping quotes/parens intact. */
+function stripStringsAndUrls(text) {
+  let out = "";
+  let i = 0;
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      out += quote;
+      i += 1;
+      while (i < text.length && text[i] !== quote) {
+        i += text[i] === "\\" ? 2 : 1;
+      }
+      if (i < text.length) {
+        out += quote;
+        i += 1;
+      }
+      continue;
+    }
+    if (
+      (ch === "u" || ch === "U") &&
+      (i === 0 || !/[\w-]/.test(text[i - 1])) &&
+      /^url\(\s*/i.test(text.slice(i))
+    ) {
+      const open = text.indexOf("(", i);
+      let j = open + 1;
+      let depth = 1;
+      while (j < text.length && depth > 0) {
+        const c = text[j];
+        if (c === '"' || c === "'") {
+          const q = c;
+          j += 1;
+          while (j < text.length && text[j] !== q) j += text[j] === "\\" ? 2 : 1;
+          j += 1;
+          continue;
+        }
+        if (c === "(") depth += 1;
+        else if (c === ")") depth -= 1;
+        j += 1;
+      }
+      out += "url()";
+      i = j;
+      continue;
+    }
+    out += ch;
+    i += 1;
+  }
+  return out;
+}
+
+/** Collect selector headers only (skips declarations, @import, @layer, @font-face, strings and urls). */
+function extractSelectors(text) {
+  const selectors = [];
+  let buf = "";
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === "{" ) {
+      const header = buf.trim();
+      if (header && !header.startsWith("@")) selectors.push(header);
+      buf = "";
+    } else if (ch === ";" || ch === "}") {
+      buf = "";
+    } else {
+      buf += ch;
+    }
+  }
+  return selectors.join("\n");
+}
+
+/** Yield { name, hasFallback } for every var() call, including nested calls inside fallbacks. */
+function extractVarCalls(text, out = []) {
+  const re = /(?<![\w-])var\(/g;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const start = m.index + m[0].length;
+    let i = start;
+    let depth = 1;
+    while (i < text.length && depth > 0) {
+      if (text[i] === "(") depth += 1;
+      else if (text[i] === ")") depth -= 1;
+      i += 1;
+    }
+    if (depth !== 0) break;
+    const inside = text.slice(start, i - 1);
+    let innerDepth = 0;
+    let commaAt = -1;
+    for (let j = 0; j < inside.length; j += 1) {
+      if (inside[j] === "(") innerDepth += 1;
+      else if (inside[j] === ")") innerDepth -= 1;
+      else if (inside[j] === "," && innerDepth === 0) {
+        commaAt = j;
+        break;
+      }
+    }
+    const name = (commaAt >= 0 ? inside.slice(0, commaAt) : inside).trim();
+    if (/^--[\w-]+$/.test(name)) {
+      out.push({ name, hasFallback: commaAt >= 0 });
+    }
+    if (commaAt >= 0) {
+      extractVarCalls(inside.slice(commaAt + 1), out);
+    }
+    re.lastIndex = i;
+  }
+  return out;
+}
+
 /** `${fragment}` in the sources: a class name built at runtime. Short fragments are too broad to trust. */
 function dynamicPrefixes(text) {
   const found = new Set(dynamicExtra);
@@ -82,11 +188,12 @@ const problems = [];
 const deadSeen = new Set();
 
 for (const [file, raw] of cssText) {
-  const text = comment(raw);
+  const text = stripStringsAndUrls(comment(raw));
+  const selectors = extractSelectors(text);
   const name = where(file);
 
   // Dead classes: named by no source. Only a source keeps a class alive, not another stylesheet.
-  const classes = new Set([...text.matchAll(/\.(-?[A-Za-z_][\w-]*)/g)].map((m) => m[1]));
+  const classes = new Set([...selectors.matchAll(/\.(-?[A-Za-z_][\w-]*)/g)].map((m) => m[1]));
   for (const cls of classes) {
     if (classAllow.has(cls)) continue;
     if (foreign.some((p) => cls.startsWith(p))) continue;
@@ -113,22 +220,23 @@ for (const [file, raw] of cssText) {
     }
   }
 
-  if (importantOk && name !== importantOk && /!important/.test(text)) {
-    problems.push(`${name}: !important outside ${importantOk}`);
+  if (name !== importantOk && /!important/.test(text)) {
+    const suffix = importantOk ? ` outside ${importantOk}` : " (not allowed)";
+    problems.push(`${name}: !important${suffix}`);
   }
 }
 
 // Variables used but never defined.
 const defined = new Set();
 for (const raw of cssText.values()) {
-  for (const m of comment(raw).matchAll(/(--[\w-]+)\s*:/g)) defined.add(m[1]);
+  for (const m of stripStringsAndUrls(comment(raw)).matchAll(/(--[\w-]+)\s*:/g)) defined.add(m[1]);
 }
 const used = new Map();
 for (const [file, raw] of cssText) {
-  for (const m of comment(raw).matchAll(/var\(\s*(--[\w-]+)([^)]*)\)/g)) {
-    if (m[2].includes(",")) continue; // a fallback is a definition the compiler can see
-    if (!used.has(m[1])) used.set(m[1], new Set());
-    used.get(m[1]).add(where(file));
+  for (const call of extractVarCalls(stripStringsAndUrls(comment(raw)))) {
+    if (call.hasFallback) continue; // a fallback is a definition the compiler can see
+    if (!used.has(call.name)) used.set(call.name, new Set());
+    used.get(call.name).add(where(file));
   }
 }
 for (const [name, at] of used) {

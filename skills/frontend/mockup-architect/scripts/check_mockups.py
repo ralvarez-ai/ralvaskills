@@ -16,8 +16,10 @@ Exit code 1 on errors, 0 with warnings only.
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import hashlib
 import json
+import os
 import re
 import sys
 from collections import Counter, defaultdict
@@ -59,6 +61,8 @@ ASSET_EXTS = {
 }
 TEXT_EXTS = {".html", ".css", ".md", ".svg", ".js", ".mjs"}
 ROUND_NAME = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+CSS_URL_RE = re.compile(r"""url\(\s*(['"]?)([^'")]+)\1\s*\)""")
+IGNORED_DIRS = {".git", "node_modules", ".cache", "_captures", "shots", "__pycache__"}
 
 
 class TolerantHTMLParser(HTMLParser):
@@ -115,6 +119,29 @@ class TolerantHTMLParser(HTMLParser):
         self.stack: list[tuple[str, tuple[int, int]]] = []
         self.errors: list[str] = []
         self.refs: list[str] = []
+        self.ref_items: list[tuple[str, str, str]] = []
+        self._in_style = False
+        self._style_chunks: list[str] = []
+
+    def _add_ref(self, tag: str, attr: str, value: str) -> None:
+        self.refs.append(value)
+        self.ref_items.append((tag, attr, value))
+
+    def _collect_attrs(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        for name, value in attrs:
+            if not value:
+                continue
+            if name in {"href", "src"}:
+                self._add_ref(tag, name, value)
+            elif name == "srcset":
+                chunks = re.split(r",\s+", value) if "data:" in value else value.split(",")
+                for chunk in chunks:
+                    parts = chunk.strip().split(None, 1)
+                    if parts:
+                        self._add_ref(tag, "srcset", parts[0])
+            elif name == "style":
+                for match in CSS_URL_RE.finditer(value):
+                    self._add_ref(tag, "style", match.group(2).strip())
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag not in VOID:
@@ -124,16 +151,25 @@ class TolerantHTMLParser(HTMLParser):
             if closers and self.stack and self.stack[-1][0] in closers:
                 self.stack.pop()
             self.stack.append((tag, self.getpos()))
-        for name, value in attrs:
-            if name in {"href", "src"} and value:
-                self.refs.append(value)
+        if tag == "style":
+            self._in_style = True
+            self._style_chunks = []
+        self._collect_attrs(tag, attrs)
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        for name, value in attrs:
-            if name in {"href", "src"} and value:
-                self.refs.append(value)
+        self._collect_attrs(tag, attrs)
+
+    def handle_data(self, data: str) -> None:
+        if self._in_style:
+            self._style_chunks.append(data)
 
     def handle_endtag(self, tag: str) -> None:
+        if tag == "style" and self._in_style:
+            css = "".join(self._style_chunks)
+            for match in CSS_URL_RE.finditer(css):
+                self._add_ref("style", "url", match.group(2).strip())
+            self._in_style = False
+            self._style_chunks = []
         if tag in VOID:
             return
         if not self.stack:
@@ -153,6 +189,16 @@ class TolerantHTMLParser(HTMLParser):
         self.errors.append(f"line {self.getpos()[0]}: unmatched </{tag}>")
 
 
+def is_root_relative(ref: str) -> bool:
+    ref = ref.strip()
+    if not ref or ref.startswith("#") or ref.startswith("//"):
+        return False
+    parts = urlsplit(ref)
+    if parts.scheme.lower() in SKIP_SCHEMES:
+        return False
+    return unquote(parts.path).startswith("/")
+
+
 def local_target(base: Path, ref: str) -> Path | None:
     ref = ref.strip()
     if not ref or ref.startswith("#"):
@@ -161,7 +207,7 @@ def local_target(base: Path, ref: str) -> Path | None:
     if parts.scheme.lower() in SKIP_SCHEMES or ref.startswith("//"):
         return None
     path = unquote(parts.path)
-    if not path:
+    if not path or path.startswith("/"):
         return None
     return (base / path).resolve()
 
@@ -177,22 +223,48 @@ def parse_html(path: Path) -> tuple[TolerantHTMLParser, str]:
     return parser, text
 
 
-def css_refs(css_path: Path) -> list[Path]:
+def css_raw_refs(css_path: Path) -> list[str]:
     css = css_path.read_text(encoding="utf-8", errors="replace")
+    return [match.group(2).strip() for match in CSS_URL_RE.finditer(css)]
+
+
+def css_refs(css_path: Path) -> list[Path]:
     out = []
-    for match in re.finditer(r"""url\(\s*(['"]?)([^'")]+)\1\s*\)""", css):
-        ref = match.group(2).strip()
+    for ref in css_raw_refs(css_path):
         target = local_target(css_path.parent, ref)
         if target is not None:
             out.append(target)
     return out
 
 
-def md_refs(md_path: Path) -> list[Path]:
-    text = md_path.read_text(encoding="utf-8", errors="replace")
+def strip_md_code(text: str) -> str:
     out = []
-    for match in re.finditer(r"\[[^\]]*\]\(([^)\s]+)", text):
-        target = local_target(md_path.parent, match.group(1))
+    fence_char: str | None = None
+    fence_len = 0
+    for line in text.splitlines():
+        if fence_char is None:
+            opening = re.match(r"^[ \t]*(`{3,}|~{3,})", line)
+            if opening:
+                fence_char = opening.group(1)[0]
+                fence_len = len(opening.group(1))
+                continue
+            out.append(re.sub(r"(`+)(?!`)(.*?)(?<!`)\1(?!`)", "", line))
+        else:
+            if re.match(rf"^[ \t]*{re.escape(fence_char)}{{{fence_len},}}[ \t]*$", line):
+                fence_char = None
+                fence_len = 0
+    return "\n".join(out)
+
+
+def md_raw_refs(md_path: Path) -> list[str]:
+    text = strip_md_code(md_path.read_text(encoding="utf-8", errors="replace"))
+    return [match.group(1) for match in re.finditer(r"\[[^\]]*\]\(([^)\s]+)", text)]
+
+
+def md_refs(md_path: Path) -> list[Path]:
+    out = []
+    for ref in md_raw_refs(md_path):
+        target = local_target(md_path.parent, ref)
         if target is not None:
             out.append(target)
     return out
@@ -215,8 +287,61 @@ def human_bytes(size: int) -> str:
     return f"{value:.1f} GB"
 
 
-def collect_files(root: Path) -> list[Path]:
-    return sorted(p for p in root.rglob("*") if p.is_file())
+def load_gitignore_patterns(root: Path) -> list[tuple[str, bool]]:
+    gitignore = root / ".gitignore"
+    if not gitignore.exists():
+        return []
+    patterns: list[tuple[str, bool]] = []
+    for raw in gitignore.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or line.startswith("!"):
+            continue
+        dir_only = line.endswith("/")
+        pattern = line.rstrip("/")
+        if pattern:
+            patterns.append((pattern, dir_only))
+    return patterns
+
+
+def is_ignored(path: Path, root: Path, patterns: list[tuple[str, bool]], is_dir: bool) -> bool:
+    if is_dir and path.name in IGNORED_DIRS:
+        return True
+    try:
+        rel = path.relative_to(root).as_posix()
+    except ValueError:
+        return False
+    for pattern, dir_only in patterns:
+        if dir_only and not is_dir:
+            continue
+        if pattern.startswith("/"):
+            if fnmatch.fnmatch(rel, pattern.lstrip("/")):
+                return True
+        elif "/" in pattern:
+            if fnmatch.fnmatch(rel, pattern) or (is_dir and rel.startswith(pattern + "/")):
+                return True
+        elif fnmatch.fnmatch(path.name, pattern):
+            return True
+    return False
+
+
+def collect_files(
+    scope: Path,
+    root: Path | None = None,
+    patterns: list[tuple[str, bool]] | None = None,
+) -> list[Path]:
+    base_root = root or scope
+    ignore_patterns = load_gitignore_patterns(base_root) if patterns is None else patterns
+    out: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(scope):
+        current = Path(dirpath)
+        dirnames[:] = sorted(
+            d for d in dirnames if not is_ignored(current / d, base_root, ignore_patterns, is_dir=True)
+        )
+        for name in sorted(filenames):
+            candidate = current / name
+            if not is_ignored(candidate, base_root, ignore_patterns, is_dir=False):
+                out.append(candidate)
+    return sorted(out)
 
 
 def check_tree(root: Path, round_dir: Path | None, budget_mb: float) -> dict:
@@ -235,7 +360,9 @@ def check_tree(root: Path, round_dir: Path | None, budget_mb: float) -> dict:
         report["errors"].append(f"scope is not a directory: {scope}")
         return report
 
-    html_files = sorted(scope.rglob("*.html"))
+    ignore_patterns = load_gitignore_patterns(root)
+    scope_files = collect_files(scope, root, ignore_patterns)
+    html_files = [p for p in scope_files if p.suffix.lower() == ".html"]
     report["pages"] = len(html_files)
     parsed: dict[Path, TolerantHTMLParser] = {}
     referenced: set[Path] = set()
@@ -245,7 +372,15 @@ def check_tree(root: Path, round_dir: Path | None, budget_mb: float) -> dict:
         parsed[html_path] = parser
         for error in parser.errors:
             report["errors"].append(f"{html_path.relative_to(root)}: {error}")
-        for ref in parser.refs:
+        for tag, attr, ref in parser.ref_items:
+            if is_root_relative(ref):
+                if html_path.name == "baseline.html" and tag == "a" and attr == "href":
+                    continue
+                report["links"] += 1
+                report["errors"].append(
+                    f"{html_path.relative_to(root)}: root-relative {attr} {ref!r} breaks on file://"
+                )
+                continue
             target = local_target(html_path.parent, ref)
             if target is None:
                 continue
@@ -257,14 +392,30 @@ def check_tree(root: Path, round_dir: Path | None, budget_mb: float) -> dict:
                 )
 
     # Link targets referenced from CSS and markdown also count as used files.
-    for path in collect_files(scope):
+    for path in scope_files:
         if path.suffix.lower() == ".css":
-            for target in css_refs(path):
+            for ref in css_raw_refs(path):
+                if is_root_relative(ref):
+                    report["errors"].append(
+                        f"{path.relative_to(root)}: root-relative CSS url {ref!r} breaks on file://"
+                    )
+                    continue
+                target = local_target(path.parent, ref)
+                if target is None:
+                    continue
                 referenced.add(target)
                 if not target.exists():
                     report["errors"].append(f"{path.relative_to(root)}: missing CSS url {target}")
         elif path.suffix.lower() == ".md":
-            for target in md_refs(path):
+            for ref in md_raw_refs(path):
+                if is_root_relative(ref):
+                    report["errors"].append(
+                        f"{path.relative_to(root)}: root-relative markdown link {ref!r} breaks on file://"
+                    )
+                    continue
+                target = local_target(path.parent, ref)
+                if target is None:
+                    continue
                 referenced.add(target)
                 if not target.exists():
                     report["errors"].append(f"{path.relative_to(root)}: broken markdown link {target}")
@@ -317,7 +468,7 @@ def check_tree(root: Path, round_dir: Path | None, budget_mb: float) -> dict:
     # Unreferenced files inside the checked round (assets/pages not linked from HTML/MD/CSS).
     if round_dir is not None:
         allowed = {"README.md", "index.html", "baseline.html"}
-        for path in collect_files(round_dir):
+        for path in scope_files:
             if path.name in allowed or path.suffix.lower() == ".md":
                 continue
             if path.resolve() not in referenced:
@@ -327,7 +478,7 @@ def check_tree(root: Path, round_dir: Path | None, budget_mb: float) -> dict:
 
     # Duplicate asset hashes in scope.
     by_hash: dict[str, list[Path]] = defaultdict(list)
-    for path in collect_files(scope):
+    for path in scope_files:
         if path.suffix.lower() not in ASSET_EXTS:
             continue
         by_hash[file_hash(path)].append(path)
@@ -342,9 +493,8 @@ def check_tree(root: Path, round_dir: Path | None, budget_mb: float) -> dict:
             )
 
     # Size report covers the whole root; a round's own size is useful too.
-    root_files = collect_files(root)
+    root_files = collect_files(root, root, ignore_patterns)
     total = sum(p.stat().st_size for p in root_files)
-    scope_files = collect_files(scope)
     scope_total = sum(p.stat().st_size for p in scope_files)
     by_ext: Counter[str] = Counter()
     for path in root_files:

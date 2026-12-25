@@ -1,6 +1,6 @@
 ---
 name: connectrpc-architect
-version: 1.1.2
+version: 1.2.0
 description: ConnectRPC standards - one .proto serving Connect, gRPC and gRPC-Web from a single http.Handler via protoc-gen-connect-go, connect.Code error mapping, the mandatory interceptor chain, streaming caveats (HTTP/2 for client/bidi, gRPC-Web server-stream only), browser callers with no proxy, generic typed clients and conformance testing. Use when designing or reviewing a Connect handler, choosing Connect over vanilla gRPC, or serving proto to browser callers.
 ---
 
@@ -24,6 +24,7 @@ A single `buf`-generated handler is mounted once and answers all three wire prot
 - **Connect is the primary adapter.** New Go services generate the Connect handler and mount it as the RPC entrypoint.
 - **Keep a native gRPC adapter from the same proto as deliberate insurance.** Registering the same implementation on a `*grpc.Server` costs one more generated stub; if Connect is ever deprecated, or a pure-gRPC peer appears, the swap is mechanical. See [grpc-architect](../grpc-architect/SKILL.md) for the native gRPC path.
 - **REST is a separate public surface, not generated from proto.** Where the contract is OpenAPI (public, `curl`-first, cache-friendly), follow [rest-api-architect](../rest-api-architect/SKILL.md) - don't transpile proto to REST with `grpc-gateway`. Internal RPC and public REST coexist without a shared type layer.
+- **Enable HTTP/2 on the listener.** Plain `http.Server.ListenAndServe` speaks HTTP/1.1 only; gRPC callers and client/bidi streams need TLS (ALPN `h2`) or, behind a TLS-terminating LB, Go 1.24+ `http.Protocols` with `SetHTTP1(true)` and `SetUnencryptedHTTP2(true)` (or `h2c`).
 
 ## 2. Service definition & generated surface
 
@@ -42,18 +43,18 @@ Full code table in [RECIPES.md](RECIPES.md#connect-code-reference).
 
 - **Don't reach for `CodeInternal` as a default.** Map every known domain error to a specific code; `CodeUnknown` is even worse.
 - **`connect.CodeOf(err)`** recovers the code from any error - use it in the logging interceptor and in tests, never invent your own `error → int` map.
-- **`connect.NewErrorDetail`** attaches structured detail (`google.rpc.ErrorInfo`, `google.rpc.BadRequest`), read back with `connect.DetailsFromError` - the RPC analogue of REST's RFC 9457 (see [rest-api-architect §7](../rest-api-architect/SKILL.md)). Include a request id in the detail.
+- **`connect.NewErrorDetail`** attaches structured detail (`google.rpc.ErrorInfo`, `google.rpc.BadRequest`), read back with `errors.As(err, &cerr)` plus `cerr.Details()` (and `d.Value()`) - the RPC analogue of REST's RFC 9457 (see [rest-api-architect §7](../rest-api-architect/SKILL.md)). Include a request id in the detail and in `cerr.Meta()`.
 - **Never leak stack traces or DB errors** to clients. Log server-side; return a generic message plus the correlation id. The HTTP status mapping differs per protocol - gRPC-Web can't render every detail the way Connect's JSON body does, so if a detail matters to a browser, also put it in the message text.
 
 ## 4. Interceptors - mandatory chain
 
-Interceptors are Connect's middleware, built with `connect.UnaryInterceptorFunc` and composed with `connect.ChainUnaryInterceptors`. **Order matters** - outermost first: **recovery → request-id → logging → auth → validation → metrics**. Full chain in [RECIPES.md](RECIPES.md).
+Interceptors are Connect's middleware, implementing `connect.Interceptor` (or `connect.UnaryInterceptorFunc` for unary-only) and passed variadically to `connect.WithInterceptors(...)` - the first argument runs outermost. **Order matters** - outermost first: **recovery -> request-id -> logging -> auth -> validation -> metrics**. Full chain in [RECIPES.md](RECIPES.md).
 
-- **Recovery first** - catches panics anywhere downstream and converts to `CodeInternal` with the correlation id (never a stack trace). Use named returns in the interceptor so the deferred recover can set both response and error.
-- **Request-id second** - read `X-Request-Id` from `req.Header()` or mint one, inject it into `context.Context`, and echo it on the response header.
+- **Recovery first** - pass `connect.WithRecover(handle)` (which registers a recovery interceptor covering both unary and streaming RPCs and preserves `http.ErrAbortHandler`) to convert panics anywhere downstream to `CodeInternal` with the correlation id (never a stack trace). A `connect.UnaryInterceptorFunc` skips streams.
+- **Request-id second** - read `X-Request-Id` from `req.Header()` or mint one, inject it into `context.Context`, and echo it on the response header (and on `cerr.Meta()` when `err != nil`, since `resp` is `nil` on errors). Implement `connect.Interceptor` rather than `UnaryInterceptorFunc` so streaming calls carry it too.
 - **Auth before validation** - no point validating an unauthenticated request's body. Auth reads the bearer token, verifies it locally against cached JWKS, and stores the principal in the context; per-method authorization happens in the handler.
 - **Validation is centralized** via [connectrpc.com/validate](STACK.md) (protovalidate, per [protobuf-architect §5](../../encoding/protobuf-architect/SKILL.md#5-validation--protovalidate-cel)) - `validate.NewInterceptor()`, no hand-written checks per handler.
-- **Metrics/OTel last** - [connectrpc.com/otelconnect](STACK.md) instruments every call (latency, codes, RPC attributes) without touching handlers. Streams need their own chain (`connect.ChainStreamInterceptors`), but it runs for all three protocols; only the rendered error detail differs.
+- **Metrics/OTel last** - [connectrpc.com/otelconnect](STACK.md) instruments every call (latency, codes, RPC attributes) without touching handlers. Both `validate.NewInterceptor()` and `otelconnect.NewInterceptor()` implement `connect.Interceptor`, so one `connect.WithInterceptors(...)` call covers unary and streaming across all three protocols; only the rendered error detail differs.
 
 ## 5. Streaming patterns
 
@@ -66,7 +67,7 @@ Connect supports the four gRPC call types through the same handler.
 | **Client-stream** | Client uploads N messages, server returns one summary (batch ingest) | Needs HTTP/2 on the wire |
 | **Bidi-stream** | Genuinely interactive (chat, control protocols) | Needs HTTP/2; reconnect/resume logic; always bounded by a deadline |
 
-- **The protocol gotcha:** Connect's own protocol carries unary and server-streaming over HTTP/1.1, but **client- and bidi-streaming require HTTP/2**. Browsers are server-stream only - gRPC-Web (what `@connectrpc/connect-web` speaks) has no client- or bidi-streams, so make browser uploads unary and only subscriptions stream.
+- **The protocol gotcha:** Connect's own protocol carries unary and server-streaming over HTTP/1.1, but **gRPC and client-/bidi-streaming require HTTP/2**. Behind a TLS-terminating load balancer, enable plaintext HTTP/2 on `http.Server.Protocols` (`SetHTTP1(true)` + `SetUnencryptedHTTP2(true)` on Go 1.24+, or `golang.org/x/net/http2/h2c`). Browsers are server-stream only - gRPC-Web (what `@connectrpc/connect-web` speaks) has no client- or bidi-streams, so make browser uploads unary and only subscriptions stream.
 - **Server-streams need resume tokens** - pass `start_after_id` or a cursor in the request so a disconnected client resumes from a known point rather than replaying from zero.
 - **Don't stream to save round-trips** - unary with cursor pagination is usually simpler; streaming earns its place when the response is unbounded or genuinely incremental. **Always set a deadline on streams** - an unbounded stream is a leak.
 
@@ -82,7 +83,9 @@ Every call carries a deadline. Clients set it; servers respect it; downstream ca
 
 - **Health:** `connectrpc.com/grpchealth` implements `grpc.health.v1.Health` over all three protocols - `grpchealth.NewHandler(grpchealth.NewStaticChecker(serviceName))`. Always on; orchestrators and load balancers need it.
 - **Reflection:** `connectrpc.com/grpcreflect` enables `grpcurl` and IDE introspection without the `.proto` - mount `NewHandlerV1` (and `NewHandlerV1Alpha` for older clients) from a `NewStaticReflector(...)`. **Dev only, off in prod**; it leaks the whole service surface.
-- **CORS:** when browsers call the service directly, wrap the mux with `connectrpc.com/cors` (`cors.New(cors.WithAllowedOrigins(...), cors.AllowedMethods(), cors.AllowedHeaders(), cors.ExposedHeaders(), cors.MaxAge(...))`) - never `Allow-Origin: *` for authenticated endpoints (same rule as [rest-api-architect §10](../rest-api-architect/SKILL.md)). Opt into response compression with `connect.WithSendGzip()` / `connect.WithCompressMinBytes(...)`.
+- **CORS:** `connectrpc.com/cors` is **not** middleware and has no `cors.New` - it exports header/method slices (`connectcors.AllowedMethods()`, `connectcors.AllowedHeaders()`, `connectcors.ExposedHeaders()`) to feed into middleware such as `github.com/rs/cors` (`cors.New(cors.Options{...})`). Because `connectcors.AllowedHeaders()` only lists protocol headers, append custom headers like `Authorization` and `X-Request-Id` (and expose `X-Request-Id` if browsers read it). Never `Allow-Origin: *` for authenticated endpoints (same rule as [rest-api-architect §10](../rest-api-architect/SKILL.md)).
+- **Message size & compression:** unlike `grpc-go` (4 MiB default), `connectrpc.com/connect` defaults to **unlimited** inbound message size. Always pass `connect.WithReadMaxBytes(4 << 20)` (or an endpoint-appropriate cap) and `connect.WithSendMaxBytes(...)` where needed, plus `http.MaxBytesHandler` on non-RPC routes. Handlers advertise gzip automatically; tune the threshold with `connect.WithCompressMinBytes(...)` (`connect.WithSendGzip()` is a client option for request bodies).
+- **HTTP/2 & timeouts:** configure TLS in production, or Go 1.24+ `http.Protocols` (`SetHTTP1(true)` + `SetUnencryptedHTTP2(true)`) / `h2c` behind a TLS-terminating LB so gRPC and client/bidi streams work. Set `ReadHeaderTimeout` and `IdleTimeout`, and **leave `http.Server.WriteTimeout: 0` on streaming servers** - a flat `WriteTimeout` kills long-lived Connect/gRPC/gRPC-Web streams (rely on per-RPC deadlines, or clear deadlines per streaming route via `http.ResponseController.SetWriteDeadline`).
 
 ## 8. Client side
 
@@ -95,7 +98,7 @@ Generated clients are generic and typed - no reflection at call time.
 
 ## 9. Testing & conformance
 
-- **`httptest` for Connect.** Build the mux, wrap it in `httptest.NewServer`, and point a generated client at `srv.URL` using `srv.Client()`. Call the handler directly with `connect.NewRequest(...)` when you don't need the wire; use `httptest` when protocol behavior (headers, codes, streaming) matters. No `bufconn` - that is a gRPC-only convenience for testing the native adapter ([grpc-architect §9](../grpc-architect/SKILL.md)).
+- **`httptest` for Connect.** Build the mux and point a generated client at the test server. Plain `httptest.NewServer` speaks **HTTP/1.1 only**, so gRPC and client/bidi stream tests fail on it; use `httptest.NewUnstartedServer(mux)` with `srv.EnableHTTP2 = true; srv.StartTLS()` (or configure `http.Protocols` with `SetUnencryptedHTTP2(true)` plus an HTTP/2 client). Call the handler directly with `connect.NewRequest(...)` when you don't need the wire. No `bufconn` - that is a gRPC-only convenience for testing the native adapter ([grpc-architect §9](../grpc-architect/SKILL.md)).
 - **The house pattern is a conformance suite.** Define scenarios once (success, each error code, deadline exceeded, unauthenticated, not-found, pagination) and run each against three transports of one Go port: Connect over `httptest`, native gRPC over `bufconn`, and the REST surface if one exists. A single shared table with a per-transport client factory proves all surfaces map errors identically - see [RECIPES.md](RECIPES.md).
 - **Table-driven tests** per [go-architect §9](../../languages/go-architect/SKILL.md#9-testing) - one row per (input, expected `connect.Code`, expected error type), asserted with `connect.CodeOf`. `grpcurl` remains the ad-hoc tool against a reflection-enabled dev server.
 

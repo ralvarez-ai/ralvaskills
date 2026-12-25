@@ -6,36 +6,31 @@ Docker Engine 29, Compose v2 and BuildKit standards for writing or reviewing Doc
 
 - Always multi-stage; the runtime stage copies only artifacts.
 - Layer order least to most volatile. `.dockerignore` is mandatory.
-- Final stage runs as non-root, UID >= 10000. `HEALTHCHECK` on long-running services.
+- Final stage: non-root (UID >= 10000), `security_opt: [no-new-privileges:true]`, `--cap-drop=ALL`. `HEALTHCHECK` without assuming `curl` in distroless/slim.
 - apt: `--no-install-recommends` and `rm -rf /var/lib/apt/lists/*` in the same `RUN`.
-- Bases: Go `gcr.io/distroless/static-debian12:nonroot`; Python `python:3.14-slim` (uv in builder); Node `node:22-slim`, LTS only.
-- Pin bases by digest in production; Renovate refreshes them.
-- BuildKit: cache, secret and bind mounts; here-docs for multi-line scripts. Build secrets come from the environment.
-- Build `linux/amd64` and `linux/arm64`.
-- Compose: `compose.yaml` plus `compose.override.yaml` for dev; `docker compose` (v2); no `version:` key; `depends_on` with `condition: service_healthy`, which needs a working healthcheck.
+- Bases: Go `gcr.io/distroless/static-debian13:nonroot`; Python `python:3.14-slim` (pinned `uv` builder); Node `node:26-slim` (`node:24-slim` Maintenance LTS).
+- Pin bases by digest in prod; Renovate refreshes them.
+- BuildKit: cache, secret and bind mounts; here-docs for multi-line scripts. Build secrets from env.
+- Build `linux/amd64` + `linux/arm64`.
+- Compose v2: `compose.yaml` + `compose.override.yaml` (dev); `docker compose`; no `version:`; `depends_on` `service_healthy` requires working healthcheck.
 - Named volumes for state; explicit networks; resource limits on every service.
-- Restart `unless-stopped` for long-running, `no` for batch. `init: true` when the app spawns children. `TZ=Etc/UTC` in the image.
-- Logs: json-file with size and count rotation, or journald on Linux hosts.
-- Ports: publish only for a client outside Docker. HTTP through the proxy by hostname; dev on `127.0.0.1`, dynamic (`127.0.0.1::5432`) or a range; fixed ports out of the ephemeral range or reserved. Container ports need not be unique.
-- Deploys reference image digests. Tags: semver, plus `latest` and `1.2` aliases for local convenience; CI also pushes `:<short-sha>`.
-- Docker Sandboxes (`sbx`) for unsupervised coding agents: microVM, private Docker Engine. Direct mode mounts the tree read-write (`--clone` for a private clone); keys via `sbx secret set`; network deny-by-default, allow hosts one at a time.
-- Programmatic Docker access: use `moby/client` (Go) or `docker` SDK (Python) instead of parsing `docker inspect`/`stats`/`logs` CLI output; keep CLI only for `compose` or `podman` parity.
-- Trivy scan every image in CI; `.trivyignore` for documented exceptions; SBOM on releases. Sign images with Cosign for prod-bound registries.
+- Restart `unless-stopped` (long-running), `no` (batch). Exec-form `ENTRYPOINT`/`CMD` + `stop_grace_period`; `init: true` if spawning children; `TZ=Etc/UTC`.
+- Logs: `json-file` with size/count rotation, or `journald`.
+- Ports: publish only for external clients. HTTP via proxy by hostname; dev on `127.0.0.1`, dynamic (`127.0.0.1::5432`) or reserved range.
+- Deploys reference digests. Tags: semver, `latest`/`1.2` aliases, CI `:<short-sha>`.
+- `sbx` sandboxes for unsupervised agents: microVM, private engine. Direct mounts rw (`--clone` for isolated copy); keys via `sbx secret set`; network deny-by-default.
+- Programmatic Docker: `moby/client` (Go) or `docker` SDK (Python), not CLI parsing.
+- Trivy scan in CI; `.trivyignore` for documented exceptions; SBOM + Cosign signing on releases.
 
 ## Hard constraints
 
-- Never ship the toolchain in the runtime image.
-- Never bake secrets into layers. Build-time: `--mount=type=secret`. Runtime: orchestrator.
-- Never run as root in the final stage.
-- Never bake dev conveniences into `compose.yaml`.
-- Don't use the legacy `docker-compose` binary.
+- Never ship the toolchain or run as root in the runtime stage.
+- Never bake secrets into layers (use `--mount=type=secret` or orchestrator).
+- Never put dev conveniences in `compose.yaml` or use legacy `docker-compose`.
 - Avoid alpine for Python (musl breaks scientific wheels).
-- Never silent allowlists in Trivy.
-- Never rely on the host timezone.
-- Never publish a database, cache or broker port in production.
-- Never pass credentials into a sandbox as env vars or files; never mount the host `docker.sock` into one.
-- Sandboxes are for agents, not a deploy target, CI builder or Compose replacement.
+- Never silent Trivy allowlists, rely on host TZ, or publish DB/cache/broker ports in prod.
+- Never pass creds as env/files or mount host `docker.sock` into `sbx` (not a deploy/CI target).
 
-Invoke the full skill when: writing or reviewing a Dockerfile or Compose file, adding Trivy or multi-arch steps, running an agent in a Docker Sandbox, or scaffolding a new project (checklist).
+Invoke the full skill when: writing/reviewing Dockerfiles or Compose files, adding Trivy/multi-arch, running `sbx`, or scaffolding a project (checklist).
 
 Full guide: invoke the docker-architect skill.

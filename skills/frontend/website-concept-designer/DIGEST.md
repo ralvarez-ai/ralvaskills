@@ -23,7 +23,7 @@ Pre-code design of a site's direction: walk six stages with the user, then outpu
 - No implementation details in wireframes (no "use shadcn Card here").
 - No generic suggestions: every concept commits to specific picks on every axis.
 
-Hand-off: the chosen concept doc is the brief for ui-ux-architect.
+Hand-off: the chosen concept doc is the brief for landing-page-designer (product landing proposals) or ui-ux-architect.
 
 Invoke the full skill when: planning a new personal site, portfolio or marketing page before any code, or turning a chosen direction into a concept doc.
 

@@ -85,7 +85,20 @@ func main() {
 ```go
 func newHandler(dist fs.FS, target *url.URL) (http.Handler, *Jar) {
 	jar := NewJar()
-	proxy := &Proxy{Target: target, Jar: jar, Client: &http.Client{Timeout: 30 * time.Second}}
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.MaxIdleConns = 100
+	transport.MaxIdleConnsPerHost = 20
+	transport.IdleConnTimeout = 90 * time.Second
+
+	client := &http.Client{
+		Transport: transport,
+		Timeout:   30 * time.Second,
+		CheckRedirect: func(*http.Request, []*http.Request) error {
+			// Return 3xx to the jar so Set-Cookie on login redirects is captured.
+			return http.ErrUseLastResponse
+		},
+	}
+	proxy := &Proxy{Target: target, Jar: jar, Client: client}
 
 	mux := http.NewServeMux()
 	mux.Handle("/v1/", proxy)      // everything the SPA calls
@@ -111,14 +124,21 @@ type Jar struct {
 func (j *Jar) SetFrom(resp *http.Response) {
 	j.mu.Lock()
 	defer j.mu.Unlock()
+	now := time.Now()
 	for _, c := range resp.Cookies() {
+		path := orSlash(c.Path)
 		if c.MaxAge < 0 { // deletion
 			j.cookies = slices.DeleteFunc(j.cookies, func(s stored) bool {
-				return s.Name == c.Name && s.Path == c.Path
+				return s.Name == c.Name && s.Path == path
 			})
 			continue
 		}
-		s := stored{Name: c.Name, Value: c.Value, Path: orSlash(c.Path), Expires: c.Expires}
+		expires := c.Expires
+		if c.MaxAge > 0 {
+			// RFC 6265: Max-Age takes precedence over Expires.
+			expires = now.Add(time.Duration(c.MaxAge) * time.Second)
+		}
+		s := stored{Name: c.Name, Value: c.Value, Path: path, Expires: expires}
 		j.cookies = slices.DeleteFunc(j.cookies, func(old stored) bool {
 			return old.Name == s.Name && old.Path == s.Path
 		})
@@ -168,11 +188,50 @@ type Proxy struct {
 	Client *http.Client
 }
 
+var hopByHopHeaders = []string{
+	"Connection",
+	"Keep-Alive",
+	"Proxy-Authenticate",
+	"Proxy-Authorization",
+	"Te",
+	"Trailer",
+	"Transfer-Encoding",
+	"Upgrade",
+}
+
+func stripHopByHop(h http.Header) {
+	for _, v := range h.Values("Connection") {
+		for token := range strings.SplitSeq(v, ",") {
+			if name := strings.TrimSpace(token); name != "" {
+				h.Del(name)
+			}
+		}
+	}
+	for _, k := range hopByHopHeaders {
+		h.Del(k)
+	}
+}
+
+func joinURLPath(base, reqPath string) string {
+	bSlash := strings.HasSuffix(base, "/")
+	rSlash := strings.HasPrefix(reqPath, "/")
+	switch {
+	case bSlash && rSlash:
+		return base + reqPath[1:]
+	case !bSlash && !rSlash:
+		return base + "/" + reqPath
+	default:
+		return base + reqPath
+	}
+}
+
 func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	out := r.Clone(r.Context())
+	out.RequestURI = "" // required by http.Client.Do
 	out.URL.Scheme, out.URL.Host = p.Target.Scheme, p.Target.Host
-	out.URL.Path = singleJoiningSlash(p.Target.Path, r.URL.Path)
+	out.URL.Path = joinURLPath(p.Target.Path, r.URL.Path)
 	out.Host = p.Target.Host
+	stripHopByHop(out.Header)
 	out.Header.Del("Cookie")
 	out.Header.Del("Origin") // an origin-checking API needs a configured rewrite instead
 	p.Jar.AddTo(out)
@@ -184,17 +243,21 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	defer resp.Body.Close()
 
-	p.Jar.SetFrom(resp) // keep them in Go…
-	for k, vs := range resp.Header {
+	p.Jar.SetFrom(resp) // keep them in Go...
+	respHeaders := resp.Header.Clone()
+	stripHopByHop(respHeaders)
+	for k, vs := range respHeaders {
 		if strings.EqualFold(k, "Set-Cookie") {
-			continue // …and never hand them to the webview
+			continue // ...and never hand them to the webview
 		}
-		w.Header()[k] = vs
+		w.Header()[k] = slices.Clone(vs)
 	}
 	w.WriteHeader(resp.StatusCode)
 	_, _ = io.Copy(w, resp.Body)
 }
 ```
+
+For larger forwarding requirements (trailers, streaming flush), prefer stdlib `httputil.ReverseProxy` with a `ModifyResponse` hook that records into `Jar` and strips `Set-Cookie`.
 
 ## SPA fallback
 
@@ -294,21 +357,45 @@ Inject this **before** the app bundle (`<head>`), and enable it only on Android.
 ```js
 (() => {
   const routes = ['/v1/', '/health'];
+  const nullBodyStatuses = new Set([101, 103, 204, 205, 304]);
   const native = window.fetch.bind(window);
+  let runtimePromise;
+
+  function bytesToBase64(bytes) {
+    if (typeof bytes.toBase64 === 'function') return bytes.toBase64();
+    const chunkSize = 0x4000; // avoid Function arg-list / stack limits on >65 KB bodies
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+    }
+    return btoa(binary);
+  }
+
   window.fetch = async (input, init = {}) => {
     const req = new Request(input, init);
     const url = new URL(req.url, location.href);
-    if (!window.wails || !routes.some((r) => url.pathname.startsWith(r))) {
+    if (!routes.some((r) => url.pathname.startsWith(r))) {
       return native(input, init);
     }
+    // Wails v3 serves Call from /wails/runtime.js (or @wailsio/runtime).
+    runtimePromise ??= import('/wails/runtime.js');
+    const { Call } = await runtimePromise;
     const bytes = new Uint8Array(await req.arrayBuffer());
-    const res = await window.wails.Call('Fetcher.Fetch', {
+    const res = await Call.ByName('main.Fetcher.Fetch', {
       method: req.method,
       url: url.pathname + url.search,
       headers: Object.fromEntries(req.headers),
-      body: btoa(String.fromCharCode(...bytes)),
+      body: bytesToBase64(bytes),
     });
-    return new Response(Uint8Array.from(atob(res.body), (c) => c.charCodeAt(0)), res);
+    const headers = new Headers();
+    for (const [k, values] of Object.entries(res.headers || {})) {
+      for (const v of values) headers.append(k, v);
+    }
+    const body =
+      nullBodyStatuses.has(res.status) || !res.body
+        ? null
+        : Uint8Array.from(atob(res.body), (c) => c.charCodeAt(0));
+    return new Response(body, { status: res.status, headers });
   };
 })();
 ```
@@ -322,9 +409,30 @@ type FetchRequest struct {
 }
 
 type FetchResponse struct {
-	Status  int               `json:"status"`
-	Headers map[string]string `json:"headers"`
-	Body    string            `json:"body"`
+	Status  int                 `json:"status"`
+	Headers map[string][]string `json:"headers"`
+	Body    string              `json:"body"`
+}
+
+type bufferedResponse struct {
+	header http.Header
+	body   bytes.Buffer
+	status int
+}
+
+func (b *bufferedResponse) Header() http.Header {
+	return b.header
+}
+
+func (b *bufferedResponse) WriteHeader(code int) {
+	b.status = code
+}
+
+func (b *bufferedResponse) Write(p []byte) (int, error) {
+	if b.status == 0 {
+		b.status = http.StatusOK
+	}
+	return b.body.Write(p)
 }
 
 type Fetcher struct{ Handler http.Handler }
@@ -334,21 +442,29 @@ func (f *Fetcher) Fetch(in FetchRequest) (FetchResponse, error) {
 	if err != nil {
 		return FetchResponse{}, err
 	}
-	req := httptest.NewRequest(in.Method, in.URL, bytes.NewReader(body))
+	// Never import net/http/httptest in production binaries.
+	req, err := http.NewRequest(in.Method, in.URL, bytes.NewReader(body))
+	if err != nil {
+		return FetchResponse{}, err
+	}
 	for k, v := range in.Headers {
 		req.Header.Set(k, v)
 	}
-	rec := httptest.NewRecorder()
+	rec := &bufferedResponse{header: make(http.Header)}
 	f.Handler.ServeHTTP(rec, req)
 
-	headers := map[string]string{}
-	for k := range rec.Header() {
-		headers[k] = rec.Header().Get(k)
+	status := rec.status
+	if status == 0 {
+		status = http.StatusOK
+	}
+	headers := make(map[string][]string, len(rec.header))
+	for k, vs := range rec.header {
+		headers[k] = slices.Clone(vs)
 	}
 	return FetchResponse{
-		Status:  rec.Code,
+		Status:  status,
 		Headers: headers,
-		Body:    base64.StdEncoding.EncodeToString(rec.Body.Bytes()),
+		Body:    base64.StdEncoding.EncodeToString(rec.body.Bytes()),
 	}, nil
 }
 ```
@@ -408,9 +524,9 @@ tag="${RELEASE_TAG:-$(git describe --tags --abbrev=0 --match 'v[0-9]*')}"
 re='^v([0-9]+)\.([0-9]+)\.([0-9]+)(-rc\.([0-9]+))?$'
 [[ $tag =~ $re ]] || { echo "tag '$tag' is not vMAJOR.MINOR.PATCH[-rc.N]" >&2; exit 1; }
 maj=${BASH_REMATCH[1]} min=${BASH_REMATCH[2]} pat=${BASH_REMATCH[3]} rc=${BASH_REMATCH[5]:-99}
-(( min < 100 && pat < 100 && rc < 100 )) || { echo "minor, patch and rc must be < 100" >&2; exit 1; }
+(( 10#$min < 100 && 10#$pat < 100 && 10#$rc < 100 )) || { echo "minor, patch and rc must be < 100" >&2; exit 1; }
 echo "VERSION_NAME=${tag#v}"
-echo "VERSION_CODE=$((maj * 1000000 + min * 10000 + pat * 100 + rc))"
+echo "VERSION_CODE=$(( 10#$maj * 1000000 + 10#$min * 10000 + 10#$pat * 100 + 10#$rc ))"
 ```
 
 ## Taskfile: build and signed AAB
@@ -448,11 +564,11 @@ tasks:
         sh: scripts/android-version.sh | sed -n 's/^VERSION_CODE=//p'
       ANDROID_KEYSTORE_FILE: '{{.KEYDIR}}/upload-keystore.p12'
       ANDROID_KEYSTORE_PASSWORD:
-        sh: cat "{{.KEYDIR}}/keystore-password"
+        sh: tr -d '\r\n' < "{{.KEYDIR}}/keystore-password"
       ANDROID_KEY_ALIAS:
-        sh: cat "{{.KEYDIR}}/key-alias"
+        sh: tr -d '\r\n' < "{{.KEYDIR}}/key-alias"
       ANDROID_KEY_PASSWORD:
-        sh: cat "{{.KEYDIR}}/keystore-password"
+        sh: tr -d '\r\n' < "{{.KEYDIR}}/keystore-password"
 ```
 
 ## Tests worth writing
@@ -466,7 +582,11 @@ func TestProxyStripsCookiesFromThePage(t *testing.T) {
 	defer api.Close()
 	target, _ := url.Parse(api.URL)
 
-	proxy := &Proxy{Target: target, Jar: NewJar(), Client: api.Client()}
+	client := api.Client()
+	client.CheckRedirect = func(*http.Request, []*http.Request) error {
+		return http.ErrUseLastResponse
+	}
+	proxy := &Proxy{Target: target, Jar: NewJar(), Client: client}
 	rec := httptest.NewRecorder()
 	proxy.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/login", nil))
 

@@ -8,10 +8,10 @@ LaTeX standards for documents you control: TeX Live 2026, pdfLaTeX default, late
 - Root `main.tex` holds preamble and `\input` list only; one file per section, no preamble in sections.
 - `\input` over `\include` unless per-chapter `.aux` files are needed.
 - `\includegraphics` without extension; relative forward-slash paths; vector figures for plots.
-- Package order is load-bearing: fontenc/lmodern, geometry/setspace, amsmath then mathtools, graphicx/booktabs/siunitx, biblatex, hyperref second-to-last, cleveref last. `microtype` always.
+- Package order is load-bearing: fontenc/lmodern, geometry/setspace, amsmath then mathtools, graphicx/booktabs/siunitx, biblatex, hyperref second-to-last, zref-clever last (cleveref breaks on TL 2025-2026 shared counters). `microtype` always.
 - Semantic macros; `\newcommand` over `\def`.
-- Cross-refs via `\cref`/`\Cref`; `\label` right after `\caption`; prefixes `fig: tab: eq: sec: alg: app:`.
-- `siunitx` for every number with a unit; `booktabs` rules only; `~` before every ref and cite.
+- Cross-refs via `\zcref`/`\zCref` (`\cref` only on legacy templates with `aliascnt`); `\label` right after `\caption`; prefixes `fig: tab: eq: sec: alg: app:`.
+- `siunitx` v3 (`\qty`, `\unit`, `\num`; not `\SI`/`\si`) for every number with a unit; `booktabs` rules only; `~` before every ref and cite.
 - Floats `[t]` or `[tb]`; caption above tables, below figures; one `\centering` per float.
 - Display math via `\[ ... \]`, `equation` or `align`; starred forms for unreferenced equations.
 - Default `biblatex` + `biber`, `backend=biber`; protect capitals in titles with braces; cite published versions.

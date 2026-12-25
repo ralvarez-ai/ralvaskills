@@ -15,7 +15,7 @@ Patterns, types, and features specific to PostgreSQL 18 (the primary engine targ
 - **Generated columns** for computed values: `GENERATED ALWAYS AS (price * quantity) STORED`.
 - **Declarative partitioning** for time-series at scale; the `pg_partman` extension automates partition maintenance.
 - **`LISTEN` / `NOTIFY`** for low-volume pub/sub inside one Postgres deployment - fine for cache invalidation, not a substitute for a real message queue.
-- **Row-Level Security** for multi-tenancy: `ENABLE ROW LEVEL SECURITY` + policies keyed on a session variable holding `tenant_id`. Defense in depth against app-layer mistakes.
+- **Row-Level Security** for multi-tenancy: `ENABLE` + `FORCE ROW LEVEL SECURITY` with policies keyed on a transaction-local `tenant_id` (`SET LOCAL` / `set_config('app.tenant_id', $1, true)` inside an explicit tx, failing closed via `NULLIF(current_setting('app.tenant_id', true), '')::uuid`). Never bare `SET` behind transaction-mode PgBouncer. Defense in depth against app-layer mistakes.
 - **`IS DISTINCT FROM`** for null-safe comparison: `WHERE a IS DISTINCT FROM b` treats two NULLs as equal.
 - **`INSERT ... ON CONFLICT`** for atomic upserts (already covered in §4 of SKILL.md; restated here as a PG-native feature).
 

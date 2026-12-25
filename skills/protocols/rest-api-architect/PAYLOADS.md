@@ -64,13 +64,15 @@ Standard error shape (`application/problem+json`):
 
 ## 4. Rate-limit headers
 
+Structured Fields format per `draft-ietf-httpapi-ratelimit-headers` (replaced the earlier `RateLimit-Limit` / `RateLimit-Remaining` / `RateLimit-Reset` draft headers):
+
 ```
-RateLimit-Limit: 1000
-RateLimit-Remaining: 873
-RateLimit-Reset: 60
-Retry-After: 60     // on 429 / 503 only
+RateLimit-Policy: "default";q=1000;w=60
+RateLimit: "default";r=873;t=42
+Retry-After: 42     // on 429 / 503 only
 ```
 
-- `RateLimit-Reset` is seconds until the window resets (RFC 9331 draft).
+- `RateLimit-Policy` advertises the quota (`q`) and window in seconds (`w`).
+- `RateLimit` reports remaining quota (`r`) and seconds until reset (`t`).
 - `Retry-After` may be seconds or an HTTP-date. Clients use this for backoff.
 - Limit per *caller* (API key, user id), not per IP - IPs aren't reliable identity.

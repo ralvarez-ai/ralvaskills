@@ -21,9 +21,8 @@ syntax = "proto3";
 
 package acme.shop.users.v1;
 
-option go_package = "github.com/acme/shop/gen/go/acme/shop/users/v1;usersv1";
-option java_package = "com.acme.shop.users.v1";
-option csharp_namespace = "Acme.Shop.Users.V1";
+// Language options (go_package, java_package, csharp_namespace) are omitted here
+// because Buf Managed Mode in buf.gen.yaml below generates them consistently.
 
 import "acme/shop/users/v1/user.proto";
 import "google/protobuf/timestamp.proto";
@@ -95,19 +94,22 @@ managed:
   override:
     - file_option: go_package_prefix
       value: github.com/acme/shop/gen/go
+  disable:
+    # Keep protovalidate's own go_package so managed mode does not corrupt imports
+    - file_option: go_package
+      module: buf.build/bufbuild/protovalidate
 plugins:
   - remote: buf.build/protocolbuffers/go:v1.36.11
     out: gen/go
     opt: paths=source_relative
   - remote: buf.build/grpc/go:v1.6.2
     out: gen/go
-    opt:
-      - paths=source_relative
-      - require_unimplemented_servers=false
-  - remote: buf.build/bufbuild/validate-go:v1.2.0
-    out: gen/go
+    # Leave require_unimplemented_servers at its default (true) so additive RPCs
+    # remain backward-compatible and return UNIMPLEMENTED during rollout.
     opt: paths=source_relative
 ```
+
+`protovalidate` needs **no codegen plugin** (never add the deprecated `buf.build/bufbuild/validate-go` PGV plugin) - validation runs at runtime via `buf.build/go/protovalidate` or the target language's runtime library.
 
 ```bash
 buf generate
@@ -120,6 +122,8 @@ buf generate
 version: v2
 modules:
   - path: proto
+deps:
+  - buf.build/bufbuild/protovalidate
 lint:
   use:
     - STANDARD
@@ -127,6 +131,8 @@ breaking:
   use:
     - FILE
 ```
+
+Run `buf dep update` after adding or changing `deps` to refresh `buf.lock`.
 
 ```bash
 buf breaking --against '.git#branch=main,subdir=proto'

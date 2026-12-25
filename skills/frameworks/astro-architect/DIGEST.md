@@ -11,7 +11,11 @@ Astro 6+ standards: zero-JS-by-default output, typed content collections, script
 - Dates: `z.coerce.date()`.
 - `getCollection` is unsorted: sort explicitly. Filter in the query. Use `getEntry` for lookup by id.
 - Routes are file-based; static routes beat dynamic ones.
-- Theme flash guard: `is:inline` script in `<head>`.
+- Theme flash guard: `is:inline` plain JS in `<head>`. With `<ClientRouter />`, re-apply theme in `astro:after-swap` and rebind listeners in `astro:page-load`.
+- Server Islands: `server:defer` applies to `.astro` components only (wrap framework islands inside).
+- Hybrid mode (Astro 5/6): `output: 'static'` + adapter + `export const prerender = false` on dynamic routes (`server` + `prerender = true` only when mostly dynamic).
+- Actions: `action={actions.<name>}`, throw `ActionError` on auth/domain errors, narrow field errors with `isInputError()`.
+- TS 7 baseline (or 5/6 if Astro/`@astrojs/check` peers require): strict + `erasableSyntaxOnly` + `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes`.
 - Scoped `<style>` by default; theme switching via `[data-theme]` custom properties, no hydrated picker.
 - Images: `<Image>` from `astro:assets` on imported files; set width/height; remote images need `image.domains` or `remotePatterns`.
 - Fonts: self-host with `@font-face`.

@@ -21,7 +21,7 @@ select = [
   "I",      # isort - import ordering
   "N",      # pep8-naming
   "UP",     # pyupgrade - modern syntax (python-architect §1)
-  "FA",     # flake8-future-annotations
+  # "FA" intentionally omitted on py314: PEP 563 disables PEP 649 deferred annotations.
   "ANN",    # flake8-annotations - typed signatures (mypy --strict baseline)
   "ASYNC",  # asyncio anti-patterns (§4)
   "B",      # flake8-bugbear - incl. B904 exception chaining (§6)
@@ -63,7 +63,6 @@ ignore = [
   "D203",   # one-blank-before-class (incompatible with D211)
   "D213",   # multi-line-summary-second-line (incompatible with D212)
   "ANN401", # allow `Any` at typed boundaries (e.g. **kwargs: Any)
-  "PLR0913",# too-many-arguments - defer to API design
   "TRY003", # long messages outside exception class - too noisy in practice
   "TRY300", # else-after-try-return - often less clear
 ]
@@ -108,6 +107,33 @@ strict = true
 runtime-evaluated-base-classes = [
   "pydantic.BaseModel",
   "pydantic_settings.BaseSettings",
+]
+# FastAPI, Typer, and pydantic.validate_call inspect annotations at runtime;
+# moving referenced imports into TYPE_CHECKING raises NameError under PEP 649.
+# Add custom router/app decorator paths here, or set `strict = false` if you
+# use factory-created routers or Annotated[..., Depends(...)] helper functions.
+runtime-evaluated-decorators = [
+  "pydantic.validate_call",
+  "typer.Typer.command",
+  "typer.Typer.callback",
+  "fastapi.FastAPI.get",
+  "fastapi.FastAPI.post",
+  "fastapi.FastAPI.put",
+  "fastapi.FastAPI.patch",
+  "fastapi.FastAPI.delete",
+  "fastapi.FastAPI.options",
+  "fastapi.FastAPI.head",
+  "fastapi.FastAPI.api_route",
+  "fastapi.FastAPI.websocket",
+  "fastapi.APIRouter.get",
+  "fastapi.APIRouter.post",
+  "fastapi.APIRouter.put",
+  "fastapi.APIRouter.patch",
+  "fastapi.APIRouter.delete",
+  "fastapi.APIRouter.options",
+  "fastapi.APIRouter.head",
+  "fastapi.APIRouter.api_route",
+  "fastapi.APIRouter.websocket",
 ]
 
 [lint.flake8-bugbear]

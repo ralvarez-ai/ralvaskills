@@ -11,7 +11,8 @@ Ports and adapters: the domain core knows nothing of the outside; dependencies p
 - Name adapter folders by direction (`primary`/`secondary` or `driving`/`driven`), never "ports".
 - Application services depend on ports; adapters are injected. HTTP and CLI handlers call application services.
 - Behaviour lives on domain types (`User.ChangeEmail`). Adapters persist; they do not decide business rules.
-- Port methods use domain types only. Translate infrastructure types inside the adapter.
+- Port methods use domain types only. Secondary adapters translate infrastructure types and errors (`sql.ErrNoRows`, PG `23505`, HTTP `404`/`429`) to domain errors at the boundary.
+- Multi-port atomic writes use a technology-neutral `TxManager` (`WithinTx(ctx, fn)`) or `UnitOfWork` port so driver tx types never leak into port signatures.
 - Introduce a port only with two adapters (a test fake counts). One adapter is a hypothetical seam: inline it.
 - Tests: domain with no infrastructure; application services with fakes; each adapter with an integration test.
 
@@ -19,6 +20,7 @@ Ports and adapters: the domain core knows nothing of the outside; dependencies p
 
 - Domain never imports framework, DB or HTTP packages.
 - Dependency direction is inward. Check it by grepping domain imports.
+- Primary adapters (HTTP, gRPC, CLI) call application services; they do not implement use cases themselves.
 - A flat or nested folder layout is not the pattern. Import direction is.
 
 Invoke the full skill when: designing service structure, placing interfaces or ports, deciding whether a seam is worth it, or reviewing seam cleanliness.

@@ -1,6 +1,6 @@
 ---
 name: nextjs-architect
-version: 1.2.0
+version: 1.3.0
 description: Next.js 16 standards - App Router only, server components by default with explicit `"use client"` boundaries, server actions for mutations, streaming Suspense, edge vs node runtime, Image/Font/Metadata APIs. Pairs with react-architect. Use when scaffolding or reviewing a Next.js app or auditing server/client boundaries.
 ---
 
@@ -54,8 +54,8 @@ Skeleton: [RECIPES § Server / client boundary](RECIPES.md#server--client-bounda
 Per the project choice: **direct DB access from RSC for reads**, server actions for UI-driven writes (route handlers only for webhooks and external clients, see §7). Cleaner UX (single round-trip), type-safe end-to-end.
 
 - **`getUser` lives in a server-only module** (`@/lib/users.server.ts` or marked with the `"server-only"` import). Prevents accidental bundling of DB code into the client.
-- **Use [sql-architect](../../databases/sql-architect/SKILL.md)'s `psycopg + .sql` pattern** when the project's backend convention matches; otherwise use the project's existing data layer.
-- **`notFound()`** triggers the closest `not-found.tsx` - proper 404 with the right HTTP status.
+- **Follow [sql-architect](../../databases/sql-architect/SKILL.md) SQL discipline** (parameterized queries, explicit column projections, migrations) through a Node/TS data layer (Drizzle, Prisma, `pg`, or `postgres.js` with `.sql` files); project DTOs before crossing into client components.
+- **`notFound()`** triggers the closest `not-found.tsx` - proper 404 with the right HTTP status. Both **`redirect()` and `notFound()` throw internal control-flow errors** - never swallow them inside `try/catch` (call them outside `try/catch`, or call `unstable_rethrow(err)` in the `catch` block).
 
 **When to flip to API routes for reads:** any of the following - and document the choice per project:
 
@@ -72,7 +72,7 @@ Server actions are the canonical mutation pattern. No client-side fetch, no manu
 - **`"use server"`** at the top of a file marks every export as a server action - accessible from client components via `import`.
 - **Always re-authenticate inside the action.** Don't trust the calling context; verify the session.
 - **Validate with Zod** at the boundary - same discipline as REST handlers per [rest-api-architect §7](../../protocols/rest-api-architect/SKILL.md#7-error-contracts--rfc-9457-problem-details).
-- **`revalidatePath` / `revalidateTag(tag, profile)`** (Next 16 requires the second argument) to refresh server-rendered data after a mutation. Without this, the user sees stale state.
+- **`updateTag(tag)` in Server Actions** for immediate read-your-own-writes expiry (blocks the next render for fresh data); **`revalidateTag(tag, profile)`** (e.g. `revalidateTag("products", "max")`) for stale-while-revalidate background updates (Route Handlers/webhooks). Single-argument `revalidateTag(tag)` is deprecated in Next 16. Use `revalidatePath` when invalidating by route path.
 - **Return discriminated unions** (`{ok: true, ...} | {ok: false, ...}`) so the client renders success vs. errors based on the field.
 
 Skeleton: [RECIPES § Server action with Zod validation + form binding](RECIPES.md#server-action-with-zod-validation--form-binding).
@@ -141,20 +141,21 @@ Inside API routes, follow [rest-api-architect](../../protocols/rest-api-architec
 ## 8. Auth
 
 - **Session-based for first-party apps** - `next-auth` (Auth.js v5) or a hand-rolled cookie session. `httpOnly`, `Secure`, `SameSite=Lax` cookies.
-- **Server-side session check** in every protected `layout.tsx` or via middleware. Never trust the client.
-- **`proxy.ts`** at the project root (Next 16's name for `middleware.ts`) runs on every matching route - auth redirects, locale detection, feature flags. Node.js runtime.
-- **Server actions re-verify** the session - middleware doesn't reach into action handlers reliably.
+- **Enforce auth/authz in a Data Access Layer (DAL)** on every server read, Server Action, and Route Handler (for example `verifySession()` inside `"server-only"` modules). **Do not rely on `layout.tsx` alone** - layouts do not re-execute on sibling or child client navigations, so revoked sessions stay authorized across client transitions.
+- **`proxy.ts`** at the project root (Next 16's name for `middleware.ts`, Node.js runtime) runs on matching requests for **optimistic redirects**, locale detection, and feature flags only - never as the sole authorization gate.
+- **Server actions and API routes re-verify** the session and ownership because `proxy.ts` is not a substitute for per-handler authz.
 - **External IdP** (Auth0, Cognito, Clerk) is the typical upgrade path; same [rest-api-architect §11](../../protocols/rest-api-architect/SKILL.md#11-authentication-patterns) trade-offs apply.
 
 ## 9. Caching
 
-Next has many cache layers (fetch data cache, full route cache, client router cache, `unstable_cache`). Be deliberate; profile before tuning. Full cache layers + override syntax in [RECIPES § Cache layers reference](RECIPES.md#cache-layers-reference).
+Next.js 16 shifts to explicit, opt-in caching with **`cacheComponents: true`** in `next.config.ts`. Full cache layers + override syntax in [RECIPES § Cache layers reference](RECIPES.md#cache-layers-reference).
 
 Key rules:
 
-- **Don't cache user-specific data globally.** Use `cookies()` / `headers()` to opt out, or scope the cache to the user.
-- **`revalidateTag` after mutations** so server-rendered data refreshes when the underlying data changes.
-- **Most apps don't need cache surgery** - trust the defaults until something's measurably slow.
+- **Enable `cacheComponents: true` and mark cached functions/components with `"use cache"`**, setting lifetime via `cacheLife(...)` and tags via `cacheTag(...)` from `next/cache`. **`unstable_cache` is deprecated in Next.js 16.**
+- **Don't cache user-specific data globally.** Read `cookies()` / `headers()` outside cached scopes (or pass user/tenant identifiers carefully without leaking across users).
+- **`updateTag(tag)` vs `revalidateTag(tag, profile)`:** call `updateTag(tag)` inside Server Actions for immediate read-your-own-writes; call `revalidateTag(tag, "max")` for SWR background updates (Route Handlers/webhooks).
+- **Most apps don't need cache surgery** - keep reads dynamic until profiling justifies caching.
 
 ## 10. Testing
 

@@ -1,6 +1,6 @@
 ---
 name: python-architect
-version: 1.8.1
+version: 1.9.0
 description: Python 3.14 enterprise standards - modern typing (PEP 649), immutable dataclasses, Protocol-based DI, asyncio discipline, pytest 9, psycopg + .sql files via importlib.resources. Use when writing, reviewing, or scaffolding Python code.
 ---
 
@@ -45,6 +45,9 @@ Targets **Python 3.14**. See [STACK.md](STACK.md) for pinned dependency versions
 
 - **Asyncio discipline:** Never block the event loop. Offload sync I/O or CPU work via `asyncio.to_thread()`.
 - **Task groups:** `asyncio.TaskGroup` for concurrent coroutines - handles cancellation and exception aggregation properly. Avoid bare `asyncio.gather`.
+- **Background tasks:** `asyncio.create_task()` holds only a weak reference in the event loop, so unreferenced tasks can be garbage-collected mid-flight. Prefer `TaskGroup`, or store strong references in a `set[asyncio.Task[object]]` with `task.add_done_callback(tasks.discard)`.
+- **Cancellation & timeouts:** Never catch `BaseException` or `asyncio.CancelledError` without re-raising. Prefer `asyncio.timeout()` (3.11+) over `asyncio.wait_for()` for cancellation-clean deadlines.
+- **HTTP clients:** Share one lifespan-scoped `httpx.AsyncClient` with explicit `timeout` and connection `limits` (injected via DI / app lifespan) instead of constructing a client per request (avoids socket exhaustion and keeps pooling active).
 - **Multiple interpreters (PEP 734, 3.14):** Use `concurrent.interpreters` for CPU-bound parallelism - true multi-core without `multiprocessing`'s overhead, no GIL contention.
 - **Introspection:** Debug live async apps with `python -m asyncio ps <PID>` / `pstree <PID>` (3.14).
 - **Free-threaded builds (PEP 703):** Be aware of the no-GIL variant. Design hot paths to avoid shared mutable state regardless of GIL presence.
@@ -54,7 +57,7 @@ Targets **Python 3.14**. See [STACK.md](STACK.md) for pinned dependency versions
 
 - **Imports:** Three groups separated by blank lines - stdlib, third-party, local. Prefer absolute imports.
 - **`__init__.py`:** Minimal. Use `__all__ = [...]` to declare the public API explicitly.
-- **Bundled resources:** Use `importlib.resources.files(__package__).joinpath("...").read_text()` for embedded files (SQL, templates). Survives wheel and zipapp packaging - never use `__file__`-relative paths for shipped assets.
+- **Bundled resources:** Use `importlib.resources.files().joinpath("...").read_text(encoding="utf-8")` (parameterless `files()`, Python 3.12+) for embedded files (SQL, templates). Survives wheel and zipapp packaging, passes `mypy --strict` (unlike `files(__package__)` where `__package__` is `str | None`), and avoids `PLW1514` - never use `__file__`-relative paths for shipped assets.
 - **Package size:** split a package when its modules form two unrelated responsibilities or it stops being scannable - never to hit a file count. Deeper nesting costs import verbosity and discoverability. See [code-design-refactor §4](../../refactoring/code-design-refactor/SKILL.md#4-extract).
 
 ## 7. Errors & Testing
@@ -90,9 +93,9 @@ Prefer stdlib when it covers the use case.
 
 Code sample and file layout: [RECIPES.md](RECIPES.md#database-access-sql-files--importlibresources-10).
 
-- **Driver:** `psycopg 3` - sync + async, server-side cursors, COPY, prepared statements.
+- **Driver:** `psycopg 3` (`psycopg[pool]`) - sync + async, server-side cursors, COPY, prepared statements. Use `psycopg_pool.AsyncConnectionPool` (or a per-request Unit of Work connection) for concurrent async access; never share a single `AsyncConnection` on a repository instance across coroutines.
 - **Migrations:** `alembic` - versioned, works with raw SQL (no SQLAlchemy ORM required).
-- **Dynamic queries:** Compose `.sql` fragments in Python; never concatenate user input - bind parameters.
+- **Dynamic queries:** Compose `.sql` fragments in Python and use `psycopg.sql.SQL` / `psycopg.sql.Identifier` for dynamic identifiers; never concatenate user input - always bind parameters.
 - **When an ORM is genuinely needed:** SQLAlchemy 2.x (Core or ORM). Record the decision in an ADR.
 
 ## 11. Tooling
@@ -101,8 +104,8 @@ Code sample and file layout: [RECIPES.md](RECIPES.md#database-access-sql-files--
 - **Lint + format:** `ruff` - replaces `black`, `isort`, `flake8`, `pyupgrade`. One config, one tool. Drop-in template: [`assets/ruff.toml`](assets/ruff.toml) - copy to your project root as `ruff.toml` (or fold into `pyproject.toml` under `[tool.ruff]`) and set `known-first-party` to your package name. Run `ruff check` and `ruff format --check` on every commit; treat warnings as errors.
   - **Correctness & bugs:** `F` (pyflakes), `B` (bugbear, incl. `B006`/`B008` mutable defaults - see §3, and `B904` exception chaining - see §7), `ASYNC` (asyncio anti-patterns - see §5), `RUF` (ruff-specific, e.g. `RUF012` mutable class defaults).
   - **Security:** `S` (flake8-bandit) - SQL/command injection, hardcoded secrets, weak crypto. Test files relax `S101`/`S105`-`S107` via `per-file-ignores` since asserts and fixture creds are expected there.
-  - **Typing discipline:** `ANN` (typed signatures - the mypy `--strict` baseline), `TC` (`TYPE_CHECKING` guards, with `runtime-evaluated-base-classes` carved out for Pydantic/Settings - see §3), `PYI` (stub-file quality).
-  - **Modernization:** `UP` (pyupgrade - see §1), `FA` (future annotations), `FURB` (refurb), `PERF` (perflint).
+  - **Typing discipline:** `ANN` (typed signatures - the mypy `--strict` baseline), `TC` (`TYPE_CHECKING` guards, with `runtime-evaluated-base-classes` for Pydantic and `runtime-evaluated-decorators` for FastAPI/Typer/`pydantic.validate_call` - see §3), `PYI` (stub-file quality).
+  - **Modernization:** `UP` (pyupgrade - see §1), `FURB` (refurb), `PERF` (perflint). `FA` (future annotations) is intentionally omitted on Python 3.14 because PEP 563 `from __future__ import annotations` disables PEP 649 deferred annotations.
   - **Style & structure:** `I` (isort), `N` (pep8-naming), `C4` (comprehensions), `SIM` (simplify), `RET`/`RSE` (control-flow and raise style), `PIE`, `PTH` (pathlib over `os.path` - see §9), `ISC`, `TID`, `A` (no builtin shadowing).
   - **Complexity & size:** `PL` (pylint subset), thresholds tuned in `[lint.pylint]` (`max-args = 7`, `max-branches = 12`, `max-returns = 6`, `max-statements = 50`) - split functions instead of suppressing.
   - **Test style:** `PT` (flake8-pytest-style) - fixture/mark parenthesis conventions tuned in `[lint.flake8-pytest-style]` (see §7).
@@ -110,7 +113,7 @@ Code sample and file layout: [RECIPES.md](RECIPES.md#database-access-sql-files--
   - **Test-file relaxations:** `per-file-ignores` drops `ANN`, `D`, `S101`, `PLR2004`, `SLF001`, `INP001` under `tests/**` - type hints and docstrings on test functions add noise without value; asserts, magic numbers, and private-member access are the point of a test.
   - **Auto-fix guardrails:** `fixable = ["ALL"]`, but `unfixable` excludes `ERA`, `F401`, `F841` - never let `--fix` silently delete commented-out code or unused imports/locals; those need a human decision.
 - **Type checking:** `mypy --strict` as the baseline - no `Any`-by-default escape hatches. Drop-in template: [`assets/mypy.ini`](assets/mypy.ini) - copy to your project root (or fold `[mypy]` into `pyproject.toml`'s `[tool.mypy]`) and set `packages` to your package name.
-  - **Beyond `--strict`:** `warn_unreachable`, `warn_redundant_casts`, `warn_unused_ignores`, `strict_equality`, `extra_checks` - catch dead branches, stale `# type: ignore` comments, and cross-type equality bugs that `--strict` alone misses.
+  - **Beyond `--strict`:** `warn_unreachable` catches dead branches that `--strict` misses. (`warn_redundant_casts`, `warn_unused_ignores`, `strict_equality`, and `extra_checks` are already enabled by `strict = true`, listed explicitly in `assets/mypy.ini` for visibility.)
   - **Per-module overrides:** relax `disallow_untyped_defs` under `tests.*` (fixtures and `@pytest.mark.parametrize` routinely defeat full inference); `ignore_errors` under `migrations.*` (Alembic-generated, not hand-typed); scope `ignore_missing_imports` to named untyped dependencies instead of a blanket override, which would silently swallow first-party import typos too.
   - **CI parity:** run `ruff check`, `ruff format --check`, and `mypy` as three separate, mandatory CI gates - a formatting fix should never ride along with a type fix in the same commit.
   - **Faster native checkers:** `ty` (Astral) and `pyrefly` (Meta) are Rust checkers that run in a fraction of the time. Evaluate them on the same tree, but keep `mypy --strict` as the gate until one reaches parity: a checker that misses an error is worse than a slow one.

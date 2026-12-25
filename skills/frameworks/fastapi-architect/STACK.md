@@ -6,16 +6,18 @@
 |---|---|---|
 | python | 3.14 | Language |
 | fastapi | 0.136 | Web framework |
-| uvicorn | 0.47 | ASGI server (prod: `uvicorn ... --workers N`, dev: `--reload`) |
+| uvicorn | 0.47 | ASGI server (prod: `--workers N --proxy-headers --forwarded-allow-ips <cidr> --timeout-graceful-shutdown 30`) |
 | pydantic | 2.13 | Request / response models, validation |
 | pydantic-settings | 2.14 | Layered settings (env + file) |
 | psycopg | 3.3 | Postgres driver - see [sql-architect](../../databases/sql-architect/STACK.md) |
+| psycopg-pool | 3.3 | Async connection pool (`AsyncConnectionPool(..., open=False)` + `await pool.open()`) |
 | httpx | 0.28 | Async outbound HTTP client (in `lifespan`) |
 | pyjwt | 2.12 | JWT issuance + verification (auth pattern A) |
 | argon2-cffi | 25.1 | Password hashing - Argon2id, OWASP default |
 | python-multipart | 0.0 | OAuth2 password-flow form parsing |
 | pytest | 9.0 | Test runner |
 | pytest-asyncio | 1.3 | Async test support |
+| asgi-lifespan | 2.1 | Runs FastAPI `lifespan` in `httpx.ASGITransport` async tests |
 
 ## Notes
 

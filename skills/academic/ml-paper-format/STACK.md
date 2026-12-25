@@ -6,10 +6,10 @@ Venue style files are released annually. This table records the template generat
 
 | Dependency | Version | Purpose |
 |---|---|---|
-| neurips style | `neurips_2025.sty` | NeurIPS submission/final/preprint modes |
-| icml style | `icml2025.sty` | ICML submission and `[accepted]` modes |
-| iclr style | `iclr2025_conference.sty` | ICLR submission and `\iclrfinalcopy` |
-| aaai style | `aaai25.sty` | AAAI; strictest package and font constraints |
+| neurips style | `neurips_2026.sty` | NeurIPS submission/final/preprint modes |
+| icml style | `icml2026.sty` | ICML submission, `[accepted]`, and `[preprint]` modes (`icml2026.bst`) |
+| iclr style | `iclr2026_conference.sty` | ICLR submission and `\iclrfinalcopy` (`iclr2026_conference.bst`) |
+| aaai style | `aaai2026.sty` | AAAI (4-digit year); requires `[submission]` for blind review, forbids `hyperref`, `aaai2026.bst` |
 | natbib | 8.31b | Citation package shipped by all four venue templates |
 | latexdiff | CTAN 2026-01-02 | Marked-up revision diffs for rebuttals (CTAN publishes no version number) |
 
@@ -22,5 +22,5 @@ Base LaTeX toolchain (TeX Live, latexmk, biber, chktex) is inherited from
 - All four venues assume **pdfLaTeX**. AAAI additionally requires Type 1 fonts and enforces embedding mechanically.
 - Style files are **not vendored into this skill** - download them per submission from the official sources in [assets/VENUE_TEMPLATES.md](assets/VENUE_TEMPLATES.md).
 
-_Last reviewed: 2026-07-30_
-_Skill version at last review: 1.0.0_
+_Last reviewed: 2026-12-25_
+_Skill version at last review: 2.1.0_

@@ -1,6 +1,6 @@
 ---
 name: feature-planner
-version: 1.1.2
+version: 1.1.3
 description: Upstream feature planning - requirement and constraint discovery, design outline, risk-ordered tasks. Use when starting from a vague request with no plan yet; if a plan exists, use grill-with-docs.
 ---
 
@@ -50,7 +50,7 @@ Ask the user (and check the code):
 - **Compatibility** - clients on old versions, public API stability, backwards-compatible DB migrations.
 - **Security & compliance** - auth requirements, audit trails, PII handling, regulatory rules.
 - **Cost** - anything that bills per call (cloud APIs, LLM tokens, queue messages).
-- **Existing architecture** - what does this feature have to fit into? Read the project's `CONTEXT.md` for the domain language (format: [CONTEXT_FORMAT.md](../grill-with-docs/CONTEXT_FORMAT.md)), check `docs/adr/` for prior decisions ([improve-codebase-architecture §1](../../refactoring/improve-codebase-architecture/SKILL.md#glossary)).
+- **Existing architecture** - what does this feature have to fit into? Read the project's `CONTEXT.md` for the domain language (format: [CONTEXT_FORMAT.md](../grill-with-docs/CONTEXT_FORMAT.md)), check `docs/adr/` for prior decisions ([improve-codebase-architecture §1](../../refactoring/improve-codebase-architecture/SKILL.md#1-explore)).
 - **Team & timeline** - who owns the work, what's the deadline, what's the cost of being late.
 
 Record constraints in the plan, even if they're "no constraint" - explicit nothing beats implicit nothing.
@@ -72,7 +72,7 @@ The critical step. Per [tdd's anti-horizontal-slicing rule](../tdd/SKILL.md#anti
 
 Slice properties:
 
-- **Independently testable.** Each slice can be merged on its own without breaking what already exists.
+- **Independently testable and safely deployable.** Each slice can be merged on its own without breaking what already exists. Gate incomplete stubs behind a feature flag or unexposed seam, and stage breaking DB/API migrations with expand-contract ([RECIPES.md](RECIPES.md#expand-contract-for-breaking-migrations)).
 - **Small.** A slice should fit in one TDD red-green-refactor loop. If it takes a day, it's too big - split.
 - **Ordered by risk, not by layer.** The first slice tackles the *most uncertain* part of the design - proving the riskiest assumption first. If the riskiest part can't be made to work, you want to know on day one, not at integration.
 - **Ends in a real assertion.** Each slice's success criterion is a test that fails before the slice starts and passes when it's done.
@@ -109,6 +109,8 @@ N. <refactor / cleanup as duplication accumulates>
 
 Keep it tight. A plan that's longer than the code it describes is over-planning.
 
+When the repo uses [docs-architect](../docs-architect/SKILL.md), save the plan to `docs/plans/YYYY-MM-DD-<project>-<topic>.md` with mandatory frontmatter (`status: draft`, `project`, `date`, `related`) so it passes `docs_lint.py`.
+
 ## 8. Hand-off
 
 The plan is the input to the next pipeline step:
@@ -134,6 +136,7 @@ Forcing a plan onto trivial work makes the planning process feel like ceremony a
 ## 10. Cross-skill ties
 
 - [grill-with-docs](../grill-with-docs/SKILL.md) - next step in the pipeline; stress-tests the plan.
+- [docs-architect](../docs-architect/SKILL.md) - stores saved plans under `docs/plans/` with required frontmatter.
 - [ddd-architect](../../design/ddd-architect/SKILL.md) - domain-shaping decisions belong here, not in the requirement.
 - [hexagonal-architecture](../../design/hexagonal-architecture/SKILL.md) - seam decisions in the design outline.
 - [tdd](../tdd/SKILL.md) - vertical-slice principle inherited from here; implementation follows.

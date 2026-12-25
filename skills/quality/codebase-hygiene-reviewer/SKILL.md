@@ -1,6 +1,6 @@
 ---
 name: codebase-hygiene-reviewer
-version: 1.2.2
+version: 1.2.3
 description: Evidence-based declutter audit - dead code, unused exports, duplication, oversized files/functions, modularization candidates; shared libraries with several consumers. Proposes, never edits. Use when cleaning up a repo or library, hunting dead code, or sizing a split.
 ---
 
@@ -40,13 +40,15 @@ Prefer the language's own graph over grep. Concrete commands per ecosystem in [R
 
 - **Go:** `deadcode -test` for reachability; `-filter` and `go list -deps` to measure per-consumer usage. `unused` only sees unexported symbols - see [go-architect § 14](../../languages/go-architect/SKILL.md#14-tooling).
 - **TypeScript/React:** `knip` for unused files, exports and duplicate exports; `tsc --noEmit` as the health gate first. See [react-architect § 10](../../frameworks/react-architect/SKILL.md#10-testing).
+- **Python:** `vulture` for unreachable code (use a whitelist for framework hooks), `deptry` for unused or missing dependencies, `ruff` (`F401`/`F841`) for unused imports and locals.
 - **Any:** `git ls-files`, `wc -l`, `md5sum` (byte-identical generated files across modules), `jscpd` for clones across modules and non-code files ([RECIPES § 5](RECIPES.md#5-cross-module-duplication-with-jscpd)).
 
 ## 5. False-positive rules
 
 Verify every hit before it reaches the report.
 
-- Static tools miss dynamic dispatch: reflection, `//go:linkname`, cobra `RunE`, Bubble Tea `Update`, handlers stored in maps, string-keyed registries, framework conventions (Next.js route files).
+- Single-platform runs miss conditional code: `deadcode -test ./...` on one `GOOS`/`GOARCH` without `-tags` skips `*_darwin.go`, `*_windows.go` and `//go:build` files, falsely flagging helpers called only under other platforms or tags. Re-run with the relevant `GOOS`/`GOARCH` and `-tags` (or check those files) before deleting.
+- Static tools miss dynamic dispatch: reflection, `//go:linkname`, `text/template` and `html/template` method or func lookups, string-keyed registries loaded from config, Bubble Tea `Update` messages dispatched dynamically, and framework conventions (Next.js route files). Go's `deadcode` RTA tracks reachable struct fields (such as `cobra.Command{RunE}`) and map-stored handlers, though simpler AST/grep tools miss them.
 - Do not flag migration `Down`/`Status`/`Version` functions because no service calls them.
 - Do not flag interface implementations that exist only to satisfy an interface.
 - Never recommend hand-editing generated code; fix the generator input or exclude it.

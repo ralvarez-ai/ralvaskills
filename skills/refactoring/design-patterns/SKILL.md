@@ -1,6 +1,6 @@
 ---
 name: design-patterns
-version: 1.1.3
+version: 1.1.4
 description: Skeptical design-patterns catalog for Go and Python - which few still earn their place, which are anti-patterns. Consult before introducing a pattern, or when pushing back on a cargo-cult one.
 ---
 

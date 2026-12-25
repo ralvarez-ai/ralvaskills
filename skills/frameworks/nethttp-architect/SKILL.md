@@ -1,6 +1,6 @@
 ---
 name: nethttp-architect
-version: 1.1.2
+version: 1.2.0
 description: Framework-specific delta on rest-api-architect - Go stdlib net/http (Go 1.22+ ServeMux, no router) on Go 1.27. Feature layout, struct-tag validation, RFC 9457 errors, JWT or IdP auth, graceful shutdown, OpenAPI via kin-openapi. Read rest-api-architect first for the cross-cutting REST conventions. Use when scaffolding or reviewing a stdlib net/http service.
 ---
 
@@ -21,7 +21,7 @@ Same shape as `gin-architect` and `fastapi-architect`: one folder per bounded co
 
 The stdlib `ServeMux` supports method matching, path wildcards (`{id}`), and host matching. No third-party router needed. Registration skeleton in [RECIPES.md](RECIPES.md).
 
-- **Method patterns:** `"GET /v1/users/{id}"` - method + path in one string. Mismatched methods auto-return `405 Method Not Allowed`.
+- **Method patterns:** `"GET /v1/users/{id}"` - method + path in one string. Mismatched methods auto-return `405 Method Not Allowed`. Note `ServeMux`'s default `404`/`405` emit `text/plain` rather than RFC 9457 `application/problem+json`: register a catch-all `"/"` handler for `404` and wrap the mux (intercepting status `405`) if strict RFC 9457 errors are required on unmatched routes/methods.
 - **Path variables:** `id := r.PathValue("user_id")` - typed parsing happens in your handler.
 - **Trailing slash:** `"GET /v1/users/"` matches everything under the prefix; `"GET /v1/users/{$}"` matches only the exact path. Be explicit.
 - **No "group" abstraction in stdlib** - write the prefix per route or use a small helper. Don't reach for a router framework just for syntactic sugar.
@@ -38,6 +38,8 @@ type CreateUserReq struct {
 ```
 
 - **`json.Decoder.DisallowUnknownFields()`** at decoder construction - equivalent of Pydantic's `extra="forbid"`. Reject unknown fields rather than silently dropping them.
+- **Reject trailing JSON tokens:** `Decode(&req)` stops at the first value, so call a second `dec.Decode(&struct{}{})` and verify `errors.Is(err, io.EOF)`.
+- **Split decode & validation errors:** map `*http.MaxBytesError` to `413 Content Too Large`, JSON syntax/type/unknown-field/trailing-token errors to `400 Bad Request`, and `validator.ValidationErrors` to `422 Unprocessable Entity` with RFC 9457 `errors[]`.
 - **One shared `*validator.Validate`** stored on the handler, not per-request - instantiation is expensive.
 - **Limit body size:** wrap `r.Body` with `http.MaxBytesReader(w, r.Body, 1<<20)` before decode - prevents memory exhaustion from oversized payloads.
 
@@ -46,12 +48,19 @@ type CreateUserReq struct {
 A tiny helper to serialise JSON consistently - every handler uses it.
 
 ```go
-func writeJSON(w http.ResponseWriter, status int, v any) {
+func writeJSON(w http.ResponseWriter, r *http.Request, status int, v any) {
+    if v == nil {
+        w.WriteHeader(status)
+        return
+    }
+    data, err := json.Marshal(v) // marshal before WriteHeader so failures do not commit a partial 200
+    if err != nil {
+        problem.Write(w, r, problem.Internal("failed to encode response"))
+        return
+    }
     w.Header().Set("Content-Type", "application/json; charset=utf-8")
     w.WriteHeader(status)
-    if v != nil {
-        _ = json.NewEncoder(w).Encode(v)
-    }
+    _, _ = w.Write(data)
 }
 ```
 
@@ -65,14 +74,16 @@ Explicit constructors. Dependencies wired in `main.go`; `*Deps` is passed where 
 
 ## 6. Lifespan & graceful shutdown
 
-Same as gin-architect §6; the server is `http.Server`, not `*gin.Engine`. `signal.NotifyContext` for shutdown trigger; the cause records which signal (Go 1.26). All four timeouts (`ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, `IdleTimeout`) are **mandatory in production** - defaults are "unlimited," which is a DoS vector. Full skeleton in [RECIPES.md](RECIPES.md).
+Same as gin-architect §6; the server is `http.Server`, not `*gin.Engine`. `signal.NotifyContext` for shutdown trigger; the cause records which signal (Go 1.26). All four timeouts (`ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, `IdleTimeout`) are **mandatory in production** - defaults are "unlimited," which is a DoS vector. For SSE/streaming routes, a flat `WriteTimeout` kills active streams: clear or extend the deadline per route via `http.NewResponseController(w).SetWriteDeadline(time.Time{})` (or leave `WriteTimeout: 0` on streaming servers and set per-handler deadlines). Full skeleton in [RECIPES.md](RECIPES.md).
 
 ## 7. Middleware - function wrapping
 
 stdlib has no middleware abstraction. The standard pattern: a function that takes `http.Handler` and returns `http.Handler`. Compose with a tiny `Chain` helper (in [RECIPES.md](RECIPES.md)).
 
 - **Outermost first** in `Chain` - request id first so every response and log line carries it; logger outside Recover so panics are logged as 500s.
-- **Standard chain order:** RequestID → SLog → Recover → CORS → GZip.
+- **Standard chain order:** RequestID -> SLog -> Recover -> CORS -> GZip.
+- **Implement `Unwrap() http.ResponseWriter`** on `SLog`/`GZip` response-writer wrappers - without it, `http.ResponseController` (flush, write deadlines, hijack) and SSE streaming break.
+- **Trusted proxies:** never trust arbitrary `X-Forwarded-For` / `X-Forwarded-Proto` headers (per [rest-api-architect §10](../../protocols/rest-api-architect/SKILL.md#10-auth--security-headers)). Only honor them when `r.RemoteAddr` falls inside an explicit allow-listed proxy CIDR set; otherwise use `r.RemoteAddr` and `r.TLS`.
 - **Auth is per-route, not global** - apply `AuthRequired` only where needed (see §8).
 - **Never write your own logger middleware that calls `log.Printf`** - use `slog` (per go-architect).
 
@@ -86,11 +97,11 @@ stdlib has no middleware abstraction. The standard pattern: a function that take
 
 ## 9. Error handling - RFC 9457
 
-Same `problem` package shape as `gin-architect`. Helpers take `http.ResponseWriter` + `*http.Request` instead of `*gin.Context`. Writer skeleton in [RECIPES.md](RECIPES.md). The `Recover` middleware catches panics and emits a 500 problem with the correlation id - never a stack trace.
+Same `problem` package shape as `gin-architect`. Helpers take `http.ResponseWriter` + `*http.Request` instead of `*gin.Context`. Writer skeleton in [RECIPES.md](RECIPES.md). The `Recover` middleware catches panics (re-panicking `http.ErrAbortHandler` verbatim to preserve stdlib abort semantics) and, only if response headers have not yet been written, emits a 500 problem with the correlation id - never a stack trace.
 
 ## 10. Concurrency, not "background tasks"
 
-Same guidance as gin-architect - Go has no FastAPI-style `BackgroundTasks`. Detach with `context.Background()`, log errors, set timeouts.
+Same guidance as gin-architect - Go has no FastAPI-style `BackgroundTasks`. Detach with `context.Background()`, set timeouts, log errors, track detached goroutines with a `sync.WaitGroup` drained **after** `srv.Shutdown(shutdownCtx)` under a shutdown deadline, and cap concurrency with a semaphore channel so spikes cannot exhaust goroutines or DB connections.
 
 Snippet in [RECIPES.md](RECIPES.md#concurrency--detached-work).
 
@@ -103,10 +114,11 @@ Snippet in [RECIPES.md](RECIPES.md#concurrency--detached-work).
 
 ## 12. OpenAPI generation
 
-stdlib `net/http` has no annotation-based generator like `swaggo/swag` (which is Gin-coupled). Two practical options (CI snapshot-tests the spec either way):
+Align with [rest-api-architect §15](../../protocols/rest-api-architect/SKILL.md#15-openapi-as-the-source-of-truth) (OpenAPI 3.1 generated from code or paired with spec-first codegen, never an unverified static file):
 
-- **`getkin/kin-openapi`** - write the OpenAPI 3.1 spec in code, serve it at `/v1/openapi.json`, optionally use it for runtime request validation. The intended choice for stdlib.
-- **Hand-written `openapi.yaml`** committed to the repo, served as a static file. Cheapest, but drifts; pair with the OpenAPI snapshot test from [rest-api-architect §15](../../protocols/rest-api-architect/SKILL.md#15-openapi-as-the-source-of-truth).
+- **Code-first OpenAPI 3.1:** `getkin/kin-openapi` (build/serve at `/v1/openapi.json` + optional runtime validation) or `danielgtaylor/huma/v2`.
+- **Spec-first OpenAPI 3.1:** `oapi-codegen` or `ogen` generating strict server interfaces from `openapi.yaml`, verified in CI with snapshot diff and `oasdiff breaking`.
+- **Avoid `swaggo/swag` v1:** it can be wired to `net/http`, but it only emits **Swagger 2.0**, failing OpenAPI 3.1 and `oasdiff breaking` CI gates.
 
 ## When to pick `net/http` over Gin
 

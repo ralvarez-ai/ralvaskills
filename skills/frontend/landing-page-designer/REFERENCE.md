@@ -4,7 +4,7 @@ Lookup material moved out of SKILL.md.
 
 ## Traps (SKILL.md section 9; each cost time once)
 
-- CSS specificity: a theme-switch rule for images must beat component rules (`img.sl`, not `.crop img`).
+- CSS specificity: `img.sl` ties `.crop img` at `(0,1,1)`, so later product CSS still wins; raise theme-switch specificity (e.g. `[data-theme="dark"] img.sl`, `(0,2,1)`) or use explicit `@layer` ordering.
 - Measuring a hidden element gives 0 (lens, zoom): show, then measure.
 - Opacity-dimmed inactive steps fail contrast: emphasise with border/background instead.
 - `role="list"` needs `listitem` children; section titles must not jump from `h1` to `h3`.
@@ -14,7 +14,7 @@ Lookup material moved out of SKILL.md.
 - `cqw` resolves against an ancestor container, never the element itself.
 - An `aria-label` that differs from visible text breaks label-in-name; put extra context in an `.sr` span.
 - A Python template string missing its `f` prefix leaks `{label}` into the accessible name: grep the output.
-- `loading="lazy"` images are missing from full-page screenshots; not a defect.
+- `loading="lazy"` images stay blank in full-page screenshots taken without scrolling first; scroll the page before both motion and reduced-motion captures.
 - Pages assembled by extraction do not update when a source changes until the assembler is re-run.
 
 ## Files and tools (SKILL.md section 11)
@@ -31,7 +31,7 @@ Lookup material moved out of SKILL.md.
   _tools/smoke_<product>.js   interaction smoke tests
 ```
 
-Generators carry hard-coded paths from the session that made them; fix `sys.path` and output paths before running. `verify.js` expects `axe-core@4.10` installed in a sibling `verify/node_modules`.
+These `_tools/` helpers are a suggested project-local layout and are not bundled with this skill. If reusing scripts from an earlier session, fix hard-coded `sys.path`/output paths before running. Install current `axe-core` (4.14.x+ or `@axe-core/playwright`) in the project's `node_modules` and serve pages over a local HTTP server (not `file://`, which blocks stylesheet reads axe needs).
 
 ## Ship bar (SKILL.md section 8)
 

@@ -6,13 +6,14 @@ Reference implementations for the patterns in [SKILL.md](SKILL.md).
 
 ```proto
 // acme/shop/users/v1/users.proto
+// Unique <Verb><Noun>Request / <Verb><Noun>Response messages satisfy `buf lint STANDARD`.
 service UserService {
-  rpc GetUser(GetUserRequest) returns (User);
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
   rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
-  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);   // cursor-paginated
-  rpc UpdateUser(UpdateUserRequest) returns (User);
-  rpc DeleteUser(DeleteUserRequest) returns (google.protobuf.Empty);
-  rpc WatchUsers(WatchUsersRequest) returns (stream UserEvent);  // server-stream
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);          // cursor-paginated
+  rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
+  rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);       // empty response message
+  rpc WatchUsers(WatchUsersRequest) returns (stream WatchUsersResponse); // server-stream
 }
 ```
 
@@ -47,19 +48,19 @@ func toGRPC(err error) error {
 import (
     "google.golang.org/grpc"
     "buf.build/go/protovalidate"
-    protovalidate_grpc "buf.build/go/protovalidate/grpc"
+    protovalidate_mw "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/protovalidate"
 )
 
 server := grpc.NewServer(
     grpc.ChainUnaryInterceptor(
-        recovery.UnaryServerInterceptor(),         // 1. panic → INTERNAL
-        requestid.UnaryServerInterceptor(),        // 2. assign correlation id
-        slogger.UnaryServerInterceptor(),          // 3. structured access log
-        auth.UnaryServerInterceptor(authSvc),      // 4. authenticate (sets user in ctx)
-        protovalidate_grpc.UnaryServerInterceptor( // 5. validate request per protovalidate
+        recovery.UnaryServerInterceptor(),       // 1. panic -> INTERNAL
+        requestid.UnaryServerInterceptor(),      // 2. assign correlation id
+        slogger.UnaryServerInterceptor(),        // 3. structured access log
+        auth.UnaryServerInterceptor(authSvc),    // 4. authenticate (sets user in ctx)
+        protovalidate_mw.UnaryServerInterceptor( // 5. validate request per protovalidate
             mustNewValidator(),
         ),
-        metrics.UnaryServerInterceptor(),          // 6. instrument latency/codes
+        metrics.UnaryServerInterceptor(),        // 6. instrument latency/codes
     ),
     grpc.ChainStreamInterceptor(/* analogous stream interceptors */),
 )
@@ -73,13 +74,38 @@ defer cancel()
 resp, err := client.GetUser(ctx, &pb.GetUserRequest{Id: id})
 ```
 
-## Reflection (dev only)
+## Health, reflection & graceful shutdown
 
 ```go
-import "google.golang.org/grpc/reflection"
+import (
+    "google.golang.org/grpc/health"
+    "google.golang.org/grpc/health/grpc_health_v1"
+    "google.golang.org/grpc/reflection"
+)
+
+healthSrv := health.NewServer()
+grpc_health_v1.RegisterHealthServer(srv, healthSrv)
+healthSrv.SetServingStatus("", grpc_health_v1.HealthCheckResponse_SERVING)
 
 if cfg.Env != "prod" {
-    reflection.Register(server)
+    reflection.Register(srv) // dev only
+}
+
+// On SIGTERM/SIGINT: drain health, bounded GracefulStop, then force Stop.
+<-ctx.Done()
+healthSrv.Shutdown() // flips all services to NOT_SERVING
+time.Sleep(5 * time.Second) // optional LB propagation window
+
+stopped := make(chan struct{})
+go func() {
+    srv.GracefulStop()
+    close(stopped)
+}()
+
+select {
+case <-stopped:
+case <-time.After(25 * time.Second):
+    srv.Stop() // prevent hanging indefinitely on open streams until SIGKILL
 }
 ```
 
@@ -93,9 +119,10 @@ func TestGetUser(t *testing.T) {
     go func() { _ = srv.Serve(lis) }()
     t.Cleanup(srv.Stop)
 
-    conn, err := grpc.NewClient("passthrough://bufnet",
-        grpc.WithContextDialer(func(_ context.Context, _ string) (net.Conn, error) {
-            return lis.Dial()
+    // Three slashes put bufnet in the endpoint path (empty authority).
+    conn, err := grpc.NewClient("passthrough:///bufnet",
+        grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) {
+            return lis.DialContext(ctx)
         }),
         grpc.WithTransportCredentials(insecure.NewCredentials()),
     )
@@ -105,6 +132,6 @@ func TestGetUser(t *testing.T) {
     client := pb.NewUserServiceClient(conn)
     resp, err := client.GetUser(t.Context(), &pb.GetUserRequest{Id: "test"})
     require.NoError(t, err)
-    require.Equal(t, "test", resp.Id)
+    require.Equal(t, "test", resp.GetUser().GetId())
 }
 ```

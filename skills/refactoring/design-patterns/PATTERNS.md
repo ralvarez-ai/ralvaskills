@@ -23,15 +23,23 @@ Wrap an external dependency in an interface that the consumer defines. Full patt
 A behavior parameter that varies at runtime. In Go and Python, **a function value** is usually enough - no need for a `Strategy` class hierarchy.
 
 ```python
-def sort_users(users: list[User], compare: Callable[[User, User], int]) -> list[User]:
-    return sorted(users, key=cmp_to_key(compare))
+from collections.abc import Callable
+from typing import Any
+
+
+def sort_users(users: list[User], key: Callable[[User], Any]) -> list[User]:
+    return sorted(users, key=key)
 ```
 
 ```go
-func SortUsers(users []User, less func(a, b User) bool) {
-    sort.Slice(users, func(i, j int) bool { return less(users[i], users[j]) })
+import "slices"
+
+func SortUsers(users []User, cmp func(a, b User) int) {
+    slices.SortFunc(users, cmp)
 }
 ```
+
+Pass `cmp.Compare(a.Name, b.Name)` (Go 1.21+) or a key selector like `lambda u: u.name` (Python) rather than legacy `sort.Slice` or `functools.cmp_to_key`.
 
 - **Use when:** behavior genuinely varies per caller / per context / per environment.
 - **Skip when:** there's one strategy and a config flag would have done it.
@@ -107,7 +115,7 @@ Centralizes communication between objects "to reduce coupling." Usually grows in
 
 ### Prototype / Memento
 
-Mostly historical. Modern languages have native cloning (`copy.deepcopy`, Go's `*new(T)` or explicit copy constructors) and serialization (`json.dumps`, `encoding/json`). No pattern needed.
+Mostly historical. Modern languages have native cloning (Python's `copy.deepcopy`; in Go, value copy `c := v` for flat structs - shallow only, aliases slices/maps/pointers - or an explicit `Clone()` method using `slices.Clone`/`maps.Clone` for deep copies) and serialization (`json.dumps`, `encoding/json`). No pattern needed.
 
 ## 3. Code-smell → pattern map
 

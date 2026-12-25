@@ -6,7 +6,7 @@ Purpose: one `docs/` tree where the folder is the doc type, frontmatter is the s
 
 - Pick the folder by the doc's job: `adr/` one decision; `ideas/` pre-plan; `plans/` scope and exit criteria; `designs/` how it is built; `reviews/` and `changes/` dated history; `guides/` and `methodology/` living `topic.md`; `backlog/`; `archive/` finished or obsolete.
 - Scaffold `docs/README.md` and `docs/templates/`; add other folders when their first doc exists. Write a doc by copying the template, filling the frontmatter and linking it to its origin.
-- Frontmatter on every doc except `README.md`, `inbox.md`, `templates/`: `status`, `project`, `date`, `related`. ADRs use their own schema.
+- Frontmatter on every doc except `README.md`, `backlog/inbox.md`, `backlog/<project>.md`, `backlog/done/YYYY-MM.md`, `templates/`: `status`, `project`, `date`, `related`. ADRs and item-layout backlogs use their own schemas.
 - Use relative markdown links; `related` paths are relative to `docs/`. Link ADRs from designs (`[ADR 0002](../adr/0002-slug.md)`) instead of restating the reasoning.
 - An ADR only for a real architecture decision (hard to reverse, surprising, real trade-off). Numbers are sequential, taken by scanning `adr/`. Changing one means a new ADR with `supersedes: N`, and `status: superseded` plus `superseded_by` on the old.
 - Backlog: queue layout (`inbox.md`, `<project>.md`, `done/YYYY-MM.md`) or item layout (`project.md`, `pending/`, `active/`, `done/`, `archive/`).

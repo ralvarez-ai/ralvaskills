@@ -72,7 +72,7 @@ Rules that keep the trees honest:
 
 ### Sidebar
 
-The title path is the sidebar, so the tree above already encodes most of the order. Pin it in `preview.ts` so a new file cannot reshuffle the list:
+The title path is the sidebar, so the tree above already encodes most of the order. Pin it in `preview.tsx` so a new file cannot reshuffle the list:
 
 ```ts
 parameters: {
@@ -93,17 +93,17 @@ import type { StorybookConfig } from "@storybook/react-vite";
 
 const config: StorybookConfig = {
   stories: ["../src/**/*.mdx", "../src/**/*.stories.@(ts|tsx)"],
-  addons: ["@storybook/addon-a11y", "@storybook/addon-vitest", "@storybook/addon-mcp"],
+  addons: ["@storybook/addon-docs", "@storybook/addon-a11y", "@storybook/addon-vitest", "@storybook/addon-mcp"],
   framework: { name: "@storybook/react-vite", options: {} },
-  docs: { autodocs: "tag" },
+  staticDirs: ["../public"],
 };
 
 export default config;
 ```
 
-Keep only discovery, addons, framework and docs here. Builders, aliases and plugins belong to the app's Vite config, which Storybook merges.
+Keep only discovery, addons, framework and `staticDirs` here (`staticDirs` serves `public/mockServiceWorker.js` for MSW). Autodocs is tag-driven (`tags: ["autodocs"]` in `preview.tsx` or story meta via `@storybook/addon-docs`); `docs.autodocs` was removed in Storybook 9+. Builders, aliases and plugins belong to the app's Vite config, which Storybook merges.
 
-## `.storybook/preview.ts` with toolbar globals
+## `.storybook/preview.tsx` with toolbar globals
 
 ```tsx
 import type { Preview } from "@storybook/react-vite";
@@ -133,7 +133,7 @@ const preview: Preview = {
 export default preview;
 ```
 
-One global per axis the owner can choose (theme, palette, density). Viewport is the built-in addon: declare sizes under `parameters.viewport` instead of a custom global.
+One global per axis the owner can choose (theme, palette, density). Viewport is the built-in addon: declare sizes under `parameters.viewport` instead of a custom global. Vitest `test run` only executes stories under `initialGlobals`; cover non-default modes with explicit override stories (for example `export const Dark: Story = { globals: { theme: "dark" } }`), Chromatic `modes`, or a Vitest global matrix so dark and alternate palettes cannot regress silently.
 
 ## A typed story with a play function
 
@@ -166,8 +166,10 @@ export const InvalidEmail: Story = {
 ## MSW in the preview
 
 ```ts
-import { mswLoader } from "msw-storybook-addon";
+import { initialize, mswLoader } from "msw-storybook-addon";
 import { handlers } from "../src/test/msw/handlers";
+
+initialize();
 
 const preview: Preview = {
   loaders: [mswLoader],
@@ -175,17 +177,21 @@ const preview: Preview = {
 };
 ```
 
-Initialize the worker once (`npx msw init public/`) and never point handlers at a real API. Per-story overrides go in `parameters.msw.handlers`, and the loader resets between stories.
+Initialize the worker script once (`npx msw init public/`), keep `staticDirs: ["../public"]` in `.storybook/main.ts` so `mockServiceWorker.js` is served, and call `initialize()` before exporting `preview` (pass `{ onUnhandledRequest: "bypass" }` if non-mocked local assets are loaded). Never point handlers at a real API. Per-story overrides go in `parameters.msw.handlers`, and the loader resets between stories.
 
 ## Vitest projection for story tests
 
 `.storybook/vitest.setup.ts`:
 
 ```ts
+import * as a11yAddonAnnotations from "@storybook/addon-a11y/preview";
 import { setProjectAnnotations } from "@storybook/react-vite";
+import { beforeAll } from "vitest";
 import * as projectAnnotations from "./preview";
 
-setProjectAnnotations(projectAnnotations);
+const project = setProjectAnnotations([a11yAddonAnnotations, projectAnnotations]);
+
+beforeAll(project.beforeAll);
 ```
 
 `vitest.config.ts`:
@@ -201,6 +207,7 @@ export default defineConfig({
       plugins: [storybookTest({ configDir: ".storybook" })],
       test: {
         name: "storybook",
+        setupFiles: [".storybook/vitest.setup.ts"],
         browser: { enabled: true, headless: true, provider: playwright(), instances: [{ browser: "chromium" }] },
       },
     }],

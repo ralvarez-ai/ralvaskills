@@ -39,21 +39,24 @@ class Chapter(Scene):
         elapsed = self.renderer.time - s["start"]
         if elapsed < needed:
             self.wait(needed - elapsed)
-        self.play(*[FadeOut(m) for m in self.mobjects], run_time=0.4)
         end = self.renderer.time
         self.timeline.append({"id": s["id"], "start": round(s["start"], 3),
                               "end": round(end, 3), "seconds": round(end - s["start"], 3)})
+        if self.mobjects:
+            self.play(*[FadeOut(m) for m in self.mobjects], run_time=0.4)
         self._current = None
 ```
 
-Count spoken words (after pronunciation forms) when the narration has acronyms said as letters.
+Count spoken words (after pronunciation forms) when the narration has acronyms said as letters. Recording `end` before the trailing `FadeOut` ensures `contact_sheet.py --at 0.97` samples the finished drawing even on short scenes, while `open_scene` records the next scene's `start` after the fade completes. When audio exists, swap `needed` for `scene_seconds` from section 7.
 
 ## 2. The cue helper
 
 ```python
 def cue(scene, phrase, delay=0.0):
     text = scene.words[scene._current["id"]]
-    at = text.index(phrase)                       # ValueError: the narration changed
+    if not phrase or text.count(phrase) != 1:
+        raise ValueError(f"{scene._current['id']}: cue phrase {phrase!r} must appear exactly once")
+    at = text.index(phrase)
     target = scene.lead + len(text[:at].split()) / scene.rate + delay
     behind = target - (scene.renderer.time - scene._current["start"])
     if behind > 0.03:
@@ -67,23 +70,41 @@ A scene drawn by hand carries its phrases in code, so check them before a render
 ```python
 import ast
 
-def phrase_of(call):                               # cue(self, "phrase") or self.beat("phrase") / self.go("phrase", ...)
-    name = call.func.attr if isinstance(call.func, ast.Attribute) else getattr(call.func, "id", "")
-    index = {"cue": 1, "beat": 0, "go": 0}.get(name)
-    if index is None or len(call.args) <= index or not isinstance(call.args[index], ast.Constant):
+def phrase_of(call):                               # cue(self, "phrase"), self.cue("phrase"), self.beat("phrase"), self.go("phrase", ...)
+    if isinstance(call.func, ast.Attribute):
+        name = call.func.attr
+        is_self_call = isinstance(call.func.value, ast.Name) and call.func.value.id == "self"
+    else:
+        name = getattr(call.func, "id", "")
+        is_self_call = False
+    index = 0 if (name in {"beat", "go"} or (name == "cue" and is_self_call)) else (1 if name == "cue" else None)
+    if index is None or len(call.args) <= index:
         return None
-    return call.args[index].value
+    arg = call.args[index]
+    if not isinstance(arg, ast.Constant) or not isinstance(arg.value, str):
+        return None
+    return arg.value
 
 def cue_errors(source, narration):                 # narration: {scene_id: text}; methods are named scene_<id>
     bad = []
-    for method in (n for c in ast.walk(ast.parse(source)) if isinstance(c, ast.ClassDef) for n in c.body if isinstance(n, ast.FunctionDef)):
+    for method in (
+        n for c in ast.walk(ast.parse(source)) if isinstance(c, ast.ClassDef)
+        for n in c.body if isinstance(n, ast.FunctionDef) and n.name.startswith("scene_")
+    ):
         scene, last = method.name.removeprefix("scene_"), -1
-        calls = sorted((n for n in ast.walk(method) if isinstance(n, ast.Call) and phrase_of(n)), key=lambda n: (n.lineno, n.col_offset))
+        text = narration.get(scene, "")
+        calls = sorted(
+            (n for n in ast.walk(method) if isinstance(n, ast.Call) and phrase_of(n) is not None),
+            key=lambda n: (n.lineno, n.col_offset),
+        )
         for call in calls:
             phrase = phrase_of(call)
-            at = narration.get(scene, "").find(phrase)
-            if at < 0:
+            count = text.count(phrase) if phrase else 0
+            at = text.find(phrase) if phrase else -1
+            if not phrase or count == 0:
                 bad.append(f"{scene}: {phrase!r} is not in the narration")
+            elif count > 1:
+                bad.append(f"{scene}: {phrase!r} appears {count} times in the narration")
             elif at < last:
                 bad.append(f"{scene}: {phrase!r} comes earlier in the narration than the cue before it")
             else:
@@ -96,7 +117,7 @@ def cue_errors(source, narration):                 # narration: {scene_id: text}
 
 ```
 ffmpeg -y -i video.mp4 -i s1.mp3 -i s2.mp3 \
-  -filter_complex "[1:a]adelay=D1|D1[a1];[2:a]adelay=D2|D2[a2];[a1][a2]amix=inputs=2:normalize=0[aout]" \
+  -filter_complex "[1:a]adelay=D1:all=1[a1];[2:a]adelay=D2:all=1[a2];[a1][a2]amix=inputs=2:normalize=0[aout]" \
   -map 0:v -map "[aout]" -c:v copy -c:a aac out.voiced.mp4
 ```
 
@@ -149,9 +170,14 @@ def scene_seconds(self, scene_id):
 
 def cue_time(self, scene_id, phrase, early=0.3):
     text = self.words[scene_id]
-    before = len(text[:text.index(phrase)].split())   # ValueError: the phrase is gone
-    voice = self.durations.get(scene_id, len(text.split()) / self.rate)
-    return max(0.0, self.lead + before / len(text.split()) * voice - early)
+    total_words = len(text.split())
+    if total_words == 0:
+        return 0.0
+    if not phrase or text.count(phrase) != 1:
+        raise ValueError(f"{scene_id}: cue phrase {phrase!r} must appear exactly once")
+    before = len(text[:text.index(phrase)].split())
+    voice = self.durations.get(scene_id, total_words / self.rate)
+    return max(0.0, self.lead + before / total_words * voice - early)
 ```
 
 Use `scene_seconds` in `close_scene` and `cue_time` in `cue`. Count spoken words (after pronunciation forms) in both.

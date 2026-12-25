@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Check image format and optional dimensions or aspect ratio.
+"""Check image format, JPEG component count, and optional dimensions or aspect ratio.
 
 Usage:
   python3 check_images.py [--format jpeg|png] [--expect WxH] [--ratio W:H] [--json] FILES...
 
-Supports PNG and JPEG headers without third-party dependencies. Exits 1 on any mismatch.
+Supports PNG and JPEG headers without third-party dependencies. Rejects non-3-component JPEGs
+(such as CMYK/YCCK or grayscale); ICC profiles are not parsed, so verify sRGB at export time.
+Exits 1 on any mismatch.
 """
 
 from __future__ import annotations
@@ -25,29 +27,40 @@ def read_png(data: bytes) -> tuple[int, int]:
     return width, height
 
 
-def read_jpeg(data: bytes) -> tuple[int, int]:
+def read_jpeg(data: bytes) -> tuple[int, int, int]:
     if not data.startswith(b"\xff\xd8"):
         raise ValueError("not a JPEG file")
     index = 2
     length = len(data)
-    while index + 4 <= length:
+    while index < length:
         if data[index] != 0xFF:
             index += 1
             continue
-        marker = data[index + 1]
-        index += 2
-        if marker in (0xD8, 0xD9) or 0xD0 <= marker <= 0xD7:
+        while index < length and data[index] == 0xFF:
+            index += 1
+        if index >= length:
+            break
+        marker = data[index]
+        index += 1
+        if marker == 0x00:
+            continue
+        if marker in (0xD9, 0xDA):
+            break
+        if marker in (0x01, 0xD8) or 0xD0 <= marker <= 0xD7:
             continue
         if index + 2 > length:
             break
         segment_length = struct.unpack(">H", data[index : index + 2])[0]
-        if marker in JPEG_SOF:
-            if index + 7 > length:
-                break
-            height, width = struct.unpack(">HH", data[index + 3 : index + 7])
-            return width, height
         if segment_length < 2:
             break
+        if marker in JPEG_SOF:
+            if index + 8 > length or segment_length < 8:
+                break
+            height, width = struct.unpack(">HH", data[index + 3 : index + 7])
+            components = data[index + 7]
+            if width == 0 or height == 0:
+                raise ValueError("invalid JPEG dimensions")
+            return width, height, components
         index += segment_length
     raise ValueError("JPEG dimensions not found")
 
@@ -56,13 +69,17 @@ def inspect(path: Path) -> dict:
     data = path.read_bytes()
     if data.startswith(b"\x89PNG"):
         width, height = read_png(data)
-        kind = "png"
-    elif data.startswith(b"\xff\xd8"):
-        width, height = read_jpeg(data)
-        kind = "jpeg"
-    else:
-        raise ValueError("unsupported image format (expected PNG or JPEG)")
-    return {"path": str(path), "format": kind, "width": width, "height": height}
+        return {"path": str(path), "format": "png", "width": width, "height": height}
+    if data.startswith(b"\xff\xd8"):
+        width, height, components = read_jpeg(data)
+        return {
+            "path": str(path),
+            "format": "jpeg",
+            "width": width,
+            "height": height,
+            "components": components,
+        }
+    raise ValueError("unsupported image format (expected PNG or JPEG)")
 
 
 def parse_size(value: str) -> tuple[int, int]:
@@ -101,11 +118,18 @@ def main() -> int:
         problems = []
         if args.format and item["format"] != args.format:
             problems.append(f"format is {item['format']}, expected {args.format}")
+        if item["format"] == "jpeg" and item["components"] != 3:
+            if item["components"] == 4:
+                problems.append("JPEG has 4 components (CMYK/YCCK), expected 3 (sRGB)")
+            elif item["components"] == 1:
+                problems.append("JPEG has 1 component (grayscale), expected 3 (sRGB)")
+            else:
+                problems.append(f"JPEG has {item['components']} components, expected 3 (sRGB)")
         if args.expect and (width, height) != args.expect:
             problems.append(f"size is {width}x{height}, expected {args.expect[0]}x{args.expect[1]}")
         if args.ratio:
             rw, rh = args.ratio
-            if abs(width * rh - height * rw) > max(width, height) * 0.01:
+            if abs(width * rh - height * rw) > height * rw * 0.01:
                 problems.append(f"ratio is {width}:{height}, expected {rw}:{rh}")
         item["problems"] = problems
         item["pass"] = not problems

@@ -1,13 +1,13 @@
 ---
 name: motion-designer
-version: 1.0.1
-description: Cross-surface motion systems and web animation design - surface-to-tooling decision matrix (static vs CSS/WAAPI vs motion/react, anime.js, GSAP vs Remotion/Manim), motion tokens, GPU-only property budgets, SVG and scroll-driven choreography, pure-CSS motion sandboxes and WCAG 2.2 reduced-motion and pause gates. Use when choosing a motion stack, designing motion tokens or sandboxes, choreographing web/SVG animation or reviewing motion accessibility; defer UI smoothness budgets to ui-ux-architect and video rendering to remotion-architect or manim-architect.
+version: 1.1.0
+description: Cross-surface motion systems and web animation design - surface-to-tooling decision matrix (static vs CSS/WAAPI vs motion/react, anime.js, GSAP vs Remotion/Manim), motion tokens, compositor vs paint-only property budgets, SVG and scroll-driven choreography, pure-CSS motion sandboxes and WCAG 2.2 reduced-motion and pause gates. Use when choosing a motion stack, designing motion tokens or sandboxes, choreographing web/SVG animation or reviewing motion accessibility; defer UI smoothness budgets to ui-ux-architect and video rendering to remotion-architect or manim-architect.
 ---
 
 # Motion designer
 
 Chooses the smallest motion tool that fits each surface, defines reusable timing tokens, and
-enforces GPU-only performance and reduced-motion accessibility before any dependency enters a
+enforces compositor-first performance and reduced-motion accessibility before any dependency enters a
 repo. Defers UI interaction budgets to [ui-ux-architect](../ui-ux-architect/MOTION.md),
 frame-deterministic video rendering to [remotion-architect](../../frameworks/remotion-architect/SKILL.md),
 and math/diagram clips to [manim-architect](../../frameworks/manim-architect/SKILL.md). Companion skills:
@@ -23,8 +23,8 @@ video libraries never leak into static renderers and heavy engines stay out of s
 | Surface | Default choice | Switch criterion |
 | --- | --- | --- |
 | Static posts, cards, PDFs | Zero animation libraries | Never animate; render deterministic stills only |
-| App UI states, dialogs, routes | CSS transitions, `@starting-style`, View Transitions API, WAAPI | Add `motion/react` only for coordinated exits, shared layout or drag gestures (`ui-ux-architect/MOTION.md`) |
-| Brand site SVG and hero timelines | CSS first | Pick at most one JS engine: `anime.js` (lightweight vanilla/SVG) or `GSAP` (bespoke ScrollTrigger/hero timelines), never both |
+| App UI states, dialogs, routes | CSS transitions, `@starting-style`, View Transitions API (with reduced-motion gate, see §6), WAAPI | Add `motion/react` only for coordinated exits, shared layout or drag gestures (`ui-ux-architect/MOTION.md`) |
+| Brand site SVG and hero timelines | CSS first | Pick at most one JS engine: `anime.js` (lightweight vanilla/SVG; v5 shipped Dec 2026 with breaking changes from v4, wait for it to settle before betting on it) or `GSAP` (bespoke ScrollTrigger/hero timelines; v3 stable, v4 beta), never both |
 | Vertical social reels, animated stories | `remotion-architect` (React + TS) + `ffmpeg` | Use `ffmpeg` alone for simple push-ins and crossfades on stills |
 | Technical/math explainers | `manim-architect` offline clips inside Remotion | Keep Manim offline; do not ship Python runtimes in web pipelines |
 
@@ -41,10 +41,15 @@ video libraries never leak into static renderers and heavy engines stay out of s
 - **Bound travel and stagger.** Keep UI movement to 4-16 px, scale from `0.95` (never `0`),
   and total first-load stagger under 400 ms so users never wait for copy to arrive.
 
-## 3. Compositor-only performance rules
+## 3. Compositor-first performance rules
 
-- **Animate GPU-friendly properties only.** Stick to `transform`, `opacity`, `clip-path`, and
-  SVG `stroke-dashoffset` / `stroke-dasharray`.
+- **Compositor-only (GPU-composited) properties:** `transform` and `opacity` (matches
+  [ui-ux-architect/MOTION.md](../ui-ux-architect/MOTION.md)). Default here for every continuous
+  or large-surface animation.
+- **Paint-only (no layout, main-thread repaint) properties:** CSS `clip-path` (repaints in
+  Firefox and for SVG `<clipPath>` or `path()` shapes) and SVG `stroke-dashoffset` /
+  `stroke-dasharray` (repaints on the main thread every frame across browsers). Reserve them
+  for small, profiled surfaces so large SVGs do not trigger mobile paint storms.
 - **Ban layout-thrashing animations.** Never animate `width`, `height`, `top`, `left`,
   `margin` or `padding`, and never write `transition: all` (name exact properties).
 - **Be stingy with `will-change` and filters.** Apply `will-change` only to an element with
@@ -55,13 +60,21 @@ video libraries never leak into static renderers and heavy engines stay out of s
 
 ## 4. SVG and scroll-driven motion
 
-- **Normalize SVG stroke draws.** Set `pathLength="1"` on `<path>` so `stroke-dasharray: 1`
-  and `stroke-dashoffset` animate identically regardless of path length.
+- **Normalize and guard SVG stroke draws.** Set `pathLength="1"` on `<path>` with a buffered
+  dash/offset (such as `1.05`, or `102` with `pathLength="100"`) so float rounding never leaves
+  a stray dot, and hide `round`/`square` caps while collapsed. Gate the hidden start state
+  behind a JS-ready class plus `@media (prefers-reduced-motion: no-preference)` so vectors stay
+  visible if JS fails or reduced motion is active.
 - **Anchor SVG transforms.** Always set `transform-box: fill-box; transform-origin: center;`
   before scaling or rotating an inner SVG node, otherwise it pivots around the `<svg>` origin.
 - **Progressive scroll-driven CSS.** Wrap `animation-timeline: view()` or `scroll()` inside
-  `@supports (animation-timeline: view())` so browsers without support show the settled end
-  state cleanly.
+  `@supports (animation-timeline: view())` and `@media (prefers-reduced-motion: no-preference)`
+  so browsers without support show the settled end state cleanly. Declare `animation-timeline`
+  and `animation-range` **after** the `animation` shorthand (putting `animation` later resets
+  `animation-timeline` to `auto` so it plays on load). Choose an `animation-range` that
+  completes within reachable max scroll (for example `entry 0% entry 100%`), because a range
+  such as `cover 28%` with `from { opacity: 0 }` and `both` stalls bottom-of-page elements
+  half-visible on short viewports.
 - **Never scroll-jack.** Do not hijack wheel velocity or lock page scrolling to drive timelines.
 
 ## 5. Pure-CSS motion sandboxes before dependencies
@@ -77,10 +90,16 @@ video libraries never leak into static renderers and heavy engines stay out of s
 ## 6. Accessibility and video frame-0 gates
 
 - **Honor `prefers-reduced-motion: reduce`.** Remove travel, zoom, parallax and autoplay; keep
-  at most a short opacity change or instant cut.
-- **Avoid `!important` in sandbox overrides.** Mirror `@media (prefers-reduced-motion: reduce)`
-  with a higher-specificity attribute selector (such as `.stage[data-motion-reduced] .card`)
-  so manual preview toggles stay clean and linter-safe.
+  at most a short opacity change or instant cut. Pair `animation-duration: 0.01ms` with
+  `animation-iteration-count: 1` (otherwise `infinite` loops flicker rapidly, risking WCAG
+  2.3.1) and set `scroll-behavior: auto`.
+- **Gate View Transitions explicitly.** `document.startViewTransition()` still animates
+  `::view-transition-*` under `prefers-reduced-motion: reduce` unless suppressed via CSS
+  (`::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }`)
+  or a JS `matchMedia('(prefers-reduced-motion: reduce)')` check that skips `startViewTransition`.
+- **Avoid `!important` in sandbox overrides.** Opt motion presets **in** via
+  `@media (prefers-reduced-motion: no-preference)` plus `:not([data-motion-reduced='true'])`
+  (or `@layer`) so later preset selectors never override reduced-motion rules.
 - **WCAG 2.2.2 and 2.3.1.** Any autoplaying motion lasting longer than 5 s needs a pause, stop
   or hide control; nothing may flash more than three times per second.
 - **Video frame-0 legibility.** On reels and video compositions, keep the opening hook and
@@ -93,8 +112,8 @@ video libraries never leak into static renderers and heavy engines stay out of s
 | --- | --- |
 | Surface ADR | One motion tool assigned per surface; no library leaked into static renderers |
 | Zero `transition: all` | Grep finds no `transition: all` or `transition-all` |
-| Compositor-only | Animations touch only `transform`, `opacity`, `clip-path` or `stroke-dash*` |
-| Reduced motion | Both OS emulation and sandbox toggle drop movement cleanly without `!important` |
+| Compositor-first | Continuous/large motion uses `transform` and `opacity`; `clip-path` and `stroke-dash*` are scoped to small, profiled paint-only effects; no layout properties |
+| Reduced motion | Both OS emulation and sandbox toggle drop movement without `!important`; `0.01ms` pairs with `animation-iteration-count: 1` and `scroll-behavior: auto`; View Transitions gated |
 | Interruptibility | Rapid hover/toggle/close reverses cleanly without snapping or blocking input |
 | Frame-0 & captions | Frame-0 still shows readable hook; video ships burned-in captions or `.vtt` |
 | Autoplay > 5 s | Visible pause/stop/hide control present; muted by default |

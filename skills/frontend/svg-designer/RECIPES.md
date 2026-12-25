@@ -5,11 +5,12 @@ Implementation skeletons referenced from [SKILL.md](SKILL.md). Keep canonical ma
 
 ## 1. Standalone 1-ink brand master skeleton
 
-Use `fill-rule="evenodd"` so inner cutouts stay genuinely transparent on any ground:
+Use `fill-rule="evenodd"` so inner cutouts stay genuinely transparent on any ground. Omit
+static `id` attributes inside standalone masters so repeated inline embeds never collide:
 
 ```xml
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="mark-title">
-  <title id="mark-title">Brand short mark</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Brand short mark">
+  <title>Brand short mark</title>
   <path
     fill="#141517"
     fill-rule="evenodd"
@@ -34,14 +35,18 @@ Decorative icon inside a button that already has visible text or `aria-label`:
 </button>
 ```
 
-Meaningful standalone diagram:
+Meaningful inline diagram (generate unique IDs per instance, for example React `useId()`, so
+multiple instances and `display: none` copies never collide on `id` or `<defs>` refs):
 
-```html
-<svg viewBox="0 0 320 120" role="img" aria-labelledby="flow-title flow-desc">
-  <title id="flow-title">Order flow</title>
-  <desc id="flow-desc">Spec input flows into renderer and outputs verified PNG.</desc>
-  <!-- pure vector shapes -->
-</svg>
+```tsx
+const uid = useId();
+return (
+  <svg viewBox="0 0 320 120" role="img" aria-labelledby={`${uid}-title ${uid}-desc`}>
+    <title id={`${uid}-title`}>Order flow</title>
+    <desc id={`${uid}-desc`}>Spec input flows into renderer and outputs verified PNG.</desc>
+    {/* pure vector shapes */}
+  </svg>
+);
 ```
 
 ## 3. Circular-crop real-pixel verification grid
@@ -87,19 +92,53 @@ async function exportSvgPng(svgPath, outPath, width, height) {
 Batch multiple exports inside one browser instance to avoid relaunch overhead. For favicons,
 export `16x16` and `32x32` directly from the short mark rather than downscaling a 1024 px PNG.
 
-## 5. Programmatic WOFF/TrueType `glyf` outlining notes
+## 5. Programmatic font-to-path outlining (`fonttools` + `uharfbuzz`)
 
-When converting a wordmark from a bundled `.woff` or `.ttf` font into pure `<path>` commands:
+Default to `fonttools` (with `brotli` for `.woff2`) plus `uharfbuzz` in Python, or `opentype.js`
+in JS. Do **not** hand-roll a WOFF1 `glyf` parser: it breaks on `.woff2` (Brotli + transformed
+tables), CFF/OTF (`OTTO`, no `glyf`), composite glyphs (`numberOfContours < 0`, such as accented
+Latin `á`/`é`/`ñ`/`ü`) and off-curve start points, and it drops `kern`/`GPOS` kerning.
 
-1. **Unpack tables.** Read `wOFF` header (`struct.unpack_from(">4s4sIH", data, 0)`), decompress
-   entries with `zlib.decompress` when `comp_len < orig_len`, and map `head`, `hhea`, `hmtx`,
-   `maxp`, `loca`, `glyf` and `cmap` (format 4).
-2. **Decode glyph contours.** Simple TrueType contours store `(x, y, on_curve)` points. When
-   two consecutive points are off-curve, insert an implicit on-curve midpoint
-   `((p0.x + p1.x) / 2, (p0.y + p1.y) / 2)` and emit quadratic Bezier `Q` segments.
-3. **Compose spacing and transform.** Advance `cursor_x` by each glyph's `hmtx` `advanceWidth`
-   plus optional tracking in font units; scale by `target_cap_height / cap_units`; flip the
-   vertical axis with `svg_y = baseline_y - font_y * scale`.
-4. **Emit clean path data.** Round coordinates to 1 decimal (`0.1`) so files stay compact while
-   preserving curve smoothness, and verify the result visually beside the live font once before
-   committing the generated SVGs.
+```python
+import io
+from fontTools.pens.recordingPen import DecomposingRecordingPen
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.ttLib import TTFont
+import uharfbuzz as hb
+
+def text_to_svg_path(font_path: str, text: str, font_size: float, baseline_y: float = 0.0) -> str:
+    tt = TTFont(font_path)  # supports .ttf, .otf (CFF), .woff, and .woff2 (with brotli)
+    glyph_set = tt.getGlyphSet()
+    glyph_order = tt.getGlyphOrder()
+    scale = font_size / tt["head"].unitsPerEm
+
+    sfnt_buf = io.BytesIO()
+    tt.flavor = None  # uharfbuzz expects raw SFNT/TTF/OTF bytes, not compressed woff/woff2
+    tt.save(sfnt_buf)
+    hb_font = hb.Font(hb.Face(sfnt_buf.getvalue()))
+    buf = hb.Buffer()
+    buf.add_str(text)
+    buf.guess_segment_properties()
+    hb.shape(hb_font, buf)
+
+    cursor_x = 0.0
+    parts: list[str] = []
+    for info, pos in zip(buf.glyph_infos, buf.glyph_positions):
+        name = glyph_order[info.codepoint]
+        rec = DecomposingRecordingPen(glyph_set)
+        glyph_set[name].draw(rec)
+        svg_pen = SVGPathPen(glyph_set, ntos=lambda v: f"{v:.1f}".rstrip("0").rstrip("."))
+        x = cursor_x + pos.x_offset * scale
+        y = baseline_y - pos.y_offset * scale
+        rec.replay(TransformPen(svg_pen, (scale, 0, 0, -scale, x, y)))
+        if cmds := svg_pen.getCommands():
+            parts.append(cmds)
+        cursor_x += pos.x_advance * scale
+    return " ".join(parts)
+```
+
+Verify the generated paths visually beside the live font once before committing the SVGs. Note
+that `uharfbuzz` needs raw SFNT bytes, which `tt.flavor = None` produces for `.woff`/`.woff2`
+sources. In JS, `opentype.js` offers `font.getPath(text, x, y, size)` with kerning and
+composite support for `.ttf`/`.otf`/`.woff` (pair with a `.woff2` decoder if needed).

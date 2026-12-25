@@ -13,11 +13,12 @@ Templates moved out of [SKILL.md](SKILL.md).
 ## Brief
 - Purpose: <stage 1 picks>
 - Audience: <stage 2 picks, primary first>
-- Tone: <stage 3 adjectives>
+- Content inventory: <stage 3 picked sections; mark empty ones [deferred]>
+- Tone: <stage 4 adjectives>
 - Visual archetype: <stage 5 pick>
 
 ## Information architecture
-<tree of pages/sections, max 2 levels deep>
+<tree of pages/sections, max 2 levels deep; keep [deferred] sections marked without invented content>
 
 ## Homepage strategy
 <what the homepage does in 2-3 sentences - first impression, primary action, what the visitor leaves knowing>

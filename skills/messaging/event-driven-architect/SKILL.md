@@ -1,6 +1,6 @@
 ---
 name: event-driven-architect
-version: 1.1.2
+version: 1.2.0
 description: Event-driven architecture - event/command taxonomy, Protobuf schemas, topic naming, mandatory outbox, partitioning, idempotency, DLQs, schema evolution. Broker-agnostic (NATS/Kafka/RabbitMQ). Use when designing event flows or auditing consistency.
 ---
 
@@ -85,7 +85,7 @@ Event ordering is the single hardest part of event-driven systems. **Order is pe
 
 Brokers deliver at least once. Consumers see the same event more than once under network failure, restart, or rebalance.
 
-- **Dedupe by `event_id`.** Each consumer keeps a small store (Redis with TTL, or a `processed_events` table) of recently-seen IDs. Reject duplicates.
+- **Dedupe by `event_id`.** For SQL-backed consumers, dedupe **must** live in a `processed_events` table inside the **same DB transaction** as the business write. Splitting dedupe into Redis while business state lives in Postgres reintroduces the dual-write bug: a crash or eviction between stores causes duplicate writes or silent event loss. Reserve Redis+TTL dedupe for consumers with no SQL transaction to share whose side effects are already intrinsically idempotent.
 - **Idempotent side effects** - design the handler so a duplicate is harmless: `INSERT ... ON CONFLICT DO NOTHING`, `UPDATE ... WHERE version = ?` (with optimistic concurrency).
 - **TTL on dedupe store** - events older than the broker's retention can't be replayed anyway.
 - **Exactly-once illusion**: idempotent consumer + at-least-once delivery = "effectively exactly-once" from the business perspective. Don't chase true exactly-once at the protocol level - far more expensive than just making consumers idempotent.
@@ -97,7 +97,9 @@ Concrete handler + dedupe table in [RECIPES §3](RECIPES.md#3-consumer-idempoten
 Some events can't be processed - schema mismatch, downstream service down too long, business invariant violation. Don't let them block the partition.
 
 - **Every consumer has a DLQ.** A topic / subject named `<original>.dlq` receives messages the consumer gave up on.
-- **Retry policy first, DLQ second.** N attempts with exponential backoff (typical: 3 attempts), then DLQ.
+- **Classify errors before retrying.** Route **poison pills / non-retryable errors** (deserialization failure, schema mismatch, permanent domain-invariant violation) **straight to the DLQ** - retrying them only stalls the partition. Retry with exponential backoff (typically 3 attempts) only for **transient errors** (timeouts, DB/broker blips, `503`/rate limits).
+- **Watch Kafka `max.poll.interval.ms`.** Blocking backoff inside a consumer handler can exceed `max.poll.interval.ms` and trigger rebalance storms; cap inline delays well under the poll interval, or move longer delays to retry topics / paused partitions.
+- **Per-key ordering trade-off.** DLQ-and-continue unblocks the partition but **breaks per-key ordering** (§5) for subsequent events with the same `aggregate_id`. When strict per-aggregate order is mandatory (state machines, ledger entries), pause/park that key until repaired or guard consumers with aggregate `version` checks.
 - **DLQs are monitored.** Per [observability-architect](../../infra/observability-architect/SKILL.md): a Prometheus counter `<svc>_dlq_messages_total` with an alert on any non-zero value. A DLQ that quietly fills is a silent outage.
 - **DLQ tooling** - operator scripts to inspect, replay, or discard.
 

@@ -1,39 +1,32 @@
 # Gin Architecture (digest)
 
-Gin 1.12 on Go 1.27: feature layout, struct-tag validation, RFC 9457 errors, JWT or external IdP auth, route-group versioning, OpenAPI.
+Gin 1.12 on Go 1.27: feature layout, validation, RFC 9457 errors, JWT/IdP auth, route-group versioning, OpenAPI 3.1.
 
 ## Always-on rules
-- One folder per bounded context: handlers.go, service.go, repo.go, dto.go, SQL files.
-- handlers.go depends on service.go; never reaches into repo.go.
-- service.go is pure Go with no gin imports.
-- dto.go holds wire types with `json:` and `binding:` tags.
-- One `Register(rg, deps)` function per feature; keeps main.go thin.
-- Version via `gin.RouterGroup` per version, sub-group per feature.
-- Parse path params at the boundary; return 400 on parse failure.
-- Bind with specific binders (`c.ShouldBindJSON` / `ShouldBindUri` / `ShouldBindQuery`), not generic `ShouldBind`; never double-bind (pass via `c.Set`/`c.Get`).
-- `binding:"required"` on every non-optional field; `omitempty` on PATCH DTOs.
-- Register custom validators once at startup.
-- Return concrete DTO structs (prefer over `gin.H`); `json:"-"` on fields that must never serialize.
+- Feature folder: handlers.go, service.go (pure Go, no gin imports), repo.go, dto.go, SQL files.
+- handlers.go calls service.go, never repo.go.
+- One `Register(rg, deps)` per feature; version via `gin.RouterGroup`.
+- Parse path params at the boundary (`400` on failure).
+- Use specific binders (`ShouldBindJSON` / `ShouldBindUri` / `ShouldBindQuery`); never double-bind (`c.Set`/`c.Get`).
+- Set `binding.EnableDecoderDisallowUnknownFields = true`; cap bodies with `http.MaxBytesReader` (`413`).
+- Split errors: `validator.ValidationErrors` -> `422` `errors[]`; JSON syntax/unknown-field -> `400`.
+- `binding:"required"` on non-optional fields; use `Optional[T]` on PATCH for absent vs zero vs `null`.
+- Register custom validators once at startup; return concrete DTO structs (`json:"-"` on secrets).
 - Explicit status codes; `c.Status(http.StatusNoContent)` for empty bodies.
-- Explicit constructors; `Deps` struct wired in main.go; `uber-go/fx` for larger graphs.
-- Open shared resources in main.go; close on `signal.NotifyContext` shutdown; wrap engine in `&http.Server{}` with `ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, `IdleTimeout` (never `r.Run()`).
-- Auth: in-house JWT (golang-jwt/jwt/v5 + argon2) or external IdP with JWKS cached in-process with TTL.
-- Authorization per route via `RequireScope(...)` alongside `AuthRequired`.
-- Errors as `application/problem+json` via one problem package; one mapping switch for sentinel errors.
-- Middleware: `gin.SetMode(gin.ReleaseMode)`, `gin.New()`, explicit `SetTrustedProxies` (proxy CIDRs or `nil`), lean globals (auth/rate-limit per `r.Group()`), RequestID, SLog, Recovery, CORS, gzip in that order.
-- Background work: derive context from `context.Background()`, set timeout, log errors.
-- Tests: `httptest.NewRecorder` with the engine; rolled-back transaction per test.
-- OpenAPI: swaggo/swag by default, kin-openapi for full 3.1 control; snapshot-test the spec in CI.
+- Explicit constructors (`Deps` struct; `uber-go/fx` for larger graphs).
+- Wrap engine in `&http.Server{}` with all 4 timeouts (never `r.Run()`); shut down via `signal.NotifyContext`.
+- Auth: `golang-jwt/jwt/v5` (`WithExpirationRequired`, `WithIssuer`, `WithAudience`, `strings.CutPrefix`) or cached JWKS; send `WWW-Authenticate` on `401`.
+- Authorization per route via `RequireScope` (safe `c.Get`, no `MustGet`) alongside `AuthRequired` (sets `scopes`).
+- Errors: `problem.Render` (`c.Abort()`, `URL.Path`); `gin.CustomRecovery` emits RFC 9457 `500`.
+- Middleware: `ReleaseMode`, `gin.New()`, explicit `SetTrustedProxies` (CIDRs or `nil`), RequestID, SLog, CustomRecovery, CORS, gzip.
+- Background work: `context.Background()` + timeout, bounded semaphore, `sync.WaitGroup` drained after `srv.Shutdown`.
+- Tests: `httptest.NewRecorder` + rolled-back tx per test.
+- OpenAPI 3.1: `kin-openapi` / `huma` / `oapi-codegen` / `ogen` (not `swaggo/swag` v1 Swagger 2.0); snapshot in CI.
+- DB default: `sqlc` (`sqlx + //go:embed` fallback for dynamic queries).
 
 ## Hard constraints
-- Never `c.MustBindWith`; it panics.
-- Never `gin.Default()` or `r.Run()` in production; always set `ReleaseMode` and `SetTrustedProxies`.
-- Never global auth middleware; auth is per route.
-- Never `c.JSON(204, nil)` for empty bodies.
-- Never reuse domain structs as DTOs.
-- Recovery before CORS.
-- Serious work (retryable, distributed, scheduled) goes to a real task queue, not a goroutine.
-
-Invoke the full skill when: scaffolding or reviewing a Gin service, wiring binding or validation, or setting up middleware order and problem responses.
+- Never `c.MustBindWith`, `gin.Default()`, or `r.Run()` in prod.
+- Never global auth middleware; never `c.JSON(204, nil)`; never reuse domain structs as DTOs.
+- CustomRecovery before CORS; retryable/scheduled work goes to a task queue.
 
 Full guide: invoke the gin-architect skill.

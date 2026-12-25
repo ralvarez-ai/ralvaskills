@@ -84,8 +84,8 @@ class BlockTest(unittest.TestCase):
         self.mod = load_module()
 
     def test_banner_opener_and_closer_merge(self):
-        block = ["/* " + "=" * 20 + "\n", "   PlantTalk kit\n", "   " + "=" * 20 + " */\n"]
-        self.assertEqual(self.mod.rewrite_block(block, "slash"), ["/* PlantTalk kit */\n"])
+        block = ["/* " + "=" * 20 + "\n", "   Acme kit\n", "   " + "=" * 20 + " */\n"]
+        self.assertEqual(self.mod.rewrite_block(block, "slash"), ["/* Acme kit */\n"])
 
     def test_block_closer_only(self):
         block = ["/* header\n", "   more\n", "   " + "=" * 10 + " */\n"]
@@ -104,6 +104,44 @@ class BlockTest(unittest.TestCase):
     def test_html_block(self):
         block = ["<!-- " + "=" * 10 + "\n", "  MOTOR\n", "  " + "=" * 10 + " -->\n"]
         self.assertEqual(self.mod.rewrite_block(block, "html"), ["<!-- MOTOR -->\n"])
+
+    def test_labeled_separator_on_closing_line_keeps_closer(self):
+        block = ["/*\n", " * body\n", " * ---- end ---- */\n"]
+        self.assertEqual(self.mod.rewrite_block(block, "slash"),
+                         ["/*\n", " * body\n", " * end */\n"])
+
+    def test_css_block_inside_html_uses_slash_delimiters(self):
+        block = ["/* " + "=" * 10 + "\n", " * ---- Fonts ----\n", " */\n"]
+        self.assertEqual(self.mod.rewrite_block(block, "html"), ["/* Fonts\n", " */\n"])
+
+    def test_block_license_and_directive_untouched(self):
+        lic = ["/* " + "=" * 10 + "\n", " * Copyright 2026 Acme\n", " * " + "=" * 10 + " */\n"]
+        self.assertIsNone(self.mod.rewrite_block(lic, "slash"))
+        directive = ["/* @license\n", " * " + "=" * 10 + "\n", " */\n"]
+        self.assertIsNone(self.mod.rewrite_block(directive, "slash"))
+
+    def test_single_line_block_directive_and_license_untouched(self):
+        for line in ("/* @license ==== */", "/* @preserve ---- */",
+                     "/* Copyright 2026 Acme ---- */", "<!-- @license === -->"):
+            fam = "html" if line.startswith("<!--") else "slash"
+            self.assertEqual(self.mod.rewrite_line(line + "\n", fam), line + "\n")
+
+    def test_multiline_strings_and_heredocs_untouched(self):
+        py_src = 'doc = """\n# ---- keep ----\n"""\n# ---- strip ----\n'
+        py_new, _ = self.mod.process(py_src, self.mod.Family.HASH, allow_heredoc=False)
+        self.assertEqual(py_new, 'doc = """\n# ---- keep ----\n"""\n# strip\n')
+
+        go_src = "const s = `\n// ---- keep ----\n`\n// ---- strip ----\n"
+        go_new, _ = self.mod.process(go_src, self.mod.Family.SLASH)
+        self.assertEqual(go_new, "const s = `\n// ---- keep ----\n`\n// strip\n")
+
+        sh_src = "cat <<'EOF'\n# ---- keep ----\nEOF\n# ---- strip ----\n"
+        sh_new, _ = self.mod.process(sh_src, self.mod.Family.HASH, allow_heredoc=True)
+        self.assertEqual(sh_new, "cat <<'EOF'\n# ---- keep ----\nEOF\n# strip\n")
+
+        lic_run = "# ========\n# Copyright 2026 Acme\n# ========\n\n# ---- strip ----\n"
+        lic_new, _ = self.mod.process(lic_run, self.mod.Family.HASH, allow_heredoc=False)
+        self.assertEqual(lic_new, "# ========\n# Copyright 2026 Acme\n# ========\n\n# strip\n")
 
 
 class ProcessTest(unittest.TestCase):

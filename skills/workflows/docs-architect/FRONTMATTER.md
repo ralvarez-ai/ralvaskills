@@ -55,8 +55,8 @@ title: Verify TON timers in the PLC agent
 priority: p1               # p0 | p1 | p2 | p3
 section: verifier          # must be one of project.md sections
 topics: [timers]           # optional
-blocked_by: [k7f3qz, plc-platform#a1b2c3]   # optional; each must exist
-related: [plc-platform#a1b2c3]              # optional; cross-project only
+blocked_by: [m4n8p2, acme-platform#a1b2c3]   # optional; each must exist
+related: [n8p3qt, acme-platform#a1b2c3]      # optional; bare <id> or <project>#<id>
 resolution: dropped        # optional; only in archive/
 ---
 ```

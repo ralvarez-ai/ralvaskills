@@ -1,6 +1,6 @@
 ---
 name: reveal-js-architect
-version: 1.1.1
+version: 1.1.2
 description: reveal.js 6.0.1 presentation architecture - section/fragment structure, HTML vs Markdown-mode authoring, theming, plugin config, Reveal.initialize() options, vanilla setup, React extension via @revealjs/react 0.2.1. Use when building, structuring, or reviewing a reveal.js deck.
 ---
 
@@ -23,7 +23,7 @@ Targets **reveal.js 6.0.1** (vanilla) with an extension for **@revealjs/react 0.
 3. **Authoring mode** - HTML `<section>` markup, or Markdown-mode (`data-markdown`)? See §4 for the trade-off.
 4. **Theme** - a built-in theme (§5), or a custom CSS override.
 5. **Plugins needed** - syntax highlighting, speaker notes, math, zoom, search (§6).
-6. **Delivery** - static HTML file opened directly, or a bundler-based project (npm + Vite)?
+6. **Delivery** - static HTML file (note: external `data-markdown="slides.md"` fails CORS over `file://`; serve locally or inline Markdown), or a bundler-based project (npm + Vite)?
 
 ## 3. Deck structure conventions
 
@@ -46,7 +46,7 @@ Targets **reveal.js 6.0.1** (vanilla) with an extension for **@revealjs/react 0.
 
 - **Start from a built-in theme** (`black`, `white`, `league`, `sky`, `night`, `serif`, `simple`, `solarized`, `moon`, `beige`, `blood`, `dracula`) - never build from scratch unless brand requirements demand it.
 - **Custom overrides go in a separate stylesheet loaded after the theme**, not by editing the theme file in place - keeps upgrades painless.
-- **Images and media live alongside the deck**, referenced with relative paths; large video/audio should be lazy-loaded via `data-src` and `data-lazy-load` conventions to keep initial load fast.
+- **Images and media live alongside the deck**, referenced with relative paths; large video/audio should be lazy-loaded via `data-src` (add `data-preload` to preload within `viewDistance`, or `preloadIframes` for iframes) to keep initial load fast.
 - **Watch compounding `em` on nested elements that each set their own `font-size`.** If a dense region (a wide table, a sidebar) shrinks via `font-size: 0.4em` and a generic deck-wide rule sets a child element's `font-size` in `em` too (e.g. `p { font-size: 0.55em }`), the two multiply, not add: `0.4 × 0.55 ≈ 0.22em`. When nesting a shrunk region inside deck-wide `em` typography, size the inner region in `rem` or a fixed unit, or explicitly reset the child's `font-size` to `1em`.
 
 ## 6. Plugins
@@ -56,7 +56,7 @@ Standard plugin set, loaded and registered in `Reveal.initialize({ plugins: [...
 - **`RevealHighlight`** - syntax-highlighted code blocks; pair with `<pre><code data-line-numbers>` for line-focus during a talk.
 - **`RevealNotes`** - enables the speaker-notes view (`S` key); always include if `<aside class="notes">` is used anywhere.
 - **`RevealMarkdown`** - required whenever any slide uses `data-markdown`.
-- **`RevealMath`** (KaTeX flavor preferred over MathJax for load speed) - only when the deck has actual formulas.
+- **`RevealMath.KaTeX`** (preferred over `RevealMath.MathJax2` / `RevealMath.MathJax3` for load speed) - only when the deck has actual formulas.
 - **`RevealZoom`** - Alt/Option-click zoom into any element; low cost, safe default to include.
 - **`RevealSearch`** - only for long reference decks the audience will navigate themselves, not for live-talk decks.
 
@@ -66,7 +66,7 @@ Don't register a plugin the deck doesn't use - each one adds a script tag and in
 
 - **Sane defaults to keep**: `hash: true` (deep-linkable slides), `controls: true`, `progress: true`, `center: true` unless the deck's layouts are top-aligned by design.
 - **`transition`** - `slide` is the safe default; reserve `fade`/`zoom`/`convex` for decks where the transition itself carries meaning (rare).
-- **`width`/`height`** - leave at defaults (1280×720) unless the deck targets a specific screen ratio; reveal.js auto-scales via its `viewDistance` and CSS scaling, don't hardcode pixel layouts inside slides.
+- **`width`/`height`** - leave at defaults (1280×720) unless the deck targets a specific screen ratio; reveal.js auto-scales via `minScale`, `maxScale`, `margin`, and `disableLayout` (`viewDistance` only controls how many slides away assets stay loaded), so don't hardcode pixel layouts inside slides.
 - **`<section>` only ever gets `width: 100%` from reveal.js - never `height`.** Slide height is intrinsic (fits content), so any inner wrapper using `height: 100%` resolves against nothing and collapses to content size - backgrounds don't cover the canvas, and `flex: 1; overflow-y: auto` panels have no real box to scroll within. If a slide's layout needs a fixed canvas height (full-bleed background, scrollable body panel), set it in **px on the inner wrapper**, matching `Reveal.initialize({ height })` exactly (e.g. a `--slide-height: 720px` custom property) - never `%` and never on `<section>` itself.
 - **`slideNumber`** - enable for reference/training decks the audience revisits; skip for live pitch decks where it's visual clutter.
 - **If the theme's background isn't pure white, override `.reveal-viewport { background-color: ... }` to match it.** When the window's aspect ratio doesn't match the configured `width`/`height`, reveal.js letterboxes with `.reveal-viewport`'s own background - white by default in `reveal.css` - not the theme's. On a non-white theme this shows as an ugly border around the logical canvas.
@@ -78,7 +78,7 @@ CDN link for a single-file deck, or an npm + Vite project for anything version-c
 ## 9. React extension (@revealjs/react)
 
 - **Use when** the deck lives inside an existing React app, or slides need live component state (charts fed by app data, shared design-system components) rather than static markup.
-- **`<Reveal>` wraps `<Slide>` children** - each `<Slide>` maps to a `<section>`; fragments become a `<Fragment>` component, not the `class="fragment"` attribute.
+- **`<Deck>` wraps `<Slide>` children** - each `<Slide>` maps to a `<section>`, and `<Stack>` wraps vertical `<Slide>` groups. Pass plugins as a module array (`plugins={[RevealHighlight, RevealNotes]}`) and reveal.js options in `config={{ transition: 'slide' }}`. `<Fragment>` renders a `<span>` by default; pass `as="p"` / `as="div"` or `asChild` around block elements so HTML stays valid.
 - **Reveal's imperative API (`Reveal.initialize`, plugin registration) is wrapped by the library's own hooks/props** - don't reach into the vanilla API directly except for edge cases the wrapper doesn't expose.
 - **Don't reach for this extension by default** - see [react-architect](../react-architect/SKILL.md) for general React conventions; this section only covers the reveal.js-specific integration surface. Full component skeleton in [RECIPES § React project skeleton](RECIPES.md#react-project-skeleton).
 

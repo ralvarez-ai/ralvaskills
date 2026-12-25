@@ -1,7 +1,7 @@
 ---
 name: website-concept-designer
-version: 2.0.2
-description: Walk the user through designing a website concept before any code - purpose, audience, content inventory, tone, visual archetype, structure - and output 2-3 distinct concept directions plus an ASCII homepage wireframe. Use when planning a new personal site or portfolio; a product landing page is landing-page-designer, an app is app-planner. Hands off to ui-ux-architect / frontend-design.
+version: 2.0.3
+description: Walk the user through designing a website concept before any code - purpose, audience, content inventory, tone, visual archetype, structure - and output 2-3 distinct concept directions plus an ASCII homepage wireframe. Use when planning a new personal site, portfolio, or landing/marketing page (upstream of landing-page-designer for product landing HTML proposals); an app is app-planner. Hands off to landing-page-designer / ui-ux-architect / frontend-design.
 ---
 
 # Website Concept Designer
@@ -149,6 +149,7 @@ Wireframes are about **proportion and hierarchy**, not pixel layout. No colors, 
 ## 11. Hand-off
 
 Once the user picks one of the 2-3 concepts, the concept doc is the brief for:
+- [landing-page-designer](../landing-page-designer/SKILL.md) - for turning a product landing concept into self-contained HTML proposal rounds.
 - [ui-ux-architect](../ui-ux-architect/SKILL.md) - for tokens, components, accessibility, the four required states.
 - Built-in `frontend-design` skill - for the actual code if going production-grade.
 
@@ -156,6 +157,7 @@ The concept doc should be saved to the project repo (e.g. `docs/concept.md`) so 
 
 ## 12. Cross-skill ties
 
+- [landing-page-designer](../landing-page-designer/SKILL.md) - downstream proposal rounds for product landing pages; this skill defines the upstream concept.
 - [ui-ux-architect](../ui-ux-architect/SKILL.md) - implementation-level standards; this skill feeds it the brief.
 - [demo-deck-designer](../demo-deck-designer/SKILL.md) - similar interactive walk-through structure, different domain.
 - [demo-script-designer](../demo-script-designer/SKILL.md) - narrative principles (audience-first, progressive reveal) apply to homepage copy too.

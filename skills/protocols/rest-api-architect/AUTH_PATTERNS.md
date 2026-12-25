@@ -8,7 +8,7 @@ For monoliths and single-service deployments. The service both issues tokens (on
 
 - **Password hashing: Argon2id** - OWASP 2026 default. Never bcrypt or PBKDF2 for new code (acceptable only on platforms that lack Argon2 bindings). MD5 / SHA1 storage is a CVE waiting to happen.
 - **JWT signing:** **HS256** (shared secret) for single-service. Switch to **RS256** (asymmetric) the moment a second service needs to verify the same tokens without holding the signing secret.
-- **Token lifetimes:** short-lived access tokens (15 min). Pair with refresh tokens that are **opaque random strings stored server-side**, not JWTs - server-side storage is the only way to make revocation real.
+- **Token lifetimes:** short-lived access tokens (15 min). Pair with refresh tokens that are **opaque random strings stored server-side as hashes** (never JWTs and never plaintext - persist SHA-256 or HMAC-SHA256 with a server pepper and compare in constant time so a DB/backup read cannot be replayed). Server-side storage is the only way to make revocation real.
 - **Claims discipline:** minimal - `sub` (user id), `iat`, `exp`, `scopes` / `roles`. **Never embed PII** (email, name, address) in claims. Tokens end up in logs, and refresh-token responses go to the client.
 - **Refresh flow:** `POST /v1/auth/refresh` with the opaque refresh token. Rotate refresh tokens on every use; revoke the old one. **Detect refresh-token reuse → revoke the entire chain** (token was stolen and the legitimate client just attempted with an old one).
 

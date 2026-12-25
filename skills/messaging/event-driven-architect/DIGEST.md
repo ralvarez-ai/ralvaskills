@@ -9,8 +9,8 @@ Async event services: event and command taxonomy, Protobuf schemas, topic naming
 - Topic: `<org>.<context>.<resource>.<version>.<event_name>`. Version lives in the topic name. One case convention per broker.
 - Events are `.proto` messages, validated by protovalidate, guarded by `buf breaking` in CI.
 - Partition by aggregate ID. Order is per key, not global.
-- Consumers dedupe on `event_id` and make side effects idempotent.
-- Every consumer has a DLQ named `<original>.dlq`. Retry first (typically 3 attempts, exponential backoff), then DLQ.
+- Consumers dedupe on `event_id` in a `processed_events` table inside the same DB tx for SQL-backed consumers (avoid Redis dedupe split from SQL state) and make side effects idempotent.
+- Every consumer has a DLQ named `<original>.dlq`. Route poison pills immediately to DLQ; retry transient errors (typically 3 attempts, capped below `max.poll.interval.ms`), then DLQ. Note DLQ-and-continue breaks per-key ordering for that `aggregate_id`.
 - Alert on any non-zero DLQ depth.
 - Backpressure: bounded prefetch and concurrency; lag-based scaling; `503` with `Retry-After` when persistently overloaded.
 - Sagas start as choreography; promote to orchestration at 5+ services, branching, retries or compensation.

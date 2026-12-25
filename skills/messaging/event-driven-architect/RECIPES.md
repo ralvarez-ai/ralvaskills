@@ -39,32 +39,58 @@ message OrderPlaced {
 ```sql
 CREATE TABLE outbox (
     event_id      uuid PRIMARY KEY,
+    aggregate_id  uuid NOT NULL,                              -- partition key for per-aggregate ordering
     topic         text NOT NULL,
     payload       bytea NOT NULL,
+    headers       jsonb NOT NULL DEFAULT '{}'::jsonb,         -- correlation_id, traceparent, content-type
     occurred_at   timestamptz NOT NULL DEFAULT now(),
+    claimed_until timestamptz,                                -- lease expiry for multi-replica pollers
     published     boolean NOT NULL DEFAULT false,
     published_at  timestamptz
 );
 
-CREATE INDEX outbox_unpublished_idx ON outbox (occurred_at) WHERE NOT published;
+CREATE INDEX outbox_unpublished_idx ON outbox (occurred_at, event_id) WHERE NOT published;
+CREATE INDEX outbox_published_at_idx ON outbox (published_at) WHERE published;
 ```
 
 ### Atomic write (single transaction)
 
-```
+```sql
 BEGIN;
   INSERT INTO orders (...);
-  INSERT INTO outbox (event_id, topic, payload) VALUES ($1, $2, $3);
+  INSERT INTO outbox (event_id, aggregate_id, topic, payload, headers)
+  VALUES ($1, $2, $3, $4, $5);
 COMMIT;
 ```
 
-### Publisher loop (goroutine / cron / CDC)
+### Publisher loop (multi-replica safe - claim and release before publishing)
 
-```
-SELECT event_id, topic, payload FROM outbox WHERE NOT published ORDER BY occurred_at LIMIT 100;
--- for each row:
-PUBLISH topic, payload;
-UPDATE outbox SET published = true, published_at = now() WHERE event_id = $1;
+Never hold a DB transaction open while calling the broker (violates `sql-architect` §6). Claim a short lease, commit, publish with `aggregate_id` as the partition key and `headers` propagated, then mark published in a second short statement:
+
+```sql
+-- 1. Short claim tx (safe across concurrent relay replicas)
+BEGIN;
+  WITH batch AS (
+    SELECT event_id
+    FROM outbox
+    WHERE NOT published
+      AND (claimed_until IS NULL OR claimed_until < now())
+    ORDER BY occurred_at, event_id
+    LIMIT 100
+    FOR UPDATE SKIP LOCKED
+  )
+  UPDATE outbox o
+  SET claimed_until = now() + interval '30 seconds'
+  FROM batch
+  WHERE o.event_id = batch.event_id
+  RETURNING o.event_id, o.aggregate_id, o.topic, o.payload, o.headers;
+COMMIT;
+
+-- 2. Outside any DB tx: publish each row (key = aggregate_id, attach headers)
+-- 3. Mark acked rows published (unacked rows retry after claimed_until expires)
+UPDATE outbox
+SET published = true, published_at = now(), claimed_until = NULL
+WHERE event_id = ANY($1);
 ```
 
 - **Publisher is separate** - goroutine, sidecar, cron, or **CDC** (Debezium reading Postgres WAL). CDC is the most robust; goroutine is fine for small services.
@@ -77,39 +103,50 @@ UPDATE outbox SET published = true, published_at = now() WHERE event_id = $1;
 
 ```sql
 CREATE TABLE processed_events (
-    event_id    uuid PRIMARY KEY,
-    consumer    text NOT NULL,
-    processed_at timestamptz NOT NULL DEFAULT now()
+    consumer     text NOT NULL,
+    event_id     uuid NOT NULL,
+    processed_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (consumer, event_id)
 );
+
+CREATE INDEX processed_events_processed_at_idx ON processed_events (processed_at);
 ```
 
 ### Handler skeleton (Go)
 
 ```go
 func (h *Handler) Handle(ctx context.Context, evt OrderPlaced) error {
-    tx, _ := h.db.BeginTx(ctx, nil)
-    defer tx.Rollback()
+    tx, err := h.db.BeginTx(ctx, nil)
+    if err != nil {
+        return err
+    }
+    defer func() { _ = tx.Rollback() }()
 
-    var dup bool
-    err := tx.QueryRowContext(ctx,
-        `SELECT EXISTS(SELECT 1 FROM processed_events WHERE event_id = $1 AND consumer = $2)`,
-        evt.EventId, "billing-service").Scan(&dup)
-    if err != nil { return err }
-    if dup { return nil } // already processed
+    // Claim atomically BEFORE business logic to avoid TOCTOU races under READ COMMITTED.
+    var claimed string
+    err = tx.QueryRowContext(ctx,
+        `INSERT INTO processed_events (consumer, event_id)
+         VALUES ($1, $2)
+         ON CONFLICT (consumer, event_id) DO NOTHING
+         RETURNING event_id`,
+        "billing-service", evt.EventId,
+    ).Scan(&claimed)
+    if errors.Is(err, sql.ErrNoRows) {
+        return nil // already processed
+    }
+    if err != nil {
+        return err
+    }
 
-    // ... business logic ...
+    // ... business logic inside tx (rollback releases the claim on error) ...
 
-    _, err = tx.ExecContext(ctx,
-        `INSERT INTO processed_events (event_id, consumer) VALUES ($1, $2)`,
-        evt.EventId, "billing-service")
-    if err != nil { return err }
     return tx.Commit()
 }
 ```
 
-- **Dedupe by `event_id`.** Redis with TTL works too; choose based on storage cost vs query cost.
-- **Idempotent side effects** also work: `INSERT … ON CONFLICT DO NOTHING`, `UPDATE … WHERE version = ?` (optimistic concurrency).
-- **TTL on dedupe store** - events older than the broker's retention can't be replayed anyway.
+- **Dedupe in the same DB transaction as business state.** For SQL-backed consumers, do not split dedupe into Redis - a crash or eviction between Redis and Postgres recreates the dual-write bug (duplicate writes or dropped events). Use Redis+TTL only when there is no shared SQL transaction and side effects are intrinsically idempotent.
+- **Idempotent side effects** also work: `INSERT ... ON CONFLICT DO NOTHING`, `UPDATE ... WHERE version = ?` (optimistic concurrency).
+- **TTL purge** uses `processed_events_processed_at_idx` - events older than the broker's retention can't be replayed anyway.
 
 ## 4. DLQ topic + replay tooling
 
@@ -121,10 +158,14 @@ func (h *Handler) Handle(ctx context.Context, evt OrderPlaced) error {
 ### Retry policy
 
 ```
-attempt 1 → fail → backoff 1s
-attempt 2 → fail → backoff 5s
-attempt 3 → fail → publish to DLQ; ack original
+non-retryable (poison pill: bad encoding, schema error, invariant violation) → DLQ immediately; ack original
+transient (timeout, DB/broker blip, 503):
+  attempt 1 → fail → backoff 1s
+  attempt 2 → fail → backoff 5s
+  attempt 3 → fail → publish to DLQ; ack original
 ```
+
+Keep synchronous inline backoff well below Kafka's `max.poll.interval.ms` (avoid rebalance storms); use retry topics or paused partitions for longer delays. Note that DLQ-and-continue unblocks the partition at the cost of breaking per-key ordering for later events on the same `aggregate_id` (pause that key or check aggregate `version` when strict ordering is required).
 
 ### Observability
 

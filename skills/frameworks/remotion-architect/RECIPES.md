@@ -65,7 +65,7 @@ export const RemotionRoot = () => (
 ```ts
 import { Config } from "@remotion/cli/config";
 
-Config.setVideoImageFormat("jpeg");
+Config.setVideoImageFormat("jpeg"); // opaque renders only; use "png" for ProRes 4444 / WebM alpha
 Config.setOverwriteOutput(true);
 ```
 
@@ -187,24 +187,23 @@ const T = 15; // transition length in frames
 
 ```tsx
 import { loadFont } from "@remotion/google-fonts/Inter";
-import { Img, staticFile, useVideoConfig } from "remotion";
+import { Img, staticFile } from "remotion";
 import { Audio, Video } from "@remotion/media";
 
 const { fontFamily } = loadFont(); // module scope: blocks the render until loaded
 
-export const Clip = () => {
-  const { durationInFrames } = useVideoConfig();
-  return (
-    <>
-      <Video src={staticFile("footage.mp4")} trimBefore={30} muted />
-      <Audio
-        src={staticFile("music.mp3")}
-        volume={(f) => Math.min(1, f / 30, (durationInFrames - f) / 30)}
-      />
-      <Img src={staticFile("logo.png")} style={{ fontFamily }} />
-    </>
-  );
-};
+// Pass the enclosing <Sequence>'s durationInFrames; useVideoConfig().durationInFrames is the whole composition.
+export const Clip = ({ durationInFrames }: { durationInFrames: number }) => (
+  <>
+    <Video src={staticFile("footage.mp4")} trimBefore={30} muted />
+    <Audio
+      src={staticFile("music.mp3")}
+      volume={(f) => Math.max(0, Math.min(1, f / 30, (durationInFrames - f) / 30))}
+    />
+    <Img src={staticFile("logo.png")} />
+    <span style={{ fontFamily }}>Brand</span>
+  </>
+);
 ```
 
 Local font file: `import { loadFont } from "@remotion/fonts"; loadFont({ family: "Brand", url: staticFile("Brand.woff2") });`.
@@ -223,7 +222,14 @@ Prefer `calculateMetadata` for anything that decides duration or props:
   durationInFrames={1}
   defaultProps={{ url: "https://example.com/data.json", rows: [] as Row[] }}
   calculateMetadata={async ({ props, abortSignal }) => {
-    const rows: Row[] = await (await fetch(props.url, { signal: abortSignal })).json();
+    const res = await fetch(props.url, { signal: abortSignal });
+    if (!res.ok) {
+      throw new Error(`Failed to fetch ${props.url}: ${res.status} ${res.statusText}`);
+    }
+    const rows: Row[] = await res.json();
+    if (!Array.isArray(rows)) {
+      throw new Error(`Expected array payload from ${props.url}`);
+    }
     return {
       props: { ...props, rows },
       durationInFrames: Math.max(1, rows.length * 45),
@@ -236,13 +242,34 @@ When a component itself must wait (a canvas, a third-party loader):
 
 ```tsx
 import { useDelayRender } from "remotion";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 const { delayRender, continueRender, cancelRender } = useDelayRender();
-const [handle] = useState(() => delayRender("load model"));
 useEffect(() => {
-  load().then(() => continueRender(handle)).catch(cancelRender);
-}, [handle]);
+  const controller = new AbortController();
+  const handle = delayRender("load model");
+  let settled = false;
+  load(controller.signal)
+    .then(() => {
+      if (!settled) {
+        settled = true;
+        continueRender(handle);
+      }
+    })
+    .catch((err) => {
+      if (!settled && !controller.signal.aborted) {
+        settled = true;
+        cancelRender(err);
+      }
+    });
+  return () => {
+    controller.abort();
+    if (!settled) {
+      settled = true;
+      continueRender(handle);
+    }
+  };
+}, [delayRender, continueRender, cancelRender]);
 ```
 
 ## Zod schema (only when needed)

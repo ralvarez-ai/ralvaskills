@@ -1,6 +1,6 @@
 ---
 name: ci-cd-architect
-version: 1.4.0
+version: 1.5.0
 description: CI/CD principles - pipeline taxonomy, trigger design, supply-chain hygiene (SHA-pinned actions), OIDC cloud auth, caching (and the setup-* cache-key pitfalls that silently disable it), matrix strategy, test gates, release automation, deployment strategies, and running CI locally with act. Suggestion-mode (trade-offs over mandates). GitHub Actions recipes in RECIPES.md. Use when designing, reviewing, or scaffolding CI/CD workflows.
 ---
 
@@ -25,8 +25,8 @@ Most projects need four pipeline shapes. Keeping them in separate workflow files
 
 ## 2. Trigger design
 
-- **`push` to main** - CI + release. Path filters skip docs-only changes.
-- **`pull_request`** - CI only. Required status checks live here.
+- **`push` to main** - CI + release. Path filters may skip docs-only pushes.
+- **`pull_request`** - CI only. Required status checks live here. Avoid `paths-ignore` on workflows that own required checks (see §8); use in-workflow change detection plus an always-run gate job instead.
 - **`workflow_dispatch`** - deploys, ad-hoc reruns. Expose on every workflow you might ever need to retrigger manually.
 - **`schedule`** - dependency / security scans. Use `cron` at non-peak times.
 - **Concurrency** - every workflow should set a `concurrency:` group. For PRs, cancel-in-progress (don't waste CI on stale commits); for main/release, queue (don't race deploys).
@@ -51,6 +51,8 @@ CI runners can produce anything that gets deployed - they are high-value targets
 - **First-party actions** (`actions/*`, `docker/*`) - pinning by major tag (`@v5`) is a common compromise; SHA-pin if your threat model warrants it.
 - **`permissions:`** - set at workflow level to the most restrictive scope (`contents: read`). Elevate per-job as needed (`packages: write`, `id-token: write`). The default `GITHUB_TOKEN` grant is too broad in most repos.
 - **Dependency Review action** on PRs catches known-vulnerable additions before merge.
+- **Never check out untrusted PR head code inside `pull_request_target` ("pwn request").** `pull_request_target` runs with base-repo secrets and write permissions; checking out `github.event.pull_request.head.sha` and executing fork code/build scripts gives attackers your secrets. Use `pull_request` for untrusted code, or split into unprivileged CI plus a `workflow_run` job that treats artifacts as untrusted data.
+- **Never interpolate `${{ ... }}` directly inside `run:` blocks.** Expressions like `inputs.*`, `github.event.*`, and `github.head_ref` can carry shell metacharacters. Pass them through `env:` and reference `"$VAR"` quoted.
 
 SHA-pinning + Renovate config snippet in [RECIPES.md §4](RECIPES.md#4-action-pinning--renovate).
 
@@ -68,7 +70,7 @@ OIDC trust-policy snippets (AWS + GCP) in [RECIPES.md §5](RECIPES.md#5-oidc-clo
 
 Cache what's expensive to fetch and safe to reuse:
 
-- **Language deps** - `setup-*` actions have built-in cache flags (`actions/setup-go` with `cache: true`, `actions/setup-python` with `cache: 'pip'` or `'uv'`). Prefer those over hand-rolled `actions/cache` blocks.
+- **Language deps** - `setup-*` actions have built-in cache flags (`actions/setup-go` with `cache: true`, `actions/setup-python` with `cache: 'pip'`, `'pipenv'`, or `'poetry'`). `actions/setup-python` does **not** support `cache: 'uv'` - use `astral-sh/setup-uv` with `enable-cache: true` instead. Prefer those over hand-rolled `actions/cache` blocks.
 - **Build artifacts** - only cache compiled outputs when builds are deterministic. Non-deterministic build → stale cache → mystery failures that waste hours.
 - **Docker layer cache** - `docker/build-push-action` with `cache-from: type=gha` + `cache-to: type=gha,mode=max` is the GitHub-native option. A registry cache (`type=registry,ref=<image>:cache`) survives across runners and is the better default for prod images.
 - **Key the cache on the lockfile hash.** Collisions silently degrade builds.
@@ -91,6 +93,7 @@ Fan out only when the dimension genuinely matters:
 ## 8. Test gates + required status checks
 
 - **Required checks live on the branch protection rule**, not in workflow YAML. The workflow runs the test; the rule decides whether main can merge.
+- **Never pair `paths-ignore` on `pull_request` with required checks.** A skipped workflow never reports a status, so docs-only PRs deadlock waiting forever. Use in-workflow change detection (e.g. `dorny/paths-filter`) and an always-run aggregate gate job (`if: always()`) that passes when upstream jobs are skipped.
 - **Name jobs explicitly and stably** - required checks reference the job name. Renaming a job silently makes the rule unenforceable until someone notices and re-checks it.
 - **Soft gates** (coverage delta, performance regression) post a PR comment; hard gates fail the job.
 - **Flaky tests** - quarantine fast (mark `skip` with a tracking issue), don't normalize retry. Retry-as-default trains the team to ignore real flakiness.
@@ -107,7 +110,7 @@ Full build + push workflow in [RECIPES.md §9](RECIPES.md#9-build--push-image).
 ## 10. Release automation
 
 - **Conventional Commits → version + changelog** is the cheapest workable pattern. Tools: `release-please` (GitHub-native, manifest-driven), `semantic-release` (Node ecosystem), `git-cliff` (Rust-based, language-agnostic). Pick one and own it; switching costs are low.
-- **Tag-driven release workflow** - `on: push: tags: 'v*'` triggers the build-and-publish workflow. Decoupling "version bump merged" from "artifact published" makes a failed release retryable.
+- **Tag-driven release workflow** - `on: push: tags: 'v*'` triggers the build-and-publish workflow. Decoupling "version bump merged" from "artifact published" makes a failed release retryable. **Caveat:** GitHub suppresses workflow triggers caused by the default `GITHUB_TOKEN`, so a release tool like `release-please` must push tags with a GitHub App token (`actions/create-github-app-token`), a scoped PAT, or run publish in the same workflow gated on `releases_created` (see [RECIPES.md §10](RECIPES.md#10-release-please)).
 - **Release task gate (especially with local/manual-dispatch CI)** - make the local release command depend on the full check gate and refuse to tag unless the working tree is clean, the package version matches the tag, and `CHANGELOG.md` carries a heading for that release.
 - **Pre-release tags** (`v1.2.0-rc.1`) get pushed to a separate channel (npm `next`, container `:rc`, Go pseudo-versions).
 

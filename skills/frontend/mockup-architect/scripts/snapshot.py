@@ -29,6 +29,9 @@ SERIALIZE_JS = """() => {
     else if (f.tagName === "TEXTAREA") f.textContent = f.value;
     else f.setAttribute("value", f.value);
   }
+  for (const s of document.querySelectorAll("select")) {
+    for (const o of s.options) o.toggleAttribute("selected", o.selected);
+  }
   for (const c of document.querySelectorAll("canvas")) {
     const img = document.createElement("img");
     try { img.src = c.toDataURL(); } catch { continue; }
@@ -65,7 +68,10 @@ def inline_css(page, css: str, base: str, missing: list[str]) -> str:
         url = match.group(2)
         if url.startswith(("data:", "#")):
             return match.group(0)
-        full = urljoin(base, url)
+        if not base and not url.startswith(("http://", "https://")):
+            missing.append(url)
+            return match.group(0)
+        full = urljoin(base, url) if base else url
         if uri := data_uri(page, full):
             return f'url("{uri}")'
         missing.append(full)
@@ -100,35 +106,59 @@ def main() -> int:
             page.wait_for_selector(args.ready, timeout=args.timeout)
         else:
             page.wait_for_load_state("networkidle", timeout=args.timeout)
-        page.evaluate("document.fonts.ready.then(() => true)")
+        # A blocked font request can leave document.fonts.ready pending forever.
+        page.evaluate("Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 3000))])")
         snap = page.evaluate(SERIALIZE_JS)
 
         styles = []
         for sheet in snap["sheets"]:
+            base = sheet["base"] or ""
             css = sheet["css"]
             if css is None:
-                response = page.request.get(sheet["base"])
-                css = response.text() if response.ok else ""
-                if not response.ok:
-                    missing.append(sheet["base"])
-            styles.append(inline_css(page, css, sheet["base"], missing))
+                if not base:
+                    css = ""
+                else:
+                    try:
+                        response = page.request.get(base)
+                        css = response.text() if response.ok else ""
+                        if not response.ok:
+                            missing.append(base)
+                    except PlaywrightError:
+                        css = ""
+                        missing.append(base)
+            styles.append(inline_css(page, css, base, missing))
 
         html = snap["html"]
+        src_map: dict[str, str] = {}
         for src in snap["images"]:
             if src and not src.startswith("data:"):
                 if uri := data_uri(page, src):
-                    html = html.replace(src.replace("&", "&amp;"), uri)
+                    src_map[src.replace("&", "&amp;").replace('"', "&quot;")] = uri
                 else:
                     missing.append(src)
+        if src_map:
+            html = re.sub(
+                r"""(?<=\s)(src\s*=\s*)(["'])([^"']+)\2""",
+                lambda m: m.group(1) + m.group(2) + src_map[m.group(3)] + m.group(2)
+                if m.group(3) in src_map
+                else m.group(0),
+                html,
+            )
         browser.close()
 
-    head = "<style>" + "\n".join(styles) + '</style><link rel="stylesheet" href="proposal.css">' + SWITCH
+    # Keep each stylesheet in its own <style> so @import at the top of later sheets stays valid.
+    style_tags = "".join(
+        "<style>" + re.sub(r"</style", r"<\\/style", css, flags=re.IGNORECASE) + "</style>"
+        for css in styles
+        if css
+    )
+    head = style_tags + '<link rel="stylesheet" href="proposal.css">' + SWITCH
     args.outdir.mkdir(parents=True, exist_ok=True)
     target = args.outdir / "baseline.html"
-    target.write_text("<!doctype html>\n" + html.replace("</head>", head + "</head>", 1))
+    target.write_text("<!doctype html>\n" + html.replace("</head>", head + "</head>", 1), encoding="utf-8")
     proposal = args.outdir / "proposal.css"
     if not proposal.exists():
-        proposal.write_text('/* :root[data-v="a"] { --accent: ...; } */\n')
+        proposal.write_text('/* :root[data-v="a"] { --accent: ...; } */\n', encoding="utf-8")
     print(f"{target} ({target.stat().st_size // 1024} KB, do not read it whole; grep for selectors)")
     print(f"{proposal} (write variants here)")
     for url in missing:

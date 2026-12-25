@@ -24,7 +24,7 @@ Strategic and tactical pattern tables referenced by [SKILL.md](SKILL.md). Loaded
 | Lives in | Domain layer | Application layer |
 | Contains | Domain logic that doesn't fit one aggregate | Use-case orchestration; no domain logic |
 | Talks to | Aggregates, value objects, other domain services | Repositories, domain services, infrastructure |
-| Example | `TransferService.transfer(from, to, amount)` enforces account invariants across two aggregates | `PlaceOrderUseCase.execute(input)` loads aggregates, calls domain methods, commits transaction, publishes events |
+| Example | `TransferService.transfer(from, to, amount)` enforces account invariants across two aggregates | `PlaceOrderUseCase.execute(input)` loads aggregates, calls domain methods, saves aggregate + outbox rows in one transaction |
 
 - **Start with a method on the aggregate.** Promote to a domain service only when the behavior genuinely spans aggregates.
 - Avoid the **anemic-domain** anti-pattern - putting *all* logic in services and leaving aggregates with no behavior.

@@ -12,6 +12,7 @@
 | androidx-room | 2.8.5 | Local SQLite persistence with KSP and `exportSchema = true` |
 | androidx-sqlite | 2.7.0 | SQLite support API alongside SQLCipher |
 | sqlcipher-android | 4.22.0 | `net.zetetic:sqlcipher-android` (AES-256, 16KB page aligned) |
+| androidx-lifecycle-runtime-compose | 2.11.1 | `collectAsStateWithLifecycle()` and `repeatOnLifecycle` |
 | androidx-navigation-compose | 2.9.6 | Compose navigation |
 | androidx-compose-adaptive | 1.2.0 | Window size classes and list-detail scaffolds |
 | androidx-datastore-preferences | 1.1.7 | Async preferences (pair with Tink if storing secrets) |
@@ -19,7 +20,8 @@
 | androidx-credentials | 1.5.0 | Credential Manager API for passkeys and passwords |
 | androidx-work-runtime | 2.10.5 | Local scheduled reminders and background work |
 | androidx-glance | 1.1.1 | Compose-based home-screen widgets |
-| okhttp | 4.12.0 | HTTP client, interceptors, and 401 `Authenticator` |
+| ktor-client | 3.x latest | KMP-ready HTTP client default (`ktor-client-core` + `ktor-client-okhttp` engine on Android) |
+| okhttp | 5.3.0 | HTTP engine, interceptors, and 401 `Authenticator` (use `okhttp-bom` + `okhttp-android`/`okhttp-jvm`) |
 | roborazzi | 1.81.0 | Compose screenshot testing (set `separateOutputDirs`) |
 | robolectric | 4.18.1 | Local JVM Android unit test runner |
 
@@ -30,5 +32,5 @@
 - **Never use deprecated libraries:** `androidx.security:security-crypto` (`EncryptedSharedPreferences` / `MasterKeys`) and `net.zetetic:android-database-sqlcipher` are retired; use direct Android Keystore AES-GCM (or DataStore + Tink) and `net.zetetic:sqlcipher-android`.
 - **Compose BOM `2026.08.00+`** requires `compileSdk 37` and AGP `9.1.0`; keep BOM, `compileSdk`, and AGP aligned.
 
-_Last reviewed: 2026-12-18_
-_Skill version at last review: 1.1.0_
+_Last reviewed: 2026-12-25_
+_Skill version at last review: 1.5.0_

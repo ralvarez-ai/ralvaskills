@@ -22,7 +22,8 @@ before the owner decides; mark it forbidden and list the replacement.
 
 - Raw values and semantic roles are separate files or clearly separated blocks.
 - Every palette defines background, surface, text, muted, line, accent, on-accent, highlight and
-  button roles; not just a pile of brand swatches.
+  button roles; not just a pile of brand swatches. When print or signage is in scope, check
+  CMYK/spot-ink gamut before locking vivid sRGB accents and record print equivalents.
 - Fonts have named roles (display, body, data), licensed weights, fallbacks and a loading rule.
 - One shape motif is reused across logo plates, tags, cards and frames; radius and cut values are
   tokens, not one-off literals.
@@ -82,9 +83,16 @@ colour alone to distinguish two states.
 - No embedded raster images, base64 blobs, linked external files or live text layers.
 - No unused gradients, filters, masks, groups or auto-generated ids; clean paths and sensible
   names.
-- Include a one-colour variant and, when needed, an inverted variant. Use `currentColor` only
-  when the downstream renderer supports it and document that requirement.
+- Include a one-colour variant and, when needed, an inverted variant with explicit semantic
+  hex fills (primary, dark-ground, 1-ink dark, 1-ink white). Reserve `currentColor` for inline
+  UI icons only; standalone masters used in `<img>`, favicons, CSS `background-image` or print
+  ignore parent `color`.
+- Lint every SVG master with `python3 ../svg-designer/scripts/check_svg.py <path>` before
+  approval to reject `<text>`, rasters, external references and active/XSS payloads.
 - Export PNG sizes from the master at exact target pixels. Never upscale a raster export.
+  Give `apple-touch-icon` (180x180) an opaque background, give Android maskable icons an opaque
+  background with the mark inside the central 80% safe zone, and give SVG favicons a
+  `@media (prefers-color-scheme: dark)` variant or plate for dark browser tabs.
 - Keep the editable master in the canonical logo folder. Review copies belong in the dated
   proposal round.
 

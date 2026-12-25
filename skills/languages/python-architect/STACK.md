@@ -17,7 +17,7 @@
 | ruff | 0.15 | Lint + format - replaces black / isort / flake8 / pyupgrade |
 | uv | 0.12 | Environment + packaging - replaces pip / virtualenv / pyenv |
 | typer | 0.25 | CLI framework |
-| psycopg | 3.3 | Postgres driver - sync + async, used with `importlib.resources` for `.sql` files |
+| psycopg | 3.3 | Postgres driver (`psycopg[pool]`, `AsyncConnectionPool`, `psycopg.sql`) - sync + async, used with `importlib.resources` for `.sql` files |
 | alembic | 1.18 | Database migrations - works with raw SQL (no SQLAlchemy ORM required) |
 | dulwich | 1.2 | Pure-Python Git metadata/trees without shelling out to `git` |
 

@@ -40,7 +40,7 @@ Check the project's backlog before reporting: a finding already filed is cited, 
 
 ```toml
 base = "http://localhost:5173"
-widths = [1440, 390]
+widths = [320, 390, 768, 1440]
 themes = ["light", "dark"]
 theme_key = "ui-theme"            # localStorage key, when the theme is not the OS setting
 storage_state = "auth.json"       # signed-in session; never commit it
@@ -157,7 +157,8 @@ For a change that should not move the look:
 ## 11. Design inventory
 
 `python3 scripts/inventory.py app.toml --src <app dir> --out inventory.md [--width 1440]`, with the app running and the
-manifest of [section 3](#3-capture). It measures every route at one width and reads the source, and prints one report:
+manifest of [section 3](#3-capture) (supports `storage_state`, `themes`, `theme_key`, `init_script`, `reduced_motion`, and
+`networkidle` when `ready` is omitted). It measures every route at one width and reads the source, and prints one report:
 
 - **Rendered:** distinct font families, sizes, weights, colors, backgrounds, radii and shadows; the control variants with
   their height, radius, size and border; heading levels with more than one style.
@@ -168,8 +169,8 @@ manifest of [section 3](#3-capture). It measures every route at one width and re
 Read it as a list of leads, then check each one in the browser or the code ([section 1](SKILL.md#1-ground-rules)).
 
 - A variable counts as defined when a package imported by the source defines it (`@import "pkg";` or `import "@scope/pkg"`).
-  Install the packages first: the report lists any that are missing under `node_modules`, and their variables would
-  otherwise show as undefined.
+  Packages are looked up in `<app dir>/node_modules` and parent workspace `node_modules` directories; install missing
+  packages first, or their variables show as undefined.
 - Mark a dev-only overlay with `data-inventory-skip` to leave it out of the rendered counts.
 - The `undefined` list hides names a framework generates at runtime (`--tw-`, `--radix-`, `--color-`, `--spacing`,
   `--font-`, `--text-`, `--radius`); a real gap with one of these prefixes is missed.

@@ -7,6 +7,7 @@ SEO audit of static and marketing sites on the built dist plus live probes: head
 - Placeholder URLs (example, .test, localhost) in canonical or og tags are defects.
 - The four required Open Graph properties: og:title, og:type, og:image, og:url.
 - A 5xx on robots.txt pauses crawling of the whole site; an SPA fallback returning HTML for /robots.txt shadows the real file.
+- Check live `X-Robots-Tag` for `noindex` leaks and verify `og:image` follows redirects to `content-type: image/*`.
 - Sitemaps list canonical, indexable URLs only; 50,000 URLs and 50MB per file.
 - Check build scripts before reporting a gap: sitemaps and canonicals are often deploy-time generated.
 - Say what was not checked.

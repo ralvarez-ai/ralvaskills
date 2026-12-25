@@ -1,26 +1,47 @@
 # ADR Format
 
-ADRs live in `docs/adr/` and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
+ADRs live flat in the root `docs/adr/` (never per-context subfolders) and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc. This format matches [docs-architect](../docs-architect/FRONTMATTER.md) so generated ADRs pass `docs_lint.py`.
 
 Create the `docs/adr/` directory lazily - only when the first ADR is needed.
 
 ## Template
 
 ```md
+---
+adr: 1
+status: proposed
+date: YYYY-MM-DD
+project: global
+related: []
+---
+
 # {Short title of the decision}
 
-{1-3 sentences: what's the context, what did we decide, and why.}
+## Context
+{Forces and constraints. Why a decision is needed now.}
+
+## Options considered
+- **{A}** - {trade-off}
+- **{B}** - {trade-off}
+
+## Decision
+{What we chose and the deciding reason.}
+
+## Consequences
+{What gets easier, what gets harder, what to revisit.}
 ```
 
-That's it. An ADR can be a single paragraph. The value is in recording *that* a decision was made and *why* - not in filling out sections.
+Keep each section tight (a sentence or two is plenty). Frontmatter fields:
 
-## Optional sections
+- `adr`: integer matching the filename prefix (`0003-slug.md` -> `3`). Required.
+- `status`: `proposed | accepted | superseded | deprecated`. Required.
+- `date`: creation date in `YYYY-MM-DD`. Required.
+- `project`: context/project slug, or `global` for cross-cutting decisions. Required.
+- `supersedes`: optional integer or list of integers (when replacing earlier ADRs).
+- `superseded_by`: filled when a later ADR replaces this one; symmetric with `supersedes` (and set `status: superseded`).
+- `related`: optional list of paths relative to `docs/`.
 
-Only include these when they add genuine value. Most ADRs won't need them.
-
-- **Status** frontmatter (`proposed | accepted | deprecated | superseded by ADR-NNNN`) - useful when decisions are revisited
-- **Considered Options** - only when the rejected alternatives are worth remembering
-- **Consequences** - only when non-obvious downstream effects need to be called out
+Only `status` and `superseded_by` change after an ADR is accepted; never rewrite the body.
 
 ## Numbering
 

@@ -4,7 +4,7 @@ Protocol Buffers (proto3) schema standards: package naming, protovalidate, buf t
 
 ## Always-on rules
 
-- Package equals directory path: `<org>.<product>.<resource>.<version>`. Per-language `option *_package` in every file, set up front.
+- Package equals directory path: `<org>.<product>.<resource>.<version>`. Prefer Buf Managed Mode and omit manual `option *_package` from `.proto` files (if opting out, keep identical options on every file in the package, set up front).
 - One `service` per file.
 - Fields snake_case. Messages PascalCase, singular. Enums PascalCase; values UPPER_SNAKE_CASE prefixed with the enum name.
 - Every enum has `*_UNSPECIFIED = 0`.

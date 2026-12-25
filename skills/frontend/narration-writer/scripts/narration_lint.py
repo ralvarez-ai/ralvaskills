@@ -55,6 +55,28 @@ def words(text: str) -> list[str]:
     return [token for token in text.split() if re.search(r"\w", token)]
 
 
+def build_say_map(glossary: list[dict]) -> dict[str, str]:
+    """Map glossary terms to their non-empty spoken (`say`) forms."""
+    say_map: dict[str, str] = {}
+    for entry in glossary:
+        term = entry.get("term")
+        say = entry.get("say")
+        if isinstance(term, str) and term and isinstance(say, str) and say.strip():
+            say_map[term] = say
+    return say_map
+
+
+def spoken_words(text: str, say_map: dict[str, str]) -> list[str]:
+    """Expand glossary `say` forms in one longest-first whole-word pass, then count words."""
+    if not say_map:
+        return words(text)
+    pattern = re.compile(
+        "|".join(rf"(?<!\w){re.escape(k)}(?!\w)" for k in sorted(say_map, key=len, reverse=True))
+    )
+    expanded = pattern.sub(lambda match: say_map[match.group(0)], text)
+    return words(expanded)
+
+
 def sentences(text: str) -> list[str]:
     return [part.strip() for part in SENTENCE_SPLIT.split(text.strip()) if part.strip()]
 
@@ -90,6 +112,7 @@ def check_scene(scene: dict, cfg: dict, glossary: list[dict]) -> tuple[list[Find
     findings: list[Finding] = []
     limits = cfg["limits"]
     total = 0
+    written_total = 0
 
     for p_index, paragraph in enumerate((p for p in re.split(r"\n\s*\n", text) if p.strip()), start=1):
         parts = sentences(paragraph)
@@ -100,7 +123,7 @@ def check_scene(scene: dict, cfg: dict, glossary: list[dict]) -> tuple[list[Find
         for s_index, sentence in enumerate(parts, start=1):
             where = f"scene {scene_id!r} sentence {s_index}"
             count = len(words(sentence))
-            total += count
+            written_total += count
             if count > limits["sentence"]:
                 findings.append(Finding("error", where, f"{count} words (limit {limits['sentence']}): {clip(sentence)!r}"))
             if CONTRACTION.search(sentence):
@@ -109,6 +132,9 @@ def check_scene(scene: dict, cfg: dict, glossary: list[dict]) -> tuple[list[Find
                 findings.append(Finding("error", where, f"symbol that cannot be spoken: {UNSPEAKABLE.search(sentence).group(0)!r}"))
             if PASSIVE.search(sentence):
                 findings.append(Finding("warning", where, f"possible passive voice: {PASSIVE.search(sentence).group(0)!r}"))
+
+    say_map = build_say_map(glossary)
+    total = len(spoken_words(text, say_map))
 
     lowered = text.lower()
     for entry in glossary:
@@ -123,7 +149,8 @@ def check_scene(scene: dict, cfg: dict, glossary: list[dict]) -> tuple[list[Find
     if seconds is not None:
         allowed = budget_words(seconds, cfg["leadIn"], cfg["tail"], cfg["rate"])
         if total > allowed:
-            findings.append(Finding("error", f"scene {scene_id!r}", f"{total} words, budget {allowed} for {seconds} s"))
+            label = "spoken words" if total != written_total else "words"
+            findings.append(Finding("error", f"scene {scene_id!r}", f"{total} {label}, budget {allowed} for {seconds} s"))
     return findings, total, allowed
 
 
@@ -137,8 +164,17 @@ def check_audio(scene: dict, cfg: dict, audio_dir: Path) -> tuple[list[Finding],
     length = audio_seconds(match)
     if length is None:
         return [Finding("warning", f"scene {scene_id!r}", f"could not measure {match.name} (is ffprobe installed?)")], None
-    if seconds is not None and length > seconds - cfg["tail"]:
-        return [Finding("error", f"scene {scene_id!r}", f"audio is {length:.2f} s, scene allows {seconds - cfg['tail']:.2f} s: cut words")], length
+    if seconds is not None:
+        available = seconds - cfg["leadIn"] - cfg["tail"]
+        if length > available:
+            return [
+                Finding(
+                    "error",
+                    f"scene {scene_id!r}",
+                    f"audio is {length:.2f} s, scene allows {max(0.0, available):.2f} s "
+                    f"(after {cfg['leadIn']} s lead-in and {cfg['tail']} s tail): cut words",
+                )
+            ], length
     return [], length
 
 
@@ -162,9 +198,8 @@ def main() -> int:
         if args.audio_dir is not None:
             audio_findings, length = check_audio(scene, cfg, args.audio_dir)
             findings += audio_findings
-            speech = None if length is None else length - cfg["leadIn"] - cfg["tail"]
-            if speech and speech > 0 and used:
-                measured.append((scene.get("id", "?"), used / speech))
+            if length is not None and length > 0 and used:
+                measured.append((scene.get("id", "?"), used / length))
         print(f"scene {scene.get('id', '?')!r}: {used} words" + (f" of {allowed}" if allowed else ""))
 
     for finding in findings:

@@ -43,15 +43,15 @@ A square of a distance is easier to believe when it is a *square*.
 
 A cut built from several scenes in one `Scene` (a `Full` class that calls each `build`) adds a fade between them. Two traps when the narration or a contact sheet needs the scene start times:
 
-- **The fade is frames, not seconds.** A `FadeOut(run_time=0.35)` at 30 fps renders as 11 frames (0.367 s), so each scene starts at the previous start + its length + 11/30. Summing 0.35 s per fade drifts about 0.02 s per fade, enough to put a narration clip early by the end of a long cut. Measure the lengths with `ffprobe` from the per-scene renders, and check that the sum equals the length of the `Full` render (the wrapper in the tmpfs cut stops when it does not).
-- **Measure, do not split evenly.** An even split of the total gives scene starts that match no scene. Use the per-scene render lengths, then write them as `<id>-sections.json` (id, start, end, seconds) beside the cut so the contact sheet and the narration read the same numbers.
+- **The fade is frames, not seconds.** A `FadeOut(run_time=0.35)` at 30 fps renders in whole frames (10 to 11 frames, about 0.333 to 0.367 s), so summing the nominal `0.35` s per fade drifts across a long cut. Measure per-scene lengths with `ffprobe` for standalone cuts rather than assuming nominal seconds, and do not assume every fade is exactly 11 frames (see section 6 for locating scenes inside a concatenated `Full` render).
+- **Measure, do not split evenly.** An even split of the total gives scene starts that match no scene. Use the sections file written by the base class or the measured per-scene lengths, then write `<id>-sections.json` (`id`, `start`, `end`, `seconds`) beside the cut so the contact sheet and the narration read the same numbers.
 
 ## 6. Pictures on the voice's clock
 
 - **Animations are not on the frame grid.** Manim places each play on the time it starts, so frame counts do not add up exactly: a concatenated `Full` can be four frames shorter than the sum of its scenes, with some fades 10 frames and others 11. Do not add the lengths and assume the fades. Find each scene's start inside `Full` by matching its picture (one second in, a frame that names the scene) against `Full`'s frames, within a small window, and stop when the best match is poor.
 - **Start each picture at its sentence.** A scene that starts its voice at time zero and runs its own waits drifts apart from the words, most when a scene has many sentences. Give the scene a clock set by the narration (`Timeline.at(k)` waits until sentence k starts, plus an offset), and let each animation begin at a cue. Check the result with a frame at the cue: a picture that appears at its cue is the proof, not the plan.
 
-## 6. Draft sweep
+## 7. Draft sweep
 
 Overlapping text, a missing set of dots and an empty half of the frame were real bugs in the first drafts and are cheap to find at draft quality.
 

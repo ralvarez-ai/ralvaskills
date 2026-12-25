@@ -1,6 +1,6 @@
 ---
 name: social-post-designer
-version: 1.0.0
+version: 1.1.0
 description: Spec-driven social media posts (Instagram and similar), carousels, stories and reels at volume - format and safe-zone rules, series rhythm, YAML or JSON specs rendered by HTML and CSS tokens, automated checks, critique rubric, captions, alt text and an approval queue. Use when designing social templates or a content system, planning or reviewing a feed, rendering posts, carousels, stories or reels, or turning catalog data into posts; not for brand identity (brand-identity-designer) or frame-accurate motion design (remotion-architect).
 ---
 
@@ -53,10 +53,14 @@ device before committing a layout. Reels are H.264/AAC MP4, yuv420p, `+faststart
    relative to the spec, variants, caption, alt text and any publish metadata.
 2. Templates are HTML and CSS with tokens as CSS variables; variants are `data-*` attributes on
    the root (`data-palette`, `data-shape`, `data-logo`, `data-format`). Each template opens from
-   `file://` with sample data and has no build step or CDN.
-3. Render with a headless browser: wait for `document.fonts.ready` and every image, screenshot
-   the canvas element, fail on any console or page error. Emit PNG for review and JPEG for
-   publishing from the same spec.
+   `file://` for manual smoke preview with sample data and has no build step or CDN.
+3. Serve templates over a local `127.0.0.1` HTTP server for automated headless browser checks
+   and rendering: wait for `document.fonts.ready` and every image, screenshot the canvas element,
+   fail on any console or page error. Chromium treats `file://` as an opaque origin, which breaks
+   `<canvas>` `getImageData()` (corner-alpha checks: `SecurityError: Tainted canvases`) and
+   cross-file `document.styleSheets` reads (axe/contrast), matching
+   [mockup-architect](../mockup-architect/SKILL.md). Emit PNG for review and JPEG for publishing
+   from the same spec.
 4. Keep variants side by side in a dated [mockup-architect](../mockup-architect/SKILL.md) gallery
    and compare like with like. Never hand-edit a rendered image.
 
@@ -79,14 +83,16 @@ variants:
 
 Template gotchas: flex and grid items default to `min-width: auto`, so text fitting needs
 `min-width: 0` and `minmax(0, 1fr)` tracks. Quote values with commas in YAML. `file://` iframes
-are cross-origin, so test them through an automation frame API, not `contentDocument`.
+are cross-origin, so run automated DOM, canvas-alpha and stylesheet checks over local `127.0.0.1`
+HTTP (or an automation frame API for manual `file://` inspection), never `contentDocument`.
 
 ## 4. Photos and assets
 
 - Transparent cutouts sit on any ground. Flat studio backgrounds can be flood-filled from the
   border; enclosed white (handles, belt loops) and busy backgrounds need a segmentation model.
-- Check alpha on non-white grounds: an opaque white corner box on a dark palette is a failed
-  asset, not a design choice.
+- Check alpha on cutout slots (`data-photo-mode="cutout"`) on non-white grounds: an opaque white
+  corner box on a dark palette is a failed asset, not a design choice. Real-scene photography is
+  intentionally opaque at all four corners.
 - Product labels and part numbers must come from the real photo. Never run labelled parts through
   a generative redraw or background replacement; use pixel segmentation only.
 - Mark sample prices, years, stock and fitment with the locale's marker (for example `(muestra)`
@@ -105,7 +111,7 @@ and formulas are in [references/CHECKS.md](references/CHECKS.md).
   a manual check.
 - Type sizes and the 200 px thumbnail test; text inside the centre 3:4 crop; story and reel text
   inside the safe zones; horizontal safe margin.
-- Transparent photos on non-white grounds; sample-data markers; missing caption or alt text.
+- Cutout-slot alpha on non-white grounds; sample-data markers; missing caption or alt text.
 - Rights checklist: no third-party logo beside the brand mark, no real person's likeness without
   a release, no stock photo without a licence.
 
@@ -135,8 +141,18 @@ and formulas are in [references/CHECKS.md](references/CHECKS.md).
 
 ## 8. Publishing and approval queue
 
-- Requires a professional account and a Meta app. Publishing is two steps: create a media
-  container from a public HTTPS URL, then publish. Images must be JPEG.
+- Requires a professional account and a Meta app. Publishing is async via container status
+  polling, and images must be sRGB JPEG (3 components; no CMYK or grayscale). Use short-lived
+  signed HTTPS URLs and revoke or delete them after `FINISHED`/`ERROR` so unpublished drafts do
+  not remain publicly reachable:
+  - **Single image, video or Reel:** create a media container (`POST /{ig-user-id}/media`),
+    poll `GET /{id}?fields=status_code` until `FINISHED` (abort or retry on `ERROR`/`EXPIRED`;
+    immediate `media_publish` fails with `IN_PROGRESS` / error `9007`, especially on Reels and
+    videos), then call `POST /{ig-user-id}/media_publish`.
+  - **Carousel (3-step):** create each child container with `is_carousel_item=true` (pass
+    per-slide `alt_text` on child image containers, never on the parent), poll every child until
+    `FINISHED`, create the parent `CAROUSEL` container with `children` and `caption`, poll the
+    parent until `FINISHED`, then call `media_publish`.
 - The Meta docs checked in December 2026 list up to 20 carousel slides and 100 API publishes per
   rolling 24 hours, where a carousel counts as one. Verify current limits for the API version in
   use; older docs and clients listed 10 carousel slides.

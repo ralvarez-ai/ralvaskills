@@ -1,6 +1,6 @@
 ---
 name: app-reviewer
-version: 2.1.0
+version: 2.1.1
 description: End-to-end audit of an existing website, web app or native app - run it, capture real screens, walk the top flows, judge layout, visual design, motion, platform conformance, accessibility, performance, SEO, security and structure, then report ranked findings. Proposes, never edits. Use when asked to review, audit or critique a running site or web or native app; not for polishing one component or backend latency.
 ---
 

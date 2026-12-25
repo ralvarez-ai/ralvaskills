@@ -73,28 +73,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 ## Cache layers reference
 
-| Cache | Default | Override |
+| Cache | Default (Next 16) | Override / invalidation |
 |---|---|---|
+| **Cache Components (`"use cache"`)** | Opt-in via `cacheComponents: true` in `next.config.ts` | Add `"use cache"` + `cacheLife("hours")` + `cacheTag("users")` from `next/cache` |
+| **Immediate invalidation** | Read-your-own-writes in Server Actions only | `updateTag("users")` (expires immediately; next request waits for fresh data) |
+| **SWR invalidation** | Background refresh in Route Handlers/webhooks | `revalidateTag("users", "max")` (2-arg required; 1-arg deprecated) |
 | **`fetch()` data cache** | Off by default in Next 16 | `fetch(url, { cache: "force-cache", next: { revalidate: 60 } })` |
-| **Full route cache** | Static routes cached at build; dynamic routes per-request | `export const dynamic = "force-static"` / `"force-dynamic"` |
-| **Router cache (client)** | Caches RSC payloads for 30 s | `router.refresh()` to bust |
-| **`unstable_cache`** | Wrap arbitrary data functions with TTL + tag-based invalidation | Use tags for `revalidateTag()` |
+| **Router cache (client)** | Dynamic payloads not persisted by default | `router.refresh()` or `updateTag()` |
+| **`unstable_cache`** | **Deprecated in Next 16** | Migrate to `"use cache"` + `cacheLife()` / `cacheTag()` |
 
-- Don't cache user-specific data globally. Use `cookies()` / `headers()` to opt out, or scope the cache to the user.
-- `revalidateTag` after mutations so server-rendered data refreshes when the underlying data changes.
+- Don't cache user-specific data globally. Read `cookies()` / `headers()` outside `"use cache"`, or keep reads dynamic.
 - Profile before tuning. Most apps don't need cache surgery; trust the defaults until something's measurably slow.
 
 ## Server / client boundary
 
-Server component fetches data and passes it to a client leaf for interactivity. The `"use client"` directive sits on the leaf, not the page.
+Server component fetches data through a DAL helper, projects a minimal DTO (never raw DB rows, which serialize all columns into public RSC flight HTML), and passes it to a client leaf for interactivity. The `"use client"` directive sits on the leaf, not the page.
 
 ```tsx
 // app/dashboard/users/page.tsx - server component (default)
-import { db } from "@/lib/db";
+import { listPublicUsers } from "@/lib/users.server";
 import { UserListClient } from "./UserListClient";
 
 export default async function UsersPage() {
-  const users = await db.query.users.findMany();   // runs on server, no JS shipped for this
+  // DAL checks session and projects only safe DTO fields: { id, name, email }.
+  const users = await listPublicUsers();
   return <UserListClient users={users} />;
 }
 ```
@@ -104,7 +106,8 @@ export default async function UsersPage() {
 "use client";
 import { useState } from "react";
 
-type Props = { users: User[] };
+type UserDTO = { id: string; name: string; email: string };
+type Props = { users: UserDTO[] };
 export function UserListClient({ users }: Props) {
   const [filter, setFilter] = useState("");
   /* ... interactive UI ... */
@@ -113,33 +116,48 @@ export function UserListClient({ users }: Props) {
 
 ## Server action with Zod validation + form binding
 
-Server action validates input with Zod, re-checks auth inside the action, and returns a discriminated union the form consumes via `useActionState`.
+Server action takes `(prevState, formData)` for `useActionState`, validates input with Zod v4, re-checks auth inside the action (returning a discriminated error union instead of throwing into `error.tsx`), and calls `updateTag()` for immediate read-your-own-writes invalidation.
 
 ```tsx
 // app/dashboard/users/actions.ts
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 
 const Schema = z.object({
   name: z.string().min(1).max(100),
-  email: z.string().email(),
+  email: z.email(),
 });
 
-export async function createUser(formData: FormData) {
+export type CreateUserState =
+  | { ok: true }
+  | { ok: false; error: string; fieldErrors?: Record<string, string[] | undefined> }
+  | null;
+
+export async function createUser(
+  _prevState: CreateUserState,
+  formData: FormData,
+): Promise<CreateUserState> {
   const user = await getCurrentUser();
-  if (!user) throw new Error("Unauthorized");
+  if (!user) {
+    return { ok: false, error: "Unauthorized" };
+  }
 
   const parsed = Schema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
-    return { ok: false as const, fieldErrors: parsed.error.flatten().fieldErrors };
+    return {
+      ok: false,
+      error: "Validation failed",
+      fieldErrors: z.flattenError(parsed.error).fieldErrors,
+    };
   }
 
   await db.insert(users).values(parsed.data);
+  updateTag("users");
   revalidatePath("/dashboard/users");
-  return { ok: true as const };
+  return { ok: true };
 }
 ```
 
@@ -155,8 +173,14 @@ export function NewUserForm() {
     <form action={formAction}>
       <input name="name" required />
       <input name="email" type="email" required />
-      <button aria-disabled={pending} onClick={(e) => pending && e.preventDefault()}>Create</button>
-      {state?.fieldErrors && /* render errors */}
+      <button type="submit" aria-disabled={pending} onClick={(e) => pending && e.preventDefault()}>
+        Create
+      </button>
+      {state && !state.ok && (
+        <p role="alert">
+          {state.fieldErrors?.email?.join(", ") ?? state.error}
+        </p>
+      )}
     </form>
   );
 }

@@ -77,13 +77,14 @@ Report p50/p95/p99, error rate and saturation (pool in use, queue depth, CPU thr
 -- Every FK, unless an existing composite index already covers it.
 CREATE INDEX CONCURRENTLY ix_movements_profile_id ON movements (profile_id);
 
--- The list endpoint's shape: filter + sort, most selective column first.
+-- The list endpoint's shape: equality filter first, then sort/range columns (ESR),
+-- including the cursor tie-breaker `id DESC` so ties never fall back to sorting/filtering.
 CREATE INDEX CONCURRENTLY ix_movements_profile_created
-    ON movements (profile_id, created_at DESC);
+    ON movements (profile_id, created_at DESC, id DESC);
 
 -- Soft delete: index only the live rows.
 CREATE INDEX CONCURRENTLY ix_movements_live
-    ON movements (profile_id, created_at DESC)
+    ON movements (profile_id, created_at DESC, id DESC)
     WHERE deleted_at IS NULL;
 ```
 
@@ -105,8 +106,8 @@ cfg, err := pgxpool.ParseConfig(dsn)
 if err != nil {
     return nil, err
 }
-cfg.MaxConns = int32(4 * runtime.GOMAXPROCS(0)) // start here, then measure
-cfg.MinConns = int32(runtime.GOMAXPROCS(0))
+cfg.MaxConns = maxConnsPerReplica // DB connection budget divided by replica count (e.g., 10-25), not app GOMAXPROCS
+cfg.MinConns = minConnsPerReplica // small warm floor (e.g., 2-5)
 cfg.MaxConnLifetime = time.Hour
 cfg.MaxConnIdleTime = 15 * time.Minute
 ```
@@ -124,7 +125,7 @@ ORDER BY created_at DESC, id DESC
 LIMIT $4;
 ```
 
-The row comparison uses the composite index and stays O(log n) at any depth, unlike `OFFSET`.
+The row comparison matches `(profile_id, created_at DESC, id DESC)` and stays O(log n) at any depth, unlike `OFFSET`. Omitting `id DESC` from the index forces filtering or incremental sort on timestamp ties.
 
 ## 3. Caching patterns
 
@@ -136,19 +137,25 @@ func (s *Store) Get(ctx context.Context, id string) (*Thing, error) {
         return v, nil
     }
 
-    v, err, _ := s.group.Do(id, func() (any, error) {
-        t, err := s.db.Load(ctx, id)
+    ch := s.group.DoChan(id, func() (any, error) {
+        loadCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), loadTimeout)
+        defer cancel()
+        t, err := s.db.Load(loadCtx, id)
         if err != nil {
             return nil, err
         }
         s.cache.set(id, t, jitter(30*time.Second, 0.2))
         return t, nil
     })
-    if err != nil {
-        return nil, err
+    select {
+    case res := <-ch:
+        if res.Err != nil {
+            return nil, res.Err
+        }
+        return res.Val.(*Thing), nil
+    case <-ctx.Done():
+        return nil, ctx.Err()
     }
-
-    return v.(*Thing), nil
 }
 
 func jitter(base time.Duration, spread float64) time.Duration {
@@ -156,7 +163,7 @@ func jitter(base time.Duration, spread float64) time.Duration {
 }
 ```
 
-`singleflight.Group.Do` makes concurrent misses share one load; the shared call uses the *first* caller's context, so keep the load short and do not derive it from a single request's deadline. Jitter stops a fleet from expiring the same key at the same instant.
+`singleflight.Group.DoChan` coalesces concurrent misses while letting each waiter honor its own `ctx.Done()` in `select`. Detaching cancellation with `context.WithoutCancel` and applying a shared `loadTimeout` stops one disconnecting caller from canceling the load for every waiter. Jitter stops a fleet from expiring the same key at the same instant.
 
 **HTTP caching matrix.**
 
@@ -167,7 +174,7 @@ func jitter(base time.Duration, spread float64) time.Duration {
 | Per-user | `Cache-Control: private, no-store` - do not let a CDN hold it |
 | Immutable asset | `Cache-Control: public, max-age=31536000, immutable` |
 
-**What not to cache:** authorization decisions without revocation, anything keyed by a shared key that includes a user id, and writes that must be read-after-write consistent.
+**What not to cache:** authorization decisions without revocation, per-user data under a shared key that omits the user or tenant id, and writes that must be read-after-write consistent.
 
 ## 4. Tail-latency patterns
 
@@ -181,9 +188,22 @@ defer cancel()
 **Retries with full jitter and a cap.**
 
 ```go
-func backoff(attempt int, base, max time.Duration) time.Duration {
-    d := min(base<<attempt, max)
-    return time.Duration(rand.Int64N(int64(d))) // full jitter
+func backoff(attempt int, base, maxDelay time.Duration) time.Duration {
+    if base <= 0 || maxDelay <= 0 {
+        return 0
+    }
+    if attempt < 0 {
+        attempt = 0
+    }
+    d := min(base, maxDelay)
+    for range attempt {
+        if d > maxDelay/2 {
+            d = maxDelay
+            break
+        }
+        d *= 2
+    }
+    return time.Duration(rand.Int64N(int64(d))) // math/rand/v2; full jitter in [0, d)
 }
 ```
 
@@ -242,14 +262,25 @@ srv.Handler = h2c.NewHandler(mux, &http2.Server{})
 ```
 
 ```go
-// Client: h2c needs an HTTP/2 transport that dials plaintext.
-tr := &http2.Transport{
-    AllowHTTP: true,
-    DialTLSContext: func(ctx context.Context, network, addr string, _ *tls.Config) (net.Conn, error) {
-        return (&net.Dialer{}).DialContext(ctx, network, addr)
-    },
+// Client: Go 1.24+ native h2c on stdlib http.Transport (clone defaults, raise pool limits).
+var p http.Protocols
+p.SetUnencryptedHTTP2(true)
+tr := http.DefaultTransport.(*http.Transport).Clone()
+tr.DialContext = (&net.Dialer{
+    Timeout:   5 * time.Second,
+    KeepAlive: 30 * time.Second,
+}).DialContext
+tr.MaxIdleConns = 100
+tr.MaxIdleConnsPerHost = 32 // DefaultTransport caps this at 2
+tr.IdleConnTimeout = 90 * time.Second
+tr.Protocols = &p
+tr.HTTP2 = &http.HTTP2Config{
+    SendPingTimeout: 15 * time.Second,
+    PingTimeout:     10 * time.Second,
 }
 client := &http.Client{Transport: tr}
+// Always drain resp.Body to EOF (io.Copy(io.Discard, resp.Body)) before Close so sockets are reused.
+// Pre-Go 1.24 only: golang.org/x/net/http2.Transport{AllowHTTP: true, DialTLSContext: ...}.
 ```
 
 Without this, Connect clients on plaintext HTTP speak HTTP/1.1: keep-alive and pooling, but one in-flight request per connection. Enabling `h2c` is usually a bigger win than changing RPC libraries.

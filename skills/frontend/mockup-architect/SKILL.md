@@ -1,6 +1,6 @@
 ---
 name: mockup-architect
-version: 1.7.2
+version: 1.7.3
 description: Standards for UI mockups as self-contained HTML - dated folders, a gallery index, tokens as CSS variables, a fixed preview bar that flips palette, corners, accent and mark variants, versioned shared assets, lifecycle and verification, native/desktop screenshot baselines. Ships pv-bar, a snapshot script that freezes a live screen so a proposal is a CSS diff, and a static checker for links, galleries, duplicates and size. Use when drawing, comparing, retrofitting or cleaning up mockups or UI proposals. Landing-page content is landing-page-designer.
 ---
 
@@ -80,13 +80,13 @@ mockups (or inline them). Do not link across repos.
 
 1. Declare axes in `<script type="application/json" id="pv-config">` in `<head>`, before `pv-bar.js`. Each axis has
    `key`, `label`, `values: [{v, label, sw?}]`; the first value is the default; `when: {key, is}` shows an axis only
-   while another has that value (e.g. accent only on palette B).
+   while another has that value (e.g. accent only on palette B). Optionally set top-level `id` to namespace saved choices.
 2. Style variants with `:root[data-<key>=<v>]`. The bar itself reads the page's tokens, so it needs no variants.
-3. State is written to `<html data-<key>>`, persisted in `localStorage` as `pv-<key>`, and forced by the query
-   string (`?palette=b&accent=ink`). The query wins and is not persisted. A screenshot or parity script renders an
-   exact variant by URL; never click in a script.
+3. State is written to `<html data-<key>>`, persisted in `localStorage` as `pv:<id|pathname>:<key>` so separate mockups
+   on the same origin do not overwrite each other's defaults, and forced by the query string (`?palette=b&accent=ink`).
+   The query wins and is not persisted. A screenshot or parity script renders an exact variant by URL; never click in a script.
 4. Add class `pv-clear` to the last section so the bar never covers content. Hide the bar in captures with
-   `.mockup-dock{display:none}` (or the active bar selector).
+   `.pv{display:none}` (the bar root class rendered by `pv-bar.js`).
 5. Accessibility: it is a `role=region` with `aria-pressed` buttons, 36px targets and a forced-colors rule. Check the
    contrast of every variant, not only the default; a variant that fails is a finding, not a footnote.
 
@@ -104,7 +104,7 @@ Keep each axis to what the owner can actually choose; a bar with ten axes decide
 | Pre-code native or desktop exploration (no screen exists yet) | capture simulator/emulator/window baseline if present, then draw only the proposed delta beside it |
 | New greenfield screen, brand, or landing pitch (no React/Compose shell yet) | HTML on the app's own tokens, reusing the shared mockup library |
 
-**Anti-clutter / sunset rule:** once a web app adopts Storybook (or an Android app adopts `:catalog` + Roborazzi), new UI proposals go there rather than into `mockups/`. Keep permanent stories/catalog screens only for shipped components and required states; **delete losing proposal stories/screens and update the tracking index in the same wave as promotion** (Git keeps history). Mark shipped HTML rounds as `shipped`/`superseded` in `mockups/README.md` and prune unreferenced captures. Do not add a mockup framework or a build step for throwaway brand/landing pitches. For native and desktop, map CSS tokens to the platform theme roles and keep device frames at real platform sizes; see [PLATFORMS.md](../ui-ux-architect/PLATFORMS.md). `snapshot.py` needs a URL, so native screens use screenshots (`adb exec-out screencap -p` for Android, `xcrun simctl io booted screenshot` for iOS, OS window capture for desktop) and `capture.py` contact sheets instead of HTML diffs.
+**Anti-clutter / sunset rule:** once a web app adopts Storybook (or an Android app adopts `:catalog` + Roborazzi), new UI proposals go there rather than into `mockups/`. Keep permanent stories/catalog screens only for shipped components and required states; **delete losing proposal stories/screens and update the tracking index in the same wave as promotion** (Git keeps history). Mark shipped HTML rounds as `shipped`/`superseded` in `mockups/README.md` and prune unreferenced captures. Do not add a mockup framework or a build step for throwaway brand/landing pitches. For native and desktop, map CSS tokens to the platform theme roles and keep device frames at real platform sizes; see [PLATFORMS.md](../ui-ux-architect/PLATFORMS.md). `snapshot.py` needs a URL, so native screens use screenshots (`adb exec-out screencap -p` for Android, `xcrun simctl io booted screenshot` for iOS, OS window capture for desktop) tiled into a contact sheet with an image tool (for example Pillow or ImageMagick `montage`) instead of HTML diffs; `app-reviewer`'s `capture.py` only navigates TOML web URLs via Playwright and does not accept local PNG inputs.
 
 ## 2b. Native mockup checklist
 
