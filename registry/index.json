@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-25T21:17:10Z",
+  "generated_at": "2026-12-25T21:22:37Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -266,7 +266,7 @@
     "ci-cd-architect": {
       "name": "ci-cd-architect",
       "description": "CI/CD principles - pipeline taxonomy, trigger design, supply-chain hygiene (SHA-pinned actions), OIDC cloud auth, caching (and the setup-* cache-key pitfalls that silently disable it), matrix strategy, test gates, release automation, deployment strategies, and running CI locally with act. Suggestion-mode (trade-offs over mandates). GitHub Actions recipes in RECIPES.md. Use when designing, reviewing, or scaffolding CI/CD workflows.",
-      "latest": "1.3.1",
+      "latest": "1.4.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -292,6 +292,11 @@
           "version": "1.3.1",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ci-cd-architect@v1.3.1/ci-cd-architect-v1.3.1.tar.gz"
+        },
+        "1.4.0": {
+          "version": "1.4.0",
+          "published_at": "2026-12-25T21:22:37Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ci-cd-architect@v1.4.0/ci-cd-architect-v1.4.0.tar.gz"
         }
       }
     },
@@ -703,7 +708,7 @@
     "docs-architect": {
       "name": "docs-architect",
       "description": "Project documentation system - a folder-per-doc-type docs/ tree (ADRs, backlog, ideas, plans, designs, reviews, changes, guides), mandatory frontmatter, lifecycle by moving files, backlog as a queue or as one file per item, weekly/monthly routine, comments that become docs, and a stdlib linter. Scaffold, write-doc and migrate modes. Use when setting up docs/, writing a plan/design/ADR/review, triaging a backlog, or reorganizing an existing docs folder.",
-      "latest": "1.3.2",
+      "latest": "1.4.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -749,6 +754,11 @@
           "version": "1.3.2",
           "published_at": "2026-12-17T19:06:27Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/docs-architect@v1.3.2/docs-architect-v1.3.2.tar.gz"
+        },
+        "1.4.0": {
+          "version": "1.4.0",
+          "published_at": "2026-12-25T21:22:37Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/docs-architect@v1.4.0/docs-architect-v1.4.0.tar.gz"
         }
       }
     },
@@ -1971,7 +1981,7 @@
     "python-architect": {
       "name": "python-architect",
       "description": "Python 3.14 enterprise standards - modern typing (PEP 649), immutable dataclasses, Protocol-based DI, asyncio discipline, pytest 9, psycopg + .sql files via importlib.resources. Use when writing, reviewing, or scaffolding Python code.",
-      "latest": "1.7.0",
+      "latest": "1.8.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2012,6 +2022,11 @@
           "version": "1.7.0",
           "published_at": "2026-12-17T23:27:22Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/python-architect@v1.7.0/python-architect-v1.7.0.tar.gz"
+        },
+        "1.8.0": {
+          "version": "1.8.0",
+          "published_at": "2026-12-25T21:22:37Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/python-architect@v1.8.0/python-architect-v1.8.0.tar.gz"
         }
       }
     },
@@ -2107,7 +2122,7 @@
     "repo-tooling-architect": {
       "name": "repo-tooling-architect",
       "description": "Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, dependency vulnerability scanning (osv-scanner, govulncheck, pip-audit, pnpm audit), AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, wiring dependency scanners, or checking that its lint gate runs the language's modernise rules.",
-      "latest": "1.15.0",
+      "latest": "1.16.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2158,6 +2173,11 @@
           "version": "1.15.0",
           "published_at": "2026-12-18T18:15:40Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/repo-tooling-architect@v1.15.0/repo-tooling-architect-v1.15.0.tar.gz"
+        },
+        "1.16.0": {
+          "version": "1.16.0",
+          "published_at": "2026-12-25T21:22:37Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/repo-tooling-architect@v1.16.0/repo-tooling-architect-v1.16.0.tar.gz"
         },
         "1.2.0": {
           "version": "1.2.0",
