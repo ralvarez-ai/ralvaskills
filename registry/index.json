@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-23T02:06:21Z",
+  "generated_at": "2026-12-25T21:03:31Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -870,8 +870,8 @@
     },
     "gin-architect": {
       "name": "gin-architect",
-      "description": "Framework-specific delta on rest-api-architect - Gin 1.12 on Go 1.27.3. Feature layout, struct-tag validation, RFC 9457 errors, in-house JWT or external IdP, route groups for URL-prefix versioning, OpenAPI. Read rest-api-architect first for the cross-cutting REST conventions. Use when scaffolding or reviewing a Gin service.",
-      "latest": "1.1.1",
+      "description": "Framework-specific delta on rest-api-architect - Gin 1.12 on Go 1.27. Feature layout, struct-tag validation, RFC 9457 errors, in-house JWT or external IdP, route groups for URL-prefix versioning, OpenAPI. Read rest-api-architect first for the cross-cutting REST conventions. Use when scaffolding or reviewing a Gin service.",
+      "latest": "1.2.0",
       "versions": {
         "1.0.1": {
           "version": "1.0.1",
@@ -897,13 +897,18 @@
           "version": "1.1.1",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/gin-architect@v1.1.1/gin-architect-v1.1.1.tar.gz"
+        },
+        "1.2.0": {
+          "version": "1.2.0",
+          "published_at": "2026-12-25T21:03:31Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/gin-architect@v1.2.0/gin-architect-v1.2.0.tar.gz"
         }
       }
     },
     "go-architect": {
       "name": "go-architect",
       "description": "Go 1.27 architectural standards - memory-aligned structs, typed enums, interface design, goroutine safety, iterators, idiomatic errors, package and adapter naming (client/\u003cprotocol\u003e, postgres/, inbound \u003cprotocol\u003e packages) with the shared cross-context vocabulary package, co-located gen/ layout for generated contract code, sqlx + //go:embed SQL pattern, go.work multi-module layout, and the two app-repo shapes for a Go module with a SPA (module at the root + web/, or backend/ + frontend/, module path, cmd/internal pairing). Use when writing, reviewing, or scaffolding Go code, naming or placing a shared package, or deciding where a Go module, its generated code and its frontend live in a repo.",
-      "latest": "1.24.2",
+      "latest": "1.25.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1040,6 +1045,11 @@
           "published_at": "2026-12-17T19:06:27Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/go-architect@v1.24.2/go-architect-v1.24.2.tar.gz"
         },
+        "1.25.0": {
+          "version": "1.25.0",
+          "published_at": "2026-12-25T21:03:31Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/go-architect@v1.25.0/go-architect-v1.25.0.tar.gz"
+        },
         "1.3.0": {
           "version": "1.3.0",
           "published_at": "2026-07-07T00:34:55Z",
@@ -1149,7 +1159,7 @@
     "grpc-architect": {
       "name": "grpc-architect",
       "description": "Vanilla gRPC standards - .proto services, status.Error with standard codes, domain→code mapping, interceptor chain (auth/log/recovery/validation/metrics), client deadlines, context propagation, reflection off in prod, bufconn testing. Language-agnostic; Go examples. Use when designing or reviewing a gRPC service.",
-      "latest": "1.1.1",
+      "latest": "1.2.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1170,6 +1180,11 @@
           "version": "1.1.1",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/grpc-architect@v1.1.1/grpc-architect-v1.1.1.tar.gz"
+        },
+        "1.2.0": {
+          "version": "1.2.0",
+          "published_at": "2026-12-25T21:03:31Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/grpc-architect@v1.2.0/grpc-architect-v1.2.0.tar.gz"
         }
       }
     },
@@ -1652,6 +1667,18 @@
           "version": "1.7.0",
           "published_at": "2026-12-20T22:37:10Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/mockup-architect@v1.7.0/mockup-architect-v1.7.0.tar.gz"
+        }
+      }
+    },
+    "motion-designer": {
+      "name": "motion-designer",
+      "description": "Cross-surface motion systems and web animation design - surface-to-tooling decision matrix (static vs CSS/WAAPI vs motion/react, anime.js, GSAP vs Remotion/Manim), motion tokens, GPU-only property budgets, SVG and scroll-driven choreography, pure-CSS motion sandboxes and WCAG 2.2 reduced-motion and pause gates. Use when choosing a motion stack, designing motion tokens or sandboxes, choreographing web/SVG animation or reviewing motion accessibility; defer UI smoothness budgets to ui-ux-architect and video rendering to remotion-architect or manim-architect.",
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "version": "1.0.0",
+          "published_at": "2026-12-25T21:03:31Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/motion-designer@v1.0.0/motion-designer-v1.0.0.tar.gz"
         }
       }
     },
@@ -2167,7 +2194,7 @@
     "rest-api-architect": {
       "name": "rest-api-architect",
       "description": "Cross-language REST conventions - resource URLs, method semantics, status codes, URL-prefix versioning, cursor pagination, snake_case JSON, ISO 8601 timestamps, RFC 9457 errors, Idempotency-Key, ETag/If-Match, OpenAPI as source of truth, and serving a web app from the API process versus a reverse proxy. Framework-agnostic. Use when designing or auditing REST endpoints or choosing how a web app is served.",
-      "latest": "1.2.5",
+      "latest": "1.3.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2213,6 +2240,11 @@
           "version": "1.2.5",
           "published_at": "2026-12-16T20:40:54Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/rest-api-architect@v1.2.5/rest-api-architect-v1.2.5.tar.gz"
+        },
+        "1.3.0": {
+          "version": "1.3.0",
+          "published_at": "2026-12-25T21:03:31Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/rest-api-architect@v1.3.0/rest-api-architect-v1.3.0.tar.gz"
         }
       }
     },
@@ -2377,7 +2409,7 @@
     "security-reviewer": {
       "name": "security-reviewer",
       "description": "Cross-language security review - injection, auth/authz, secrets, insecure defaults, deserialization, CSRF/SSRF/IDOR, dep vulns. Emits a Critical/High/Medium/Low report with file:line + fixes. Use when auditing a PR or pre-release.",
-      "latest": "1.1.1",
+      "latest": "1.2.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2393,6 +2425,11 @@
           "version": "1.1.1",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/security-reviewer@v1.1.1/security-reviewer-v1.1.1.tar.gz"
+        },
+        "1.2.0": {
+          "version": "1.2.0",
+          "published_at": "2026-12-25T21:03:31Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/security-reviewer@v1.2.0/security-reviewer-v1.2.0.tar.gz"
         }
       }
     },
@@ -2465,7 +2502,7 @@
     "sql-architect": {
       "name": "sql-architect",
       "description": "SQL standards - UUID v7 PKs, snake_case, soft delete, forward-only migrations, parameter binding, N+1 prevention, EXPLAIN-driven indexing. PostgreSQL 18 primary; MySQL 9 and SQLite 3.53 noted. Use when designing schemas, writing queries, or auditing a database layer.",
-      "latest": "1.1.1",
+      "latest": "1.2.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2486,6 +2523,11 @@
           "version": "1.1.1",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/sql-architect@v1.1.1/sql-architect-v1.1.1.tar.gz"
+        },
+        "1.2.0": {
+          "version": "1.2.0",
+          "published_at": "2026-12-25T21:03:31Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/sql-architect@v1.2.0/sql-architect-v1.2.0.tar.gz"
         }
       }
     },
@@ -2535,6 +2577,18 @@
           "version": "1.2.2",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/study-artifact-builder@v1.2.2/study-artifact-builder-v1.2.2.tar.gz"
+        }
+      }
+    },
+    "svg-designer": {
+      "name": "svg-designer",
+      "description": "Pure-vector SVG craft for brand marks, icons and diagrams - integer viewBox geometry, font-to-path outlining, fill-rule evenodd cutouts, circular-crop avatar math, light/dark/mono variants, accessible and sanitized delivery, PNG raster export and stdlib SVG linting. Use when authoring, auditing, optimizing or exporting SVG logos, icons, badges or technical diagrams; not for full brand strategy (brand-identity-designer) or animation choreography (motion-designer).",
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "version": "1.0.0",
+          "published_at": "2026-12-25T21:03:31Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/svg-designer@v1.0.0/svg-designer-v1.0.0.tar.gz"
         }
       }
     },
