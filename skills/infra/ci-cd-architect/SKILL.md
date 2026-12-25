@@ -1,6 +1,6 @@
 ---
 name: ci-cd-architect
-version: 1.3.1
+version: 1.4.0
 description: CI/CD principles - pipeline taxonomy, trigger design, supply-chain hygiene (SHA-pinned actions), OIDC cloud auth, caching (and the setup-* cache-key pitfalls that silently disable it), matrix strategy, test gates, release automation, deployment strategies, and running CI locally with act. Suggestion-mode (trade-offs over mandates). GitHub Actions recipes in RECIPES.md. Use when designing, reviewing, or scaffolding CI/CD workflows.
 ---
 
@@ -108,6 +108,7 @@ Full build + push workflow in [RECIPES.md §9](RECIPES.md#9-build--push-image).
 
 - **Conventional Commits → version + changelog** is the cheapest workable pattern. Tools: `release-please` (GitHub-native, manifest-driven), `semantic-release` (Node ecosystem), `git-cliff` (Rust-based, language-agnostic). Pick one and own it; switching costs are low.
 - **Tag-driven release workflow** - `on: push: tags: 'v*'` triggers the build-and-publish workflow. Decoupling "version bump merged" from "artifact published" makes a failed release retryable.
+- **Release task gate (especially with local/manual-dispatch CI)** - make the local release command depend on the full check gate and refuse to tag unless the working tree is clean, the package version matches the tag, and `CHANGELOG.md` carries a heading for that release.
 - **Pre-release tags** (`v1.2.0-rc.1`) get pushed to a separate channel (npm `next`, container `:rc`, Go pseudo-versions).
 
 `release-please` workflow + manifest in [RECIPES.md §10](RECIPES.md#10-release-please).

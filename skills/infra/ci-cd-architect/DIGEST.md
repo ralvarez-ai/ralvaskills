@@ -17,6 +17,7 @@ Framework-agnostic CI/CD principles in suggestion mode: trade-offs and common de
 - Required checks live on branch protection, not in workflow YAML; name jobs stably.
 - Quarantine flaky tests (skip + tracking issue); do not retry by default.
 - Deploy promotes an existing artifact and never rebuilds; deploys are idempotent and re-runnable.
+- Zero-budget repos: `workflow_dispatch`-only CI paired with `act`; release tasks depend on `check` and verify clean tree, version == tag, and `CHANGELOG.md` heading.
 - Run CI locally with `act` only when hosted runner billing is the blocker; run the real workflow file.
 
 ## Hard constraints

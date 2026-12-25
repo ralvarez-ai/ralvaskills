@@ -1,6 +1,6 @@
 ---
 name: docs-architect
-version: 1.3.2
+version: 1.4.0
 description: Project documentation system - a folder-per-doc-type docs/ tree (ADRs, backlog, ideas, plans, designs, reviews, changes, guides), mandatory frontmatter, lifecycle by moving files, backlog as a queue or as one file per item, weekly/monthly routine, comments that become docs, and a stdlib linter. Scaffold, write-doc and migrate modes. Use when setting up docs/, writing a plan/design/ADR/review, triaging a backlog, or reorganizing an existing docs folder.
 ---
 
@@ -31,7 +31,7 @@ Suggestion-mode: the tree is a default. Adopt the folders a project actually nee
 | `backlog/` | A queue (`inbox.md`, `<project>.md`, `done/YYYY-MM.md`) or one file per item (`project.md`, `pending/`, `active/`, `done/`, `archive/`) | see [BACKLOG.md](BACKLOG.md) | Yes |
 | `archive/` | Finished or obsolete | keeps its name | No |
 
-`guides/` and `methodology/` are living documents and carry no date; everything else describes a moment and does. Reviews and changes are history - never rewrite them, add a new one.
+`guides/` and `methodology/` are living documents and carry no date; everything else describes a moment and does. Reviews and changes are history - never rewrite them, add a new one. In benchmark or experimental repos, add an **`Expected effect on results:`** line to each changelog or `changes/` entry so run comparisons can skip behaviour-neutral edits.
 
 ## 3. Flow
 

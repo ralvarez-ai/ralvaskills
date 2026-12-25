@@ -52,7 +52,8 @@ func ExcludeLocalFiles(projectRoot string, links ...string) error {
 	if err := os.MkdirAll(filepath.Dir(excludePath), fsperm.Dir); err != nil {
 		return err
 	}
-	f, err := os.OpenFile(excludePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, fsperm.File)
+	// .git/info/exclude holds no secrets and matches git's 0644 convention.
+	f, err := os.OpenFile(excludePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, fsperm.File) //nolint:gosec // see above
 	if err != nil {
 		return err
 	}

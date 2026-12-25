@@ -10,7 +10,7 @@ Purpose: one `docs/` tree where the folder is the doc type, frontmatter is the s
 - Use relative markdown links; `related` paths are relative to `docs/`. Link ADRs from designs (`[ADR 0002](../adr/0002-slug.md)`) instead of restating the reasoning.
 - An ADR only for a real architecture decision (hard to reverse, surprising, real trade-off). Numbers are sequential, taken by scanning `adr/`. Changing one means a new ADR with `supersedes: N`, and `status: superseded` plus `superseded_by` on the old.
 - Backlog: queue layout (`inbox.md`, `<project>.md`, `done/YYYY-MM.md`) or item layout (`project.md`, `pending/`, `active/`, `done/`, `archive/`).
-- Flow: inbox -> ideas -> plans -> designs -> adr -> backlog. On close: item to `done/`, doc `status: done`, then `archive/`.
+- Flow: inbox -> ideas -> plans -> designs -> adr -> backlog. On close: item to `done/`, doc `status: done`, then `archive/`. Experimental/benchmark repos add `Expected effect on results:` to changelog/`changes/` entries.
 - Names: kebab-case, lowercase, no accents (`0004-use-nats.md`).
 - Run the skill's `docs_lint.py [docs-dir]` (stdlib, read-only) before declaring a docs change done.
 

@@ -1,6 +1,6 @@
 ---
 name: python-architect
-version: 1.7.0
+version: 1.8.0
 description: Python 3.14 enterprise standards - modern typing (PEP 649), immutable dataclasses, Protocol-based DI, asyncio discipline, pytest 9, psycopg + .sql files via importlib.resources. Use when writing, reviewing, or scaffolding Python code.
 ---
 
@@ -97,7 +97,7 @@ Code sample and file layout: [RECIPES.md](RECIPES.md#database-access-sql-files--
 
 ## 11. Tooling
 
-- **Environment + packaging:** `uv` - replaces `pip`, `pip-tools`, `virtualenv`, `pyenv`. Single binary, fast. Commit `uv.lock`; run `uv sync --frozen` in CI.
+- **Environment + packaging:** `uv` - replaces `pip`, `pip-tools`, `virtualenv`, `pyenv`. Single binary, fast. Commit `uv.lock`; run `uv sync --frozen` in CI. Prefer `uv_build` for pure-Python packages with `py.typed` package directories, and keep container-facing `requires-python` floors explicit when they lag the workspace pin (e.g. `>=3.12` containers alongside a newer `3.15` workspace).
 - **Lint + format:** `ruff` - replaces `black`, `isort`, `flake8`, `pyupgrade`. One config, one tool. Drop-in template: [`assets/ruff.toml`](assets/ruff.toml) - copy to your project root as `ruff.toml` (or fold into `pyproject.toml` under `[tool.ruff]`) and set `known-first-party` to your package name. Run `ruff check` and `ruff format --check` on every commit; treat warnings as errors.
   - **Correctness & bugs:** `F` (pyflakes), `B` (bugbear, incl. `B006`/`B008` mutable defaults - see §3, and `B904` exception chaining - see §7), `ASYNC` (asyncio anti-patterns - see §5), `RUF` (ruff-specific, e.g. `RUF012` mutable class defaults).
   - **Security:** `S` (flake8-bandit) - SQL/command injection, hardcoded secrets, weak crypto. Test files relax `S101`/`S105`-`S107` via `per-file-ignores` since asserts and fixture creds are expected there.

@@ -11,6 +11,11 @@ Web frontend coverage for designing, building, extending and reviewing sites and
 - **Default tools stated once each:** `ui-ux-architect` 1.3.0 (testing and visual regression), `web-app-reviewer` 1.1.0 (Playwright CLI for flows, MSW for states), `mockup-architect` 1.2.0 (which mockup method).
 
 ### Added
+- **`ci-cd-architect` 1.4.0 / `python-architect` 1.8.0 / `repo-tooling-architect` 1.16.0 / `docs-architect` 1.4.0:**
+  - `ci-cd-architect` 1.4.0 notes `workflow_dispatch`-only CI paired with `act` for zero-budget repos and release-task gates (`check`, clean tree, version == tag, `CHANGELOG.md` heading).
+  - `python-architect` 1.8.0 notes `uv_build` + `py.typed` package directories and explicit container-facing `requires-python` floors alongside newer workspace pins.
+  - `repo-tooling-architect` 1.16.0 adds coverage-floor CI gates (`task coverage`), org module-path allowlist checks, and compresses `DIGEST.md` (~1,113 -> ~649 tokens).
+  - `docs-architect` 1.4.0 notes optional `Expected effect on results:` lines in experimental/benchmark repo changelogs and `changes/` entries.
 - **`mcp-architect` 2.10.0 / `security-reviewer` 1.3.0 / `rest-api-architect` 1.4.0 / `android-architect` 1.4.0 / `storybook-architect` 0.4.0 / `protobuf-architect` 1.2.0 / `cli-tool-architect` 1.2.0:** cross-repo hardening and contract rules:
   - `mcp-architect` 2.10.0 caps JSON-encoded byte size alongside batch item counts, requires secret-file bearer tokens (>=32 chars) and `Host` allow-lists (loopback default) on internal HTTP servers, and refuses host-filesystem path parameters over HTTP.
   - `security-reviewer` 1.3.0 flags missing DNS-rebinding `Host` allow-lists / short bearer tokens on local HTTP servers, conflicting mutually exclusive crypto/auth config at startup, and staged key rotations that drop retired keys early.

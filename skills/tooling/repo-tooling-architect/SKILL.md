@@ -1,6 +1,6 @@
 ---
 name: repo-tooling-architect
-version: 1.15.0
+version: 1.16.0
 description: Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, dependency vulnerability scanning (osv-scanner, govulncheck, pip-audit, pnpm audit), AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, wiring dependency scanners, or checking that its lint gate runs the language's modernise rules.
 ---
 
@@ -284,6 +284,7 @@ Rules:
 - `lint` is the linter, not the type checker. `tsc --noEmit` is `typecheck`; a `lint` script that runs `tsc` is a gap.
 - A configuration that enables the linter but not its modernise rules is still a gap: golangci-lint without `modernize`, ruff without `UP`/`FURB`.
 - Keep one configuration at the repository root; multi-module Go repositories loop the modules in `lint` and `fix:check`.
+- Pair `lint` with an explicit **coverage-floor gate** (`task coverage`) in CI when a target threshold is enforced, and in multi-repo orgs consider a lightweight **module-path allowlist check** (failing CI on retired or unknown internal package imports across source and manifests).
 - Do not lower a real correctness rule to `warn` to make a legacy tree pass. Warnings are for rules the codebase has not adopted yet, and each one has a follow-up; errors stay errors.
 - Templates: [`go-architect/assets/golangci.yml`](../../languages/go-architect/assets/golangci.yml), [`python-architect/assets/ruff.toml`](../../languages/python-architect/assets/ruff.toml) and [`assets/biome.json`](assets/biome.json).
 
