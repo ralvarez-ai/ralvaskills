@@ -1,6 +1,6 @@
 ---
 name: app-reviewer
-version: 2.0.1
+version: 2.1.0
 description: End-to-end audit of an existing website, web app or native app - run it, capture real screens, walk the top flows, judge layout, visual design, motion, platform conformance, accessibility, performance, SEO, security and structure, then report ranked findings. Proposes, never edits. Use when asked to review, audit or critique a running site or web or native app; not for polishing one component or backend latency.
 ---
 
@@ -28,7 +28,7 @@ On a large app, review the top tasks and one screen per archetype, and list what
 
 ## 3. Run it and capture
 
-Start the app on mock or demo data when it has it, write one manifest (routes, widths, themes, sign-in, a `ready` selector per route) and run [scripts/capture.py](scripts/capture.py). Widths 390 and 1440 first; add 320, 768 and 1920 for screens that raise doubt. Manifest and options in [RECIPES §3](RECIPES.md#3-capture).
+Start the app on mock or demo data when it has it, write one manifest (routes, widths, themes, sign-in, a `ready` selector per route) and run [scripts/capture.py](scripts/capture.py). Capture **320, 390, 768 and 1440** for overflow checks (320 px catches header truncation and clipped chips that 390 px misses); add 1920 where wide layouts matter. Check that Storybook's default root attributes and token layer match production `index.html`, and verify persistent chrome controls stay anchored when toggling collapsible navigation. Manifest and options in [RECIPES §3](RECIPES.md#3-capture).
 
 For native apps, capture the same manifest from the simulator, emulator or device (Android `adb exec-out screencap -p`, iOS `xcrun simctl io booted screenshot`, desktop window capture), plus the platform's accessibility inspector and keyboard/pointer pass. Do not claim a native screen from source alone.
 
@@ -38,7 +38,7 @@ For native apps, capture the same manifest from the simulator, emulator or devic
 2. One contact sheet per width: layout, hierarchy, consistency across screens.
 3. A single screenshot or crop, only for a screen the first two flagged or where small text matters.
 
-Loading, empty and error states need forced responses ([RECIPES §4](RECIPES.md#4-forcing-states)). For a change that should not move the look, compare two captures pixel by pixel ([RECIPES §10](RECIPES.md#10-before-and-after)). A manifest worth keeping lives in the reviewed repository; captures never do.
+Loading, empty and error states need forced responses ([RECIPES §4](RECIPES.md#4-forcing-states)), including simultaneous `503`s across sibling sections backed by the same dependency to catch stacked duplicate error banners. For a change that should not move the look, compare two captures pixel by pixel ([RECIPES §10](RECIPES.md#10-before-and-after)). A manifest worth keeping lives in the reviewed repository; captures never do.
 
 ## 4. Flows
 

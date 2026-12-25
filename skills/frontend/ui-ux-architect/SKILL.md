@@ -1,6 +1,6 @@
 ---
 name: ui-ux-architect
-version: 1.10.0
+version: 1.11.0
 description: UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, mobile app craft (navigation, gestures, reach, keyboards, offline), cross-platform token mapping, agentic AI interfaces, browser IDEs, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.
 ---
 
@@ -60,6 +60,7 @@ Centralize every visual decision as a token. Components reference tokens; tokens
 - **Dark mode via CSS variables** - flip a few tokens, every component follows.
 - **Spacing scale based on 4 px** (or 8 px). Don't introduce one-off values; reuse `--spacing-N`.
 - **Type scale** centralized in tokens too (`--text-sm`, `--text-base`).
+- **Control height token** shared across buttons, icon buttons, inputs and segmented tracks (matching outer track height to option height plus padding), so `@media (pointer: coarse)` can scale targets to 44 px without changing component classes. Avoid hardcoded fixed heights on interactive controls.
 
 Full `@theme` template in [RECIPES §2](RECIPES.md#2-tailwind-4-theme-design-tokens).
 
@@ -91,9 +92,9 @@ Define criteria before generating, keep generation and evaluation in separate ro
 Every UI surface that touches data has four states. Build all four; don't pretend the success path is enough.
 
 - **Loading** - skeletons for content, spinners for "button doing something", `aria-busy="true"`, no flashes under 300 ms.
-- **Error** - plain language, retry button, correlation ID visible, no stack traces, different shape per error class (network/auth/validation).
-- **Empty** - first-time empty differs from filtered empty; action always present.
-- **Success** - tables semantic, cursor pagination, refetch indicator.
+- **Error** - plain language, retry button, correlation ID visible, no stack traces, different shape per error class (network/auth/validation). When multiple sibling sections share one failing dependency, aggregate them into one top-level outage notice with a single Retry and calm unavailable placeholders per section (disabling dependent actions) instead of stacking duplicate error cards.
+- **Empty** - first-time empty differs from filtered empty; action always present. Don't duplicate header actions while the empty state already owns the primary CTA.
+- **Success** - tables semantic, cursor pagination, refetch indicator. Never nest interactive controls (such as selection checkboxes) inside a row-click `<button>`, and avoid empty column headers for selection cells.
 
 Full shape contracts in [RECIPES §3](RECIPES.md#3-required-ui-states--shape-contract).
 

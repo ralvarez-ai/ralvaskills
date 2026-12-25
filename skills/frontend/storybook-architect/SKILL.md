@@ -1,6 +1,6 @@
 ---
 name: storybook-architect
-version: 0.2.0
+version: 0.3.0
 description: Storybook 11 standards - CSF3 stories, decorator and toolbar layers, play-function interaction tests, Vitest and a11y addons, MSW fixtures, visual regression, CI, and the agent skill/MCP surface. Use when writing or reviewing stories, configuring .storybook/, or deciding where UI proposals live.
 ---
 
@@ -17,7 +17,7 @@ Targets **Storybook 11** on **Node 22.12+** with TypeScript 5.9 or 6.x. Type-lev
 
 ## 2. Setup and versions
 
-- Storybook 11 with Node 22.12+. Upgrade with `npx storybook@latest upgrade`; never hand-edit generated addon entries or the framework's builder config.
+- Storybook 11 with Node 22.12+. Upgrade with `npx storybook@latest upgrade`; never hand-edit generated addon entries or the framework's builder config. With TypeScript 7 installed, Storybook currently warns and drops Controls/args table inference unless TypeScript 6's compiler API is present; keep `tsc` type-checking as the gate and note the caveat when reviewing Controls.
 - Enable the addons the team actually uses: `@storybook/addon-a11y`, `@storybook/addon-vitest`, optionally `@storybook/addon-mcp`. Each addon is a maintenance cost.
 - `.storybook/main.ts` stays minimal: `stories`, `addons`, `framework`, and a `docs` block. Everything else belongs in `preview.ts` or the story.
 - Pin the toolchain in `mise.toml` and record versions in [STACK.md](STACK.md), not in the skill body.
@@ -39,7 +39,7 @@ export const Loading: Story = { args: { ...Default.args, loading: true } };
 ```
 
 - Don't write a story for a one-off layout that isn't a component; that is a page or a mockup.
-- A shared library keeps stories beside the component; an app keeps them beside the feature and reserves `src/stories/` for cross-feature pages, flows and proposals. Full trees for both shapes, plus fixtures and decorators, in [RECIPES.md § Recommended file trees](RECIPES.md#recommended-file-trees).
+- A shared library keeps stories beside the component; an app keeps them beside the feature and reserves `src/stories/` for cross-feature pages, flows and proposals, or, when the app uses Storybook as its unified design-system workbench, mirrors the sidebar levels under `src/stories/` (`foundations/`, `primitives/`, `components/`, `screens/`, `labs/`). Full trees for both shapes, plus fixtures and decorators, in [RECIPES.md § Recommended file trees](RECIPES.md#recommended-file-trees).
 
 ### Sidebar layout
 
@@ -64,7 +64,9 @@ parameters: {
 ## 5. Decorators and the preview layer
 
 - **Layer decorators and add only what the lower layer lacks**: global providers in `preview.ts` (theme, router, i18n, style), feature context in a meta, one-off wrappers in a single story.
-- Theme, palette, density and viewport are **toolbar globals**, not one story per combination. Declare `globalTypes` once and read `context.globals` in the decorator.
+- Theme, palette, density and viewport are **toolbar globals**, not one story per combination. Declare `globalTypes` once and read `context.globals` in the decorator. Responsive preview stories switch `globals.viewport` (not fake CSS container widths) and omit extra wrapper chrome so captures reflect the real viewport.
+- **Preview CSS must match the production default style layer.** Toolbar toggles may switch styles for comparison, but never define the sole copy of the default token layer inside `.storybook/preview.css`; otherwise promoted layouts diverge from the app's root `data-*` attributes.
+- **Shared lab chrome kit:** multi-view redesign labs reuse one shared shell, card, note-grid and icon wrapper so proposals compare layout differences on identical chrome.
 - Decorators render the **real providers**, not hand-rolled fake contexts; a story that passes only because the provider was faked proves nothing.
 - Keep decorator order stable and document it in the story file when it matters.
 
@@ -95,6 +97,7 @@ parameters: {
 - Chromatic (or Playwright screenshots) only on **deterministic** stories: no animation, fixed clock, mocked network, stable data.
 - Disable snapshots for genuinely nondeterministic stories with `parameters.chromatic.disableSnapshot`, never to hide a real diff.
 - Review every diff before accepting. A changed baseline is a decision, not a formality.
+- When an app maintains both app-route and Storybook screenshot baselines, keep them in separate directories and refresh only intentional diffs (never silently inside unrelated work).
 
 ## 10. CI and headless runs
 

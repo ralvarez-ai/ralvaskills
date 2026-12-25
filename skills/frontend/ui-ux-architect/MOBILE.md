@@ -6,7 +6,7 @@ Platform guidance checked 2026-12-20 against Material 3, Apple HIG and WCAG 2.2 
 
 ## 1. Navigation model
 
-- **One primary destination set, three to five items,** in a bottom bar (Material `NavigationBar`) or tab bar (iOS). More items go behind "More", a drawer, or a rail once the width is expanded (`NavigationRail`, `NavigationSuiteScaffold`).
+- **One primary destination set, three to five items,** in a bottom bar (Material `NavigationBar`) or tab bar (iOS). More items go behind "More", a grouped hub (cards surfacing counts or alerts instead of bare text links), a drawer, or a rail once the width is expanded (`NavigationRail`, `NavigationSuiteScaffold`).
 - **Hierarchy gets a back stack, not more tabs.** A detail screen is pushed, reached by Android predictive back and iOS swipe-back.
 - **Every primary screen has a route.** Push notifications, share targets and deep links land on a real screen with a working back path, never on a dead end or a tab reset.
 - **Modal or push is a decision:** a sheet or dialog for a short task or a confirmation, a pushed screen for anything with its own back stack, multi-step flow or unsaved input.
@@ -20,8 +20,8 @@ Platform guidance checked 2026-12-20 against Material 3, Apple HIG and WCAG 2.2 
 
 ## 3. Touch and gestures
 
-- **Targets:** 48 x 48 dp on Android, 44 x 44 pt on Apple, 44 x 44 px minimum on coarse-pointer web (`PLATFORMS.md` §3).
-- **A gesture is an accelerator, never the only path.** Swipe-to-delete, drag and long-press each have a visible tap equivalent (WCAG 2.5.7), and the action is undoable where it destroys data.
+- **Targets:** 48 x 48 dp on Android, 44 x 44 pt on Apple, 44 x 44 px minimum on coarse-pointer web (`PLATFORMS.md` §3). Decouple hit area from the visible icon box: keep small glyphs optically balanced and expand the tappable region with invisible slop (padding, pseudo-element or platform minimum interactive size) rather than drawing a 44 px bordered square around a 12 to 16 px icon.
+- **A gesture is an accelerator, never the only path.** Swipe-to-delete, drag and long-press each have a visible tap equivalent (WCAG 2.5.7), and the action is undoable where it destroys data. For swipe rows, keep at most one row open at a time, give haptic confirmation on commit, expose the same actions as screen-reader custom actions, and preserve a tap-through detail path.
 - **Use the platform vocabulary:** swipe-back, pull-to-refresh, long-press for selection or context, swipe actions on list rows, fling scroll.
 - **Feedback starts at touch-down:** pressed state, ripple or highlight, then the result. Hover-only affordances do not exist here.
 - **Haptics confirm, they do not decorate:** success, destructive action, and a threshold reached, through the platform API.

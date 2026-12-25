@@ -1,6 +1,6 @@
 ---
 name: react-architect
-version: 1.6.0
+version: 1.7.0
 description: React 19 standards - TypeScript strict, feature-based components, hooks-first composition, TanStack Query for server state, zustand for cross-tree client state, Suspense + ErrorBoundary at every async boundary, Radix for a11y. Use when writing or reviewing React components, hooks, or client-side state.
 ---
 
@@ -94,11 +94,13 @@ Full table of when to use each (`useState`, `useReducer`, `useContext`, `useEffe
 - **`refetchOnWindowFocus: true`** as default. Modern app expectation.
 - **Optimistic updates** for mutations that the user will see succeed in 99% of cases (likes, votes, simple edits). Roll back on error. The query lib supports this directly with `onMutate` + `onError` rollback.
 - **Don't put server data in zustand.** Caching, dedup, and freshness already live in TanStack Query; duplicating them is a recipe for inconsistency.
+- **Keep query load errors separate from local mutation errors.** Combined action hooks should expose `loadError` (from `query.error`) separately so a local mutation failure or reset never shadows the load retry banner.
 
 ### Context for cross-tree static-ish state
 
 - **Auth context, theme context, locale context** - read by many components, changes rarely.
 - **Stable provider value** - wrap in `useMemo` so consumers don't re-render on every parent render. Or split into one provider for the value and one for the dispatcher.
+- **Optional context hooks for shell-mounted widgets.** Controls shared across authenticated, demo and public shells that may render outside a feature provider should expose an explicit optional hook (returning `null`/`undefined`) so they degrade cleanly without dummy providers.
 
 ### zustand for the rest
 
@@ -136,7 +138,7 @@ Route components live in `src/routes/` (or framework-specific path); they orches
 - **Tailwind CSS** as the default - utility-first, no runtime cost, pairs with Radix primitives.
 - **CSS modules** for genuinely custom one-off styles.
 - **No CSS-in-JS** with runtime cost (styled-components, emotion) in 2026 - server-render + zero-runtime alternatives (`vanilla-extract`, Tailwind) cover the use cases at lower cost.
-- **Design tokens** centralized - see [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md).
+- **Design tokens** centralized - see [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md). Centralize media-query breakpoints and domain enums in shared constants modules rather than scattering literal strings across components.
 
 ## 10. Testing
 
@@ -145,7 +147,7 @@ Route components live in `src/routes/` (or framework-specific path); they orches
 - **Playwright** for end-to-end browser tests. Headless on CI, headed for debugging.
 - **`axe-core` for accessibility tests** in unit + e2e - see [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md).
 - **Test what users do**, not what implementation does. `screen.getByRole("button", { name: /submit/i })` over `container.querySelector("[data-testid=submit]")`.
-- **Static checks:** `tsc --noEmit` is the health gate. `knip` finds unused files, exports and dependencies; exclude generated output (`*.gen.ts`, `schema.d.ts`) in its config. For a full audit, see [codebase-hygiene-reviewer](../../quality/codebase-hygiene-reviewer/SKILL.md).
+- **Static checks:** `tsc --noEmit` is the health gate. `knip` finds unused files, exports and dependencies; exclude generated output (`*.gen.ts`, `schema.d.ts`) in its config. Pair with a lightweight token-lint check (flagging hardcoded control heights or radii in production views/components) to prevent token drift. For a full audit, see [codebase-hygiene-reviewer](../../quality/codebase-hygiene-reviewer/SKILL.md).
 - **Native toolchain by default:** Biome for lint + format (one binary, replaces ESLint + Prettier), `oxlint` when a type-aware rule is genuinely needed, SWC or Oxc for transform and minify, Rspack or Rolldown for bundling, Lightning CSS for styles, and Tailwind 4 (the Oxide engine). `tsc --noEmit` is the type gate; TypeScript 7 is already the native compiler.
 
 ## 11. Performance
@@ -162,7 +164,7 @@ Motion rules and budgets live in [ui-ux-architect MOTION](../../frontend/ui-ux-a
 
 - **CSS/WAAPI first** for hover, press, toggles and simple reveals. Reach for a library only for orchestrated sequences, exits, shared layout, gestures or scroll-linked choreography.
 - **Motion (`motion/react`) is the default**: it excels at declarative React animations, `AnimatePresence` exits, `layout`/`layoutId` shared elements, drag and gestures, springs and `useScroll`/`useTransform`.
-- **Trim the bundle:** import `m` with `LazyMotion` + `domAnimation` when cost matters, lazy-load below the fold or per route, keep it off the LCP element, and clean up effect-driven animations on unmount.
+- **Trim the bundle:** import `m` with `LazyMotion` + `domAnimation` when cost matters (or `motion/mini` when a lazy island only needs transform/opacity/interruptible motion), lazy-load below the fold or per route, keep it off the LCP element, and clean up effect-driven animations on unmount.
 - **Reduced motion:** `MotionConfig reducedMotion="user"` or `useReducedMotion()`, and the first paint or server render carries the final state.
 - **Other libraries:** GSAP (`@gsap/react` `useGSAP()`) only for a timeline-heavy landing set piece (ScrollTrigger, SplitText, Flip, SVG morphing); anime.js only for vanilla/SVG, not React UI. One motion system per project.
 

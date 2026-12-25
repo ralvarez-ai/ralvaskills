@@ -32,6 +32,7 @@ Hierarchy, type, color, depth, icons, imagery and consistency. Part of [SKILL.md
 - **Roles, not swatches**: background, surface, text, muted text, border, accent, focus, and status (success, warning, danger, info). Components never name a hue.
 - **Neutrals do most of the work.** The accent marks action and selection; if everything is accented, nothing is.
 - **Color is never the only signal** (WCAG 1.4.1): pair with text, icon or shape.
+- **Emphasize exceptions over defaults.** Keep routine settled statuses visually quiet and reserve strong emphasis for states that need attention or action.
 - **Dark mode is designed, not inverted**: elevation gets lighter surfaces, saturated colors are toned down, pure black and pure white are rare, shadows matter less than borders.
 - **Check every pair** in every theme, including disabled-looking text that is still meant to be read, placeholder, and text on accent fills.
 
@@ -40,6 +41,7 @@ Hierarchy, type, color, depth, icons, imagery and consistency. Part of [SKILL.md
 - **A small elevation ladder**: flat, raised, floating, overlay. Each has one shadow token.
 - **Layered soft shadows** (a hairline plus two broader soft ones) read better than one heavy blur.
 - **Border or shadow, with a reason**; both at full strength is noise.
+- **One surface grammar per theme.** Do not split sibling routes between an open transparent canvas and boxed card containers inside the same theme; pick one primary container model and apply it consistently.
 - **Overlays say what is behind them**: scrim for modal, none for a popover.
 
 ## 6. Icons and imagery

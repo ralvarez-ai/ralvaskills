@@ -25,7 +25,11 @@ Pick one and keep it for every screen of the same kind. A new archetype needs a 
 ## 3. The app shell
 
 - **Stable frame**: header, navigation and content region keep their place across routes. Only content changes.
+- **One page title, once.** When a persistent shell header owns the page title, do not repeat an `<h1>` in the view body.
+- **Avoid stacked dividers.** Don't layer redundant borders across the top bar, tabs and toolbar; keep one clear separator per navigation band.
 - **One scroll container per axis.** Nested scrolling traps the wheel and the thumb. A table may scroll horizontally inside the page; a page scrolling inside a page is a bug.
+- **Avoid double chrome on card tables.** When a table sits inside a card, avoid double borders or redundant outer padding; keep inline padding on toolbars and pagination footers.
+- **Contain `sr-only` table captions.** Give horizontal table scroll wrappers `relative overflow-x-auto` so visually hidden captions and off-screen controls do not leak horizontal overflow on 320 to 390 px viewports.
 - **Sticky sparingly**: header, table head, form action bar. Sticky elements together stay under about a quarter of a short viewport, and never cover the focused element (`scroll-padding-top`, WCAG 2.4.11).
 - **Full height with dynamic units**: `min-height: 100dvh`, not `100vh`, so mobile browser bars do not cut content. Add `env(safe-area-inset-*)` for fixed bars (needs `viewport-fit=cover`).
 
@@ -43,7 +47,8 @@ Pick one and keep it for every screen of the same kind. A new archetype needs a 
 - **One scale** (4 px base: 4, 8, 12, 16, 24, 32, 48, 64). No one-off values.
 - **Proximity means relation.** Space inside a group is smaller than space between groups, usually by at least 1.5 times. A label sits closer to its own field than to the field above.
 - **Space before lines before boxes.** Group with space first, add a divider if that fails, a card only when the content is a separate object. Cards inside cards almost never help.
-- **Let the parent own the gap** (`gap`), not each child's margin.
+- **Let the parent own the gap** (`gap`), not each child's margin. Avoid `space-y-*` where children may carry `m-0` (margin resets silently collapse the gap); prefer flex or grid `gap-*`.
+- **Single owner of list-row padding.** When a list container swaps a table for row items on narrow screens, let either the list wrapper or the row component own the horizontal and vertical padding, never both.
 - **Concentric radii**: outer radius = inner radius + padding.
 
 ## 6. Responsive
@@ -53,7 +58,8 @@ Pick one and keep it for every screen of the same kind. A new archetype needs a 
 - **Fluid type** with `clamp()` that still follows user zoom (include a `rem` term).
 - **Check at least** 320, 375, 768, 1280 and 1920 px wide, plus a short landscape phone. At 320 px there is no horizontal scroll except for data tables and canvases (WCAG 1.4.10).
 - **Zoom to 200%** and apply wider text spacing: nothing clips or overlaps. Heights of text containers are minimums, not fixed.
-- **Reflow, do not shrink.** Columns stack, side panels become sheets, toolbars collapse into a menu, tables become rows of label and value or scroll with a pinned first column.
+- **Reflow, do not shrink.** Columns stack, side panels become sheets, toolbars collapse into a menu, tables become rows of label and value or scroll with a pinned first column. Wide tables declare an explicit mobile layout (stacked/summary rows below the breakpoint, or a deliberate justification for horizontal scroll) instead of letting per-column `min-width` silently push columns off-screen.
+- **Don't spend a full row on one phone toggle.** On narrow viewports, fold solitary chart or list controls (e.g. lock, reset, legend toggle) into an existing header/footer row or corner slot rather than reserving a mostly empty 44 px+ band above the content.
 - **Do not hide capability on small screens** without another path to it.
 - **Pointer, not width, sets target size**: `@media (pointer: coarse)` for 44 px targets.
 - **Reading order in the DOM matches the visual order.** `order` and absolute placement do not fix a wrong document.

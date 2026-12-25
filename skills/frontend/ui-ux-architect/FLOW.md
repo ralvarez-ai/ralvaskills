@@ -14,6 +14,7 @@ How a person gets from intent to done: information architecture, navigation, tas
 - **Group by the user's nouns and tasks**, not by team or database table.
 - **Shallow and labeled**: primary navigation of about 5 to 7 items; the current location is always visible (highlight, title, breadcrumb on deep trees).
 - **One home for each thing.** Shortcuts may point to it; copies of it may not exist.
+- **Keep workspace-wide scope switchers discoverable.** When a workspace holds multiple scope values (e.g. currencies, tenants, regions), keep the switcher accessible outside section-only filter popovers; hide it when only one value exists.
 - **Search** when the collection is larger than someone can scan; a command menu for expert tools.
 
 ## 3. Navigation and URLs
@@ -71,6 +72,7 @@ Never stack modals. Every layer closes with Escape and returns focus to its trig
 - **Expired session**: re-authenticate in place and resume the action.
 - **Offline or flaky network**: say so, keep what is shown, queue or disable with a reason.
 - **A disabled control explains itself**, or stays enabled and explains on use.
+- **Filter peer pickers to valid pairs.** When an action links two records that must share a constraint (e.g. active, matching currency or scope), filter source and destination pickers to compatible options, reset the dependent selection when the source changes, and disable the action when no valid pair exists.
 
 ## 8. First use and growth
 
