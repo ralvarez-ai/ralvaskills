@@ -1,6 +1,6 @@
 ---
 name: android-architect
-version: 1.3.0
+version: 1.4.0
 description: Native Android and Jetpack Compose standards - AGP 9 built-in Kotlin, Compose BOM and SDK pairing, core library desugaring, KMP-ready day-one library choices and platform boundaries, Room with SQLCipher and schema export, Keystore AES-GCM and Tink (no EncryptedSharedPreferences), OIDC PKCE and Credential Manager passkeys, WorkManager, Glance widgets, Play Vitals and GlitchTip, Roborazzi matrix and TalkBack accessibility. Use when scaffolding, writing, or reviewing native Android Kotlin apps.
 ---
 
@@ -55,7 +55,7 @@ Even if the app ships Android-only today, choose libraries that do not make a la
 
 - **Use OIDC + PKCE in Custom Tabs (RFC 8252)** for external sign-in, never embedded WebViews, and **Android Credential Manager** for native passkeys. Bind the Play `applicationId` and signing SHA-256 fingerprint to the web origin via `/.well-known/assetlinks.json`.
 - **Prefer short-lived Bearer access tokens (in memory) + rotating refresh tokens (Keystore/Tink)** over `HttpOnly` cookie jars. Native apps lack a browser same-origin sandbox, and cookie jars complicate rotation, redirects, and process-death persistence.
-- **Keep transport behind an `AuthStore` interface** and handle HTTP 401 refresh with a thread-safe authenticator/interceptor (Ktor Auth/refresh plugin with an OkHttp engine for KMP-candidate apps, or OkHttp `Authenticator` at the Android/JVM edge), deduplicating concurrent refreshes and clearing session + cache on terminal refresh failure.
+- **Keep transport behind an `AuthStore` interface** and handle HTTP 401 refresh with a thread-safe authenticator/interceptor (Ktor Auth/refresh plugin with an OkHttp engine for KMP-candidate apps, or OkHttp `Authenticator` at the Android/JVM edge), deduplicating concurrent refreshes and clearing session + cache on terminal refresh failure. Inject `HttpClientEngine` and a configurable `isTerminalError` predicate so transient 5xx/network failures never log the user out; make session restore suspending and opt-in (avoid blocking startup on Keystore/disk I/O); send `{refresh_token}` on logout when cookies are unavailable; and model offline outbox pushes as a tri-state outcome (accepted / retryable transient failure / permanent rejection).
 - **Never commit client secrets** into the APK/AAB or `BuildConfig`. Public native clients use PKCE without static secrets.
 
 ## 6. Background work, notifications and widgets

@@ -1,6 +1,6 @@
 ---
 name: protobuf-architect
-version: 1.1.1
+version: 1.2.0
 description: Protocol Buffers (proto3) standards - Buf-style package naming, protovalidate (CEL), buf toolchain for lint/breaking/generation, field-number reservation, well-known types. Language-agnostic schema design. Use when designing or evolving .proto files.
 ---
 
@@ -40,6 +40,8 @@ Buf-style hierarchical packages - `<org>.<product>.<resource>.<version>`. Mirror
 - **Additive changes stay in the same version.** Adding a new optional field, a new enum value, or a new service method does not break clients - no version bump needed.
 - **Breaking changes always go to a new major version.** Field removal, type change, semantic change, required-field tightening.
 - **Deprecate before remove.** Add `[deprecated = true]` on the field; communicate via `Deprecation` headers when wrapped in REST; remove only in the next major version after migration is complete.
+- **Forward-compatible client decoding.** Clients map unrecognized enum values added by a newer server to `unknown` rather than raising on read, and fail fast with a clear error when callers pass `UNKNOWN` as a filter. When an older server may silently ignore a new additive request field, verify the echoed response field before trusting the requested behavior.
+- **Multi-module tagging order.** When one contracts repo publishes base modules (shared types) alongside service modules, tag the base modules first and verify dependent module manifests require the new base tags before cutting service tags, so consumers never pull stale import paths.
 
 ## 5. Validation - `protovalidate` (CEL)
 

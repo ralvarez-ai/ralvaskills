@@ -12,7 +12,7 @@ Protocol Buffers (proto3) schema standards: package naming, protovalidate, buf t
 - Field numbers 1-15 for hot fields (1 byte on the wire).
 - Never reuse a field number: `reserved` deleted numbers and names. Never change a field's type.
 - Version lives in the package path (`v1`), never in message names. A new major is a new `vN` directory.
-- Additive changes stay in the version. Breaking changes go to a new major. Deprecate before remove.
+- Additive changes stay in the version. Breaking changes go to a new major. Deprecate before remove. Clients map unknown future enum values to `unknown` on read (fail fast when filtering on `UNKNOWN`), verify echoed additive fields when older servers may ignore them, and tag shared base modules before dependent service modules.
 - Validate with protovalidate (CEL), server-side at the boundary. Skip protoc-gen-validate.
 - Generate with `buf generate`; plugin versions pinned in buf.gen.yaml. Never hand-edit generated code.
 - Run buf lint and buf breaking on every PR.

@@ -1,6 +1,6 @@
 ---
 name: cli-tool-architect
-version: 1.1.2
+version: 1.2.0
 description: Cross-language CLI standards - subcommand structure, flag/env/config/default precedence, TOML in XDG, stdout-data/stderr-logs split, --output json|yaml, exit codes, NO_COLOR, completions. Go (cobra+pflag+viper) and Python (typer) recipes. Use when designing or reviewing a CLI.
 ---
 
@@ -154,6 +154,7 @@ Tell the user what failed, why, and what to try next. Three-line format + struct
 - **No stack traces** in user-facing errors. Log them at `debug` level (visible with `-vv`) or write to a file with a correlation id.
 - **Suggest the fix** when the cause is unambiguous. `Did you mean: tool depoly → deploy?` (Levenshtein distance from known subcommands).
 - **Distinguish user errors from tool bugs.** "Invalid flag value" → user error, exit 2. "Internal: nil pointer in handler" → bug, exit 1 with a "please file an issue" hint.
+- **Safe batch-sync / push guards.** When pushing staged changes to a remote API, compare a content hash against the live remote state and refuse stale entries, block writes to locked or published windows, and require confirmation or `--dry-run`.
 
 ## 16. Language-specific recipes
 

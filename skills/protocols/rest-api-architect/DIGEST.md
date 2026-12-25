@@ -13,9 +13,9 @@ Framework-agnostic JSON-over-HTTP REST conventions: URLs, methods, status codes,
 - JSON: ISO 8601 timestamps with timezone as strings; money as decimal strings; UUID v7; `null` is intentional absence, a missing field is not provided.
 - Auth via `Authorization: Bearer`. No tokens in query params; no PII in URLs.
 - HTTPS always; reject plaintext in production at the load balancer.
-- Server HTTP timeouts (header/read/write/idle), explicit trusted-proxy allow-list, inbound/outbound body size limits, and drain outbound response bodies to EOF before close.
+- Server HTTP timeouts (header/read/write/idle), explicit trusted-proxy allow-list, inbound/outbound body and JSON-encoded byte limits, and drain outbound response bodies to EOF before close.
 - `Cache-Control` on every response; `Vary` when responses differ by user or encoding.
-- Rate limits: `429` with `RateLimit-*` headers and `Retry-After`; limit per caller, not per IP.
+- Rate limits: `429` with `RateLimit-*` headers and `Retry-After` (preserved through RPC wrappers); limit per caller, not per IP. Revoke full refresh-token families (RFC 7009, idempotent, unknown/foreign no-op) and accept optional `{refresh_token}` on `/logout`.
 - Single backend + SPA: serve the built UI same-origin from the API process (embedded or configured dir); hashed assets immutable, `index.html` no-cache, SPA fallback only outside API prefixes. Add nginx/a proxy only for multiple upstreams, TLS/WAF/rate limiting, CDN, or truly static/independent sites.
 - OpenAPI 3.1 is generated from code, snapshot-tested, linted with `redocly lint` and gated on breaking changes with `oasdiff breaking --fail-on ERR` (pin the version; triage `WARN` by hand).
 

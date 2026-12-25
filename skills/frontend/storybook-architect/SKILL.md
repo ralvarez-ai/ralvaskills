@@ -1,6 +1,6 @@
 ---
 name: storybook-architect
-version: 0.3.0
+version: 0.4.0
 description: Storybook 11 standards - CSF3 stories, decorator and toolbar layers, play-function interaction tests, Vitest and a11y addons, MSW fixtures, visual regression, CI, and the agent skill/MCP surface. Use when writing or reviewing stories, configuring .storybook/, or deciding where UI proposals live.
 ---
 
@@ -64,7 +64,7 @@ parameters: {
 ## 5. Decorators and the preview layer
 
 - **Layer decorators and add only what the lower layer lacks**: global providers in `preview.ts` (theme, router, i18n, style), feature context in a meta, one-off wrappers in a single story.
-- Theme, palette, density and viewport are **toolbar globals**, not one story per combination. Declare `globalTypes` once and read `context.globals` in the decorator. Responsive preview stories switch `globals.viewport` (not fake CSS container widths) and omit extra wrapper chrome so captures reflect the real viewport.
+- Theme, palette, density and viewport are **toolbar globals**, not one story per combination. Declare `globalTypes` once and read `context.globals` in the decorator. Responsive preview stories switch `globals.viewport` (not fake CSS container widths) and omit extra wrapper chrome so captures reflect the real viewport. For Docs pages showing multiple breakpoints side by side, render real `<iframe>` containers so CSS `@media` queries fire (`<div>` width boxes only trigger container queries).
 - **Preview CSS must match the production default style layer.** Toolbar toggles may switch styles for comparison, but never define the sole copy of the default token layer inside `.storybook/preview.css`; otherwise promoted layouts diverge from the app's root `data-*` attributes.
 - **Shared lab chrome kit:** multi-view redesign labs reuse one shared shell, card, note-grid and icon wrapper so proposals compare layout differences on identical chrome.
 - Decorators render the **real providers**, not hand-rolled fake contexts; a story that passes only because the provider was faked proves nothing.
@@ -81,7 +81,7 @@ parameters: {
 
 ## 7. Data in stories
 
-- **Static fixtures** for presentational stories; typed, small and readable.
+- **Static fixtures** for presentational stories; typed, small and readable. Freeze the wall clock via a clock decorator or provider for relative-time stories so timestamps never drift visual baselines.
 - **MSW handlers** for stories that fetch. One handler set per domain, reset between stories.
 - Never point stories at production APIs, real customer data or secrets.
 - Loading, empty, error and success are **four stories**, not one story with knobs.

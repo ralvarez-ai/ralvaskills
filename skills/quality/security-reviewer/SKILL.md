@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-version: 1.2.0
+version: 1.3.0
 description: Cross-language security review - injection, auth/authz, secrets, insecure defaults, deserialization, CSRF/SSRF/IDOR, dep vulns. Emits a Critical/High/Medium/Low report with file:line + fixes. Use when auditing a PR or pre-release.
 ---
 
@@ -67,6 +67,8 @@ Two passes:
 - **WebSocket Origin check (CSWSH):** CORS middleware does not protect WebSocket upgrades. Flag `InsecureSkipVerify: true` on WebSocket accept options without explicit `OriginPatterns`.
 - **gRPC transport security:** flag `insecure.NewCredentials()` paired with bearer tokens / `RequireTransportSecurity() == false` outside explicit dev/loopback plaintext networks.
 - **Weak randomness:** flag `math/rand` (or non-CSPRNG equivalents) used for tokens, session IDs, nonces, or secrets - require `crypto/rand`.
+- **DNS rebinding on local/internal HTTP servers:** flag HTTP MCP servers or local dev bridges missing an explicit `Host` allow-list (loopback by default), and fail startup if a required static bearer token is missing or under 32 characters.
+- **Conflicting crypto/auth config & key rotation:** flag startup paths that silently pick between mutually exclusive settings (e.g. a signing-key directory vs a single key file) instead of failing fast, and verify staged key rotation keeps retired keys published until token TTLs drain.
 
 ### Deserialization and parsing
 

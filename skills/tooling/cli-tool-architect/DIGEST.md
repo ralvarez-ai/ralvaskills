@@ -15,7 +15,7 @@ Cross-language CLI standards: subcommand structure, flag > env > config > defaul
 - Exit codes: 0 success, 1 failure, 2 misuse, 130 SIGINT; document every custom code.
 - Color: auto-detect TTY; respect `NO_COLOR` and `FORCE_COLOR`; `--color=auto|always|never`.
 - Progress only for work over ~2 seconds; suppressed when not a TTY; Ctrl-C exits 130.
-- Errors say what failed, why, and what to try next.
+- Errors say what failed, why, and what to try next. Batch-sync push commands check staged content hashes against live state, guard locked/published windows, and require confirmation or `--dry-run`.
 - Ship completions for bash, zsh, fish and pwsh.
 - `tool --version` and `tool version` print the same thing; semver.
 

@@ -20,7 +20,7 @@ Design and review MCP servers on spec 2026-07-28: tools, resources, prompts over
 - Mid-call input: MRTR (`InputRequiredResult`, `inputRequests`, `requestState`), not server push.
 - Cross-call state: explicit-handle pattern (tool returns an ID the model passes back).
 - OAuth 2.1 resource server: Authorization Code + PKCE, RFC 8707 `resource`, validate `aud` and RFC 9207 `iss`; CIMD over DCR.
-- Transport per feature: stdio when it needs the host (files, devices, env), HTTP for a shared backend; never a host-touching feature over HTTP. stdio: no auth; stderr for logs.
+- Transport per feature: stdio when it needs the host (files, devices, env), HTTP for a shared backend; never a host-touching feature or path param over HTTP. Internal bearer-token HTTP servers fail startup if token is missing/<32 chars and enforce a `Host` allow-list (loopback default) against DNS rebinding. stdio: no auth; stderr for logs.
 - MCP Apps panels only add to a complete text result; every capability stays reachable by a model-visible tool.
 - Test: MCP Inspector, in-process transports, MRTR round trips, negative tests for URL, path and injection inputs.
 
@@ -28,7 +28,7 @@ Design and review MCP servers on spec 2026-07-28: tools, resources, prompts over
 - Never leak stack traces, DB errors or internal hostnames in either error layer.
 - Never write debug prints to stdout on stdio.
 - Don't put secrets or stack traces in `text` blocks.
-- Don't break tool schemas in place; add a new tool and deprecate the old.
+- Never break tool schemas in place; add a new tool and deprecate the old. Cap batch JSON-encoded byte size as well as item count.
 - Don't declare `outputSchema` for free-form prose tools.
 - Never merge a read-only tool with a destructive one, nor per-entity CRUD into one generic write.
 - Never remove a tool from the original endpoint when splitting; new domains get the new paths.

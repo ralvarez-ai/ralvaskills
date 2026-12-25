@@ -13,10 +13,10 @@ Operator's summary of Storybook 11 conventions: stories as the UI workbench, the
 - Args are the controls; configure `argTypes` only where inference is wrong. Use `fn()` for handlers, spread defaults from another story.
 - A story's render is pure: no store reads, network calls or route parsing. Provide those through decorators.
 - Decorators layer and add only what the lower layer lacks: providers in `preview.ts`, feature context in a meta, one-off wrappers in a story. Use the real providers.
-- Theme, palette, density and viewport are toolbar globals, not one story per combination; responsive stories switch `globals.viewport` without fake width boxes or extra chrome. Preview CSS must never define the sole copy of the default token layer separately from production root attributes.
+- Theme, palette, density and viewport are toolbar globals, not one story per combination; responsive stories switch `globals.viewport` without fake width boxes or extra chrome, and side-by-side breakpoint Docs pages use real `<iframe>`s so `@media` queries fire. Preview CSS must never define the sole copy of the default token layer separately from production root attributes.
 - Multi-view redesign labs share one shell/card/icon kit. Keep app-route and Storybook visual baselines separate.
 - `play` functions for behavior: `within`, `userEvent`, `expect`, no sleeps, await async state, one behavior per story, named for the state reached.
-- Static fixtures for presentation; MSW for fetching. Loading, empty, error and success are four stories, not knobs. Never production APIs or secrets.
+- Static fixtures for presentation (freeze the wall clock for relative-time stories); MSW for fetching. Loading, empty, error and success are four stories, not knobs. Never production APIs or secrets.
 - The a11y addon must be clean; set `a11y.test = "error"` in CI and check contrast per theme variant.
 - Visual regression only on deterministic stories; disabling a snapshot needs a reason, and accepting a diff is a decision.
 - CI: `storybook build` on every PR, `test run --changed` for the fast gate, full run plus a11y on `main`. Never publish static Storybook without review.

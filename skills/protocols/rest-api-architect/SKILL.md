@@ -1,6 +1,6 @@
 ---
 name: rest-api-architect
-version: 1.3.0
+version: 1.4.0
 description: Cross-language REST conventions - resource URLs, method semantics, status codes, URL-prefix versioning, cursor pagination, snake_case JSON, ISO 8601 timestamps, RFC 9457 errors, Idempotency-Key, ETag/If-Match, OpenAPI as source of truth, and serving a web app from the API process versus a reverse proxy. Framework-agnostic. Use when designing or auditing REST endpoints or choosing how a web app is served.
 ---
 
@@ -86,13 +86,15 @@ Full implementation reference - where the ETag value comes from (default: monoto
 - **No PII in URLs.** Emails, names, IDs that map to PII go in headers or bodies - URLs end up in access logs, browser histories, and proxy caches.
 - **Trusted proxies:** explicitly allow-list reverse-proxy CIDRs (or disable proxy trust when exposed directly) so clients cannot spoof `X-Forwarded-For` / `X-Forwarded-Proto`.
 - **Server HTTP timeouts:** set explicit header, read, write, and idle timeouts on the HTTP server (especially header timeout to block Slowloris; adjust write timeout for SSE/streaming routes).
-- **Body size limits & connection reuse:** cap inbound request bodies (`MaxBytesHandler` / framework equivalent), bound outbound response reads, and drain outbound response bodies to EOF before closing so keep-alive connections are reused.
+- **Body size limits & connection reuse:** cap inbound request bodies (`MaxBytesHandler` / framework equivalent), cap JSON-encoded payload bytes alongside item/field count limits (multi-byte and HTML-escaped characters expand wire size), bound outbound response reads, and drain outbound response bodies to EOF before closing so keep-alive connections are reused.
 
 ## 11. Authentication patterns
 
 Two patterns cover almost every API: **in-house OAuth2 + JWT** for single-service deployments, **external IdP** (Keycloak / Auth0 / Cognito / Entra) for multi-service, MFA, social login, or SSO/compliance needs. Full reference - Argon2id, HS256→RS256 switching, refresh-token rotation + reuse detection, JWKS verification with cached keys, mandatory `aud`/`iss` checks, when to switch A→B, per-endpoint authorization - in [AUTH_PATTERNS.md](AUTH_PATTERNS.md).
 
 Framework-specific implementation: [fastapi-architect §6](../../frameworks/fastapi-architect/SKILL.md#6-authentication--authorization) (`OAuth2PasswordBearer` + `pyjwt` + `argon2-cffi`); [gin-architect §7](../../frameworks/gin-architect/SKILL.md#7-authentication--authorization) (`golang-jwt/jwt/v5` + `argon2`); [nethttp-architect §8](../../frameworks/nethttp-architect/SKILL.md#8-authentication--authorization) (same Go libs, stdlib middleware shape).
+
+- **Token revocation & non-cookie logout (RFC 7009):** revoke the entire refresh-token family on `/oauth/revoke`, treat unknown tokens and foreign clients as no-ops, and keep double revoke idempotent. Accept an optional `{refresh_token}` body on `/logout` so native Bearer clients without cookies can revoke their family too.
 
 ## 12. Content negotiation & encoding
 
@@ -113,7 +115,7 @@ Framework-specific implementation: [fastapi-architect §6](../../frameworks/fast
 ## 14. Rate limiting
 
 - **`429 Too Many Requests`** when the limit is hit.
-- **`RateLimit-Limit` / `RateLimit-Remaining` / `RateLimit-Reset`** on every response; **`Retry-After`** on `429` and `503`. Header reference in [PAYLOADS § 4](PAYLOADS.md#4-rate-limit-headers).
+- **`RateLimit-Limit` / `RateLimit-Remaining` / `RateLimit-Reset`** on every response; **`Retry-After`** on `429` and `503`. When a REST facade wraps an upstream RPC service, preserve `Retry-After` on throttled responses rather than collapsing them to a generic error. Header reference in [PAYLOADS § 4](PAYLOADS.md#4-rate-limit-headers).
 - **Limit per *caller*** (API key, user id), not per IP - IPs aren't reliable identity.
 
 ## 15. OpenAPI as the source of truth
