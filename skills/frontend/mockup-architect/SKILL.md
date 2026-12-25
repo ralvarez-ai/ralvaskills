@@ -1,6 +1,6 @@
 ---
 name: mockup-architect
-version: 1.7.1
+version: 1.7.2
 description: Standards for UI mockups as self-contained HTML - dated folders, a gallery index, tokens as CSS variables, a fixed preview bar that flips palette, corners, accent and mark variants, versioned shared assets, lifecycle and verification, native/desktop screenshot baselines. Ships pv-bar, a snapshot script that freezes a live screen so a proposal is a CSS diff, and a static checker for links, galleries, duplicates and size. Use when drawing, comparing, retrofitting or cleaning up mockups or UI proposals. Landing-page content is landing-page-designer.
 ---
 

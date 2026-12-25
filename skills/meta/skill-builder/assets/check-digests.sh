@@ -2,13 +2,14 @@
 set -euo pipefail
 
 # Check every skill's DIGEST.md, the short always-on summary rsk loads when a
-# skill is pinned. It must exist, stay under 40 non-blank lines, carry no
-# frontmatter and end by pointing at the full guide.
+# skill is pinned. It must exist, stay under 40 non-blank lines and 3200 bytes
+# (~800 tokens), carry no frontmatter and end by pointing at the full guide.
 #
 # Usage: check-digests.sh [skills-root]
 
 root=${1:-skills}
 max_lines=40
+max_bytes=3200
 exit_code=0
 
 while IFS= read -r skill_md; do
@@ -28,6 +29,12 @@ while IFS= read -r skill_md; do
     exit_code=1
   fi
 
+  bytes=$(wc -c < "$digest" | tr -d '[:space:]')
+  if [ "$bytes" -gt "$max_bytes" ]; then
+    echo "DIGEST.md is $bytes bytes (max $max_bytes, ~800 tokens): $digest"
+    exit_code=1
+  fi
+
   if [ "$(head -n 1 "$digest")" = "---" ]; then
     echo "DIGEST.md must not carry frontmatter: $digest"
     exit_code=1
@@ -44,7 +51,7 @@ if [ $exit_code -eq 0 ]; then
   echo "Every skill has a valid DIGEST.md"
 else
   echo ""
-  echo "Fix: keep the digest short (max $max_lines non-blank lines), without frontmatter, ending with the pointer to the full guide."
+  echo "Fix: keep the digest short (max $max_lines non-blank lines, $max_bytes bytes), without frontmatter, ending with the pointer to the full guide."
 fi
 
 exit $exit_code

@@ -1,6 +1,6 @@
 ---
 name: skill-builder
-version: 1.3.0
+version: 1.3.1
 description: Scaffold a new ralvaskills skill per SPECS.md - SKILL.md skeleton, the always-on DIGEST, optional STACK/RECIPES, folder placement, SPECS updates. Interview-first; never guesses. Use when authoring a new skill or invoking /skill-builder.
 ---
 

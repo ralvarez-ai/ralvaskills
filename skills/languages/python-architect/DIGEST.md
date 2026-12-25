@@ -1,40 +1,19 @@
 # Python Architecture Standards (digest)
 
-Python 3.14 enterprise standards: typing, immutable dataclasses, Protocol DI, asyncio discipline, pytest 9, psycopg with .sql files.
+Python 3.14: typing, immutable dataclasses, Protocol DI, asyncio, pytest 9, psycopg + `.sql`.
 
 ## Always-on rules
-- Built-in generics (`list[str]`, `X | None`); read annotations via `annotationlib.get_annotations()`.
-- `typing.NewType` for distinct domain IDs; `Literal` for narrow function-local flags; `TypedDict` for known-shape mappings.
-- `Enum` (with `__str__` overridden) for closed domain state sets; `StrEnum` / `IntEnum` only when string or int interop is required.
-- `typing.override` on every overriding method.
-- Generators for large, unbounded, or cursor-backed sequences (`itertools` for lazy composition); `list[T]` for small bounded results.
-- `@dataclass(slots=True, frozen=True)` for DTOs and value objects; `order=True` for comparable value objects.
-- Pydantic only at application boundaries (API, DB rows, config); plain dataclasses for domain logic.
-- Typed models over `dict[str, Any]` and raw tuples for stable shapes.
-- `typing.Protocol` over deep ABC inheritance; define protocols where consumed.
-- Dependencies passed into `__init__`; no globals; `contextvars` only for unavoidable request state.
-- Sync I/O or CPU work via `asyncio.to_thread()`; `asyncio.TaskGroup` over bare `gather`.
-- `concurrent.interpreters` for CPU-bound parallelism.
-- `pathlib.Path` for all paths, never `os.path` strings; `importlib.resources.files(__package__)` for shipped SQL and templates.
-- Stdlib (`os.kill`, `os.scandir`, `socket`, `/proc/net`) and libraries (`dulwich`, `psycopg`) over `subprocess`; keep CLI for external tools or zero-dep ops scripts.
-- Imports in three groups (stdlib, third-party, local); minimal `__init__.py` with `__all__`.
-- Exceptions: one base exception per module; chain with `raise ... from err`; handle ExceptionGroup with `except*`; no `return`/`break`/`continue` in `finally` (PEP 765).
-- Data access (recommended pattern, not mandatory): psycopg 3, raw SQL in `.sql` files loaded at import; alembic for migrations. No ORM by default; SQLAlchemy needs an ADR.
-- Tooling: `uv` (`uv_build`, `py.typed`, explicit container `requires-python`), `ruff`, `prek`, `polars`, pytest 9 + `pytest-asyncio`. `mypy --strict` is the type gate; evaluate `ty`/`pyrefly` once at parity.
-- CI gates are mandatory and run separately: `ruff check`, `ruff format --check`, `mypy`. Treat warnings as errors.
+- Built-in generics (`list[str]`, `X | None`), `annotationlib.get_annotations()`, `NewType` IDs, `Literal`, `TypedDict`, `Enum` (`StrEnum`/`IntEnum` only for interop), `typing.override`.
+- Generators/`itertools` for large or cursor streams; `list[T]` for small bounded sets.
+- `@dataclass(slots=True, frozen=True)` for DTOs/values (`order=True` when comparable); Pydantic at boundaries only; typed models over `dict[str, Any]`/tuples.
+- `typing.Protocol` where consumed; `__init__` DI (no globals); `contextvars` only when unavoidable.
+- `asyncio.to_thread()` for sync/CPU work, `TaskGroup` + `except*` over `gather`, `concurrent.interpreters` for CPU parallelism.
+- `pathlib.Path`, `importlib.resources.files(__package__)`, stdlib/libs over `subprocess` (`dulwich`, `psycopg`, `/proc/net`), 3-group imports, minimal `__init__.py` with `__all__`.
+- Module base exception, `raise ... from err`, no `return`/`break`/`continue` in `finally`. Default DB: psycopg 3 + `.sql` files + alembic.
+- Tooling: `uv` (`uv_build`, `py.typed`, explicit container `requires-python`), `ruff`, `prek`, `polars`, pytest 9 + `pytest-asyncio`, `mypy --strict`; separate CI gates (`ruff check`, `ruff format --check`, `mypy`).
 
 ## Hard constraints
-- Never legacy `typing.List` / `typing.Optional`.
-- Never bare `except:`; never bare `except Exception` around TaskGroup failures.
-- Never a mutable literal as a parameter or bare dataclass field default.
-- Never block the event loop.
-- Never instantiate external clients inside a class.
-- Never `__file__`-relative paths for shipped assets.
-- Never the `unittest` module.
-- Never concatenate user input into SQL; bind parameters.
-- Never let `--fix` silently remove commented-out code, unused imports, or unused locals (ERA, F401, F841).
-- Never a blanket `ignore_missing_imports`; scope it to named untyped dependencies.
-
-Invoke the full skill when: writing, reviewing, or scaffolding Python code, or setting up ruff and mypy config.
+- Never legacy `typing.List`/`Optional`, bare `except:` or swallowing `TaskGroup` errors, mutable defaults, blocking event loops, or instantiating clients inside classes.
+- Never `__file__`-relative asset paths, `unittest`, SQL string concat, auto-fixing `ERA`/`F401`/`F841`, or blanket `ignore_missing_imports`.
 
 Full guide: invoke the python-architect skill.
