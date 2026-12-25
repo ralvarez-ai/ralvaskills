@@ -24,6 +24,8 @@ Skills are grouped by what they shape. Every folder with a `SKILL.md` is a skill
 - **`go-architect`** — Go 1.27 standards: memory-aligned structs, typed enums, interface design, goroutine safety, iterators, idiomatic errors, sqlx + `//go:embed` SQL pattern, `go.work` multi-module layout, and the two app-repo shapes for a Go module with a SPA.
 - **`python-architect`** — Python 3.14 enterprise standards: modern typing (PEP 649), immutable dataclasses, Protocol-based DI, asyncio discipline, pytest 9, psycopg + `.sql` files via `importlib.resources`.
 - **`latex-architect`** — LaTeX on TeX Live 2026: latexmk-only builds, preamble and package-order discipline, biblatex + biber bibliographies, semantic cross-references (cleveref, siunitx).
+- **`kotlin-architect`** — Kotlin 2.5 language and toolchain standards: K2 compiler, explicit API and null safety, sealed errors, structured concurrency and Flow, `kotlinx.serialization`, Gradle Kotlin DSL and version catalogs, KSP, ktlint/detekt, and KMP-ready day-one seams.
+- **`typescript-architect`** — TypeScript 7 language standards: strict compiler flags, discriminated unions and `satisfies` over casts, `unknown` at boundaries, type-only imports, ESM exports maps, `--generateTrace` type-cost checks, `tsc` gate, Biome and Vitest.
 
 ### `frameworks/` — framework-specific patterns
 
@@ -38,6 +40,8 @@ Skills are grouped by what they shape. Every folder with a `SKILL.md` is a skill
 - **`wails-architect`** — Wails v3.1 desktop/mobile shell around an existing SPA: embedded build, same-origin API proxy with server-held session cookies (WebKit drops `Set-Cookie` on custom schemes), per-OS window chrome, Android fetch shim and system-bar insets, packaging and signed Play AAB.
 - **`manim-architect`** — Manim Community 0.22 explainer scenes for graphs, formulas, tables and traces: LaTeX fitted to the frame, scene timing from narration, flow scenes, audio muxing and 1080p review renders.
 - **`remotion-architect`** — Remotion 4.0.542 programmatic video: compositions, frame-deterministic animation, Sequence/TransitionSeries timing, assets, fonts, Zod props, Studio and CLI/SSR/Lambda rendering.
+- **`android-architect`** — Native Android and Jetpack Compose standards: AGP 9 built-in Kotlin, Compose BOM/SDK pairing, desugaring, KMP-ready boundaries, Room + SQLCipher, Keystore/Tink, OIDC PKCE + Credential Manager passkeys, Glance widgets, Play Vitals/GlitchTip, TalkBack, Roborazzi matrix, and M3 Compose gotchas.
+- **`openui-architect`** — OpenUI 1.x Generative UI: Zod component libraries, generated system prompts, streamed OpenUI Lang rendering, agent-side vs UI-side tools, typed actions, and trust boundaries.
 
 ### `protocols/` — wire-level conventions
 
@@ -65,6 +69,7 @@ Skills are grouped by what they shape. Every folder with a `SKILL.md` is a skill
 - **`app-planner`** — Plan a website, web, desktop or native app before building: requirements, top flows, screen map, platform/form-factor matrix and layouts, static vs SSR vs SPA, framework choice, boundaries, data and state, auth, quality budgets and delivery order.
 - **`landing-page-designer`** — Landing-page proposals as self-contained HTML grounded in the product's code, real captures and brand: one memorable device per page, a choreographed hero film, accessibility.
 - **`mockup-architect`** — Mockups as self-contained HTML in dated folders, with the fixed preview bar (palette, corners, accent, mark) driven by data attributes and `?query` so variants are reproducible.
+- **`storybook-architect`** — Storybook 11 standards: CSF3 stories, decorator and toolbar layers, `play` interaction tests, Vitest and a11y addons, MSW fixtures, frozen-clock and iframe breakpoint previews, visual regression, CI, and the agent skill/MCP surface.
 - **`brand-identity-designer`** — Visual identity and logo systems: evidence audit, palette, type and shape tokens, dated lockup and short-mark rounds at real sizes, contrast and rights checks, vector masters and ADR handoff.
 - **`social-post-designer`** — Spec-driven social posts, carousels, stories and reels at volume: formats and safe zones, series rhythm, HTML/CSS token templates, automated checks, critique rubric, captions, alt text and approval queue.
 - **`svg-designer`** — Pure-vector SVG craft for brand marks, icons and diagrams: integer `viewBox`, programmatic font-to-path outlining, `evenodd` cutouts, circular-crop avatar math, accessible/sanitized delivery, deterministic PNG export and `check_svg.py`.
@@ -103,6 +108,7 @@ Skills are grouped by what they shape. Every folder with a `SKILL.md` is a skill
 - **`comment-hygiene`** — Audits and trims overlong comments and docstrings in Go, Python and TypeScript; reports first, edits after approval.
 - **`test-designer`** — Test suite design: separate logic tests from e2e tests, ban sleep waits, injectable clocks, readiness polling, redundancy pruning and flake triage.
 - **`app-reviewer`** — End-to-end audit of a running website, web or native app: real screens, top flows, layout, visual design, motion, platform conformance, accessibility, performance, SEO, security and structure.
+- **`seo-reviewer`** — Propose-only SEO audit on built static/marketing dist output: metadata, canonical, Open Graph/Twitter cards, structured data, `robots.txt`, sitemap, headings/alts, and live probes.
 
 ### `tooling/` — developer tooling
 
@@ -119,6 +125,7 @@ Skills are grouped by what they shape. Every folder with a `SKILL.md` is a skill
 - **`commit-author`** — Generates concise Conventional Commits messages from a staged diff. Enforces full type set, imperative subject lines, no AI co-author attribution.
 - **`docs-architect`** — Project documentation system: a folder-per-doc-type `docs/` tree (ADRs, backlog, ideas, plans, designs, reviews, changes, guides), mandatory frontmatter, lifecycle by moving files, backlog as a queue or one file per item, a stdlib linter. Scaffold, write-doc and migrate modes.
 - **`guardrail-builder`** — Turns repeated agent mistakes into repo guardrails in order: architecture, types, lint naming the fix, test, docs last, with a rule-to-enforcer table in `AGENTS.md`.
+- **`notebook-source-writer`** — Turns a repository into grounded Markdown sources for Gemini Notebook (NotebookLM) video and audio overviews: one idea per doc, `path:line` citations, provenance labels, glossary, narrative arc, prompt pack, and stdlib validator.
 
 ### `refactoring/` — code cleanup ladder
 

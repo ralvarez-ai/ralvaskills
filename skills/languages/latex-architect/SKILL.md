@@ -1,6 +1,6 @@
 ---
 name: latex-architect
-version: 1.1.2
+version: 1.1.3
 description: LaTeX document standards on TeX Live 2026 - latexmk-only builds, preamble and package-order discipline, biblatex + biber bibliographies, semantic cross-references (cleveref, siunitx, booktabs), float and math conventions, chktex/latexindent gates. Use when writing, building, structuring, or reviewing LaTeX documents, papers, reports, or theses.
 ---
 
@@ -148,6 +148,6 @@ Each of these has a correct replacement and no legitimate use in a new document:
 
 - **Venue formatting** (page limits, anonymization, camera-ready toggles, conference `.sty` files) → [ml-paper-format](../../academic/ml-paper-format/SKILL.md)
 - **Presentations / beamer** → [demo-deck-designer](../../frontend/demo-deck-designer/SKILL.md) for deck content design, [reveal-js-architect](../../frameworks/reveal-js-architect/SKILL.md) for HTML decks
-- **URU institutional formats** (Word-targeted `.md` specs) → [uru-thesis-writer](../../personal/uru-thesis-writer/SKILL.md), [uru-paper-format](../../personal/uru-paper-format/SKILL.md)
+- **Institutional thesis/paper formats** live in separate private skill sources when needed.
 - **Repo tooling** (task runner, pre-commit wiring, version pinning) → [repo-tooling-architect](../../tooling/repo-tooling-architect/SKILL.md)
 - **CI pipeline design** beyond the build job → [ci-cd-architect](../../infra/ci-cd-architect/SKILL.md)

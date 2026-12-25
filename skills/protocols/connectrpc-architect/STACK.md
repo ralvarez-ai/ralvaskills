@@ -21,7 +21,7 @@ This skill pins **protocol-level** versions (Connect / gRPC / gRPC-Web wire beha
 ## Notes
 
 - **Connect is not gRPC-only.** The generated handler speaks Connect's own POST/JSON+proto protocol, gRPC, and gRPC-Web simultaneously. Choose the protocol per caller at request time; no separate build or gateway.
-- **The gRPC protocol is one of three, not the whole.** A native `*grpc.Server` adapter from the same `.proto` is kept as deliberate insurance and for pure-gRPC peers - see [grpc-architect](../grpc-architect/SKILL.md) and [GRPCKIT](../../personal/go-house-libs/references/GRPCKIT.md).
+- **The gRPC protocol is one of three, not the whole.** A native `*grpc.Server` adapter from the same `.proto` is kept as deliberate insurance and for pure-gRPC peers - see [grpc-architect](../grpc-architect/SKILL.md).
 - **Browser streaming caveats.** Connect and gRPC carry server-streams to browsers; client- and bidi-streams require HTTP/2 and are not supported by gRPC-Web in the browser. Design browser-facing APIs as unary + server-stream.
 - **Validation via protovalidate.** `connectrpc.com/validate` wraps the same `buf.build/go/protovalidate` rules that [protobuf-architect §5](../../encoding/protobuf-architect/SKILL.md#5-validation--protovalidate-cel) defines. Don't hand-write per-handler validation.
 - **Reflection and health are separate modules** with their own release cadence; pin them independently of the core `connectrpc.com/connect` module.

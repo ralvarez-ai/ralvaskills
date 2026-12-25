@@ -190,7 +190,7 @@ if err != nil {
 _ = resp.Msg
 ```
 
-- Force a protocol with `connect.WithGRPC()` / `connect.WithGRPCWeb()`; wrap a call in the house [resilience](../../personal/go-house-libs/references/RESILIENCE.md) retry policy instead of a hand-rolled loop.
+- Force a protocol with `connect.WithGRPC()` / `connect.WithGRPCWeb()`; wrap a call in a shared retry/backoff policy instead of a hand-rolled loop.
 
 ## `httptest` + conformance-style test
 

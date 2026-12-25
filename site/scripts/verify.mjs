@@ -73,7 +73,7 @@ async function settle(page) {
   });
   await page.waitForTimeout(1200);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(400);
 }
 
 const failures = [];

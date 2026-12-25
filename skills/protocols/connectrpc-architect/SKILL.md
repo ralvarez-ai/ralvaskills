@@ -1,6 +1,6 @@
 ---
 name: connectrpc-architect
-version: 1.1.1
+version: 1.1.2
 description: ConnectRPC standards - one .proto serving Connect, gRPC and gRPC-Web from a single http.Handler via protoc-gen-connect-go, connect.Code error mapping, the mandatory interceptor chain, streaming caveats (HTTP/2 for client/bidi, gRPC-Web server-stream only), browser callers with no proxy, generic typed clients and conformance testing. Use when designing or reviewing a Connect handler, choosing Connect over vanilla gRPC, or serving proto to browser callers.
 ---
 
@@ -22,7 +22,7 @@ A single `buf`-generated handler is mounted once and answers all three wire prot
 
 - **`.proto` is the RPC contract** - the source of truth for the RPC surface, exactly as for [grpc-architect](../grpc-architect/SKILL.md).
 - **Connect is the primary adapter.** New Go services generate the Connect handler and mount it as the RPC entrypoint.
-- **Keep a native gRPC adapter from the same proto as deliberate insurance.** Registering the same implementation on a `*grpc.Server` costs one more generated stub; if Connect is ever deprecated, or a pure-gRPC peer appears, the swap is mechanical. That path and the house `grpckit` live in [grpc-architect](../grpc-architect/SKILL.md) and [GRPCKIT](../../personal/go-house-libs/references/GRPCKIT.md).
+- **Keep a native gRPC adapter from the same proto as deliberate insurance.** Registering the same implementation on a `*grpc.Server` costs one more generated stub; if Connect is ever deprecated, or a pure-gRPC peer appears, the swap is mechanical. See [grpc-architect](../grpc-architect/SKILL.md) for the native gRPC path.
 - **REST is a separate public surface, not generated from proto.** Where the contract is OpenAPI (public, `curl`-first, cache-friendly), follow [rest-api-architect](../rest-api-architect/SKILL.md) - don't transpile proto to REST with `grpc-gateway`. Internal RPC and public REST coexist without a shared type layer.
 
 ## 2. Service definition & generated surface
@@ -90,7 +90,7 @@ Generated clients are generic and typed - no reflection at call time.
 
 - **`NewUserServiceClient(httpClient, baseURL, opts...)`** from the generated package, backed by `connect.NewClient[Req, Resp](...)` under the hood. Pass `*http.Client` (with sane timeouts, TLS config, and your tracing transport).
 - **Force a protocol when needed:** `connect.WithGRPC()` or `connect.WithGRPCWeb()`; the default is Connect. `connect.WithProtoJSON()` selects JSON on the Connect protocol. Set a `context.WithTimeout` on every call, then `defer cancel()`.
-- **Compose retries/backoff through the house `resilience` module** ([RESILIENCE](../../personal/go-house-libs/references/RESILIENCE.md)) rather than hand-rolling a loop around the client - it classifies permanent vs transient errors and adds jitter.
+- **Compose retries/backoff through a shared resilience helper** rather than hand-rolling a loop around the client - classify permanent vs transient errors and add jitter.
 - **No per-request internal calls** - validate tokens locally against cached JWKS; don't call an auth service on the hot path. Client interceptors use the same `connect.UnaryInterceptorFunc` shape via `connect.WithInterceptors(...)`, so outbound calls reuse the request-id/tracing interceptors.
 
 ## 9. Testing & conformance

@@ -1,6 +1,6 @@
 ---
 name: ml-paper-format
-version: 2.0.1
+version: 2.0.2
 description: ML conference paper formatting for NeurIPS, ICML, ICLR, and AAAI - official style-file usage, anonymization and camera-ready toggles, page-limit accounting, natbib citations, standard paper skeleton, reproducibility checklists, appendix and supplementary rules, desk-reject checks. Use when writing, formatting, or submitting a machine-learning conference paper.
 ---
 
@@ -124,6 +124,6 @@ Run all of these before uploading; the list in [RECIPES §4](RECIPES.md#4-pre-su
 
 ## 11. Out of scope
 
-- **Journal and institutional formats** → [uru-paper-format](../../personal/uru-paper-format/SKILL.md), [uru-thesis-writer](../../personal/uru-thesis-writer/SKILL.md)
+- **Journal and institutional formats** live in separate private skill sources when needed.
 - **Talk and poster design** → [demo-deck-designer](../../frontend/demo-deck-designer/SKILL.md)
 - **Research content** - this skill formats and structures a paper; it does not generate claims, results, or citations. Never fabricate a number, a baseline, or a reference.

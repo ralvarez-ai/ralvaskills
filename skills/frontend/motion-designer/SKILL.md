@@ -1,6 +1,6 @@
 ---
 name: motion-designer
-version: 1.0.0
+version: 1.0.1
 description: Cross-surface motion systems and web animation design - surface-to-tooling decision matrix (static vs CSS/WAAPI vs motion/react, anime.js, GSAP vs Remotion/Manim), motion tokens, GPU-only property budgets, SVG and scroll-driven choreography, pure-CSS motion sandboxes and WCAG 2.2 reduced-motion and pause gates. Use when choosing a motion stack, designing motion tokens or sandboxes, choreographing web/SVG animation or reviewing motion accessibility; defer UI smoothness budgets to ui-ux-architect and video rendering to remotion-architect or manim-architect.
 ---
 
@@ -10,7 +10,7 @@ Chooses the smallest motion tool that fits each surface, defines reusable timing
 enforces GPU-only performance and reduced-motion accessibility before any dependency enters a
 repo. Defers UI interaction budgets to [ui-ux-architect](../ui-ux-architect/MOTION.md),
 frame-deterministic video rendering to [remotion-architect](../../frameworks/remotion-architect/SKILL.md),
-and math/diagram clips to [manim-architect](../manim-architect/SKILL.md). Companion skills:
+and math/diagram clips to [manim-architect](../../frameworks/manim-architect/SKILL.md). Companion skills:
 [explainer-designer](../explainer-designer/SKILL.md), [svg-designer](../svg-designer/SKILL.md),
 [mockup-architect](../mockup-architect/SKILL.md) and [docs-architect](../../workflows/docs-architect/SKILL.md).
 CSS and ADR skeletons live in [RECIPES.md](RECIPES.md).
@@ -105,7 +105,7 @@ video libraries never leak into static renderers and heavy engines stay out of s
   interaction patterns (`motion/react`).
 - [remotion-architect](../../frameworks/remotion-architect/SKILL.md) - frame-deterministic
   video compositions and MP4 rendering.
-- [manim-architect](../manim-architect/SKILL.md) - offline math/diagram clips for explainers.
+- [manim-architect](../../frameworks/manim-architect/SKILL.md) - offline math/diagram clips for explainers.
 - [explainer-designer](../explainer-designer/SKILL.md) - teaching-video structure and cues.
 - [svg-designer](../svg-designer/SKILL.md) - clean SVG geometry and `viewBox` prep before
   animating vectors.

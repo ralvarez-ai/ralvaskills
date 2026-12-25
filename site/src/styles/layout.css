@@ -1,5 +1,5 @@
 /* Split from base.css; routed by component. Edit this file for its component. */
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.section-rail a::before,.section-rail a .section-rail__number,.section-rail a .section-rail__label{transition:none}}
 /* kicker + section rhythm */
 .eyebrow{display:inline-flex;align-items:center;gap:10px;font:600 var(--text-2xs)/1.5 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px}
 .eyebrow .brand-mark{margin:-2px 2px 0 0}
@@ -25,7 +25,7 @@
  .section-rail ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
  .section-rail a{display:flex;align-items:center;gap:10px;min-height:30px;padding:2px 6px;color:var(--text-muted);text-decoration:none;font:500 var(--text-2xs) var(--font-mono);border-radius:3px}
  .section-rail a::before{content:"";width:12px;height:2px;background:var(--border-control);transition:width var(--duration-2) var(--ease-out),background var(--duration-2)}
- .section-rail a .section-rail__number{color:var(--text-muted);opacity:0;transform:translateX(-4px);transition:opacity var(--duration-2),transform var(--duration-2) var(--ease-out)}
+ .section-rail a .section-rail__number{color:var(--text-muted);background:var(--surface-page);padding:1px 3px;border-radius:2px;opacity:0;transform:translateX(-4px);transition:opacity var(--duration-2),transform var(--duration-2) var(--ease-out)}
  .section-rail a .section-rail__label{opacity:0;transform:translateX(-4px);transition:opacity var(--duration-2),transform var(--duration-2) var(--ease-out);white-space:nowrap;background:var(--surface-page);padding:3px 6px;border:1px solid var(--border-subtle);border-radius:3px;color:var(--text-strong)}
  .section-rail:hover a .section-rail__label,.section-rail a:focus-visible .section-rail__label,.section-rail:hover a .section-rail__number,.section-rail a:focus-visible .section-rail__number,.section-rail a[aria-current] .section-rail__number{opacity:1;transform:none}
  .section-rail a[aria-current]::before{width:28px;background:var(--fill-accent)}

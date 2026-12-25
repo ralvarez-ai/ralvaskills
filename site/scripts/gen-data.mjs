@@ -115,7 +115,10 @@ function main() {
       'project_profile,search_skills,install_skills,list_sources,test_source,scan_source,resolve_reference,add_source,remove_source',
     `unexpected MCP tools: ${tools.join()}`,
   );
-  assert((toolsGo.match(/mutatingAnnotations\("/g) ?? []).length === 3, 'expected exactly three mutating tools');
+  assert(
+    (toolsGo.match(/mcpserver\.WriteAnnotations\("/g) ?? []).length === 3,
+    'expected exactly three mutating tools',
+  );
 
   const resource = read('internal/mcp/resource.go');
   assert(resource.includes('"rsk://catalog"') && resource.includes('"rsk-catalog"'), 'rsk://catalog is missing');
