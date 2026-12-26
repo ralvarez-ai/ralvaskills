@@ -81,16 +81,26 @@ All **4 waves (121 unique primary repos)** have been audited, safe Critical/High
   - `coding-agents-benchmarks` (read-only): `internal/checkersvc/board_client_test.go:32,36,41,65` compile error (`blackboard.Evidence` passed instead of `blackboard.ReplayRequest` per `blackboard@v1.11.0`); partial `cmd/...` `gosec` shows 9 issues (2 G101, 7 G115).
 - **Item 3 `.golangci.yml` v2 schema fixes (all 5 pass `golangci-lint config verify`):**
   - `uns-platform` `a8f2467` (65-module `go.work`), `codesys` `675a8b9`, `idebridge` `069260e`, `plc-workbench` `b79cfd6` (`go test -race -count=1 ./...` pass), `tiaportal` `dc58660` (`go test -race -count=1 ./...` pass).
-- **Item 4 upstream/larger follow-ups (prepared/audited, uncommitted):**
-  - `ralvarez-go/finance`: untracked `db/migrations/postgres/sql/067_profiles_owner_name_live_index.sql` (`sqlc compile`/`diff` clean; 45/45 unit tests pass; no-op `-- +goose Down`).
-  - `coding-agents-benchmarks`: untracked `db/migrations/00089_api_keys_provider_label_live_index.sql` (`sqlc compile`/`diff` clean; forward-only).
-  - `vtitan`: Kilted EOL Nov 2026; `src/python/libs/*/hailort-4.23.0-cp312-*.whl` pins Python 3.12 → **Jazzy** (`robostack-jazzy`, Py 3.12) is lowest-risk vs Lyrical (Py 3.14). Also update `src/go/pkg/recording/metadata.go:33`.
-  - Wave 1 deferred (read-only scope): `ralvarez-kt/compose` (67 decls / 9 files) & `charts` (62 / 7 files) `explicitApi()` (S each); `ralvarez-kt/identity` add `ktor-client-mock` + `kotlinx-coroutines-test` (S); `ralvarez-ts/ui` & `scada-kit` TS 7 + Storybook 11 both already pass typecheck (`Error.isError` 0 source hits); `scada-kit` 93 CSS-only `<defs>` refs / 90 unique IDs (M); `notifier` stale `sqlc diff` (`models.go`, XS); `fx` dirty `go.mod`/`go.sum` (XS); `contracts/finance/v2/buf.gen.yaml` missing TS plugin (XS/S).
+- **Item 4 follow-up pass (2026-12-26, +8 GPG-signed local commits across 7 repos, unpushed; `vtitan` omitted per user):**
+  - `ralvarez-go/finance` `fb36c6f`: `feat(db): scope profile name uniqueness to live rows` (`067_profiles_owner_name_live_index.sql`, `sqlc` clean, 45/45 unit tests pass).
+  - `coding-agents-benchmarks` `3ab53cf`: `feat(db): scope api key uniqueness to active rows` (`00089_api_keys_provider_label_live_index.sql`, `sqlc` clean).
+  - `coding-agents-benchmarks` `ed94b79c`: `fix(security): clear cmd gosec findings` (7/9 `cmd/` issues cleared; 2 remain in dirty `cmd/bench-worker/worker.go:642,671`; `./cmd/server/...` 0 issues, 64 passed `-race -short`).
+  - `ralvarez-go/notifier` `f3acc0b`: `chore(db): regenerate stale sqlc models` (`postgres/db/models.go`, `sqlc diff` clean, `postgres` tests pass).
+  - `ralvarez-kt/compose` `a226b00`: `refactor(api): enable explicit api mode` (12 files, `./gradlew check` pass).
+  - `ralvarez-kt/charts` `fb378b5`: `refactor(api): enable explicit api mode` (5 files, `./gradlew check` pass).
+  - `ralvarez-kt/identity` `827d098`: `test(http): use ktor mock engine and runTest` (4 files, `./gradlew check` pass).
+  - `automation-labs-scada-kit` `a3f3f21`: CSS-only `<defs>` ID scoping via `var(--pt-def-<id>, url(#<id>))` across 21 CSS files / 94 rules (24 files; fixed 2 active collisions `lp-clip`/`ls-clip`; 308/308 tests + Chromium 1260 Playwright pass).
+  - Manual `chmod` verified: `repuestos-edge-insiders/.env` is `0600`, `Dockerfile.dev` is `0644`.
 
 ### Remaining
-1. **Manual 1-liner:** `chmod 600 /home/ralvarezdev/Dev/active/projects/repuestos-edge/repuestos-edge-insiders/.env && chmod 644 /home/ralvarezdev/Dev/active/projects/repuestos-edge/repuestos-edge-insiders/Dockerfile.dev` (and check `openevolve-plc/.env` `0644`).
-2. **Deferred `gosec`:** `ralvadocket` (38 in 9 pre-existing dirty files with `contracts/gen/` WIP); `coding-agents-benchmarks` (blocked by `internal/checkersvc/board_client_test.go` compile error; 9 partial issues in `cmd/...`).
-3. **Item 4 review & commits (waiting for approval):** commit `finance` `067_profiles_owner_name_live_index.sql` and `coding-agents-benchmarks` `00089_api_keys_provider_label_live_index.sql`; decide on `vtitan` Jazzy vs Lyrical and Wave 1 deferred items.
-4. **Final rollout (waiting for approval):** push all local commits across Waves 1–4 (+16 from 2026-12-26) and run `rsk update` across consumer repos (coordinating with `ralvaskills#q7m2xd` 4000-token `.rsk/SKILLS.md` budget).
+1. **Optional permission check:** `automation-labs-openevolve-plc/.env` is `0644` (tighten to `0600` if it holds secrets).
+2. **Deferred / pre-existing WIP (left untouched intentionally):**
+   - `ralvadocket`: 38 `gosec` findings in 9 pre-existing dirty files carrying `contracts/gen/` import WIP.
+   - `coding-agents-benchmarks`: 2 `gosec` issues in dirty `cmd/bench-worker/worker.go:642,671`; `internal/checkersvc/board_client_test.go:32,36,41,65` compile error (`blackboard.Evidence` vs `blackboard.ReplayRequest` per `blackboard@v1.11.0`) blocks full `./...` `gosec`.
+   - `ralvarez-go/fx`: pre-existing dirty `go.mod`/`go.sum` (`pgtest v0.1.0 -> v0.1.1` + transitive bumps).
+   - `ralvarez-apis/contracts`: `finance/v2/buf.gen.yaml` never had remote `buf.build/bufbuild/es:v2.16.0` (decide whether to add TS generation for `finance/v2`).
+   - `ralvarez-ts/ui` & `scada-kit`: TS 7 + Storybook 11 already pass typecheck (`Error.isError` has 0 source hits).
+3. **Omitted:** `vtitan` ROS 2 Kilted → Jazzy/Lyrical (skipped per user request).
+4. **Final rollout (waiting for approval):** push all local commits across Waves 1–4 (+24 commits from 2026-12-26 follow-up passes) and run `rsk update` across consumer repos (coordinating with `ralvaskills#q7m2xd` 4000-token `.rsk/SKILLS.md` budget).
 
 Done when: all four waves (121 unique primary repos) have been audited against the applicable sections above, fixes or repo-local backlog items are filed, and consumer `rsk.lock` / `.rsk/SKILLS.md` files are synced via `rsk update`.
