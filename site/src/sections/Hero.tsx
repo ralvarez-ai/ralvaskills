@@ -202,10 +202,10 @@ export function Hero({
             <h1 className="agent-hero__title reveal" id="c-h1" style={{ '--i': 1 } as CSSProperties}>
               <span className={`agent-hero__line${activeHeadline === 1 ? ' is-current' : ''}`}>
                 <span>Your agent asks.</span>
-              </span>
+              </span>{' '}
               <span className={`agent-hero__line${activeHeadline === 2 ? ' is-current' : ''}`}>
                 <span className="is-human">You approve.</span>
-              </span>
+              </span>{' '}
               <span className={`agent-hero__line${activeHeadline === 3 ? ' is-current' : ''}`}>
                 <span className="is-product">rsk installs.</span>
               </span>

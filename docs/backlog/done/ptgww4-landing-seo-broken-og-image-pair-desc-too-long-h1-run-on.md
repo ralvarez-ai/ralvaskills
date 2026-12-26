@@ -19,3 +19,10 @@ Remaining — H1 line spacing in `site/src/sections/Hero.tsx` (lines 202–212) 
 canonical/`og:url` (gated on `homelab#0q9d5z`). Also note `site/src/sections/Hero.tsx`
 uses block spans that render without whitespace in text extraction; kept scoped to
 clean files pending a full `site:build` run with `NODE_AUTH_TOKEN`.
+
+Done (2026-12-26): Added spaces between H1 `.agent-hero__line` spans in
+`site/src/sections/Hero.tsx` so extracted text reads `"Your agent asks. You approve. rsk installs."`.
+Verified `cd site && pnpm lint && pnpm typecheck && pnpm build` (0 errors;
+`dist/index.html` has 130-char description, `og:image`, `og:site_name="rsk"`,
+spaced H1 text, and `dist/sitemap.xml` lists `https://skills.ralva.dev/`).
+Canonical/`og:url` remains tracked externally by `homelab#0q9d5z`.
