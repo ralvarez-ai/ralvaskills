@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@ralvarez-ts/tokens": "^0.2.0",
-    "@ralvarez-ts/ui-landing": "^0.6.0",
+    "@ralvarez-ts/ui-landing": "^0.7.0",
     "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

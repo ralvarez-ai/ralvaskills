@@ -12,8 +12,8 @@ importers:
         specifier: ^0.2.0
         version: 0.2.0
       '@ralvarez-ts/ui-landing':
-        specifier: ^0.6.0
-        version: 0.6.0(motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.3(jiti@2.7.0))
+        specifier: ^0.7.0
+        version: 0.7.0(motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.3(jiti@2.7.0))
       motion:
         specifier: ^15.0.3
         version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -198,8 +198,8 @@ packages:
   '@ralvarez-ts/tokens@0.2.0':
     resolution: {integrity: sha512-itp++bSYanODsRugfJ1tNRRQSpRdKV9Vo97CpIIV0v9VcJMCahwaxJuY3eud63NUkdUULg6hPg/JnF2mi0QVwg==, tarball: https://npm.pkg.github.com/download/@ralvarez-ts/tokens/0.2.0/362fe9e49f78b0384ef6e7bc436ae178b6ecad0d}
 
-  '@ralvarez-ts/ui-landing@0.6.0':
-    resolution: {integrity: sha512-OnWObDz3+FV2KW1Fq3bqushRycon1uINVW37M5q+Yi3GGCnZPl/lhCaOO0K54xdBUldgsq7Fv6e/E/xjOCPz5Q==, tarball: https://npm.pkg.github.com/download/@ralvarez-ts/ui-landing/0.6.0/f49f4a863954e35537767ddbaeb80db779420e28}
+  '@ralvarez-ts/ui-landing@0.7.0':
+    resolution: {integrity: sha512-iFHXS46zbgD6sCjI4QI9/YwiNM9zuWquV03tfp6FWngNPp6HR7CtspF5bzQfRplDAwSxt7hiDKVEvSfrLJw/PA==, tarball: https://npm.pkg.github.com/download/@ralvarez-ts/ui-landing/0.7.0/e856477be31f7e87a84a2976c7a6dafcb2b1396e}
     peerDependencies:
       motion: ^15.0.0
       react: ^19.0.0
@@ -962,7 +962,7 @@ snapshots:
 
   '@ralvarez-ts/tokens@0.2.0': {}
 
-  '@ralvarez-ts/ui-landing@0.6.0(motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.3(jiti@2.7.0))':
+  '@ralvarez-ts/ui-landing@0.7.0(motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.3(jiti@2.7.0))':
     dependencies:
       motion: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1

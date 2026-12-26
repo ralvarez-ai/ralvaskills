@@ -1,23 +1,7 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.4/schema.json",
-  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "extends": ["@ralvarez-ts/ui-landing/biome.json"],
   "files": {
     "includes": ["src/**", "scripts/**", "*.ts", "*.mjs", "*.json", "!src/data/catalog.json", "!dist"]
-  },
-  "formatter": {
-    "enabled": true,
-    "indentStyle": "space",
-    "indentWidth": 2,
-    "lineWidth": 120
-  },
-  "javascript": {
-    "formatter": { "quoteStyle": "single", "jsxQuoteStyle": "double", "semicolons": "always", "trailingCommas": "all" }
-  },
-  "css": {
-    "parser": { "tailwindDirectives": true },
-    "formatter": { "enabled": true },
-    "linter": { "enabled": true }
-  },
-  "linter": { "enabled": true, "rules": { "preset": "recommended" } },
-  "assist": { "actions": { "source": { "organizeImports": "on" } } }
+  }
 }
