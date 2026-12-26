@@ -28,4 +28,5 @@ Audit findings (2026-12-26):
 
 Progress (2026-12-26):
 - P1 rollouts completed: `ralvafi/site` (`ralvafi#p8k3vt`, `fi-*` keyframes), `ralvasend/site` (`ralvasend#t4v8bm`, `rs-*` keyframes, em dash removed from `<title>`), and `ralvapass/site` (`ralvapass#q5r9wk`, `rp-*` keyframes, em dash removed from `<title>`) now run bare `stylelint@^18.3.0` inside `pnpm lint` alongside Biome (`*.mjs` included) with 0 errors and 0 warnings.
+- All four P0/P1 sites (`ralvaskills`, `ralvafi`, `ralvasend`, `ralvapass`) also adopted `@ralvarez-ts/tokens@0.2.0` and `@ralvarez-ts/ui-landing@0.6.0` (dropping duplicate local motion/tag/wire helpers), and `ralvafi/site` completed follow-ups `ralvafi#1yqqkf` (native Android Ink & Paper Touch specimen) and `ralvafi#5m9jw9` (cross-island live ledger sync and motion choreography).
 - Remaining sites: `ralvagym/site` (`ralvagym#m7n4cx`), `ralvadocket/site` (`ralvadocket#w6z2hn`), `ralvarez.dev` (`ralvarez.dev#y3c7gp`), `repuestos-edge-site` (`repuestos-edge-site#j9d5fq`), optional `automation-labs-mando/site`, and active `web/` SPAs.
