@@ -25,3 +25,7 @@ Audit findings (2026-12-26):
 - Needs small cleanup first: `ralvadocket` (6 `#id` selectors, 33 non-token hexes, `ui-landing` `0.4.2`), `ralvarez.dev` (rename `t-label`; `fx-*` keyframes already prefixed), `repuestos-edge-site` (27 non-token hexes; `re-*` keyframes already prefixed).
 - Optional docs-only site: `automation-labs-mando/site` (1 CSS file, 8 classes, 26 non-token hexes; Starlight docs, no item-layout `project.md`).
 - Also spotted em dashes in `<title>` tags in `ralvapass/site`, `ralvasend/site`, and `repuestos-edge-site`.
+
+Progress (2026-12-26):
+- P1 rollouts completed: `ralvafi/site` (`ralvafi#p8k3vt`, `fi-*` keyframes), `ralvasend/site` (`ralvasend#t4v8bm`, `rs-*` keyframes, em dash removed from `<title>`), and `ralvapass/site` (`ralvapass#q5r9wk`, `rp-*` keyframes, em dash removed from `<title>`) now run bare `stylelint@^18.3.0` inside `pnpm lint` alongside Biome (`*.mjs` included) with 0 errors and 0 warnings.
+- Remaining sites: `ralvagym/site` (`ralvagym#m7n4cx`), `ralvadocket/site` (`ralvadocket#w6z2hn`), `ralvarez.dev` (`ralvarez.dev#y3c7gp`), `repuestos-edge-site` (`repuestos-edge-site#j9d5fq`), optional `automation-labs-mando/site`, and active `web/` SPAs.
