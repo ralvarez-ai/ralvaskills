@@ -70,8 +70,8 @@ src/styles/      tokens, reset, layout, chrome, controls, panel, motion,
 - **State classes are `is-*`** (`is-visible`, `is-filming`, `is-pending`,
   `is-match`), so a grep for `is-` finds everything JavaScript can toggle.
 - **Biome owns style** (`biome.json`): two spaces, single quotes in code, double in JSX,
-  width 120; CSS is excluded on purpose, the sheets are compact and checked against the
-  prerendered HTML. A suppression needs a reason, and a repeated one becomes a component:
+  width 120; CSS formatting and linting are enabled with `tailwindDirectives: true`. A
+  suppression needs a reason, and a repeated one becomes a component:
   `CodeRegion` holds the one allowed exception for a focusable, scrollable `<pre>`.
 - **One sheet per component**, imported from `styles/index.css` in cascade order.
   Rules whose classes the prerendered page never uses are dropped; `verify.mjs`

@@ -4,6 +4,7 @@ import { Fragment, useRef, useState } from 'react';
 
 import { BrandMark, ButtonLink, Eyebrow, FilmControl, Tag } from '../components/ui';
 import { profile, profileNames } from '../data/facts';
+import { type ApprovalState, HERO_STEPS } from '../data/site';
 import { data } from '../data/types';
 import { EASE_OUT, SPRING_SNAPPY, useCanMotion, usePointerSpotlight } from '../lib/motion';
 import { hideAll, revealAll, show, useFilm } from '../lib/useFilm';
@@ -12,14 +13,6 @@ const NAMES = profileNames.join(', ');
 const INSTALLED = profile.candidates.map((c) => `${c.skill} ${c.latest}`).join(' · ');
 const PROPOSES = profile.candidates.map((c) => `${c.skill} ${c.latest}`).join(' · ');
 const NAMES_JSON = `{"names": [${profileNames.map((n) => `"${n}"`).join(', ')}]}`;
-
-const HERO_STEPS = [
-  { label: '01 Profile', at: 1300, phase: 1 },
-  { label: '02 Approve', at: 3200, phase: 2 },
-  { label: '03 Install', at: 5900, phase: 3 },
-];
-
-type ApprovalState = 'pending' | 'allowed' | 'denied';
 
 function SignalBeam({
   direction,

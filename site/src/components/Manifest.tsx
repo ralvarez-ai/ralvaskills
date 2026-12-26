@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useRef } from 'react';
 
 import { rskNewOutput } from '../data/facts';
+import { MANIFEST_STEPS } from '../data/site';
 import { data } from '../data/types';
 import { SPRING_SNAPPY, useCanMotion } from '../lib/motion';
 import { hideAll, revealAll, show, type, useFilm } from '../lib/useFilm';
@@ -16,12 +17,6 @@ interface ManifestProps {
 }
 
 const S = ({ value }: { value: string }) => <span className="syntax-string">{`"${value}"`}</span>;
-
-const MANIFEST_STEPS = [
-  { label: '01 rsk new', at: 1300, phase: 1 },
-  { label: '02 install_skills', at: 3700, phase: 2 },
-  { label: '03 rsk pin', at: 5400, phase: 3 },
-];
 
 function Cmd({ k, text }: { k: string; text: string }) {
   return (

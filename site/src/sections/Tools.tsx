@@ -3,21 +3,8 @@ import { useState } from 'react';
 
 import { Eyebrow, Section, Tag } from '../components/ui';
 import { tools } from '../data/facts';
+import { TOOL_ANNOTATIONS, TOOL_TIER_OPTIONS, type ToolTier } from '../data/site';
 import { EASE_OUT, SPRING_SNAPPY, useCanMotion } from '../lib/motion';
-
-const ANNOTATIONS = {
-  ro: 'readOnlyHint: true\ndestructiveHint: false\nidempotentHint: true',
-  de: 'readOnlyHint: false\ndestructiveHint: true\n_meta: anthropic/\n  requiresUserInteraction',
-} as const;
-
-type ToolTier = 'all' | 'ro' | 'de' | 'res';
-
-const TIER_OPTIONS: { id: ToolTier; label: string }[] = [
-  { id: 'all', label: 'All (10)' },
-  { id: 'ro', label: 'Read-only (6)' },
-  { id: 'de', label: 'Write-guarded (3)' },
-  { id: 'res', label: 'Resource (1)' },
-];
 
 export function Tools() {
   const canMotion = useCanMotion();
@@ -44,7 +31,7 @@ export function Tools() {
           className={`tier-filter${canMotion ? ' has-spring-pill' : ''}`}
           aria-label="Filter MCP tools by safety tier"
         >
-          {TIER_OPTIONS.map((opt) => {
+          {TOOL_TIER_OPTIONS.map((opt) => {
             const selected = tier === opt.id;
             return (
               <button
@@ -102,7 +89,7 @@ export function Tools() {
                     </Tag>
                   </div>
                   <p>{tool.desc}</p>
-                  <pre>{ANNOTATIONS[tool.kind]}</pre>
+                  <pre>{TOOL_ANNOTATIONS[tool.kind]}</pre>
                 </m.li>
               );
             })}

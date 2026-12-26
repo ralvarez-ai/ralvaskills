@@ -3,43 +3,10 @@ import { useState } from 'react';
 
 import { CodeRegion, Eyebrow, Panel, Section, Tag } from '../components/ui';
 import { rskNewClaudeMd } from '../data/facts';
+import { FILE_PHASE_OPTIONS, type FilePhase, INSTALL_FILES, NEW_FILES, UNTOUCHED_FILES } from '../data/site';
 import { SPRING_SNAPPY, useCanMotion } from '../lib/motion';
 
-type FilePhase = 'all' | 'new' | 'install';
-
 const CLAUDE_LINES = rskNewClaudeMd.split('\n');
-
-const NEW_FILES: [string, string, number[]?][] = [
-  ['.rsk/rsk.mod', 'The manifest: which tools, which skills, which are pinned. Commit it.'],
-  ['.rsk/CLAUDE.md', 'Imports for pinned skills; empty until you pin one. Commit it.', [1]],
-  [
-    'CLAUDE.md',
-    'Starts with @AGENTS.md, then @.rsk/CLAUDE.md, then a short note for the agent.',
-    [0, 1, 3, 4, 5, 6, 7],
-  ],
-  ['AGENTS.md', 'A skeleton, only when the project has none. An existing one is never touched.', [0]],
-  ['.mcp.json', 'Registers rsk mcp for Claude Code.', [6]],
-  ['opencode.json', 'Registers rsk mcp for OpenCode.'],
-  [
-    '.agents/mcp_config.json',
-    'Registers rsk mcp for Antigravity. Kimi, Droid, Gemini, Qwen, Cursor and Amp write their own file; the README lists all ten.',
-  ],
-];
-
-const INSTALL_FILES: [string, string][] = [
-  ['.rsk/rsk.lock', 'Exact versions and sources. Commit it, like go.sum.'],
-  ['.claude/skills/<name>', 'A symlink into rsk’s cache under ~/.config/rsk/. OpenCode reads the same folder.'],
-  [
-    '.agents/skills/<name>',
-    'The shared Agent Skills path: Codex, Antigravity, Kimi, Droid, Gemini, Qwen, Cursor and Amp read it, so one link serves them all.',
-  ],
-];
-
-const PHASE_OPTIONS: { id: FilePhase; label: string }[] = [
-  { id: 'all', label: 'All (10)' },
-  { id: 'new', label: 'rsk new (7)' },
-  { id: 'install', label: 'rsk install (3)' },
-];
 
 export function Files() {
   const canMotion = useCanMotion();
@@ -68,7 +35,7 @@ export function Files() {
             className={`tier-filter${canMotion ? ' has-spring-pill' : ''}`}
             aria-label="Filter file tree by phase"
           >
-            {PHASE_OPTIONS.map((opt) => {
+            {FILE_PHASE_OPTIONS.map((opt) => {
               const selected = phase === opt.id;
               return (
                 <button
@@ -97,7 +64,7 @@ export function Files() {
               rsk new <Tag tone="readonly">real run</Tag>
             </p>
             <ul className="file-tree" aria-label="Files after rsk new">
-              {['go.mod', 'Dockerfile', 'cmd/demo/main.go'].map((path) => (
+              {UNTOUCHED_FILES.map((path) => (
                 <li key={path}>
                   <span aria-hidden="true" />
                   <span className="file-tree__own">{path}</span>

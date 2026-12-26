@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { THEME_COLORS } from '../data/site';
+
 const THEMES = ['light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];
 
@@ -28,7 +30,7 @@ export function useTheme() {
     }
     document
       .querySelector('meta[name="theme-color"]:not([media])')
-      ?.setAttribute('content', theme === 'light' ? '#f7f2ea' : '#14100c');
+      ?.setAttribute('content', theme === 'light' ? THEME_COLORS.light : THEME_COLORS.dark);
   }, [theme]);
 
   /**
