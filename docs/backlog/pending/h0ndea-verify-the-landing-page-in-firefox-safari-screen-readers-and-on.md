@@ -11,3 +11,5 @@ Only Chromium was run, with emulated viewports at DPR 1. Not covered: Firefox an
 Done when each is run or consciously skipped, with the findings in the design doc's "Not covered" list.
 
 Update 2026-12-26: after adopting `motion/react` and modern CSS motion (`ralvaskills#8x4nrf`), also cover Firefox, Safari, screen readers, and real touch devices for CSS `animation-timeline` (`scroll()`/`view()`), scoped View Transitions (`--include personal` reflow), `@property` pointer spotlights, and `::details-content` / `interpolate-size` FAQ accordions.
+
+Update 2026-12-26 (v2): after the Level-2 site centerpieces (`ralvaskills#v8m4rk`), also cover SVG `<animateMotion>` Bezier wire pulses, specular `mask-composite: exclude` border highlights, mechanical vertical-drum odometers, and the `/` catalogue search shortcut in Firefox, Safari, screen readers, and real touch devices.

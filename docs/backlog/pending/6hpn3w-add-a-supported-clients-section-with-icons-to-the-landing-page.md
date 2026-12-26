@@ -21,3 +21,5 @@ Data source: extend `site/scripts/gen-data.mjs` to emit the tool list from `inte
 Done when the section renders statically (prerendered text, no JS-only content), `task site:check` covers it (Biome, `tsc`, build, axe at 390 and 1440, js-off), and the icon set is recorded with its licence and source in the section file or `THIRD_PARTY_NOTICES.md`.
 
 Plan: [Agent Skills clients: one adapter, ten targets](../../plans/2026-11-12-agent-skills-client-roadmap.md).
+
+Update 2026-12-26: `ClientFanOut` (`site/src/components/ClientFanOut.tsx`, rendered inside `#files`, `ralvaskills#v8m4rk`) now delivers the interactive 1→3→10 symlink fan-out visualizer and spec ledger covering all ten clients (project skills folder, MCP config path, global skills dir, command, and permission tier). Remaining scope: emit the 10-client list from `internal/tool` inside `site/scripts/gen-data.mjs` with a count guard, and add licence-checked monochrome SVG marks if still wanted.

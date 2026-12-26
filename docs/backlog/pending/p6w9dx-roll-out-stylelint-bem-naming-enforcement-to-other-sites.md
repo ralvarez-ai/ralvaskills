@@ -1,0 +1,21 @@
+---
+title: 'Roll out Stylelint BEM naming enforcement to other sites'
+priority: p3
+section: ralvaskills
+topics:
+    - tooling
+    - css
+related:
+    - ralvaskills#v8m4rk
+    - ralvaskills#t9w3nx
+    - ralvaskills#k8p2vm
+---
+`ralvaskills/site` now pairs Biome (formatting and general CSS lint) with bare Stylelint (`site/stylelint.config.mjs`) to enforce CSS class, keyframe, and custom-property naming conventions (`ralvaskills#v8m4rk`).
+
+Roll out the same lightweight setup across the other active marketing/docs sites (`ralvafi`, `ralvagym`, `ralvasend`, `ralvapass`, `ralvadocket`, `ralvarez.dev`, `repuestos-edge-site`, `automation-labs-mando`) and active `web/` SPAs wherever custom CSS classes are authored:
+
+- Install bare `stylelint` (no `stylelint-config-standard`, keeping Biome as the sole formatter).
+- Add `stylelint.config.mjs` with `selector-class-pattern` (BEM + `is-*`/`has-*`/`sr-only`, blocking legacy single-letter prefixes), a project-namespaced `keyframes-name-pattern`, lowercase kebab-case `custom-property-pattern`, and `selector-max-id: 0`.
+- Wire `lint:css` into each package's `lint` script and add `*.mjs` to `biome.json`.
+
+Done when each target site with custom CSS classes runs Stylelint inside `lint` with zero errors (or documents intentional exceptions).
