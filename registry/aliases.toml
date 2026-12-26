@@ -7,6 +7,12 @@
 #
 # [aliases]
 # old-name = "new-name"
+#
+# [alias_since]
+# old-name = "3.11.0"   # rsk minor release starting the 2-minor redirect window
+#
+# [retired]
+# expired-name = "new-name"  # redirect dropped from index.json; name stays blocked
 [aliases]
 hexagonal-arch                 = "hexagonal-architecture"
 narration-architect            = "narration-writer"
@@ -17,3 +23,18 @@ demo-script-architect          = "demo-script-designer"
 ml-conference-paper-architect  = "ml-paper-format"
 web-app-planner               = "app-planner"
 web-app-reviewer              = "app-reviewer"
+
+# Window refreshed at v3.11.0 (see docs/backlog/done/96x2s8-*); warns at
+# v3.13.0 and fails task registry:check at v3.14.0.
+[alias_since]
+hexagonal-arch                 = "3.11.0"
+narration-architect            = "3.11.0"
+explainer-architect            = "3.11.0"
+website-concept-architect      = "3.11.0"
+demo-presentation-architect    = "3.11.0"
+demo-script-architect          = "3.11.0"
+ml-conference-paper-architect  = "3.11.0"
+web-app-planner               = "3.11.0"
+web-app-reviewer              = "3.11.0"
+
+[retired]

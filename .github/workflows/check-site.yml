@@ -114,6 +114,9 @@ jobs:
       - name: Token tool lint
         run: task tokens:lint
 
+      - name: Site data check
+        run: node site/scripts/gen-data.mjs
+
   # The CLI's second tier: build the binary and drive it in temporary
   # directories (exit codes, stdout/stderr, files on disk). No network, no
   # Docker, so it stays cheap; it still runs after the fast job fails.

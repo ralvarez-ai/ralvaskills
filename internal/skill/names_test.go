@@ -147,3 +147,30 @@ func TestCatalogueIssuesCatchesRetiredName(t *testing.T) {
 		t.Errorf("issue = %q, want it to mention a retired name", issues[0])
 	}
 }
+
+func TestLoadAliasConfigKeepsRetiredSeparateAndAllMerges(t *testing.T) {
+	t.Parallel()
+
+	path := filepath.Join(t.TempDir(), "aliases.toml")
+	body := "[aliases]\nold-a = \"new-a\"\n[alias_since]\nold-a = \"3.11.0\"\n[retired]\nold-b = \"new-b\"\n"
+	if err := os.WriteFile(path, []byte(body), fsperm.File); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := LoadAliasConfig(path)
+	if err != nil {
+		t.Fatalf("LoadAliasConfig: %v", err)
+	}
+	if len(cfg.Aliases) != 1 || cfg.Aliases["old-a"] != "new-a" {
+		t.Errorf("cfg.Aliases = %v, want only old-a", cfg.Aliases)
+	}
+	if len(cfg.Retired) != 1 || cfg.Retired["old-b"] != "new-b" {
+		t.Errorf("cfg.Retired = %v, want only old-b", cfg.Retired)
+	}
+	if cfg.Since["old-a"] != "3.11.0" {
+		t.Errorf("cfg.Since[old-a] = %q, want 3.11.0", cfg.Since["old-a"])
+	}
+	all := cfg.All()
+	if len(all) != 2 || all["old-a"] != "new-a" || all["old-b"] != "new-b" {
+		t.Errorf("cfg.All() = %v, want both old-a and old-b", all)
+	}
+}

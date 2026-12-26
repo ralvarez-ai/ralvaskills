@@ -29,11 +29,12 @@ const (
 	// entries to disk.
 	TarballOpenFlags = os.O_CREATE | os.O_WRONLY | os.O_TRUNC
 
-	// DefaultMaxTotalBytes, DefaultMaxFileBytes, and DefaultMaxFiles bound
-	// extracted tarball size, matching internal/git archive extraction limits.
+	// DefaultMaxTotalBytes bounds total unpacked bytes accepted from a tarball.
 	DefaultMaxTotalBytes = 32 << 20
-	DefaultMaxFileBytes  = 8 << 20
-	DefaultMaxFiles      = 2000
+	// DefaultMaxFileBytes bounds bytes accepted for a single unpacked file.
+	DefaultMaxFileBytes = 8 << 20
+	// DefaultMaxFiles bounds the number of entries accepted from a tarball.
+	DefaultMaxFiles = 2000
 )
 
 type tarLimits struct {

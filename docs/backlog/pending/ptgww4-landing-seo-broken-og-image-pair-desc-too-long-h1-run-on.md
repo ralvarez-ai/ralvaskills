@@ -11,3 +11,11 @@ section: landing
 - No canonical/og:url (gate: `homelab#0q9d5z`), no sitemap.xml.
 
 Work: add the og:image URL; trim the description; add og:site_name; fix h1 text spacing; add sitemap via the ralvafi prerender pattern (`ralvarez-apps/ralvafi/site/scripts/prerender.mjs:43-66`).
+
+Progress (2026-12-26): Done — added `og:image` (`https://skills.ralva.dev/og.png`),
+added `og:site_name` (`rsk`), trimmed meta/og description to 129 chars in
+`site/index.html`, and generated `dist/sitemap.xml` in `site/scripts/prerender.mjs`.
+Remaining — H1 line spacing in `site/src/sections/Hero.tsx` (lines 202–212) and
+canonical/`og:url` (gated on `homelab#0q9d5z`). Also note `site/src/sections/Hero.tsx`
+uses block spans that render without whitespace in text extraction; kept scoped to
+clean files pending a full `site:build` run with `NODE_AUTH_TOKEN`.

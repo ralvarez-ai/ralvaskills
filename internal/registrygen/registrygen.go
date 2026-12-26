@@ -8,6 +8,7 @@ import (
 	"archive/tar"
 	"bufio"
 	"compress/gzip"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -15,8 +16,11 @@ import (
 	"io/fs"
 	"net/url"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -270,21 +274,25 @@ type Options struct {
 	Check bool
 	// Aliases is the retired-name table path, relative to the repo root.
 	Aliases string
+	// RSKVersion overrides the current rsk version used to evaluate alias
+	// expiry windows during Check; empty falls back to the latest v* git tag.
+	RSKVersion string
 }
 
 // Run generates the registry artifacts, or previews them when Check is set. It
 // prints progress to standard output and returns the first failure.
 func Run(o Options) error {
-	retired, err := skill.LoadRetirements(o.Aliases)
+	cfg, err := skill.LoadAliasConfig(o.Aliases)
 	if err != nil {
 		return err
 	}
+	retired := cfg.All()
 	if err = skill.ValidateRetirements(retired); err != nil {
 		return fmt.Errorf("%s: %w", o.Aliases, err)
 	}
 
 	if o.Check {
-		return runCheck(o.SkillsDir, o.ExistingIndex, retired)
+		return runCheck(o.SkillsDir, o.ExistingIndex, cfg, o.RSKVersion)
 	}
 
 	index := loadIndex(o.ExistingIndex)
@@ -342,7 +350,7 @@ func Run(o Options) error {
 
 	index.GeneratedAt = now
 
-	if err = applyAliases(index, retired); err != nil {
+	if err = applyAliases(index, cfg.Aliases); err != nil {
 		return err
 	}
 
@@ -379,15 +387,132 @@ func applyAliases(index *Index, retired skill.Retirements) error {
 	return nil
 }
 
+const (
+	aliasWarnMinors = 2
+	aliasFailMinors = 3
+)
+
+type minorVersion struct {
+	major int
+	minor int
+}
+
+func parseMajorMinor(raw string) (minorVersion, error) {
+	trimmed := strings.TrimPrefix(strings.TrimSpace(raw), "v")
+	parts := strings.Split(trimmed, ".")
+	if len(parts) < 2 {
+		return minorVersion{}, fmt.Errorf("invalid version %q (want X.Y or X.Y.Z)", raw)
+	}
+	major, err := strconv.Atoi(parts[0])
+	if err != nil || major < 0 {
+		return minorVersion{}, fmt.Errorf("invalid major version in %q", raw)
+	}
+	minor, err := strconv.Atoi(parts[1])
+	if err != nil || minor < 0 {
+		return minorVersion{}, fmt.Errorf("invalid minor version in %q", raw)
+	}
+	return minorVersion{major: major, minor: minor}, nil
+}
+
+func resolveRSKVersion(explicit string) (string, error) {
+	if strings.TrimSpace(explicit) != "" {
+		return explicit, nil
+	}
+	cmd := exec.CommandContext(context.Background(), "git", "describe", "--tags", "--abbrev=0", "--match", "v*")
+	out, err := cmd.Output()
+	if err != nil {
+		return "", fmt.Errorf("detect rsk version from git tags: %w", err)
+	}
+	return strings.TrimSpace(string(out)), nil
+}
+
+// checkAliasWindows enforces the two-minor-release redirect window for active
+// aliases: warn at 2 minors elapsed, fail once more than 2 minors have elapsed
+// (or when an active alias lacks a valid alias_since entry).
+func checkAliasWindows(cfg skill.AliasConfig, rskVersion string) ([]string, error) {
+	if len(cfg.Aliases) == 0 {
+		return nil, nil
+	}
+	if strings.TrimSpace(rskVersion) == "" {
+		return nil, errors.New("cannot check alias windows without an rsk version")
+	}
+	current, err := parseMajorMinor(rskVersion)
+	if err != nil {
+		return nil, fmt.Errorf("current rsk version: %w", err)
+	}
+
+	names := make([]string, 0, len(cfg.Aliases))
+	for old := range cfg.Aliases {
+		names = append(names, old)
+	}
+	slices.Sort(names)
+
+	var warnings []string
+	var expired []string
+	for _, old := range names {
+		sinceRaw, ok := cfg.Since[old]
+		if !ok || strings.TrimSpace(sinceRaw) == "" {
+			expired = append(expired, old+" (missing [alias_since] entry)")
+			continue
+		}
+		since, parseErr := parseMajorMinor(sinceRaw)
+		if parseErr != nil {
+			expired = append(expired, fmt.Sprintf("%s (%v)", old, parseErr))
+			continue
+		}
+		if current.major > since.major {
+			expired = append(expired, fmt.Sprintf("%s (since %s, current %s)", old, sinceRaw, rskVersion))
+			continue
+		}
+		if current.major < since.major {
+			continue
+		}
+		diff := current.minor - since.minor
+		switch {
+		case diff >= aliasFailMinors:
+			expired = append(
+				expired,
+				fmt.Sprintf("%s (since %s, current %s, %d minors elapsed)", old, sinceRaw, rskVersion, diff),
+			)
+		case diff == aliasWarnMinors:
+			warnings = append(
+				warnings,
+				fmt.Sprintf(
+					"warning: alias %q (since %s, current %s) reached its 2-minor window; "+
+						"move it to [retired] before the next minor",
+					old, sinceRaw, rskVersion,
+				),
+			)
+		}
+	}
+	if len(expired) > 0 {
+		return warnings, fmt.Errorf("alias window expired (move to [retired]): %s", strings.Join(expired, ", "))
+	}
+	return warnings, nil
+}
+
 // runCheck previews what would be published without creating any files or
-// tarballs. Prints a current → new line for each unpublished version and
-// returns an error if any version string is not in X.Y.Z format.
-func runCheck(skillsDir, existingIndex string, retired skill.Retirements) error {
+// tarballs. Prints a current → new line for each unpublished version, checks
+// alias expiry windows, and returns an error if any version string is not in
+// X.Y.Z format.
+func runCheck(skillsDir, existingIndex string, cfg skill.AliasConfig, rskVersion string) error {
 	index := loadIndex(existingIndex)
 
-	skills, err := walkSkills(skillsDir, retired)
+	skills, err := walkSkills(skillsDir, cfg.All())
 	if err != nil {
 		return fmt.Errorf("walking skills: %w", err)
+	}
+
+	resolvedVersion := rskVersion
+	if len(cfg.Aliases) > 0 {
+		resolvedVersion, err = resolveRSKVersion(rskVersion)
+		if err != nil {
+			return err
+		}
+	}
+	warnings, windowErr := checkAliasWindows(cfg, resolvedVersion)
+	for _, w := range warnings {
+		fmt.Fprintln(os.Stderr, w)
 	}
 
 	type pendingEntry struct {
@@ -413,7 +538,7 @@ func runCheck(skillsDir, existingIndex string, retired skill.Retirements) error 
 
 	if len(pending) == 0 {
 		fmt.Println("Nothing to publish — all skill versions are already in the index.")
-		return nil
+		return windowErr
 	}
 
 	fmt.Printf("\n%d skill(s) ready to publish:\n\n", len(pending))
@@ -431,6 +556,9 @@ func runCheck(skillsDir, existingIndex string, retired skill.Retirements) error 
 	fmt.Println()
 	if invalid {
 		return errors.New("one or more versions are not in X.Y.Z format")
+	}
+	if windowErr != nil {
+		return windowErr
 	}
 	fmt.Println("All version formats OK.")
 	return nil

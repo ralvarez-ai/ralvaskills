@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -25,13 +26,58 @@ const (
 var namePattern = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 
 // Retirements maps a retired skill name to the name that replaced it. No skill
-// may take a key of this map again, and the registry publishes it as the alias
-// table that keeps the old name resolving.
+// may take a key of this map again, and active aliases keep the old name
+// resolving in the registry index.
 type Retirements map[string]string
+
+// AliasConfig separates active index redirects from permanently retired names
+// and tracks the minor release that introduced each active alias.
+type AliasConfig struct {
+	Aliases Retirements
+	Since   map[string]string
+	Retired Retirements
+}
 
 // retirementsFile is the on-disk shape of registry/aliases.toml.
 type retirementsFile struct {
-	Aliases Retirements `toml:"aliases"`
+	Aliases    Retirements       `toml:"aliases"`
+	AliasSince map[string]string `toml:"alias_since"`
+	Retired    Retirements       `toml:"retired"`
+}
+
+// LoadAliasConfig reads the full alias table at path, keeping active
+// redirects, introduction versions, and permanently retired names distinct.
+// A missing file is an error, so deleting the table cannot silently disable
+// the check.
+func LoadAliasConfig(path string) (AliasConfig, error) {
+	var file retirementsFile
+	if _, err := toml.DecodeFile(path, &file); err != nil {
+		return AliasConfig{}, fmt.Errorf("load retirements %s: %w", path, err)
+	}
+	cfg := AliasConfig{
+		Aliases: file.Aliases,
+		Since:   file.AliasSince,
+		Retired: file.Retired,
+	}
+	if cfg.Aliases == nil {
+		cfg.Aliases = Retirements{}
+	}
+	if cfg.Since == nil {
+		cfg.Since = make(map[string]string)
+	}
+	if cfg.Retired == nil {
+		cfg.Retired = Retirements{}
+	}
+	return cfg, nil
+}
+
+// All returns the union of active aliases and permanently retired names so
+// name-reuse checks keep rejecting expired redirects.
+func (c AliasConfig) All() Retirements {
+	all := make(Retirements, len(c.Aliases)+len(c.Retired))
+	maps.Copy(all, c.Retired)
+	maps.Copy(all, c.Aliases)
+	return all
 }
 
 // ValidateName reports why name is not a legal skill name. A legal name is
@@ -50,17 +96,15 @@ func ValidateName(name string) error {
 	return nil
 }
 
-// LoadRetirements reads the retired-name table at path. A missing file is an
-// error, so deleting the table cannot silently disable the check.
+// LoadRetirements reads the union of active aliases and permanently retired
+// names at path. A missing file is an error, so deleting the table cannot
+// silently disable the check.
 func LoadRetirements(path string) (Retirements, error) {
-	var file retirementsFile
-	if _, err := toml.DecodeFile(path, &file); err != nil {
-		return nil, fmt.Errorf("load retirements %s: %w", path, err)
+	cfg, err := LoadAliasConfig(path)
+	if err != nil {
+		return nil, err
 	}
-	if file.Aliases == nil {
-		return Retirements{}, nil
-	}
-	return file.Aliases, nil
+	return cfg.All(), nil
 }
 
 // CheckRetirements reports when name is a retired name, or when a retired name

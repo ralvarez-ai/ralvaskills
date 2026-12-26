@@ -26,6 +26,10 @@ func main() {
 		&o.Aliases, "aliases", skill.RetirementsPath,
 		"Path to the retired-name table, relative to the repo root",
 	)
+	flag.StringVar(
+		&o.RSKVersion, "rsk-version", "",
+		"Current rsk version (e.g. 3.11.0) for alias window checks; defaults to the latest v* git tag",
+	)
 	flag.Parse()
 
 	if err := registrygen.Run(o); err != nil {

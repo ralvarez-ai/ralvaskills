@@ -1,9 +1,13 @@
 package registrygen
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+
+	"go.ralva.dev/ralvaskills/v3/internal/skill"
 )
 
 func writeFixture(t *testing.T, version string) Options {
@@ -96,5 +100,108 @@ func TestGitHubRepoDefault(t *testing.T) {
 
 	if GitHubRepoDefault != "ralvarez-ai/ralvaskills" {
 		t.Errorf("GitHubRepoDefault = %q, want ralvarez-ai/ralvaskills", GitHubRepoDefault)
+	}
+}
+
+func writeAliasFixture(t *testing.T, body string) Options {
+	t.Helper()
+
+	o := writeFixture(t, "1.0.0")
+	if err := os.WriteFile(o.Aliases, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return o
+}
+
+func TestCheckAliasWindows(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		name       string
+		body       string
+		rskVersion string
+		wantErr    bool
+		wantSub    string
+	}{
+		{
+			name:       "within window",
+			body:       "[aliases]\nold-skill = \"demo-skill\"\n[alias_since]\nold-skill = \"3.11.0\"\n",
+			rskVersion: "v3.12.0",
+		},
+		{
+			name:       "warn boundary at two minors",
+			body:       "[aliases]\nold-skill = \"demo-skill\"\n[alias_since]\nold-skill = \"3.11.0\"\n",
+			rskVersion: "v3.13.0",
+		},
+		{
+			name:       "expired after two minors",
+			body:       "[aliases]\nold-skill = \"demo-skill\"\n[alias_since]\nold-skill = \"3.11.0\"\n",
+			rskVersion: "v3.14.0",
+			wantErr:    true,
+			wantSub:    "old-skill",
+		},
+		{
+			name:       "missing since fails",
+			body:       "[aliases]\nold-skill = \"demo-skill\"\n",
+			rskVersion: "v3.11.0",
+			wantErr:    true,
+			wantSub:    "missing [alias_since]",
+		},
+		{
+			name:       "major bump expires alias",
+			body:       "[aliases]\nold-skill = \"demo-skill\"\n[alias_since]\nold-skill = \"3.11.0\"\n",
+			rskVersion: "v4.0.0",
+			wantErr:    true,
+			wantSub:    "old-skill",
+		},
+	}
+
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			o := writeAliasFixture(t, c.body)
+			o.Check = true
+			o.RSKVersion = c.rskVersion
+			err := Run(o)
+			if c.wantErr {
+				if err == nil {
+					t.Fatalf("Run() = nil, want error containing %q", c.wantSub)
+				}
+				if !strings.Contains(err.Error(), c.wantSub) {
+					t.Fatalf("Run() error = %q, want substring %q", err.Error(), c.wantSub)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("Run() = %v, want nil", err)
+			}
+		})
+	}
+}
+
+func TestRetiredEntriesOmittedFromIndexButStillBlocked(t *testing.T) {
+	t.Parallel()
+
+	o := writeAliasFixture(t, "[aliases]\n[retired]\nold-demo = \"demo-skill\"\n")
+	if err := Run(o); err != nil {
+		t.Fatalf("Run() = %v, want nil", err)
+	}
+	raw, err := os.ReadFile(filepath.Join(o.OutputDir, indexFileName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var idx Index
+	if err = json.Unmarshal(raw, &idx); err != nil {
+		t.Fatal(err)
+	}
+	if len(idx.Aliases) != 0 {
+		t.Errorf("index.Aliases = %v, want empty when only [retired] is populated", idx.Aliases)
+	}
+	retired, err := skill.LoadRetirements(o.Aliases)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = skill.CheckRetirements("old-demo", retired); err == nil {
+		t.Error("CheckRetirements(\"old-demo\") = nil, want rejection")
 	}
 }
