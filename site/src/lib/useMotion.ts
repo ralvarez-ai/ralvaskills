@@ -124,14 +124,20 @@ function animate(el: HTMLElement) {
   requestAnimationFrame(frame);
 }
 
-/** Reading progress, the stuck header hairline and the active section. */
+/** Reading progress fallback, the stuck header hairline and the active section. */
 export function useScrollKit(onActive: (id: string) => void) {
   useEffect(() => {
     const bar = document.querySelector<HTMLElement>('.reading-progress i');
     const header = document.querySelector<HTMLElement>('.site-header');
+    const nativeScrollTimeline =
+      typeof CSS !== 'undefined' &&
+      typeof CSS.supports === 'function' &&
+      CSS.supports('animation-timeline', 'scroll()');
     const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      bar?.style.setProperty('--p', String(max > 0 ? Math.min(1, window.scrollY / max) : 0));
+      if (!nativeScrollTimeline) {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        bar?.style.setProperty('--p', String(max > 0 ? Math.min(1, window.scrollY / max) : 0));
+      }
       header?.classList.toggle('is-stuck', window.scrollY > 8);
     };
     onScroll();

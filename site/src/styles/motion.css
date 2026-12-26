@@ -1,12 +1,164 @@
-/* reveals: content visible unless motion is allowed; one-shot, ends at 1 */
-.has-motion .reveal{opacity:0;transform:translateY(20px);transition:opacity .55s var(--ease-out),transform .8s var(--ease-out);transition-delay:calc(var(--i,0) * 70ms)}
-.has-motion .reveal.is-visible{opacity:1;transform:none}
-/* film: hidden steps keep their box (no layout shift) */
-.is-filming .is-hidden{visibility:hidden}
-.has-motion .is-filming .is-hidden{visibility:visible;opacity:0;transform:translateY(6px)}
-.has-motion .is-filming [data-f]{transition:opacity .35s ease,transform .45s var(--ease-out),background-color .5s ease}
-.is-typing::after{content:"";display:inline-block;width:.55em;height:1.05em;margin-left:1px;vertical-align:-.15em;background:currentColor;animation:k-blink 1s steps(1) infinite}
-@keyframes k-blink{50%{opacity:0}}
-/* view-transition theme wipe */
-::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
-@media (forced-colors:active){.tag,.button,.film-control,.panel{border:1px solid CanvasText}.button[data-variant="primary"]{forced-color-adjust:none;background:Highlight;color:HighlightText}.brand-mark i,.rule,.reading-progress i,.section-rail a::before{background:CanvasText;forced-color-adjust:none}}
+/* Registered properties for pointer-reactive drafting-grid spotlights. */
+@property --spot-inner {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --spot-outer {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* Reveals: content visible unless motion is allowed; one-shot, ends at 1. */
+.has-motion .reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity .55s var(--ease-out), transform .8s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.has-motion .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Film: hidden steps keep their box (no layout shift). */
+.is-filming .is-hidden {
+  visibility: hidden;
+}
+.has-motion .is-filming .is-hidden {
+  visibility: visible;
+  opacity: 0;
+  transform: translateY(6px);
+}
+.has-motion .is-filming [data-f] {
+  transition: opacity .35s ease, transform .45s var(--ease-out), background-color .5s ease;
+}
+.is-typing::after {
+  content: '';
+  display: inline-block;
+  width: .55em;
+  height: 1.05em;
+  margin-left: 1px;
+  vertical-align: -.15em;
+  background: currentColor;
+  animation: k-blink 1s steps(1) infinite;
+}
+@keyframes k-blink {
+  50% { opacity: 0; }
+}
+
+/* Native CSS scroll-driven progress and atmosphere. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes rsk-scroll-progress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    .reading-progress i {
+      animation: rsk-scroll-progress auto linear both;
+      animation-timeline: scroll(root);
+      transition: none;
+    }
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes rsk-ink-bloom {
+      from {
+        opacity: .22;
+        transform: translateY(42px) scale(.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .ink-atmosphere {
+      animation: rsk-ink-bloom auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 55%;
+    }
+  }
+
+  @keyframes rsk-diff-sweep {
+    0% { transform: translateX(-100%); opacity: .9; }
+    100% { transform: translateX(100%); opacity: 0; }
+  }
+  @keyframes rsk-copy-sweep {
+    0% { transform: translateX(-105%); opacity: .85; }
+    100% { transform: translateX(105%); opacity: 0; }
+  }
+  @keyframes rsk-lane-ping {
+    0% { transform: scale(1); opacity: .75; }
+    100% { transform: scale(1.22, 1.55); opacity: 0; }
+  }
+  @keyframes rsk-radar-row {
+    0% { background-color: color-mix(in srgb, var(--status-ok) 24%, transparent); }
+    100% { background-color: transparent; }
+  }
+  @keyframes rsk-packet-travel-r {
+    0% { transform: translateX(0); opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { transform: translateX(calc(100cqi - 8px)); opacity: 0; }
+  }
+  @keyframes rsk-packet-travel-l {
+    0% { transform: translateX(0); opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { transform: translateX(calc(-100cqi + 8px)); opacity: 0; }
+  }
+  @keyframes rsk-pin-pulse {
+    0% { box-shadow: inset 3px 0 0 var(--text-accent), 0 0 0 0 var(--glow-accent); }
+    45% { box-shadow: inset 3px 0 0 var(--text-accent), 0 0 0 6px transparent; }
+    100% { box-shadow: inset 3px 0 0 var(--text-accent), 0 0 0 0 transparent; }
+  }
+  @keyframes rsk-skill-pop {
+    from { transform: translateY(4px) scale(.97); }
+    to { transform: none; }
+  }
+  @keyframes rsk-spark-rise {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(var(--h, 1)); }
+  }
+}
+
+/* View Transition scoping: root wipe for theme, local domain morph for catalogue. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-vt='catalogue'] {
+  view-transition-name: none;
+}
+html[data-vt='catalogue'] ::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.domain-vt) {
+  animation-duration: 340ms;
+  animation-timing-function: var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Forced colors support. */
+@media (forced-colors: active) {
+  .tag, .button, .film-control, .film-step, .panel, .agent-stage {
+    border: 1px solid CanvasText;
+  }
+  .button[data-variant='primary'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .brand-mark i, .rule, .reading-progress i, .section-rail a::before, .section-rail__spine i {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}

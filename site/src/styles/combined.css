@@ -1,5 +1,4 @@
-/* Combined-page composition: the sticky "after call 3" column, the FAQ list and
- * the catalogue count override. Ported from the proposals' combined.py. */
+/* Combined-page composition: sticky "after call 3" column, animated FAQ accordion, count override. */
 .writes{display:grid;gap:32px clamp(32px,5vw,72px);grid-template-columns:minmax(0,1fr)}
 @media (min-width:1080px){.writes{grid-template-columns:minmax(0,4fr) minmax(0,7fr);align-items:start}}
 .writes .lede{max-width:40ch}
@@ -8,11 +7,22 @@
 #catalogue .filter-count{font-size:var(--text-numeral)}
 .call-marker{display:inline-flex;align-items:center;gap:10px;font:600 var(--text-2xs) var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--status-warn);margin-bottom:6px}
 .call-marker .call__number{color:var(--text-accent);margin:0;width:1.7em;height:1.7em}
+
+/* Animated native <details> accordion (MWG accordion + animate-to-intrinsic-sizes) */
 .faq{display:grid;gap:0;grid-template-columns:minmax(0,1fr);border-top:2px solid var(--text-strong);max-width:900px}
-.faq details{border-bottom:1px solid var(--border-subtle)}
-.faq summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;font-weight:700;font-size:var(--text-body);list-style:none}
+.faq details{border-bottom:1px solid var(--border-subtle);border-left:3px solid transparent;padding-left:0;transition:border-left-color var(--duration-1),padding-left var(--duration-2) var(--ease-out),background-color var(--duration-1)}
+.faq details[open]{border-left-color:var(--text-accent);padding-left:16px;background:color-mix(in srgb,var(--surface-selected) 34%,transparent)}
+.faq summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-right:10px;cursor:pointer;font-weight:700;font-size:var(--text-body);list-style:none}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";font:700 var(--text-lg) var(--font-mono);color:var(--text-accent)}
-.faq details[open] summary::after{content:"−"}
-.faq details p{color:var(--text-muted);margin:0 0 18px;max-width:70ch}
+.faq summary::after{content:"+";font:700 var(--text-lg)/1 var(--font-mono);color:var(--text-accent);flex:none;transform-origin:center;transition:transform .24s var(--ease-out)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details::details-content{interpolate-size:allow-keywords;overflow:clip;contain:layout}
+.faq details:not([open])::details-content{block-size:0}
+@media (prefers-reduced-motion:no-preference){
+ .faq details::details-content{transition:block-size .28s var(--ease-out),content-visibility .28s,display .28s;transition-behavior:allow-discrete}
+}
+@media (prefers-reduced-motion:reduce){
+ .faq summary::after,.faq details{transition:none}
+}
+.faq details p{color:var(--text-muted);margin:0 0 18px;max-width:70ch;padding-right:12px}
 .writes .reveal:first-child .rule{margin-bottom:22px}

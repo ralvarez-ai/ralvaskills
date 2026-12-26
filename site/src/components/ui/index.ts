@@ -1,4 +1,5 @@
 export { ButtonLink, Section } from '@ralvarez-ts/ui-landing';
+export { AnimatedNumber } from './AnimatedNumber';
 export { BrandMark } from './BrandMark';
 export { Button } from './Button';
 export { CodeRegion } from './CodeRegion';
@@ -8,6 +9,7 @@ export { Eyebrow } from './Eyebrow';
 export { FamilyMark } from './FamilyMark';
 export { FilmControl } from './FilmControl';
 export { Panel } from './Panel';
+export { ReleaseSparkline } from './ReleaseSparkline';
 export type { TagTone } from './Tag';
 export { Tag } from './Tag';
 export { Wordmark } from './Wordmark';

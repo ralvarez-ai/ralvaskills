@@ -12,19 +12,33 @@ export interface Step {
   _p?: number;
 }
 
+export interface TimelinePhase {
+  id: number;
+  at: number;
+}
+
 export interface Timeline {
   total: number;
   steps: Step[];
+  phases?: TimelinePhase[];
   /** Start state: hide the steps, reset the copy. */
   reset: () => void;
   /** Final state: the plain HTML the page ships. */
   end: () => void;
 }
 
+interface FilmControls {
+  play: () => void;
+  pause: () => void;
+  jumpTo: (ms: number) => void;
+  complete: () => void;
+}
+
 /**
- * The film engine: a pausable timeline that plays once when the figure is 30 %
- * visible. It mutates classes on the DOM the section already rendered, and the
- * final state is always the markup, so JS-off and reduced motion see the answer.
+ * The film engine: a pausable, scrubbable timeline that plays once when the
+ * figure is 30 % visible. It mutates classes on the DOM the section already
+ * rendered, and the final state is always the markup, so JS-off and reduced
+ * motion see the answer.
  */
 export function useFilm(
   rootRef: React.RefObject<HTMLElement | null>,
@@ -32,7 +46,13 @@ export function useFilm(
   build: () => Timeline | null,
 ) {
   const [state, setState] = useState<FilmState>('done');
-  const toggleRef = useRef<() => void>(() => {});
+  const [phase, setPhase] = useState<number>(0);
+  const controlsRef = useRef<FilmControls>({
+    play: () => {},
+    pause: () => {},
+    jumpTo: () => {},
+    complete: () => {},
+  });
   const buildRef = useRef(build);
   buildRef.current = build;
 
@@ -49,6 +69,23 @@ export function useFilm(
     let playing = false;
     let started = false;
     let done = false;
+    let currentPhase = 0;
+
+    const updatePhase = (next: number) => {
+      if (currentPhase !== next) {
+        currentPhase = next;
+        setPhase(next);
+      }
+    };
+
+    const resolvePhase = (ms: number) => {
+      if (!timeline.phases?.length) return 0;
+      let matched = 0;
+      for (const p of timeline.phases) {
+        if (ms >= p.at) matched = p.id;
+      }
+      return matched;
+    };
 
     const paint = () => ctl.style.setProperty('--p', String(Math.min(1, t / timeline.total)));
 
@@ -62,6 +99,7 @@ export function useFilm(
         }
       }
       paint();
+      updatePhase(resolvePhase(t));
     };
 
     const reset = () => {
@@ -74,11 +112,14 @@ export function useFilm(
       });
       root.classList.add('is-filming');
       timeline.reset();
+      updatePhase(resolvePhase(0));
     };
 
     const finish = () => {
       playing = false;
       done = true;
+      started = true;
+      t = timeline.total;
       cancelAnimationFrame(raf);
       timeline.steps.forEach((s) => {
         if (s._p !== 1) {
@@ -89,6 +130,7 @@ export function useFilm(
       timeline.end();
       root.classList.remove('is-filming');
       ctl.style.setProperty('--p', '1');
+      updatePhase(0);
       setState('done');
     };
 
@@ -118,7 +160,21 @@ export function useFilm(
       setState('paused');
     };
 
-    toggleRef.current = () => (playing ? pause() : play());
+    const jumpTo = (ms: number) => {
+      playing = false;
+      cancelAnimationFrame(raf);
+      const clamped = Math.max(0, Math.min(timeline.total, ms));
+      if (clamped >= timeline.total) {
+        finish();
+        return;
+      }
+      reset();
+      t = clamped;
+      apply();
+      setState('paused');
+    };
+
+    controlsRef.current = { play, pause, jumpTo, complete: finish };
 
     const onVisibility = () => {
       if (document.hidden && playing) pause();
@@ -147,9 +203,20 @@ export function useFilm(
     };
   }, [rootRef, ctlRef]);
 
-  const toggle = useCallback(() => toggleRef.current(), []);
+  const toggle = useCallback(() => {
+    if (state === 'playing') controlsRef.current.pause();
+    else controlsRef.current.play();
+  }, [state]);
 
-  return { state, toggle };
+  const jumpTo = useCallback((ms: number) => {
+    controlsRef.current.jumpTo(ms);
+  }, []);
+
+  const complete = useCallback(() => {
+    controlsRef.current.complete();
+  }, []);
+
+  return { state, toggle, phase, jumpTo, complete };
 }
 
 /** Film helpers that work on the rendered figure. */

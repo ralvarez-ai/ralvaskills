@@ -1,11 +1,28 @@
+import { useMemo, useState } from 'react';
+
 import { CodeRegion, Eyebrow, Panel, Section, Tag } from '../components/ui';
 import { data } from '../data/types';
 
 const LOCK = [...data.repoLock].sort((a, b) => a.name.localeCompare(b.name));
+const PINNED = new Set(data.repoPinned);
+const LOCK_NAMES = new Set(LOCK.map((e) => e.name));
+const MOD_LINES = data.repoMod.trimEnd().split('\n');
+
+function extractSkillName(line: string): string | null {
+  const match = /^\s*([a-z0-9-]+)\s*=/.exec(line);
+  const name = match?.[1];
+  return name && LOCK_NAMES.has(name) ? name : null;
+}
 
 export function ThisRepo() {
+  const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
+  const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
+  const activeSkill = hoveredSkill ?? selectedSkill;
+  const lineSkills = useMemo(() => MOD_LINES.map((line) => extractSkillName(line)), []);
+
   return (
     <Section id="this-repo" labelledBy="a-real-h" tone="ink" className="manifest-ink">
+      <div className="ink-atmosphere" aria-hidden="true" />
       <div className="container">
         <div className="rule" aria-hidden="true" />
         <Eyebrow>The real file</Eyebrow>
@@ -20,7 +37,35 @@ export function ThisRepo() {
               flush
             >
               <CodeRegion className="panel__body" label="ralvaskills .rsk/rsk.mod">
-                {data.repoMod.trimEnd()}
+                {MOD_LINES.map((line, i) => {
+                  const skill = lineSkills[i];
+                  const isLit = skill !== null && activeSkill === skill;
+                  if (skill) {
+                    return (
+                      <button
+                        // biome-ignore lint/suspicious/noArrayIndexKey: static manifest lines
+                        key={i}
+                        type="button"
+                        className={`mod-line mod-line--btn${isLit ? ' is-lit' : ''}`}
+                        aria-pressed={selectedSkill === skill}
+                        onPointerEnter={() => setHoveredSkill(skill)}
+                        onPointerLeave={() => setHoveredSkill(null)}
+                        onClick={() => setSelectedSkill((cur) => (cur === skill ? null : skill))}
+                      >
+                        {line}
+                      </button>
+                    );
+                  }
+                  return (
+                    <span
+                      // biome-ignore lint/suspicious/noArrayIndexKey: static manifest lines
+                      key={i}
+                      className="mod-line"
+                    >
+                      {line || ' '}
+                    </span>
+                  );
+                })}
               </CodeRegion>
             </Panel>
           </div>
@@ -41,7 +86,7 @@ export function ThisRepo() {
               </li>
               <li>
                 <b>Two clients, one list.</b> <code>tools = ["claude-code", "opencode"]</code> drives which adapter
-                files rsk writes.
+                files rsk writes. Hover or click any skill to link <code>rsk.mod</code> and <code>rsk.lock</code>.
               </li>
             </ul>
             <table className="lock-table" style={{ marginTop: 28 }}>
@@ -56,13 +101,32 @@ export function ThisRepo() {
                 </tr>
               </thead>
               <tbody>
-                {LOCK.map((entry) => (
-                  <tr key={entry.name}>
-                    <td>{entry.name}</td>
-                    <td className="lock-table__version">{entry.version}</td>
-                    <td>{entry.source}</td>
-                  </tr>
-                ))}
+                {LOCK.map((entry) => {
+                  const isLit = activeSkill === entry.name;
+                  const isPinned = PINNED.has(entry.name);
+                  return (
+                    <tr
+                      key={entry.name}
+                      className={isLit ? 'is-lit' : undefined}
+                      onPointerEnter={() => setHoveredSkill(entry.name)}
+                      onPointerLeave={() => setHoveredSkill(null)}
+                    >
+                      <td>
+                        <button
+                          type="button"
+                          className="lock-table__skill-btn"
+                          aria-pressed={selectedSkill === entry.name}
+                          onClick={() => setSelectedSkill((cur) => (cur === entry.name ? null : entry.name))}
+                        >
+                          <span>{entry.name}</span>
+                          {isPinned ? <span className="lock-table__pin-badge">pinned</span> : null}
+                        </button>
+                      </td>
+                      <td className="lock-table__version">{entry.version}</td>
+                      <td>{entry.source}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

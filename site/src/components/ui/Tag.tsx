@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { cx } from './cx';
 
-export type TagTone = 'readonly' | 'destructive' | 'hint' | 'sample';
+export type TagTone = 'readonly' | 'destructive' | 'hint' | 'sample' | 'info';
 
 /** A small stamped label: read-only, writes, sample, from the code. */
 export function Tag({

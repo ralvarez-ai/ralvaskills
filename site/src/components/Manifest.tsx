@@ -1,7 +1,10 @@
+import { m } from 'motion/react';
 import type { ReactNode } from 'react';
 import { useRef } from 'react';
+
 import { rskNewOutput } from '../data/facts';
 import { data } from '../data/types';
+import { SPRING_SNAPPY, useCanMotion } from '../lib/motion';
 import { hideAll, revealAll, show, type, useFilm } from '../lib/useFilm';
 import { FilmControl, Panel, Tag } from './ui';
 
@@ -13,6 +16,12 @@ interface ManifestProps {
 }
 
 const S = ({ value }: { value: string }) => <span className="syntax-string">{`"${value}"`}</span>;
+
+const MANIFEST_STEPS = [
+  { label: '01 rsk new', at: 1300, phase: 1 },
+  { label: '02 install_skills', at: 3700, phase: 2 },
+  { label: '03 rsk pin', at: 5400, phase: 3 },
+];
 
 function Cmd({ k, text }: { k: string; text: string }) {
   return (
@@ -31,16 +40,15 @@ function Cmd({ k, text }: { k: string; text: string }) {
 }
 
 /**
- * The manifest device: the terminal, the manifest assembling line by line and
- * the lock resolving beneath it. `second` is the line the agent's call stands
- * for when `agent` is set.
+ * The manifest device: terminal, SVG causal conduit, manifest assembling line
+ * by line and lock resolving beneath it.
  */
 export function Manifest({ names, second, agent = false, caption }: ManifestProps) {
   const fig = useRef<HTMLElement>(null);
   const ctl = useRef<HTMLButtonElement>(null);
-  /** The pinned value (`["go-architect"]`) the third call rewrites; the key stays put. */
   const pin = useRef<HTMLSpanElement>(null);
   const pinLine = useRef<HTMLLIElement>(null);
+  const canMotion = useCanMotion();
 
   const sorted = [...names].sort();
   const mod = [
@@ -85,7 +93,7 @@ export function Manifest({ names, second, agent = false, caption }: ManifestProp
     })),
   ];
 
-  const { state, toggle } = useFilm(fig, ctl, () => {
+  const { state, toggle, phase, jumpTo } = useFilm(fig, ctl, () => {
     const root = fig.current;
     if (!root) return null;
     const pinEl = pin.current;
@@ -114,6 +122,11 @@ export function Manifest({ names, second, agent = false, caption }: ManifestProp
 
     return {
       total: 6400,
+      phases: [
+        { id: 1, at: 150 },
+        { id: 2, at: 1700 },
+        { id: 3, at: 4200 },
+      ],
       steps,
       reset: () => {
         hideAll(root);
@@ -134,8 +147,40 @@ export function Manifest({ names, second, agent = false, caption }: ManifestProp
     };
   });
 
+  const leftLit = phase === 1 || phase === 2 || phase === 3;
+  const rightLit = phase === 2;
+  const conduitTone = phase === 2 ? 'warn' : 'accent';
+
   return (
     <figure ref={fig} className="manifest" id="a-film" aria-describedby="a-cap">
+      <fieldset
+        className={`manifest-steps${canMotion && phase > 0 ? ' has-spring-pill' : ''}`}
+        aria-label="Jump to manifest stage"
+      >
+        {MANIFEST_STEPS.map((step) => {
+          const isCurrent = phase === step.phase;
+          return (
+            <button
+              key={step.label}
+              type="button"
+              className="manifest-steps__btn"
+              aria-current={isCurrent ? 'step' : undefined}
+              onClick={() => jumpTo(step.at)}
+            >
+              {isCurrent && canMotion ? (
+                <m.span
+                  layoutId="manifest-step-pill"
+                  className="manifest-steps__pill"
+                  transition={SPRING_SNAPPY}
+                  aria-hidden="true"
+                />
+              ) : null}
+              {step.label}
+            </button>
+          );
+        })}
+      </fieldset>
+
       <div className="manifest__terminal surface-terminal">
         <div className="panel__header">
           <span className="panel__dots" aria-hidden="true">
@@ -169,6 +214,21 @@ export function Manifest({ names, second, agent = false, caption }: ManifestProp
           )}
           <Cmd k="c3" text="rsk pin go-architect" />
         </ol>
+      </div>
+
+      <div className="manifest-conduit" data-tone={conduitTone} aria-hidden="true">
+        <svg viewBox="0 0 600 28" preserveAspectRatio="none" focusable="false" aria-hidden="true">
+          <path className="manifest-conduit__track" d="M 300 0 L 300 12 L 175 12 L 175 28" />
+          <path className="manifest-conduit__track" d="M 300 0 L 300 12 L 478 12 L 478 28" />
+          <path
+            className={`manifest-conduit__active${leftLit ? ' is-lit' : ''}`}
+            d="M 300 0 L 300 12 L 175 12 L 175 28"
+          />
+          <path
+            className={`manifest-conduit__active${rightLit ? ' is-lit' : ''}`}
+            d="M 300 0 L 300 12 L 478 12 L 478 28"
+          />
+        </svg>
       </div>
 
       <div className="manifest__files">
@@ -216,7 +276,15 @@ export function Manifest({ names, second, agent = false, caption }: ManifestProp
 
       <figcaption className="manifest__caption" id="a-cap">
         <p>{caption}</p>
-        <FilmControl state={state} onToggle={toggle} ref={ctl} />
+        <FilmControl
+          state={state}
+          onToggle={toggle}
+          ref={ctl}
+          subject="manifest animation"
+          steps={MANIFEST_STEPS}
+          activePhase={phase}
+          onJump={jumpTo}
+        />
       </figcaption>
     </figure>
   );

@@ -1,3 +1,4 @@
+import { LazyMotion, MotionConfig } from 'motion/react';
 import { useCallback, useState } from 'react';
 
 import { Footer } from './components/Footer';
@@ -38,6 +39,8 @@ const SECTIONS = [
   { id: 'faq', label: 'FAQ' },
 ];
 
+const loadFeatures = () => import('./lib/motionFeatures').then((mod) => mod.default);
+
 export default function App() {
   const { theme, toggle, mounted } = useTheme();
   const [active, setActive] = useState('top');
@@ -48,23 +51,25 @@ export default function App() {
   useScrollKit(onActive);
 
   return (
-    <>
-      <Header nav={NAV} active={active} theme={theme} mounted={mounted} onToggle={toggle} />
-      <Rail items={SECTIONS} active={active} />
-      <main id="main">
-        <Hero />
-        <Writes />
-        <Files />
-        <Catalogue />
-        <Tools />
-        <Signals />
-        <ThisRepo />
-        <Commands />
-        <Trade />
-        <QuickStart />
-        <Faq />
-      </main>
-      <Footer />
-    </>
+    <MotionConfig reducedMotion="user">
+      <LazyMotion features={loadFeatures} strict>
+        <Header nav={NAV} active={active} theme={theme} mounted={mounted} onToggle={toggle} />
+        <Rail items={SECTIONS} active={active} />
+        <main id="main">
+          <Hero />
+          <Writes />
+          <Files />
+          <Catalogue />
+          <Tools />
+          <Signals />
+          <ThisRepo />
+          <Commands />
+          <Trade />
+          <QuickStart />
+          <Faq />
+        </main>
+        <Footer />
+      </LazyMotion>
+    </MotionConfig>
   );
 }
