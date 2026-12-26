@@ -256,3 +256,44 @@ func TestResolveAlias(t *testing.T) {
 		t.Errorf("ResolveAlias(other) = %q, want other", got)
 	}
 }
+
+func TestExtractTarballWithLimits_oversizedFile(t *testing.T) {
+	t.Parallel()
+	dest := t.TempDir()
+	data := buildTarball(t, []struct{ name, content string }{
+		{"myskill/SKILL.md", "0123456789"},
+	})
+
+	lim := tarLimits{maxTotalBytes: 100, maxFileBytes: 5, maxFiles: 10}
+	if err := extractTarballWithLimits(bytes.NewReader(data), dest, "myskill", lim); err == nil {
+		t.Fatal("expected error for oversized tar entry, got nil")
+	}
+}
+
+func TestExtractTarballWithLimits_oversizedTotal(t *testing.T) {
+	t.Parallel()
+	dest := t.TempDir()
+	data := buildTarball(t, []struct{ name, content string }{
+		{"myskill/a.txt", "123456"},
+		{"myskill/b.txt", "789012"},
+	})
+
+	lim := tarLimits{maxTotalBytes: 10, maxFileBytes: 10, maxFiles: 10}
+	if err := extractTarballWithLimits(bytes.NewReader(data), dest, "myskill", lim); err == nil {
+		t.Fatal("expected error for oversized total extracted bytes, got nil")
+	}
+}
+
+func TestExtractTarballWithLimits_tooManyFiles(t *testing.T) {
+	t.Parallel()
+	dest := t.TempDir()
+	data := buildTarball(t, []struct{ name, content string }{
+		{"myskill/a.txt", "a"},
+		{"myskill/b.txt", "b"},
+	})
+
+	lim := tarLimits{maxTotalBytes: 100, maxFileBytes: 10, maxFiles: 1}
+	if err := extractTarballWithLimits(bytes.NewReader(data), dest, "myskill", lim); err == nil {
+		t.Fatal("expected error for exceeding max file count, got nil")
+	}
+}

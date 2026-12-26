@@ -28,7 +28,27 @@ const (
 	// TarballOpenFlags are the open flags used when writing extracted tarball
 	// entries to disk.
 	TarballOpenFlags = os.O_CREATE | os.O_WRONLY | os.O_TRUNC
+
+	// DefaultMaxTotalBytes, DefaultMaxFileBytes, and DefaultMaxFiles bound
+	// extracted tarball size, matching internal/git archive extraction limits.
+	DefaultMaxTotalBytes = 32 << 20
+	DefaultMaxFileBytes  = 8 << 20
+	DefaultMaxFiles      = 2000
 )
+
+type tarLimits struct {
+	maxTotalBytes int64
+	maxFileBytes  int64
+	maxFiles      int
+}
+
+func defaultTarLimits() tarLimits {
+	return tarLimits{
+		maxTotalBytes: DefaultMaxTotalBytes,
+		maxFileBytes:  DefaultMaxFileBytes,
+		maxFiles:      DefaultMaxFiles,
+	}
+}
 
 type (
 	// IndexEntry mirrors the SkillEntry shape in the published index.json.
@@ -261,6 +281,10 @@ func cacheComplete(dir string) bool {
 // other entry types are rejected to prevent escape attacks. All resolved paths
 // are validated to remain inside destDir (zip-slip protection).
 func extractTarball(r io.Reader, destDir, skillName string) error {
+	return extractTarballWithLimits(r, destDir, skillName, defaultTarLimits())
+}
+
+func extractTarballWithLimits(r io.Reader, destDir, skillName string, lim tarLimits) error {
 	gr, err := gzip.NewReader(r)
 	if err != nil {
 		return err
@@ -272,6 +296,10 @@ func extractTarball(r io.Reader, destDir, skillName string) error {
 
 	prefix := skillName + "/"
 	tr := tar.NewReader(gr)
+	var (
+		totalBytes int64
+		fileCount  int
+	)
 	for {
 		hdr, nextErr := tr.Next()
 		if nextErr == io.EOF {
@@ -280,33 +308,51 @@ func extractTarball(r io.Reader, destDir, skillName string) error {
 		if nextErr != nil {
 			return nextErr
 		}
-
-		switch hdr.Typeflag {
-		case tar.TypeDir, tar.TypeReg:
-		default:
-			return fmt.Errorf("unsupported tar entry type %d for %q", hdr.Typeflag, hdr.Name)
+		written, count, entryErr := extractTarEntry(tr, hdr, prefix, destDir, safeRoot, lim, totalBytes, fileCount)
+		if entryErr != nil {
+			return entryErr
 		}
-
-		target, skip, targetErr := tarEntryTarget(hdr.Name, prefix, destDir, safeRoot)
-		if targetErr != nil {
-			return targetErr
-		}
-		if skip {
-			continue
-		}
-
-		switch hdr.Typeflag {
-		case tar.TypeDir:
-			if mkdirErr := os.MkdirAll(target, fsperm.Dir); mkdirErr != nil {
-				return mkdirErr
-			}
-		case tar.TypeReg:
-			if fileErr := extractTarFile(tr, target, os.FileMode(hdr.Mode)); fileErr != nil {
-				return fileErr
-			}
-		}
+		totalBytes += written
+		fileCount = count
 	}
 	return nil
+}
+
+func extractTarEntry(
+	tr *tar.Reader,
+	hdr *tar.Header,
+	prefix, destDir, safeRoot string,
+	lim tarLimits,
+	totalBytes int64,
+	fileCount int,
+) (written int64, nextCount int, err error) {
+	switch hdr.Typeflag {
+	case tar.TypeDir, tar.TypeReg:
+	default:
+		return 0, fileCount, fmt.Errorf("unsupported tar entry type %d for %q", hdr.Typeflag, hdr.Name)
+	}
+
+	target, skip, targetErr := tarEntryTarget(hdr.Name, prefix, destDir, safeRoot)
+	if targetErr != nil || skip {
+		return 0, fileCount, targetErr
+	}
+
+	if hdr.Typeflag == tar.TypeDir {
+		return 0, fileCount, os.MkdirAll(target, fsperm.Dir)
+	}
+
+	fileCount++
+	if fileCount > lim.maxFiles {
+		return 0, fileCount, fmt.Errorf("archive exceeds maximum file count (%d)", lim.maxFiles)
+	}
+	remaining := lim.maxTotalBytes - totalBytes
+	if hdr.Size < 0 || hdr.Size > lim.maxFileBytes || hdr.Size > remaining {
+		return 0, fileCount, fmt.Errorf("archive entry %q exceeds size limits", hdr.Name)
+	}
+	capBytes := min(lim.maxFileBytes, remaining)
+	mode := os.FileMode(uint32(hdr.Mode & fsperm.Mask))
+	written, fileErr := extractTarFile(tr, target, mode, capBytes)
+	return written, fileCount, fileErr
 }
 
 // tarEntryTarget resolves a tar entry's name to a path under destDir,
@@ -331,21 +377,26 @@ func tarEntryTarget(name, prefix, destDir, safeRoot string) (target string, skip
 }
 
 // extractTarFile writes one regular-file tar entry's contents to target,
-// creating its parent directory first.
-func extractTarFile(tr *tar.Reader, target string, mode os.FileMode) error {
+// creating its parent directory first, and fails if the stream yields more
+// than maxBytes.
+func extractTarFile(tr *tar.Reader, target string, mode os.FileMode, maxBytes int64) (int64, error) {
 	if err := os.MkdirAll(filepath.Dir(target), fsperm.Dir); err != nil {
-		return err
+		return 0, err
 	}
 
 	f, err := os.OpenFile(target, TarballOpenFlags, mode&fsperm.Mask)
 	if err != nil {
-		return err
+		return 0, err
 	}
 
-	_, copyErr := io.Copy(f, tr)
+	written, copyErr := io.Copy(f, io.LimitReader(tr, maxBytes+1))
 	closeErr := f.Close()
 	if copyErr != nil {
-		return copyErr
+		return written, copyErr
 	}
-	return closeErr
+	if written > maxBytes {
+		_ = os.Remove(target)
+		return written, fmt.Errorf("archive entry %q exceeds size limit (%d bytes)", target, maxBytes)
+	}
+	return written, closeErr
 }
