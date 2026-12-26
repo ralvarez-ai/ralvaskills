@@ -1,7 +1,7 @@
 ---
 name: landing-page-designer
-version: 1.3.1
-description: Design landing-page proposals for a product as self-contained HTML grounded in its code, real captures and brand - one memorable device per page, a choreographed hero film, an accessibility and verification bar (axe x8, parser check, smoke test). Use when asked to draw, propose or improve a product's public/landing page, compare directions, or "make it more attractive / more dynamic". Not for porting a chosen design into the app (later job); upstream concept work is website-concept-designer.
+version: 1.4.0
+description: Design and ship landing pages grounded in product code, real captures and brand - proposal rounds in self-contained HTML and production builds with interactive proof devices, hero films, command-center catalogues, and an accessibility verification bar (axe x8/x12, parser check, smoke test). Use when asked to draw, propose, build or improve a product's public/landing page, compare directions, or "make it more attractive / more dynamic". Upstream concept work is website-concept-designer; app screens are ui-ux-architect.
 ---
 
 # Landing page designer (proposal rounds)
@@ -10,7 +10,7 @@ The method for proposing landing pages in rounds, what each decision rests on, a
 
 ## 0. The job, and what it is not
 
-- **Draw, do not refactor.** Output is proposals under `<proposals-dir>/<date>/<product>/`. Do not touch the app's shipping code; do not commit or push unless the owner says so.
+- **Proposal rounds vs shipped sites:** In proposal rounds, output self-contained vanilla HTML under `<proposals-dir>/<date>/<product>/` (200 KB budget, no CDN) and do not touch shipping app code. When explicitly building or upgrading a shipped landing page (React/Astro/Vite), consume shared design tokens, derive counts/versions/paths at build time via a generator script, prerender final-state HTML, pin any inline boot script with a CSP SHA-256 hash in headers, and lazy-load any motion library outside the entry chunk.
 - A page is **finished** only when it passes the verification bar (section 8) and its claims are traced (section 2).
 - Work in **rounds**. Each round produces new directions, keeps the old ones as an idea library, and ends with a recommendation and the reason it beats the others.
 
@@ -73,12 +73,19 @@ One choreographed sequence per product that tells the product in 4 to 8 seconds 
 - **Shared-element moves** (a total flying into the hero figure, tables flying into one database) make one scene instead of a list of reveals.
 - Accessible text: the visible typed layer is `aria-hidden`; the full sentence is in an `.sr` span once.
 
+- **Five proof archetypes worth building on shipped landing pages** (adapt to the product's domain, never clone layouts blindly):
+  1. *Living grid hero + scenario playground:* subtle orthogonal SVG blueprint traces (`pathLength="1"` in JSX, kept clear of fixed side rails, paused/hidden on reduced motion), a single-line desktop headline with an inline CTA/metrics strip so every step starts above the `1440x800` fold, a multi-scenario switcher propagating live into downstream manifest/code panels, and a single-line protocol/wire ticker.
+  2. *1-to-N fan-out visualizer:* an interactive schematic fanning cubic Bezier paths from one source of truth through hubs into clickable target/client nodes, paired with an `aria-live` spec ledger showing exact config paths, commands, and permission tiers.
+  3. *Measured cross-panel Bezier wires:* a `ResizeObserver`-backed SVG overlay connecting active table/list rows across split desktop gutters to matching code/JSON blocks (with optional `<animateMotion>` pulses; automatically hidden when stacked on mobile or under reduced motion/forced-colors).
+  4. *Instrument finish + magnetic controls:* cursor-tracking 1px specular border highlights (`mask-composite: exclude`, fine pointer only, zero text blur), restrained 3D tilt (`<= 2.5deg`), subtle magnetic CTA wrappers (`<= 4px` pull that leave child button transitions intact), and mechanical vertical-drum odometers for live integer counts (plain exact text on SSR and reduced motion).
+  5. *Command-center catalogue:* instant search with `/` keyboard shortcut and `Escape` clear, derived placeholder count, empty-state recovery, hover peer proximity highlighting (never dimming readable text with `opacity < 1`), an SVG area+bar sparkline with HTML-positioned crosshair/circular beacon paired with an accessible `<input type="range">` scrubber, and an `Escape`-closable detail inspector with a copyable command.
+
 ## 6. Motion rules
 
 - **Gate:** content visible by default; a head script adds `html.anim` only when `prefers-reduced-motion` allows; every hide or animate rule sits under `.anim`.
 - **Opacity only in one-shot reveals** (IntersectionObserver, ends at 1). Scroll-linked effects (`animation-timeline: view()/scroll()`, sticky scrubbing) animate **transform, clip-path or stroke only**: a half-transparent text state fails contrast in axe.
 - Allowed: CSS scroll-driven animations with static fallback, View Transitions for the theme switch (circular wipe from the toggle), CSS `linear()` springs, variable-weight animation, count-ups that write the final text when motion is off.
-- **Motion library:** dependency-free CSS/WAAPI is the default. When one device genuinely needs a timeline, shared-element or scroll orchestration, allow **one** inlined or bundled library per page and count its bytes in the 200 KB budget. For zero-build vanilla HTML proposals, use vanilla `motion` (`animate`/`scroll`/`inView`), GSAP (`ScrollTrigger`, `SplitText`, `Flip`, SVG morphing), or anime.js (lightweight vanilla/SVG/Canvas timelines); reserve `motion/react` for React ports with a bundler (see [ui-ux-architect/MOTION.md](../ui-ux-architect/MOTION.md#9-motion-libraries)). No CDN; the page and its final state still work if the library fails to load, and the gate, opacity and transform rules above still apply.
+- **Motion library:** dependency-free CSS/WAAPI is the default. When one device genuinely needs a timeline, shared-element or scroll orchestration, allow **one** bundled library per page and count its bytes in the proposal budget (or lazy-load it outside the entry chunk on a React/Vite shipped site). For zero-build vanilla HTML proposals, use vanilla `motion` (`animate`/`scroll`/`inView`), GSAP (`ScrollTrigger`, `SplitText`, `Flip`, SVG morphing), or anime.js (lightweight vanilla/SVG/Canvas timelines); reserve `motion/react` (`MotionConfig reducedMotion="user"` + `LazyMotion` with async `domMax`) for React builds with a bundler (see [ui-ux-architect/MOTION.md](../ui-ux-architect/MOTION.md#9-motion-libraries)). No CDN; the page and its final state still work if the library fails to load, and the gate, opacity and transform rules above still apply.
 - Auto-moving content (tickers, auto-play) needs a pause control and pauses on hover/focus.
 - Measure layout shift; reserve space for counters and typed text.
 
@@ -92,8 +99,8 @@ One choreographed sequence per product that tells the product in 4 to 8 seconds 
 
 ## 8. Hard requirements and verification bar
 
-Every page:
-- Self-contained HTML, inline CSS and SVG, **no CDN**, only the product's fonts; under **200 KB** excluding captures. An optional inlined/bundled motion library (one per page) counts toward this budget.
+- Every page (proposal or shipped build):
+  - Proposal HTML stays self-contained with inline CSS/SVG, **no CDN**, only the product's fonts, under **200 KB** excluding captures. Shipped builds prerender final-state HTML, pin inline boot scripts by CSP SHA-256 hash in `_headers`, emit zero bundler chunk-size warnings, and pass CSS naming lint (see `repo-tooling-architect`).
 - Light and dark via `data-theme` with a toggle (stored preference, system default).
 - Landmarks, one `h1`, heading order without gaps, skip link, focus-visible, 44 px targets, forced-colors fallback.
 

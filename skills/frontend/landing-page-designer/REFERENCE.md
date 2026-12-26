@@ -16,6 +16,12 @@ Lookup material moved out of SKILL.md.
 - A Python template string missing its `f` prefix leaks `{label}` into the accessible name: grep the output.
 - `loading="lazy"` images stay blank in full-page screenshots taken without scrolling first; scroll the page before both motion and reduced-motion captures.
 - Pages assembled by extraction do not update when a source changes until the assembler is re-run.
+- Using one `active` state cleared on `pointerleave` cancels click selections after hover; keep `selected` and `hovered` separate (`const active = hovered ?? selected`).
+- Scrolled-to anchors or filter pills tucked beneath a sticky header fail WCAG 2.5.8 `target-size` in axe; set `scroll-margin-top` to clear the header height plus breathing room.
+- Skinny clickable bar buttons in a sparkline fail `target-size` at 320-390 px; render bars as `aria-hidden="true"` visual strips paired with an accessible `<input type="range">` scrubber.
+- Placing SVG `<circle>` dots inside a `preserveAspectRatio="none"` SVG stretches them into ovals; position crosshairs and circular beacons with HTML/CSS percentages over the chart instead.
+- Rewriting dynamic code snippets with `innerHTML` risks stale caches or XSS; use React state or DOM `replaceChildren` with safe `textContent` nodes.
+- Single-letter legacy class prefixes (`k-`, `a-`, `b-`, `c-`) and `#id` style hooks drift across shared and page CSS; enforce BEM + `is-*`/`has-*` state classes and `selector-max-id: 0` with bare Stylelint alongside Biome.
 
 ## Files and tools (SKILL.md section 11)
 
@@ -44,3 +50,4 @@ What a review of built proposals found, in generic terms. Each line is a check, 
 - **Claims bound to code.** Counts, tool names and field lists in the copy must be re-read from code; a documented count drifts from the real one.
 - **One hue per product.** Sibling products can pick accents a hue apart and read as the same product. Choose per product, and record the decision instead of letting each round re-pick it.
 - **Number only sequences.** Eyebrows and numbered sections on non-sequential content are the templated tell. Keep a number where it is a real step or status; fold the rest into the heading.
+- **Interactive proof devices.** On shipped sites, prefer product-authentic interactivity (scenario switcher propagating into downstream artifacts, live wire ticker, 1-to-N fan-out schematic, measured cross-panel Bezier wires, `/` searchable catalogue with `Escape` clear and peer highlight) over static feature-card grids. Label every real capture `real` and every illustrative scenario `sample`.

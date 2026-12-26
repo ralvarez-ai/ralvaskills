@@ -1,6 +1,6 @@
 ---
 name: repo-tooling-architect
-version: 1.17.0
+version: 1.18.0
 description: Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, dependency vulnerability scanning (osv-scanner, govulncheck, pip-audit, pnpm audit), AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, wiring dependency scanners, or checking that its lint gate runs the language's modernise rules.
 ---
 
@@ -275,7 +275,8 @@ Every repository that ships code in a language commits that language's linter co
 |---|---|---|---|
 | Go | golangci-lint v2 | `modernize` enabled, plus `go fix -diff ./...` as the toolchain gate | `go fix`, `golangci-lint run --fix` |
 | Python | ruff | `F`, `E9`, `I`, `UP`, `FURB` at minimum; widen with `python-architect/assets/ruff.toml` | `ruff check --fix`, `ruff format` |
-| TS/JS | Biome (preferred) or oxlint when the repository already uses it | `linter.rules.preset: recommended` | `biome check --write` |
+| TS/JS | Biome (preferred) or oxlint when the repository already uses it | `linter.rules.preset: recommended`; add `css.parser.tailwindDirectives: true` and `*.mjs` when CSS is formatted by Biome | `biome check --write` |
+| CSS naming | bare Stylelint alongside Biome (only when custom CSS classes are authored) | `selector-class-pattern` (BEM + `is-*`/`has-*`/`sr-only`, blocking legacy single-letter prefixes), namespaced `keyframes-name-pattern`, lowercase kebab `custom-property-pattern`, `selector-max-id: 0` (no `stylelint-config-standard`, Biome stays sole formatter) | manual rename |
 | Rust | clippy | `-D warnings` in CI | `cargo clippy --fix` |
 | C# | Roslyn analyzers | `AnalysisLevel: latest`, `EnforceCodeStyleInBuild`, warnings as errors | `dotnet format` |
 
@@ -298,7 +299,7 @@ Many tools above now have Rust or Go rewrites. Replace the incumbent only when t
 | TS/JS type-aware lint | ESLint + typescript-eslint | oxlint (with tsgolint) | a type-aware rule Biome lacks is genuinely needed |
 | TS/JS transform/minify | Babel, Terser | SWC, Oxc | build time is a problem |
 | TS/JS bundle | webpack, Rollup | Rspack, Rolldown | the config is a plain app build |
-| CSS | PostCSS, Stylelint | Lightning CSS, Biome | no plugin outside the standard chain |
+| CSS | PostCSS, Stylelint | Lightning CSS, Biome | no plugin outside the standard chain; keep bare Stylelint alongside Biome when enforcing CSS class/keyframe/token naming conventions (`selector-class-pattern`, which Biome lacks) |
 | Python env/packages | pip, poetry, tox | uv | always |
 | Python types | mypy | ty, pyrefly | only after parity on this repo; mypy stays the gate until then |
 | Git hooks | pre-commit | prek | the hook set is small |

@@ -10,6 +10,8 @@ Cross-surface motion systems: one tool per surface, semantic tokens, compositor-
 - For `animation-timeline: view()`, put `animation-timeline`/`animation-range` after the `animation` shorthand and pick a range that finishes within reachable bottom-of-page scroll (e.g. `entry 0% entry 100%`).
 - Prototype motion presets in a zero-dependency CSS sandbox (presets, replay, reduced-motion toggle, token readout) before installing a JS library.
 - Honor `prefers-reduced-motion: reduce`: opt presets in with `no-preference` + `:not([data-motion-reduced='true'])` (no `!important`), pair `0.01ms` with `animation-iteration-count: 1` and `scroll-behavior: auto`, and gate `::view-transition-*` / `startViewTransition`. Keep autoplay > 5 s pausable (WCAG 2.2.2) and under 3 flashes/s.
+- React builds: `MotionConfig reducedMotion="user"` + `LazyMotion` async `domMax` outside the entry chunk; never `initial={{ opacity: 0 }}` on SSR elements. Scope local View Transitions (`html[data-vt="local"]`) away from root wipes.
+- Instrument craft: `mask-composite: exclude` 1px specular rim (`<= 2.5deg` fine-pointer tilt), `<= 4px` magnetic CTA wrappers, plain-text-fallback drum odometers, `::details-content` accordions, and reduced-motion/forced-colors-gated `<animateMotion>` SVG pulses.
 - Keep video/reel frame 0 at `opacity: 1` for thumbnail covers and ship burned-in captions or a `.vtt` track.
 
 ## Hard constraints

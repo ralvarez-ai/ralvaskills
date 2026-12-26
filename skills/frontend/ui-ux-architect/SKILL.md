@@ -1,6 +1,6 @@
 ---
 name: ui-ux-architect
-version: 1.12.0
+version: 1.13.0
 description: UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, mobile app craft (navigation, gestures, reach, keyboards, offline), cross-platform token mapping, agentic AI interfaces, browser IDEs, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.
 ---
 
@@ -95,6 +95,8 @@ Every UI surface that touches data has four states. Build all four; don't preten
 - **Error** - plain language, retry button, correlation ID visible, no stack traces, different shape per error class (network/auth/validation). When multiple sibling sections share one failing dependency, aggregate them into one top-level outage notice with a single Retry and calm unavailable placeholders per section (disabling dependent actions) instead of stacking duplicate error cards.
 - **Empty** - first-time empty differs from filtered empty; action always present. Don't duplicate header actions while the empty state already owns the primary CTA.
 - **Success** - tables semantic, cursor pagination, refetch indicator. Never nest interactive controls (such as selection checkboxes) inside a row-click `<button>`, and avoid empty column headers for selection cells.
+- **Separate hover and click selection state** on cross-highlighted tables, trees, and split panels (`const active = hovered ?? selected`), so `pointerleave` never cancels a click selection.
+- **Clear sticky headers on scroll:** set `scroll-margin-top` on focusable/interactive anchors, pills, and detail cards beneath sticky headers so scrolled-to targets keep their full WCAG 2.5.8 `target-size`.
 
 Full shape contracts in [RECIPES §3](RECIPES.md#3-required-ui-states--shape-contract).
 

@@ -13,7 +13,9 @@ Designs landing-page proposals as self-contained HTML grounded in product code, 
 - Pick a personality before layout. Avoid the default skeleton (eyebrow, h1, lede, two buttons, trust list, glow).
 - Hero film: 4-8 s, plays once, settles on a static final state that is plain HTML. Visible Pause/Replay. Plot only real behaviour.
 - Motion: content visible by default. Opacity only in one-shot reveals. Scroll-linked effects animate transform, clip-path or stroke only.
-- Motion lib: CSS/WAAPI default; optionally one inlined vanilla lib (`motion` `animate`/`scroll`/`inView`, GSAP, anime.js) counted in 200 KB, no CDN (`motion/react` is for React ports only).
+- Motion lib: CSS/WAAPI default; vanilla lib in proposals (counted in 200 KB, no CDN); `motion/react` (`LazyMotion` async `domMax`) in shipped React builds.
+- Interactive proof (shipped): scenario hero + wire ticker, 1-to-N ledger, Bezier wires, specular rim, drum odometer, `/` catalogue + sparkline + `Escape` inspector.
+- State/a11y: `hovered ?? selected`; `scroll-margin-top` clears sticky headers; no `opacity < 1` on settled text; `replaceChildren` over `innerHTML`.
 - Captures: from the running product only, cropped with intent, both themes, separate phone crops. Crop out stale branding.
 - Work in rounds: 3 small directions per product, owner feedback, one recommendation with its reason.
 - Hero: the final state is in the HTML. Motion enhances it; never type the h1 or fill the hero late (that is the LCP element).
@@ -23,11 +25,11 @@ Designs landing-page proposals as self-contained HTML grounded in product code, 
 
 ## Hard constraints
 
-- Forbidden: stock photography, purple gradients, bento grids of grey cards with an icon each, "Trusted by 10,000 teams", invented testimonials, fake metrics.
-- Each page: self-contained HTML, inline CSS and SVG, no CDN, under 200 KB excluding captures (one optional inlined/bundled motion library counts toward the 200 KB).
-- Light and dark via `data-theme` with a toggle. One h1, skip link, focus-visible, 44 px targets.
-- Before showing: project-local axe x8 over local HTTP (`wcag2a/2aa/21a/21aa/22a/22aa` + best-practice; 390x844, 1440x800, light/dark, motion/reduced, scrolled) 0 violations; parser check; smoke test; inspect screenshots.
-- State what is not covered: screen readers, Safari/Firefox, real devices, user testing.
+- Forbidden: stock photos, purple gradients, grey-card bento grids, invented stats/testimonials/metrics.
+- Proposals: self-contained HTML, inline CSS/SVG, no CDN, under 200 KB excl. captures (incl. optional motion lib).
+- Light/dark `data-theme` toggle; one h1, skip link, focus-visible, 44 px targets.
+- Gate: axe x8 over HTTP (390/1440, light/dark, motion/reduced) 0 violations; parser + smoke tests; review shots.
+- State gaps: screen readers, Safari/Firefox, real devices, user testing.
 
 Invoke when: proposing or improving a public landing page or comparing directions. Not for porting into the app.
 

@@ -118,6 +118,66 @@ hide round/square caps via `opacity: 0` while collapsed:
 
 Attach `pathLength="1"` to each `<path class="draw-line">` in the SVG markup.
 
+## 4. Scoped View Transitions, specular rim, and native accordion
+
+Isolate local list reflows from a root theme wipe, draw a 1px cursor-tracking specular border
+without blurring inner text, and animate native `<details>` disclosures with zero JS:
+
+```css
+/* Scope local View Transitions away from root */
+html[data-vt="local"] {
+  view-transition-name: none;
+}
+
+/* Specular machined border (update --sx / --sy on pointer: fine only) */
+.specular-panel {
+  position: relative;
+}
+.specular-panel::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    280px circle at var(--sx, 50%) var(--sy, 50%),
+    color-mix(in srgb, var(--specular-color, currentColor) 75%, transparent),
+    transparent 62%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: opacity var(--motion-base) var(--ease-enter);
+}
+.specular-panel[data-specular="on"]::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .specular-panel::before {
+    display: none;
+  }
+}
+
+/* Native accordion disclosure */
+details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+details:not([open])::details-content {
+  block-size: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  details::details-content {
+    transition: block-size var(--motion-base) var(--ease-enter), content-visibility var(--motion-base), display var(--motion-base);
+    transition-behavior: allow-discrete;
+  }
+}
+```
+
 ## 4. Progressive scroll-driven reveal
 
 Keep the settled visible state as the default so unsupported browsers never stall at

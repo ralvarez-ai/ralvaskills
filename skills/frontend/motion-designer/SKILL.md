@@ -1,7 +1,7 @@
 ---
 name: motion-designer
-version: 1.1.0
-description: Cross-surface motion systems and web animation design - surface-to-tooling decision matrix (static vs CSS/WAAPI vs motion/react, anime.js, GSAP vs Remotion/Manim), motion tokens, compositor vs paint-only property budgets, SVG and scroll-driven choreography, pure-CSS motion sandboxes and WCAG 2.2 reduced-motion and pause gates. Use when choosing a motion stack, designing motion tokens or sandboxes, choreographing web/SVG animation or reviewing motion accessibility; defer UI smoothness budgets to ui-ux-architect and video rendering to remotion-architect or manim-architect.
+version: 1.2.0
+description: Cross-surface motion systems and web animation design - surface-to-tooling decision matrix (static vs CSS/WAAPI vs motion/react, anime.js, GSAP vs Remotion/Manim), motion tokens, compositor vs paint-only property budgets, SVG and scroll-driven choreography, specular/magnetic/odometer craft, scoped View Transitions, pure-CSS motion sandboxes and WCAG 2.2 reduced-motion and pause gates. Use when choosing a motion stack, designing motion tokens or sandboxes, choreographing web/SVG animation or reviewing motion accessibility; defer UI smoothness budgets to ui-ux-architect and video rendering to remotion-architect or manim-architect.
 ---
 
 # Motion designer
@@ -76,6 +76,10 @@ video libraries never leak into static renderers and heavy engines stay out of s
   such as `cover 28%` with `from { opacity: 0 }` and `both` stalls bottom-of-page elements
   half-visible on short viewports.
 - **Never scroll-jack.** Do not hijack wheel velocity or lock page scrolling to drive timelines.
+- **Bundle-safe React motion & SSR:** wrap React apps in `<MotionConfig reducedMotion="user">` and `<LazyMotion features={loadFeatures} strict>` where `loadFeatures` dynamically imports `domMax` outside the entry chunk. Never pass `initial={{ opacity: 0 }}` on SSR-rendered `m.*` elements; keep the final state in HTML and gate dynamic motion behind a client-only `mounted && motionAllowed()` check.
+- **Scoped View Transitions:** when a page uses both a root circular theme wipe (`::view-transition-new(root)`) and local list/filter reflows, tag local updates with `html[data-vt="local"] { view-transition-name: none; }` so local transitions never hijack the root snapshot.
+- **Native accordions & SVG pulse paths:** pair `<details>::details-content` with `interpolate-size: allow-keywords` and `transition-behavior: allow-discrete` for zero-JS height animations (disabled on `prefers-reduced-motion: reduce`). For cross-panel connectors, measure endpoints via `ResizeObserver` on a pixel-matched `viewBox`, skip curves when stacked on narrow viewports, and gate `<animateMotion>` pulse circles on reduced motion and `forced-colors`.
+- **Instrument polish (fine pointer only):** machined 1px specular border sheen via a `::before` pseudo-element using `mask-composite: exclude` (zero text blur) paired with optional restrained 3D tilt (`<= 2.5deg`), subtle magnetic CTA wrappers (`<= 4px` spring pull without altering child button CSS transitions), and mechanical vertical-drum odometers that render plain exact integers during SSR and reduced motion.
 
 ## 5. Pure-CSS motion sandboxes before dependencies
 

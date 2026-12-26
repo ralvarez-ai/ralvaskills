@@ -15,6 +15,7 @@
 | govulncheck | 1.10 | Go dependency vulnerabilities, reachable-only (`scan:go`); older releases pull an `x/tools` SSA builder that panics on Go 1.27 syntax |
 | Renovate | 43.x | **Default** dependency updater (`renovate.json`) |
 | Dependabot | (GitHub-native) | Acceptable alternative for tiny single-language repos |
+| Stylelint | 18.x | Optional bare CSS naming linter alongside Biome (`selector-class-pattern`, `keyframes-name-pattern`, `custom-property-pattern`, `selector-max-id: 0`) |
 | act | 0.2 | Local GitHub Actions runner - free alternative when Actions billing is a blocker |
 
 ## Notes

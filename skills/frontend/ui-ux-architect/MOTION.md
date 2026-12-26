@@ -66,10 +66,11 @@ Animate to **explain a change**: where something came from, where it went, what 
 
 ## 7. Page and layout transitions
 
-- **View Transitions API** for route and list changes as progressive enhancement; the app works without it.
+- **View Transitions API** for route and list changes as progressive enhancement; the app works without it. When a page pairs a root circular theme wipe with local list/filter reflows, tag local updates (`html[data-vt="local"] { view-transition-name: none; }`) so local transitions do not hijack the root snapshot.
 - **Keep persistent elements still** (shell, header); move only what changes.
 - **Enter and hide** (`display: none`, popovers, dialogs) can use `@starting-style` with `transition-behavior: allow-discrete`. An element removed from the DOM needs its exit run before removal.
-- **Height to auto**: the `grid-template-rows: 0fr` to `1fr` technique, on small regions only.
+- **Height to auto**: native `<details>::details-content` with `interpolate-size: allow-keywords` and `transition-behavior: allow-discrete` (disabled under reduced motion), or `grid-template-rows: 0fr` to `1fr` on small regions where broader fallback is needed.
+- **Live counters & instrument highlights:** mechanical vertical-drum odometers render plain exact integers during SSR and reduced motion; cursor-tracking 1px specular border highlights (`mask-composite: exclude`, zero text blur, optional `<= 2.5deg` tilt) run on fine pointers only and hide under `prefers-reduced-motion: reduce` and `forced-colors: active`.
 
 ## 8. Reduced motion
 
@@ -85,9 +86,9 @@ Start with the browser: CSS transitions, keyframes, scroll-driven CSS, the View 
 | **GSAP** (`gsap`) | GreenSock standard no-charge license (free for commercial use, not OSI) | Imperative timeline sequencing, `ScrollTrigger` scroll choreography, `SplitText`, `Flip`, `MorphSVG`, `MotionPath`; framework-agnostic; `@gsap/react` provides `useGSAP()`. Stable v3 today; v4 is in beta. | Bespoke landing-page hero films, scroll-driven stories and SVG morphing where the timeline itself is the point. Not for ordinary app UI states. |
 | **anime.js** (`animejs`) | MIT | Lightweight vanilla engine with a small API: CSS/SVG/HTML/Canvas/WebGL/WebGPU, timelines, stagger, SVG drawing and a visual editor. No React layer. v5 shipped in December 2026 with breaking changes from v4. | Vanilla, SVG and creative demos or self-contained HTML when you can track the major. Wait for v5 to settle before betting on it. |
 
-- **Final state first:** the markup carries the settled state; motion enhances it. Gate every hide or animate rule behind a motion class or a `motionAllowed()` check.
+- **Final state first:** the markup carries the settled state; motion enhances it. Gate every hide or animate rule behind a motion class or a `motionAllowed()` check. Never pass `initial={{ opacity: 0 }}` on SSR-rendered `m.*` elements; gate client-only motion behind `mounted && motionAllowed()`.
 - **Reduced motion:** honor `prefers-reduced-motion` with `MotionConfig reducedMotion="user"` or `useReducedMotion()`, `gsap.matchMedia()`, or an equivalent gate. Movement, zoom, parallax and autoplay go away; a short opacity change may stay.
-- **Load and cleanup:** lazy-load the library below the fold or per route and keep it out of the entry chunk and off the LCP element; tree-shake named imports; dispose on unmount (`useGSAP()`, effect cleanup); measure the added gzip bytes against the page budget.
+- **Load and cleanup:** lazy-load the library below the fold or per route and keep it out of the entry chunk and off the LCP element (in React/Vite, wrap with `<LazyMotion features={loadFeatures} strict>` and dynamically import `domMax` outside the entry bundle); tree-shake named imports; dispose on unmount (`useGSAP()`, effect cleanup); measure the added gzip bytes against the page budget.
 - **Behavior:** no scroll-jacking or altered wheel speed; animate `transform` and `opacity`; do not animate keyboard-driven actions that should feel instant.
 
 ## Review checks
