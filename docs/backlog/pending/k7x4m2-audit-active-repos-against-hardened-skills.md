@@ -97,11 +97,11 @@ All **4 waves (121 unique primary repos)** have been audited, safe Critical/High
   - `automation-labs-coding-agents-benchmarks` `f5c0b23`: `cmd/bench-worker/worker.go:642,671` filtered RNG seed annotations (`./cmd/...` now `0` `gosec` issues; `contracts/gen/go/openapi/apigen` import WIP left unstaged). Root cause of `internal/checkersvc/board_client_test.go:32,36,41,65` identified: `1274efa3` bumped `blackboard` to `v1.11.0`, which moved `remote.Client.Replay()` to `/v2/replay` + `ReplayRequest`, while `internal/checkersvc/handlers.go` still serves `/v1/replay` (`board_client_test.go` reverted clean; temporary compile check revealed **60 `gosec` issues** in `internal/...`).
   - `ralvarez-go/fx` `e20ad71`: `build(deps): update pgtest and tidy go.sum` (`go mod tidy` fixed missing `go.sum` entries; `go vet` + `go test -race -short` pass).
   - `ralvarez-apis/contracts` `0a5ab29`: `feat(finance): generate typescript proto clients` (added `buf.build/bufbuild/es:v2.16.0` to `finance/v2/buf.gen.yaml`; generated `finance/v2/gen/ts/proto/`).
+  - Manual `chmod` verified: `automation-labs-openevolve-plc/.env` is now `0600`.
 
 ### Remaining
-1. **Manual permission check:** `chmod 600 /home/ralvarezdev/Dev/active/projects/ralvarez-studio/automation-labs-openevolve-plc/.env` (currently `0644`).
-2. **Real contract upgrade surfaced:** `automation-labs-coding-agents-benchmarks` `internal/checkersvc` needs `/v1/replay` → `/v2/replay` + `blackboard.ReplayRequest` migration to match `blackboard@v1.11.0` (ADR 0013), after which the 60 `internal/...` `gosec` issues can be cleared.
-3. **Already clean/omitted:** `ralvarez-ts/ui` & `scada-kit` TS 7 + Storybook 11 pass typecheck; `vtitan` ROS 2 Kilted → Jazzy/Lyrical omitted per user request.
-4. **Final rollout (waiting for approval):** push all local commits across Waves 1–4 (+28 code/migration commits from 2026-12-26 follow-up passes) and run `rsk update` across consumer repos (coordinating with `ralvaskills#q7m2xd` 4000-token `.rsk/SKILLS.md` budget), then move `k7x4m2` to `docs/backlog/done/`.
+1. **Contract upgrade surfaced:** `automation-labs-coding-agents-benchmarks` `internal/checkersvc` needs `/v1/replay` → `/v2/replay` + `blackboard.ReplayRequest` migration to match `blackboard@v1.11.0` (ADR 0013), after which the 60 `internal/...` `gosec` issues can be cleared.
+2. **Already clean/omitted:** `ralvarez-ts/ui` & `scada-kit` TS 7 + Storybook 11 pass typecheck; `vtitan` ROS 2 Kilted → Jazzy/Lyrical omitted per user request.
+3. **Final rollout (waiting for approval):** push all local commits across Waves 1–4 (+28 code/migration commits from 2026-12-26 follow-up passes) and run `rsk update` across consumer repos (coordinating with `ralvaskills#q7m2xd` 4000-token `.rsk/SKILLS.md` budget), then move `k7x4m2` to `docs/backlog/done/`.
 
 Done when: all four waves (121 unique primary repos) have been audited against the applicable sections above, fixes or repo-local backlog items are filed, and consumer `rsk.lock` / `.rsk/SKILLS.md` files are synced via `rsk update`.
