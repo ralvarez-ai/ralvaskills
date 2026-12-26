@@ -92,15 +92,16 @@ All **4 waves (121 unique primary repos)** have been audited, safe Critical/High
   - `automation-labs-scada-kit` `a3f3f21`: CSS-only `<defs>` ID scoping via `var(--pt-def-<id>, url(#<id>))` across 21 CSS files / 94 rules (24 files; fixed 2 active collisions `lp-clip`/`ls-clip`; 308/308 tests + Chromium 1260 Playwright pass).
   - Manual `chmod` verified: `repuestos-edge-insiders/.env` is `0600`, `Dockerfile.dev` is `0644`.
 
+- **Optional/deferred pass (2026-12-26, +4 GPG-signed local commits, unpushed):**
+  - `ralvadocket` `6ed6b12`: `38→0` `gosec` findings across all 9 pre-existing dirty files (filtered index staging; `contracts/gen/` import WIP left unstaged; 189 passed `-race -short`).
+  - `automation-labs-coding-agents-benchmarks` `f5c0b23`: `cmd/bench-worker/worker.go:642,671` filtered RNG seed annotations (`./cmd/...` now `0` `gosec` issues; `contracts/gen/go/openapi/apigen` import WIP left unstaged). Root cause of `internal/checkersvc/board_client_test.go:32,36,41,65` identified: `1274efa3` bumped `blackboard` to `v1.11.0`, which moved `remote.Client.Replay()` to `/v2/replay` + `ReplayRequest`, while `internal/checkersvc/handlers.go` still serves `/v1/replay` (`board_client_test.go` reverted clean; temporary compile check revealed **60 `gosec` issues** in `internal/...`).
+  - `ralvarez-go/fx` `e20ad71`: `build(deps): update pgtest and tidy go.sum` (`go mod tidy` fixed missing `go.sum` entries; `go vet` + `go test -race -short` pass).
+  - `ralvarez-apis/contracts` `0a5ab29`: `feat(finance): generate typescript proto clients` (added `buf.build/bufbuild/es:v2.16.0` to `finance/v2/buf.gen.yaml`; generated `finance/v2/gen/ts/proto/`).
+
 ### Remaining
-1. **Optional permission check:** `automation-labs-openevolve-plc/.env` is `0644` (tighten to `0600` if it holds secrets).
-2. **Deferred / pre-existing WIP (left untouched intentionally):**
-   - `ralvadocket`: 38 `gosec` findings in 9 pre-existing dirty files carrying `contracts/gen/` import WIP.
-   - `coding-agents-benchmarks`: 2 `gosec` issues in dirty `cmd/bench-worker/worker.go:642,671`; `internal/checkersvc/board_client_test.go:32,36,41,65` compile error (`blackboard.Evidence` vs `blackboard.ReplayRequest` per `blackboard@v1.11.0`) blocks full `./...` `gosec`.
-   - `ralvarez-go/fx`: pre-existing dirty `go.mod`/`go.sum` (`pgtest v0.1.0 -> v0.1.1` + transitive bumps).
-   - `ralvarez-apis/contracts`: `finance/v2/buf.gen.yaml` never had remote `buf.build/bufbuild/es:v2.16.0` (decide whether to add TS generation for `finance/v2`).
-   - `ralvarez-ts/ui` & `scada-kit`: TS 7 + Storybook 11 already pass typecheck (`Error.isError` has 0 source hits).
-3. **Omitted:** `vtitan` ROS 2 Kilted → Jazzy/Lyrical (skipped per user request).
-4. **Final rollout (waiting for approval):** push all local commits across Waves 1–4 (+24 commits from 2026-12-26 follow-up passes) and run `rsk update` across consumer repos (coordinating with `ralvaskills#q7m2xd` 4000-token `.rsk/SKILLS.md` budget).
+1. **Manual permission check:** `chmod 600 /home/ralvarezdev/Dev/active/projects/ralvarez-studio/automation-labs-openevolve-plc/.env` (currently `0644`).
+2. **Real contract upgrade surfaced:** `automation-labs-coding-agents-benchmarks` `internal/checkersvc` needs `/v1/replay` → `/v2/replay` + `blackboard.ReplayRequest` migration to match `blackboard@v1.11.0` (ADR 0013), after which the 60 `internal/...` `gosec` issues can be cleared.
+3. **Already clean/omitted:** `ralvarez-ts/ui` & `scada-kit` TS 7 + Storybook 11 pass typecheck; `vtitan` ROS 2 Kilted → Jazzy/Lyrical omitted per user request.
+4. **Final rollout (waiting for approval):** push all local commits across Waves 1–4 (+28 code/migration commits from 2026-12-26 follow-up passes) and run `rsk update` across consumer repos (coordinating with `ralvaskills#q7m2xd` 4000-token `.rsk/SKILLS.md` budget), then move `k7x4m2` to `docs/backlog/done/`.
 
 Done when: all four waves (121 unique primary repos) have been audited against the applicable sections above, fixes or repo-local backlog items are filed, and consumer `rsk.lock` / `.rsk/SKILLS.md` files are synced via `rsk update`.
