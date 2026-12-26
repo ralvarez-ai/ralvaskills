@@ -99,9 +99,14 @@ All **4 waves (121 unique primary repos)** have been audited, safe Critical/High
   - `ralvarez-apis/contracts` `0a5ab29`: `feat(finance): generate typescript proto clients` (added `buf.build/bufbuild/es:v2.16.0` to `finance/v2/buf.gen.yaml`; generated `finance/v2/gen/ts/proto/`).
   - Manual `chmod` verified: `automation-labs-openevolve-plc/.env` is now `0600`.
 
-### Remaining
-1. **Contract upgrade surfaced:** `automation-labs-coding-agents-benchmarks` `internal/checkersvc` needs `/v1/replay` → `/v2/replay` + `blackboard.ReplayRequest` migration to match `blackboard@v1.11.0` (ADR 0013), after which the 60 `internal/...` `gosec` issues can be cleared.
-2. **Already clean/omitted:** `ralvarez-ts/ui` & `scada-kit` TS 7 + Storybook 11 pass typecheck; `vtitan` ROS 2 Kilted → Jazzy/Lyrical omitted per user request.
-3. **Final rollout (waiting for approval):** push all local commits across Waves 1–4 (+28 code/migration commits from 2026-12-26 follow-up passes) and run `rsk update` across consumer repos (coordinating with `ralvaskills#q7m2xd` 4000-token `.rsk/SKILLS.md` budget), then move `k7x4m2` to `docs/backlog/done/`.
+### Final rollout (2026-12-26)
+- **`automation-labs-coding-agents-benchmarks` closed out:**
+  - `af285535`: `feat(checkersvc): migrate replay to v2 protocol` (`/v1/replay` → `/v2/replay` + `blackboard.ReplayRequest` matching `blackboard@v1.11.0`; 35/35 passed `-race -short`).
+  - `894d64cc`: `fix(security): clear internal gosec findings` (**60→0** across `internal/...`; 1783 pass, 7 skip + 19/19 `jobcompact`; all 11 dirty `contracts/gen/` import WIP files left unstaged).
+- **Pushes:** **73/76** repos with tracked upstreams pushed cleanly (**277 commits** via `git push`, plus `ralvaskills` on this close-out commit):
+  - **3 failed (left untouched, no force-push):** `automation-labs-busbar` (diverged `31` behind / `7` ahead), `ralvarez-ts/ui` (diverged `5` behind / `17` ahead), `external/ingenieria-control-ml` (external repo `Galuito/ingenieria-control-ml`).
+  - **9 skipped (no upstream):** `product-photo-editor`, `ralvacar`, `codex-atlas`, `iec-st-lsp`, `openhands-plc`, `plc-skills`, `plcopenxml`, `plcopenxml-py`, `plcopenxml-ts`.
+- **`rsk update --skip-permissions -y`:** **109/109 OK, 0 FAIL** across consumer repos with `.rsk/rsk.mod` (`ralvaskills` refreshed earlier; 4000-token `.rsk/SKILLS.md` budget warnings remain tracked in `ralvaskills#q7m2xd`).
+- **Omitted:** `vtitan` ROS 2 Kilted → Jazzy/Lyrical (omitted per user request).
 
-Done when: all four waves (121 unique primary repos) have been audited against the applicable sections above, fixes or repo-local backlog items are filed, and consumer `rsk.lock` / `.rsk/SKILLS.md` files are synced via `rsk update`.
+Done (2026-12-26): all four waves (121 unique primary repos) audited, hardened, `gosec` cleared across target repos, commits pushed where fast-forward/permitted, and consumer `.rsk/rsk.lock` / `.rsk/SKILLS.md` synced via `rsk update`.
