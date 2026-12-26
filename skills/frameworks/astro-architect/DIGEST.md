@@ -1,17 +1,18 @@
 # Astro Architect (digest)
 
-Astro 6+ standards: zero-JS-by-default output, typed content collections, scripts, routing, forms, deployment.
+Astro 6/7+ standards: zero-JS default, content collections, scripts, routing, forms, deployment.
 
 ## Always-on rules
-- Default to `.astro` components; use a framework island only when the interaction cannot be an event handler on server HTML.
+- Default to `.astro`; use framework islands only when event handlers on HTML won't do.
 - Interactivity ladder, cheapest first: CSS `:checked`/`:target`/`:hover`; `<details>`/`<dialog>`; processed `<script>` in the `.astro` file; `client:visible`/`client:idle` island; `client:load` last resort.
-- Every `<script>` ships to the browser. Processed scripts are bundled, deduped, hoisted; a `<script>` in `src/components/` renders once per page.
-- Collections live in `src/content.config.ts`; each needs a loader (required) and a schema (optional but load-bearing).
+- Processed `<script>` tags bundle/dedupe/hoist; component scripts render once per page.
+- Collections in `src/content.config.ts` need a loader and schema.
 - Import Zod from `astro/zod`. Import order: `astro:content`, `astro/loaders`, `astro/zod`.
 - Dates: `z.coerce.date()`.
 - `getCollection` is unsorted: sort explicitly. Filter in the query. Use `getEntry` for lookup by id.
 - Routes are file-based; static routes beat dynamic ones.
-- Theme flash guard: `is:inline` plain JS in `<head>`. With `<ClientRouter />`, re-apply theme in `astro:after-swap` and rebind listeners in `astro:page-load`.
+- Theme flash guard: `is:inline` plain JS in `<head>`. Prefer native MPA `@view-transition { navigation: auto; }` (zero JS, reduced-motion gated) ahead of `<ClientRouter />`; with `<ClientRouter />`, re-apply theme in `astro:after-swap` and rebind listeners in `astro:page-load`.
+- Canvas 2D/SVG stages: use `IntersectionObserver`-gated `<script>` tags (+ reduced-motion fallback) before islands.
 - Server Islands: `server:defer` applies to `.astro` components only (wrap framework islands inside).
 - Hybrid mode (Astro 5/6): `output: 'static'` + adapter + `export const prerender = false` on dynamic routes (`server` + `prerender = true` only when mostly dynamic).
 - Actions: `action={actions.<name>}`, throw `ActionError` on auth/domain errors, narrow field errors with `isInputError()`.

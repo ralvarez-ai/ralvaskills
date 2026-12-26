@@ -64,6 +64,71 @@ const projectId = 'ralvaskills';
 </script>
 ```
 
+## MPA View Transitions and interactive script stages
+
+For static sites, opt into zero-JS cross-document transitions in global CSS before reaching for
+`<ClientRouter />`, and keep interactive Canvas 2D or stage controllers inside processed
+`<script>` tags gated by `IntersectionObserver` and `visibilitychange`:
+
+```css
+/* Global stylesheet */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+.project-heading {
+  view-transition-name: vt-project-heading;
+}
+```
+
+```astro
+---
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+---
+<canvas class="stage-canvas" data-stage={id} width="640" height="320"></canvas>
+
+<script>
+  for (const canvas of document.querySelectorAll<HTMLCanvasElement>('[data-stage]')) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) continue;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let active = false;
+    let raf = 0;
+
+    const draw = () => {
+      // Render deterministic frame or step simulation.
+    };
+    const sync = () => {
+      if (reduced) return;
+      if (active && !document.hidden && !raf) {
+        const loop = () => {
+          draw();
+          raf = requestAnimationFrame(loop);
+        };
+        raf = requestAnimationFrame(loop);
+      } else if (!active || document.hidden) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+
+    draw();
+    if (reduced) continue;
+    const io = new IntersectionObserver(([entry]) => {
+      active = Boolean(entry?.isIntersecting);
+      sync();
+    });
+    io.observe(canvas);
+    document.addEventListener('visibilitychange', sync);
+  }
+</script>
+```
+
 ## Content collections
 
 ### Collection with schema + dynamic route

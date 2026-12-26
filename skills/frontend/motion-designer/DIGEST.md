@@ -3,16 +3,17 @@
 Cross-surface motion systems: one tool per surface, semantic tokens, compositor-first performance, SVG/scroll choreography, CSS sandboxes and reduced-motion gates.
 
 ## Always-on rules
-- Scope motion tooling by surface and record it in an ADR: zero animation libs in static renderers; CSS/WAAPI first for UI (`motion/react` only when needed); at most one JS engine (`anime.js` - wait for v5 stability after Dec 2026 breaking changes - or `GSAP`) for brand sites; Remotion + `ffmpeg` for reels; Manim offline inside Remotion for explainers.
-- Use named duration (`instant`/`fast`/`base`/`slow`) and easing (`enter`/`exit`/`move`/`snap`) tokens; exits faster than entrances; UI travel 4-16 px, scale from 0.95, total stagger under 400 ms.
-- Default to compositor-only properties (`transform`, `opacity`). `clip-path` and SVG `stroke-dash*` are paint-only (no layout, main-thread repaint); keep them small and profiled. Never animate layout geometry or write `transition: all`.
-- On SVGs, keep final stroke visible by default; gate hidden stroke-draw behind JS-ready + `no-preference` with `pathLength="1"` and buffered dash (`1.05`), hide caps when collapsed, and set `transform-box: fill-box; transform-origin: center;`.
-- For `animation-timeline: view()`, put `animation-timeline`/`animation-range` after the `animation` shorthand and pick a range that finishes within reachable bottom-of-page scroll (e.g. `entry 0% entry 100%`).
-- Prototype motion presets in a zero-dependency CSS sandbox (presets, replay, reduced-motion toggle, token readout) before installing a JS library.
-- Honor `prefers-reduced-motion: reduce`: opt presets in with `no-preference` + `:not([data-motion-reduced='true'])` (no `!important`), pair `0.01ms` with `animation-iteration-count: 1` and `scroll-behavior: auto`, and gate `::view-transition-*` / `startViewTransition`. Keep autoplay > 5 s pausable (WCAG 2.2.2) and under 3 flashes/s.
-- React builds: `MotionConfig reducedMotion="user"` + `LazyMotion` async `domMax` outside the entry chunk; never `initial={{ opacity: 0 }}` on SSR elements. Scope local View Transitions (`html[data-vt="local"]`) away from root wipes.
-- Instrument craft: `mask-composite: exclude` 1px specular rim (`<= 2.5deg` fine-pointer tilt), `<= 4px` magnetic CTA wrappers, plain-text-fallback drum odometers, `::details-content` accordions, and reduced-motion/forced-colors-gated `<animateMotion>` SVG pulses.
-- Keep video/reel frame 0 at `opacity: 1` for thumbnail covers and ship burned-in captions or a `.vtt` track.
+- Scope tooling by surface (ADR): zero libs in static renderers; CSS/WAAPI first for UI (`motion/react` only when needed); Canvas 2D + `rAF` for interactive scenes; at most one JS engine (`anime.js` or `GSAP`) for brand sites; Remotion + `ffmpeg` for reels; Manim offline inside Remotion.
+- Use named duration (`instant`/`fast`/`base`/`slow`) and easing (`enter`/`exit`/`move`/`snap`) tokens; exits faster than entrances; UI travel 4-16 px, scale from 0.95, stagger < 400 ms. Pair `:active` `scale(0.97)` press detents and `linear()` springs; keep `hovered ?? selected` decoupled.
+- Default to compositor-only (`transform`, `opacity`). `clip-path` and SVG `stroke-dash*` are paint-only; keep small and profiled. Never animate layout geometry or write `transition: all`.
+- SVGs: keep final stroke visible; gate stroke-draw behind JS-ready + `no-preference` (`pathLength="1"`, dash `1.05`, hide collapsed caps, `transform-box: fill-box; transform-origin: center;`).
+- Scroll-driven CSS (`animation-timeline: view()`): put timeline/range after `animation`, finish within reachable scroll (`entry 0% entry 100%`), animate `transform`/`clip-path`/`stroke` only (never text `opacity`). Couple narrative steps to stages via `IntersectionObserver`.
+- Canvas 2D scenes: cap DPR at 2, auto-pause via `IntersectionObserver` + `visibilitychange`, clamp `dt` (`<= 0.05 s`), expose `?freeze=<t>` deterministic frame seam, show Pause/Replay when > 5 s (WCAG 2.2.2).
+- Prototype in a pure-CSS sandbox (presets, replay, reduced-motion toggle, token readout) before adding a JS lib.
+- Honor `prefers-reduced-motion: reduce`: opt presets in via `no-preference` + `:not([data-motion-reduced='true'])` (no `!important`), pair `0.01ms` with `animation-iteration-count: 1` and `scroll-behavior: auto`, gate `::view-transition-*` / `startViewTransition`.
+- View Transitions: use native MPA `@view-transition { navigation: auto; }` on static sites; tag local updates (`html[data-vt="local"]`) away from root wipes. React: `MotionConfig reducedMotion="user"` + `LazyMotion` async `domMax`; never SSR `initial={{ opacity: 0 }}`.
+- Instrument craft: `mask-composite: exclude` 1px specular rim (`<= 2.5deg` fine-pointer tilt), `<= 4px` magnetic CTAs, plain-text drum odometers, `::details-content` accordions, gated `<animateMotion>` SVG pulses.
+- Video/reels: frame 0 at `opacity: 1` and ship burned-in captions or `.vtt`.
 
 ## Hard constraints
 - Never mix two JS animation libraries on the same surface or leak motion packages into static still renderers.

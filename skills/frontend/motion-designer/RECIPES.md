@@ -178,13 +178,15 @@ details:not([open])::details-content {
 }
 ```
 
-## 4. Progressive scroll-driven reveal
+## 5. Progressive scroll-driven reveal
 
-Keep the settled visible state as the default so unsupported browsers never stall at
-`opacity: 0`. Always place `animation-timeline` and `animation-range` **after** the `animation`
-shorthand (putting `animation` later resets `animation-timeline` to `auto`). Use
-`entry 0% entry 100%` so bottom-of-page cards finish revealing at max scroll instead of
-stalling mid-range (as `cover 28%` can on short viewports):
+Keep the settled visible state as the default so unsupported browsers never stall off-screen.
+Always place `animation-timeline` and `animation-range` **after** the `animation` shorthand
+(putting `animation` later resets `animation-timeline` to `auto`). Scroll-linked timelines
+must animate `transform`, `clip-path`, or `stroke` only, never `opacity` on text (mid-scroll
+partial opacity fails axe contrast; reserve opacity fades for one-shot `IntersectionObserver`
+reveals). Use `entry 0% entry 100%` so bottom-of-page cards finish settling at max scroll
+instead of stalling mid-range (as `cover 28%` can on short viewports):
 
 ```css
 @supports (animation-timeline: view()) {
@@ -200,17 +202,106 @@ stalling mid-range (as `cover 28%` can on short viewports):
 
 @keyframes card-rise {
   from {
-    opacity: 0;
     transform: translate3d(0, 16px, 0);
   }
   to {
-    opacity: 1;
     transform: translate3d(0, 0, 0);
   }
 }
 ```
 
-## 5. Surface-scoping ADR outline
+## 6. MPA View Transitions, tactile press detent, and Canvas 2D lifecycle
+
+Opt static multi-page navigations into native cross-document View Transitions, give controls
+same-frame tactile press feedback (gated on `no-preference`), and mount Canvas 2D scenes with
+bounded DPR, offscreen/hidden auto-pause, clamped `dt`, and a `?freeze=<t>` regression seam:
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .tactile-btn:active {
+    transform: scale(0.97);
+  }
+}
+
+.shared-title {
+  view-transition-name: vt-item-title;
+}
+```
+
+```ts
+export function mountCanvasScene(
+  canvas: HTMLCanvasElement,
+  renderFrame: (ctx: CanvasRenderingContext2D, t: number, dt: number) => void,
+): () => void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return () => {};
+
+  const params = new URLSearchParams(location.search);
+  const freezeRaw = params.get('freeze');
+  const freezeT = freezeRaw !== null ? Number(freezeRaw) : Number.NaN;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const resize = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.max(1, Math.round(rect.width * dpr));
+    canvas.height = Math.max(1, Math.round(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+
+  resize();
+  if (Number.isFinite(freezeT) || reduced) {
+    renderFrame(ctx, Number.isFinite(freezeT) ? freezeT : 0, 0);
+    return () => {};
+  }
+
+  let raf = 0;
+  let visible = false;
+  let t = 0;
+  let last = performance.now();
+
+  const stop = () => {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  };
+  const tick = (now: number) => {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    t += dt;
+    renderFrame(ctx, t, dt);
+    raf = requestAnimationFrame(tick);
+  };
+  const sync = () => {
+    if (visible && !document.hidden && !raf) {
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    } else if (!visible || document.hidden) {
+      stop();
+    }
+  };
+
+  const io = new IntersectionObserver(([entry]) => {
+    visible = Boolean(entry?.isIntersecting);
+    sync();
+  });
+  io.observe(canvas);
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('resize', resize);
+
+  return () => {
+    stop();
+    io.disconnect();
+    document.removeEventListener('visibilitychange', sync);
+    window.removeEventListener('resize', resize);
+  };
+}
+```
+
+## 7. Surface-scoping ADR outline
 
 Save under `docs/adr/NNNN-scope-motion-tooling-by-surface.md` (with `docs-architect`):
 

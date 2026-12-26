@@ -1,7 +1,7 @@
 ---
 name: astro-architect
-version: 1.3.0
-description: Astro 6+ standards - islands architecture with zero JS by default, Content Layer collections with loader + Zod schema validation, `<script>` processing, `getStaticPaths`, Actions and Sessions for forms, Server Islands for dynamic islands, per-adapter deployment. Use when scaffolding or reviewing an Astro site, wiring content collections, or auditing where client JS leaked into a static page.
+version: 1.4.0
+description: Astro 6/7+ standards - islands architecture with zero JS by default, Content Layer collections with loader + Zod schema validation, processed `<script>` interactive stages, native MPA cross-document View Transitions, `getStaticPaths`, Actions and Sessions for forms, Server Islands for dynamic islands, per-adapter deployment. Use when scaffolding or reviewing an Astro site, wiring content collections, or auditing where client JS leaked into a static page.
 ---
 
 # Astro Architecture
@@ -34,7 +34,7 @@ Skeleton: [RECIPES § Script processing](RECIPES.md#script-processing).
 
 1. CSS `:checked` / `:target` / `:hover` - zero JS, zero hydration.
 2. `<details>` / `<dialog>` - native, accessible, free.
-3. A processed `<script>` in the `.astro` file - bundled, deduped, no framework.
+3. A processed `<script>` in the `.astro` file - bundled, deduped, no framework. Interactive Canvas 2D/SVG instruments and cross-highlighting matrices belong here (with `IntersectionObserver` lazy activation/auto-pause and `prefers-reduced-motion` fallbacks) before reaching for a framework island.
 4. A framework island with `client:visible` / `client:idle` - the real cost.
 5. `client:load` - last resort. Every `client:load` is on the critical path.
 
@@ -83,6 +83,7 @@ Example: [RECIPES § Script processing](RECIPES.md#script-processing).
 
 - **`define:vars`** passes server values into an inline script; the script is then treated as `is:inline` and cannot import anything.
 - **A `<script>` in `src/components/` is hoisted and rendered once per page**, regardless of how many times the component is used. Do not rely on per-instance initialization - that's what islands are for.
+- **Prefer native MPA cross-document View Transitions (`@view-transition { navigation: auto; }`)** on static sites for zero-JS route transitions and shared-element `view-transition-name` morphs (gated off under `prefers-reduced-motion: reduce`); adopt `<ClientRouter />` SPA mode only when persistent client state across navigations is genuinely required.
 - **`<ClientRouter />` (View Transitions) script lifecycle:** processed `<script>` tags run once on initial load, and `<head>` `is:inline` theme scripts do not re-run after DOM swaps. Re-apply theme attributes in `astro:after-swap` (before paint) and rebind DOM listeners in `astro:page-load`.
 
 ## 4. Routing
