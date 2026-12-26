@@ -1,9 +1,8 @@
+import { Button, CodeRegion } from '@ralvarez-ts/ui-landing';
 import { m } from 'motion/react';
 import { useState } from 'react';
 
 import { useCanMotion } from '../../lib/motion';
-import { Button } from './Button';
-import { CodeRegion } from './CodeRegion';
 
 /** A terminal-styled copy block with animated SVG check draw and confirmation sweep. */
 export function CopyBlock({

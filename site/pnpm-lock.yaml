@@ -9,11 +9,11 @@ importers:
   .:
     dependencies:
       '@ralvarez-ts/tokens':
-        specifier: ^0.1.19
-        version: 0.1.19
+        specifier: ^0.2.0
+        version: 0.2.0
       '@ralvarez-ts/ui-landing':
-        specifier: ^0.5.0
-        version: 0.5.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.3(jiti@2.7.0))
+        specifier: ^0.6.0
+        version: 0.6.0(motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.3(jiti@2.7.0))
       motion:
         specifier: ^15.0.3
         version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -195,12 +195,13 @@ packages:
   '@oxc-project/types@0.161.0':
     resolution: {integrity: sha512-9vJdwWhmlmA/bqykS4fdREI7aDvCjoYucXAB8ARsIZWFLx/1NeNXhTPgQab6ZuDp99exJXBlY1mY/oJf7rXYqg==}
 
-  '@ralvarez-ts/tokens@0.1.19':
-    resolution: {integrity: sha512-cMxKlCCtUqBBO+/OpKPzkQcOCqWRag9CABwaD5wMlF+yGSmsmJB4h6lcsGYWuB+i8dUeXAMjYScJFGfzb/6K9A==, tarball: https://npm.pkg.github.com/download/@ralvarez-ts/tokens/0.1.19/86c67562e6f9e081d7d135ba3be190f72bc98255}
+  '@ralvarez-ts/tokens@0.2.0':
+    resolution: {integrity: sha512-itp++bSYanODsRugfJ1tNRRQSpRdKV9Vo97CpIIV0v9VcJMCahwaxJuY3eud63NUkdUULg6hPg/JnF2mi0QVwg==, tarball: https://npm.pkg.github.com/download/@ralvarez-ts/tokens/0.2.0/362fe9e49f78b0384ef6e7bc436ae178b6ecad0d}
 
-  '@ralvarez-ts/ui-landing@0.5.0':
-    resolution: {integrity: sha512-5YIyeVpAwaozZHT09YHblS0ZPlmsKqCJpsuVtpOsybnHCRWwMMW8Wd5UYy8R0bjESscbkI2Vm9X8KL8Pt2OsyA==, tarball: https://npm.pkg.github.com/download/@ralvarez-ts/ui-landing/0.5.0/e953faa63ed3d2e18c734ea9f25b610aeb078967}
+  '@ralvarez-ts/ui-landing@0.6.0':
+    resolution: {integrity: sha512-OnWObDz3+FV2KW1Fq3bqushRycon1uINVW37M5q+Yi3GGCnZPl/lhCaOO0K54xdBUldgsq7Fv6e/E/xjOCPz5Q==, tarball: https://npm.pkg.github.com/download/@ralvarez-ts/ui-landing/0.6.0/f49f4a863954e35537767ddbaeb80db779420e28}
     peerDependencies:
+      motion: ^15.0.0
       react: ^19.0.0
       react-dom: ^19.0.0
       vite: '>=5'
@@ -959,10 +960,11 @@ snapshots:
 
   '@oxc-project/types@0.161.0': {}
 
-  '@ralvarez-ts/tokens@0.1.19': {}
+  '@ralvarez-ts/tokens@0.2.0': {}
 
-  '@ralvarez-ts/ui-landing@0.5.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.3(jiti@2.7.0))':
+  '@ralvarez-ts/ui-landing@0.6.0(motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.3(jiti@2.7.0))':
     dependencies:
+      motion: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       vite: 8.4.3(jiti@2.7.0)

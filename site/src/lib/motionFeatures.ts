@@ -1,3 +1,1 @@
-import { domMax } from 'motion/react';
-
-export default domMax;
+export { default } from '@ralvarez-ts/ui-landing/motion/features';

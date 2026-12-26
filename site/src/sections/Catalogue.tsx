@@ -98,9 +98,9 @@ export function Catalogue() {
   }, [selectedSkill]);
 
   const handleTogglePersonal = () => {
-    withViewTransition('catalogue', () => {
+    withViewTransition(() => {
       setIncludePersonal((v) => !v);
-    });
+    }, 'catalogue');
   };
 
   const handleSelectSkill = (skill: Skill, trigger: HTMLButtonElement) => {

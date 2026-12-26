@@ -15,6 +15,7 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "@ralvarez-ts/tokens/tokens.css";
 @import "@ralvarez-ts/tokens/sharp.css";
+@import "@ralvarez-ts/tokens/landing.css";
 
 :root[data-style="sharp"] {
   --radius-control: 4px;
@@ -36,25 +37,9 @@
   --text-numeral: clamp(3rem, 6vw, 5.2rem);
   --text-figure: clamp(3.6rem, 9vw, 7.5rem);
   color-scheme: light;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
-  --space-8: 72px;
-  --space-9: 112px;
-  --measure: 1200px;
   --gutter: clamp(20px, 4vw, 56px);
   --radius-control: 4px;
   --radius-panel: 6px;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --duration-1: 160ms;
-  --duration-2: 320ms;
-  --duration-3: 640ms;
-  --duration-4: 1100ms;
   --font-mono:
     ui-monospace, "JetBrains Mono", "Cascadia Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono",
     monospace;

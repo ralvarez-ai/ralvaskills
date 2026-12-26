@@ -1,18 +1,27 @@
-export { ButtonLink, FamilyMark, Section } from '@ralvarez-ts/ui-landing';
+import type { WireSegment as KitWireSegment } from '@ralvarez-ts/ui-landing';
+
+export {
+  BezierWireOverlay,
+  Button,
+  ButtonLink,
+  CodeRegion,
+  FamilyMark,
+  measureWire,
+  Section,
+  Tag,
+} from '@ralvarez-ts/ui-landing';
+export { Magnetic } from '@ralvarez-ts/ui-landing/motion';
 export { AnimatedNumber } from './AnimatedNumber';
-export type { WireSegment, WireTone } from './BezierWireOverlay';
-export { BezierWireOverlay, measureWire } from './BezierWireOverlay';
 export { BlueprintCircuit } from './BlueprintCircuit';
 export { BrandMark } from './BrandMark';
-export { Button } from './Button';
-export { CodeRegion } from './CodeRegion';
 export { CopyBlock } from './CopyBlock';
 export { cx } from './cx';
 export { Eyebrow } from './Eyebrow';
 export { FilmControl } from './FilmControl';
-export { Magnetic } from './Magnetic';
 export { Panel } from './Panel';
 export { ReleaseSparkline } from './ReleaseSparkline';
-export type { TagTone } from './Tag';
-export { Tag } from './Tag';
 export { Wordmark } from './Wordmark';
+
+export type WireTone = 'accent' | 'ok' | 'human';
+export type WireSegment = KitWireSegment<WireTone>;
+export type TagTone = 'readonly' | 'destructive' | 'hint' | 'sample' | 'info';

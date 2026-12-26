@@ -1,6 +1,6 @@
+import { Eyebrow as KitEyebrow } from '@ralvarez-ts/ui-landing';
 import type { CSSProperties, ReactNode } from 'react';
 import { BrandMark } from './BrandMark';
-import { cx } from './cx';
 
 /** The mono, uppercase kicker above a section title. */
 export function Eyebrow({
@@ -17,9 +17,8 @@ export function Eyebrow({
   style?: CSSProperties;
 }) {
   return (
-    <p className={cx('eyebrow', reveal && 'reveal', className)} style={style}>
-      {mark ? <BrandMark /> : null}
+    <KitEyebrow mark={mark ? <BrandMark /> : null} reveal={reveal} className={className} style={style}>
       {children}
-    </p>
+    </KitEyebrow>
   );
 }

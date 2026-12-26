@@ -6,6 +6,7 @@
 @import "./chrome.css";
 @import "./controls.css";
 @import "./panel.css";
+@import "@ralvarez-ts/ui-landing/motion.css";
 @import "./motion.css";
 @import "./terminal.css";
 @import "./tradeoff.css";
