@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-25T23:21:29Z",
+  "generated_at": "2026-12-26T13:57:10Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -175,8 +175,8 @@
     },
     "astro-architect": {
       "name": "astro-architect",
-      "description": "Astro 6+ standards - islands architecture with zero JS by default, Content Layer collections with loader + Zod schema validation, `\u003cscript\u003e` processing, `getStaticPaths`, Actions and Sessions for forms, Server Islands for dynamic islands, per-adapter deployment. Use when scaffolding or reviewing an Astro site, wiring content collections, or auditing where client JS leaked into a static page.",
-      "latest": "1.3.0",
+      "description": "Astro 6/7+ standards - islands architecture with zero JS by default, Content Layer collections with loader + Zod schema validation, processed `\u003cscript\u003e` interactive stages, native MPA cross-document View Transitions, `getStaticPaths`, Actions and Sessions for forms, Server Islands for dynamic islands, per-adapter deployment. Use when scaffolding or reviewing an Astro site, wiring content collections, or auditing where client JS leaked into a static page.",
+      "latest": "1.4.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -212,6 +212,11 @@
           "version": "1.3.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/astro-architect@v1.3.0/astro-architect-v1.3.0.tar.gz"
+        },
+        "1.4.0": {
+          "version": "1.4.0",
+          "published_at": "2026-12-26T13:57:10Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/astro-architect@v1.4.0/astro-architect-v1.4.0.tar.gz"
         }
       }
     },
@@ -1595,8 +1600,8 @@
     },
     "landing-page-designer": {
       "name": "landing-page-designer",
-      "description": "Design landing-page proposals for a product as self-contained HTML grounded in its code, real captures and brand - one memorable device per page, a choreographed hero film, an accessibility and verification bar (axe x8, parser check, smoke test). Use when asked to draw, propose or improve a product's public/landing page, compare directions, or \"make it more attractive / more dynamic\". Not for porting a chosen design into the app (later job); upstream concept work is website-concept-designer.",
-      "latest": "1.3.1",
+      "description": "Design and ship product and multi-project/portfolio landing pages grounded in code, real captures and brand - proposal rounds in self-contained HTML and production builds with interactive proof devices, tech-to-work provenance matrices, hero films, command-center catalogues, zero-runtime static budgets, and an accessibility verification bar (axe x8/x12, parser check, smoke test). Use when asked to draw, propose, build or improve a public/landing page, compare directions, or \"make it more attractive / more dynamic\". Upstream concept work is website-concept-designer; app screens are ui-ux-architect.",
+      "latest": "1.5.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1632,6 +1637,11 @@
           "version": "1.3.1",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/landing-page-designer@v1.3.1/landing-page-designer-v1.3.1.tar.gz"
+        },
+        "1.5.0": {
+          "version": "1.5.0",
+          "published_at": "2026-12-26T13:57:10Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/landing-page-designer@v1.5.0/landing-page-designer-v1.5.0.tar.gz"
         }
       }
     },
@@ -1972,8 +1982,8 @@
     },
     "motion-designer": {
       "name": "motion-designer",
-      "description": "Cross-surface motion systems and web animation design - surface-to-tooling decision matrix (static vs CSS/WAAPI vs motion/react, anime.js, GSAP vs Remotion/Manim), motion tokens, compositor vs paint-only property budgets, SVG and scroll-driven choreography, pure-CSS motion sandboxes and WCAG 2.2 reduced-motion and pause gates. Use when choosing a motion stack, designing motion tokens or sandboxes, choreographing web/SVG animation or reviewing motion accessibility; defer UI smoothness budgets to ui-ux-architect and video rendering to remotion-architect or manim-architect.",
-      "latest": "1.1.0",
+      "description": "Cross-surface motion systems and web animation design - surface-to-tooling decision matrix (static vs CSS/WAAPI vs Canvas 2D vs motion/react, anime.js, GSAP vs Remotion/Manim), motion tokens, compositor vs paint-only property budgets, SVG and scroll-driven choreography, tactile press detents, specular/magnetic/odometer craft, scoped and MPA View Transitions, pure-CSS motion sandboxes and WCAG 2.2 reduced-motion and pause gates. Use when choosing a motion stack, designing motion tokens or sandboxes, choreographing web/SVG/Canvas animation or reviewing motion accessibility; defer UI smoothness budgets to ui-ux-architect and video rendering to remotion-architect or manim-architect.",
+      "latest": "1.3.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1989,6 +1999,11 @@
           "version": "1.1.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/motion-designer@v1.1.0/motion-designer-v1.1.0.tar.gz"
+        },
+        "1.3.0": {
+          "version": "1.3.0",
+          "published_at": "2026-12-26T13:57:10Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/motion-designer@v1.3.0/motion-designer-v1.3.0.tar.gz"
         }
       }
     },
@@ -2462,7 +2477,7 @@
     "repo-tooling-architect": {
       "name": "repo-tooling-architect",
       "description": "Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, dependency vulnerability scanning (osv-scanner, govulncheck, pip-audit, pnpm audit), AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, wiring dependency scanners, or checking that its lint gate runs the language's modernise rules.",
-      "latest": "1.17.0",
+      "latest": "1.18.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2523,6 +2538,11 @@
           "version": "1.17.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/repo-tooling-architect@v1.17.0/repo-tooling-architect-v1.17.0.tar.gz"
+        },
+        "1.18.0": {
+          "version": "1.18.0",
+          "published_at": "2026-12-26T13:57:10Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/repo-tooling-architect@v1.18.0/repo-tooling-architect-v1.18.0.tar.gz"
         },
         "1.2.0": {
           "version": "1.2.0",
@@ -3265,7 +3285,7 @@
     "ui-ux-architect": {
       "name": "ui-ux-architect",
       "description": "UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, mobile app craft (navigation, gestures, reach, keyboards, offline), cross-platform token mapping, agentic AI interfaces, browser IDEs, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.",
-      "latest": "1.12.0",
+      "latest": "1.13.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -3306,6 +3326,11 @@
           "version": "1.12.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.12.0/ui-ux-architect-v1.12.0.tar.gz"
+        },
+        "1.13.0": {
+          "version": "1.13.0",
+          "published_at": "2026-12-26T13:57:10Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.13.0/ui-ux-architect-v1.13.0.tar.gz"
         },
         "1.2.0": {
           "version": "1.2.0",
