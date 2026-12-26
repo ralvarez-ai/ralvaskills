@@ -20,3 +20,7 @@ Also track two remaining minor site follow-ups without their own repo item-layou
 - `automation-labs-mando/site`: review the `pnpm` lockfile alignment (`@astrojs/starlight`, `astro`, `sharp` aligned to `package.json` caret ranges when `@biomejs/biome` was installed).
 
 Done when every active `web/` SPA is surveyed and any gaps are filed in each repo's backlog or resolved.
+
+Done (2026-12-26):
+- Surveyed all active `web/` SPAs (`ralvafi`, `ralvagym`, `ralvapass`, `ralvasend`, `ralvadocket`, `repuestos-edge-insiders`, `automation-labs-blackboard`, `automation-labs-mando/frontend`) plus related Vite/React repos, `repuestos-edge-site`, and `automation-labs-mando/site`.
+- Recorded the full matrix (Biome/`tailwindDirectives`, strict TS flags, `@ralvarez-ts/tokens`, `@ralvarez-ts/ui-*`, CSS/TS hex counts, `enum` count) and prioritized follow-up list in `docs/reviews/2026-12-26-web-spa-frontend-audit.md`.
