@@ -45,3 +45,11 @@ Notes:
 5. **`repuestos-edge-insiders/web`**: enable `erasableSyntaxOnly` in `tsconfig.app.json`; audit 103 CSS + 6 TS hexes against `@ralvarez-ts/tokens`.
 6. **`automation-labs-mando/frontend`**: add Biome + `lint` script; enable `erasableSyntaxOnly`/`verbatimModuleSyntax`/`exactOptionalPropertyTypes`; largest raw hex surface (578 CSS, 151 TS) — prioritize token consolidation.
 7. **`automation-labs-blackboard/web`**: verify whether `biome.json` lives at repo root or should be added locally under `web/`.
+
+## Follow-Up Status (2026-12-26)
+
+- **`@ralvarez-ts/tokens@0.2.0`** and **`@ralvarez-ts/ui-landing@0.6.0`**: published to GitHub Packages and adopted across `ralvafi`, `ralvagym`, `ralvapass`, `ralvasend` (`site/` only; `web/package.json` WIP), `ralvadocket`, and `repuestos-edge-insiders` (all pushed).
+- **`ralvadocket/web`**: `exactOptionalPropertyTypes` enabled (`a1a9a11`, pushed; 14/14 files, 107/107 tests).
+- **`ralvafi/web`**: Biome upgraded `2.5.3 -> 2.6.9` (`6ba12850`, pushed; 716 files clean).
+- **Hex audit triage** (`ralvasend/web`, `ralvagym/web`, `ralvafi/web`): triaged clean — no stray hardcoded color hexes in production views. Counts in `ralvasend/web` (156 TS) are in `stories/designHistory/palettes.ts` (plus 2 literal order/invoice numbers `#4821`/`#1077`); in `ralvagym/web` (264 TS, 180 CSS) in `stories/generated/paletteStudy.generated.*` (plus 20 archived story, 12 lab CSS, 2 JSDoc, 5 logo vectors, 2 `THEME_COLOR`, 34 `styles/tokens.css`); in `ralvafi/web` all hexes are centralized in contrast-tuned palette modules (`constants/colors.ts`, `SettingsContext.tsx`, `sectionsData.ts`, `candle.ts`, `finance-tokens.css`, `hybrid.css`). None of those 3 apps currently import `@ralvarez-ts/tokens/roles.css`.
+- **Still open**: `automation-labs-mando/frontend` (WIP-gated on `frontend/pnpm-lock.yaml`; Biome + `erasableSyntaxOnly` + hex consolidation).
