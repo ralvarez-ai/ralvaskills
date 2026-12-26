@@ -1,6 +1,6 @@
 version = 1
 tools = ["claude-code", "opencode", "antigravity"]
-pinned = ["rsk-guide", "token-economy", "commit-author", "repo-tooling-architect", "test-designer", "comment-hygiene", "typescript-architect", "seo-reviewer"]
+pinned = ["rsk-guide", "token-economy", "commit-author", "repo-tooling-architect", "test-designer", "comment-hygiene", "typescript-architect", "seo-reviewer", "docs-architect"]
 
 [skills]
   adhd-mode = "*"
