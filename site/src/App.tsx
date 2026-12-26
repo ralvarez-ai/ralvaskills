@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { Rail } from './components/Rail';
-import { NAV_ITEMS, PAGE_SECTIONS } from './data/site';
+import { NAV_ITEMS, PAGE_SECTIONS, type StackPresetId } from './data/site';
 import { useCounts, useReveals, useScrollKit, useTheme } from './lib/useMotion';
 import { Catalogue } from './sections/Catalogue';
 import { Commands } from './sections/Commands';
@@ -23,6 +23,7 @@ const loadFeatures = () => import('./lib/motionFeatures').then((mod) => mod.defa
 export default function App() {
   const { theme, toggle, mounted } = useTheme();
   const [active, setActive] = useState('top');
+  const [stackId, setStackId] = useState<StackPresetId>('go');
   const onActive = useCallback((id: string) => setActive(id), []);
 
   useReveals();
@@ -35,8 +36,8 @@ export default function App() {
         <Header nav={NAV_ITEMS} active={active} theme={theme} mounted={mounted} onToggle={toggle} />
         <Rail items={PAGE_SECTIONS} active={active} />
         <main id="main">
-          <Hero />
-          <Writes />
+          <Hero stackId={stackId} onStackChange={setStackId} />
+          <Writes stackId={stackId} />
           <Files />
           <Catalogue />
           <Tools />

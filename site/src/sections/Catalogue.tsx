@@ -4,7 +4,16 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatedNumber, ReleaseSparkline, Section, Tag } from '../components/ui';
 import type { Skill } from '../data/types';
 import { data } from '../data/types';
-import { EASE_OUT, SPRING_SNAPPY, useCanMotion, withViewTransition } from '../lib/motion';
+import { EASE_OUT, SPRING_SNAPPY, useCanMotion, useSpecularSurface, withViewTransition } from '../lib/motion';
+
+function matchesQuery(skill: Skill, needle: string): boolean {
+  if (!needle) return true;
+  return (
+    skill.name.toLowerCase().includes(needle) ||
+    skill.domain.toLowerCase().includes(needle) ||
+    skill.desc.toLowerCase().includes(needle)
+  );
+}
 
 export function Catalogue() {
   const canMotion = useCanMotion();
@@ -26,21 +35,60 @@ export function Catalogue() {
   }, []);
 
   const [bundle, setBundle] = useState('');
+  const [query, setQuery] = useState('');
   const [includePersonal, setIncludePersonal] = useState(false);
   const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
+  const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState<'idle' | 'ok' | 'fail'>('idle');
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
   const inspectorCloseRef = useRef<HTMLButtonElement | null>(null);
+  const inspectorRef = useRef<HTMLElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
-  const matches = (s: Skill) => (!bundle ? true : (bundlesOf.get(s.name) ?? []).includes(bundle));
-  const shown = (s: Skill) => (includePersonal || !s.personal) && matches(s);
+  useSpecularSurface(inspectorRef, { maxTilt: 1.5 });
+
+  const needle = query.trim().toLowerCase();
+  const matchesBundle = (s: Skill) => (!bundle ? true : (bundlesOf.get(s.name) ?? []).includes(bundle));
+  const matchesAll = (s: Skill) => matchesBundle(s) && matchesQuery(s, needle);
+  const shown = (s: Skill) => (includePersonal || !s.personal) && matchesAll(s);
   const count = data.skills.filter(shown).length;
+  const hiddenPersonalMatches =
+    !includePersonal && needle ? data.skills.filter((s) => s.personal && matchesAll(s)).length : 0;
+  const isFiltered = Boolean(bundle || needle);
+
+  const peerSkills = useMemo(() => {
+    const peers = new Set<string>();
+    if (!hoveredSkill) return peers;
+    const sharedBundles = bundlesOf.get(hoveredSkill) ?? [];
+    for (const bName of sharedBundles) {
+      const b = data.bundles.find((item) => item.name === bName);
+      if (!b) continue;
+      for (const skillName of b.inCatalogue) {
+        if (skillName !== hoveredSkill) peers.add(skillName);
+      }
+    }
+    return peers;
+  }, [hoveredSkill, bundlesOf]);
+
   const notesFor = (name: string) => `in ${name}, of ${data.skills.length}`;
 
   useEffect(() => {
-    if (!selectedSkill) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      const target = e.target as HTMLElement | null;
+      const isEditable =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+
+      if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !isEditable) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        return;
+      }
+
+      if (e.key === 'Escape' && selectedSkill && target !== searchInputRef.current) {
         setSelectedSkill(null);
         lastTriggerRef.current?.focus();
       }
@@ -75,7 +123,18 @@ export function Catalogue() {
     setTimeout(() => setCopyStatus('idle'), 1800);
   };
 
-  const note = bundle ? (
+  const note = needle ? (
+    <>
+      {count === 0 ? 'No' : count} {count === 1 ? 'skill' : 'skills'} matching <code>{query.trim()}</code>
+      {bundle ? (
+        <>
+          {' '}
+          inside bundle <code>{bundle}</code>
+        </>
+      ) : null}
+      {includePersonal ? ', personal included.' : '.'}
+    </>
+  ) : bundle ? (
     (() => {
       const b = data.bundles.find((item) => item.name === bundle);
       if (!b) return null;
@@ -100,6 +159,8 @@ export function Catalogue() {
     </>
   );
 
+  const visibleDomains = needle ? domains.filter(([, skills]) => skills.some((s) => shown(s))) : domains;
+
   let matchIndex = 0;
 
   return (
@@ -116,20 +177,65 @@ export function Catalogue() {
               skills the agent chooses from, in {data.bundles.length} bundles.
             </h2>
             <p className="lede">
-              Grouped by the folder they live in. Pick a bundle to see what <code>rsk install &lt;bundle&gt;</code>{' '}
-              brings, or click any skill to inspect its description and install command.
+              Grouped by the folder they live in. Search by name or description, pick a bundle to see what{' '}
+              <code>rsk install &lt;bundle&gt;</code> brings, hover a skill to light its bundle-mates, or click one to
+              inspect it.
             </p>
           </div>
           <p style={{ margin: 0, textAlign: 'right' }}>
             <AnimatedNumber value={count} className="filter-count" />
             <br />
             <span className="filter-count__label" aria-hidden="true">
-              {bundle ? notesFor(bundle) : `shown of ${data.skills.length}`}
+              {needle
+                ? `matching of ${data.skills.length}`
+                : bundle
+                  ? notesFor(bundle)
+                  : `shown of ${data.skills.length}`}
             </span>
           </p>
         </div>
 
         <ReleaseSparkline />
+
+        <div className="catalogue-search">
+          <label className="sr-only" htmlFor="catalogue-search-input">
+            Search skills by name, domain, or description
+          </label>
+          <svg className="catalogue-search__icon" viewBox="0 0 16 16" focusable="false" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            <path d="M10.7 10.7 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+          <input
+            ref={searchInputRef}
+            id="catalogue-search-input"
+            type="search"
+            className="catalogue-search__input"
+            value={query}
+            placeholder={`Search ${data.skills.length} skills, domains, or standards…`}
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                if (query) {
+                  e.preventDefault();
+                  setQuery('');
+                } else {
+                  e.currentTarget.blur();
+                }
+              }
+            }}
+          />
+          {query ? (
+            <button type="button" className="catalogue-search__clear" onClick={() => setQuery('')}>
+              Clear
+            </button>
+          ) : (
+            <kbd className="catalogue-search__kbd" title="Press / to search">
+              /
+            </kbd>
+          )}
+        </div>
 
         <ul className={`filter${canMotion ? ' has-spring-pill' : ''}`} aria-label="Filter by bundle">
           <li>
@@ -182,8 +288,9 @@ export function Catalogue() {
         <AnimatePresence initial={false}>
           {selectedSkill ? (
             <m.aside
+              ref={inspectorRef}
               key={selectedSkill.name}
-              className="skill-inspector"
+              className="skill-inspector specular-panel specular-panel--tilt"
               aria-label={`Details for ${selectedSkill.name}`}
               initial={canMotion ? { opacity: 0, y: -10, scale: 0.99 } : false}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -245,56 +352,101 @@ export function Catalogue() {
           ) : null}
         </AnimatePresence>
 
-        <div className={`catalogue__field${bundle ? ' is-filtered' : ''}${includePersonal ? ' is-inclusive' : ''}`}>
-          {domains.map(([domain, skills]) => (
-            <section
-              className="domain"
-              aria-label={domain}
-              key={domain}
-              style={
-                canMotion
-                  ? ({
-                      viewTransitionName: `domain-${domain}`,
-                      viewTransitionClass: 'domain-vt',
-                    } as React.CSSProperties)
-                  : undefined
-              }
-            >
-              <h3>
-                <span>{domain}</span>
-                <span>{skills.length}</span>
-              </h3>
-              <ul>
-                {skills.map((s) => {
-                  const isMatch = Boolean(bundle && matches(s));
-                  const isSelected = selectedSkill?.name === s.name;
-                  const stagger = isMatch ? `${Math.min(matchIndex++ * 14, 240)}ms` : '0ms';
-                  return (
-                    <li
-                      className={`skill${s.personal ? ' is-personal' : ''}${isMatch ? ' is-match' : ''}${isSelected ? ' is-selected' : ''}`}
-                      data-b={(bundlesOf.get(s.name) ?? []).join(' ')}
-                      key={s.name}
-                      style={{ '--stagger': stagger } as React.CSSProperties}
-                    >
-                      <button
-                        type="button"
-                        className="skill__trigger"
-                        aria-pressed={isSelected}
-                        onClick={(e) => handleSelectSkill(s, e.currentTarget)}
+        {needle && count === 0 ? (
+          <div className="catalogue-empty">
+            <p>
+              No skills match <code>{query.trim()}</code>
+              {bundle ? (
+                <>
+                  {' '}
+                  in <code>{bundle}</code>
+                </>
+              ) : null}
+              .
+              {hiddenPersonalMatches > 0
+                ? ` ${hiddenPersonalMatches} personal ${hiddenPersonalMatches === 1 ? 'skill matches' : 'skills match'} when included.`
+                : ''}
+            </p>
+            <div className="catalogue-empty__actions">
+              <button
+                type="button"
+                className="catalogue-empty__btn"
+                onClick={() => {
+                  setQuery('');
+                  setBundle('');
+                }}
+              >
+                Reset search
+              </button>
+              {hiddenPersonalMatches > 0 ? (
+                <button
+                  type="button"
+                  className="catalogue-empty__btn catalogue-empty__btn--accent"
+                  onClick={handleTogglePersonal}
+                >
+                  Show personal skills
+                </button>
+              ) : null}
+            </div>
+          </div>
+        ) : (
+          <div
+            className={`catalogue__field${isFiltered ? ' is-filtered' : ''}${includePersonal ? ' is-inclusive' : ''}`}
+          >
+            {visibleDomains.map(([domain, skills]) => (
+              <section
+                className="domain"
+                aria-label={domain}
+                key={domain}
+                style={
+                  canMotion
+                    ? ({
+                        viewTransitionName: `domain-${domain}`,
+                        viewTransitionClass: 'domain-vt',
+                      } as React.CSSProperties)
+                    : undefined
+                }
+              >
+                <h3>
+                  <span>{domain}</span>
+                  <span>{skills.length}</span>
+                </h3>
+                <ul>
+                  {skills.map((s) => {
+                    const isMatch = Boolean(isFiltered && matchesAll(s));
+                    const isSelected = selectedSkill?.name === s.name;
+                    const isHovered = hoveredSkill === s.name;
+                    const isPeer = !isHovered && peerSkills.has(s.name);
+                    const stagger = isMatch ? `${Math.min(matchIndex++ * 14, 240)}ms` : '0ms';
+                    return (
+                      <li
+                        className={`skill${s.personal ? ' is-personal' : ''}${isMatch ? ' is-match' : ''}${isSelected ? ' is-selected' : ''}${isHovered ? ' is-hovered' : ''}${isPeer ? ' is-peer' : ''}`}
+                        data-b={(bundlesOf.get(s.name) ?? []).join(' ')}
+                        key={s.name}
+                        style={{ '--stagger': stagger } as React.CSSProperties}
+                        onPointerEnter={() => setHoveredSkill(s.name)}
+                        onPointerLeave={() => setHoveredSkill((cur) => (cur === s.name ? null : cur))}
                       >
-                        <span>{s.name}</span>
-                        <span className="skill__version">{s.latest}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-                {domain === 'personal' ? (
-                  <li className="domain__placeholder">{skills.length} personal skills, hidden by default</li>
-                ) : null}
-              </ul>
-            </section>
-          ))}
-        </div>
+                        <button
+                          type="button"
+                          className="skill__trigger"
+                          aria-pressed={isSelected}
+                          onClick={(e) => handleSelectSkill(s, e.currentTarget)}
+                        >
+                          <span>{s.name}</span>
+                          <span className="skill__version">{s.latest}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                  {domain === 'personal' ? (
+                    <li className="domain__placeholder">{skills.length} personal skills, hidden by default</li>
+                  ) : null}
+                </ul>
+              </section>
+            ))}
+          </div>
+        )}
       </div>
     </Section>
   );

@@ -1,5 +1,8 @@
 export { ButtonLink, FamilyMark, Section } from '@ralvarez-ts/ui-landing';
 export { AnimatedNumber } from './AnimatedNumber';
+export type { WireSegment, WireTone } from './BezierWireOverlay';
+export { BezierWireOverlay, measureWire } from './BezierWireOverlay';
+export { BlueprintCircuit } from './BlueprintCircuit';
 export { BrandMark } from './BrandMark';
 export { Button } from './Button';
 export { CodeRegion } from './CodeRegion';
@@ -7,6 +10,7 @@ export { CopyBlock } from './CopyBlock';
 export { cx } from './cx';
 export { Eyebrow } from './Eyebrow';
 export { FilmControl } from './FilmControl';
+export { Magnetic } from './Magnetic';
 export { Panel } from './Panel';
 export { ReleaseSparkline } from './ReleaseSparkline';
 export type { TagTone } from './Tag';

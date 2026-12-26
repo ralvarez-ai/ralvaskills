@@ -1,18 +1,13 @@
 import { AnimatePresence, m, useScroll, useTransform } from 'motion/react';
 import type { CSSProperties } from 'react';
-import { Fragment, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
-import { BrandMark, ButtonLink, Eyebrow, FilmControl, Tag } from '../components/ui';
-import { profile, profileNames } from '../data/facts';
-import { type ApprovalState, HERO_STEPS } from '../data/site';
+import { BlueprintCircuit, BrandMark, ButtonLink, Eyebrow, FilmControl, Magnetic, Tag } from '../components/ui';
+import { profile } from '../data/facts';
+import { type ApprovalState, HERO_STEPS, STACK_PRESETS, type StackPresetId } from '../data/site';
 import { data } from '../data/types';
-import { EASE_OUT, SPRING_SNAPPY, useCanMotion, usePointerSpotlight } from '../lib/motion';
+import { EASE_OUT, SPRING_SNAPPY, useCanMotion, usePointerSpotlight, useSpecularSurface } from '../lib/motion';
 import { hideAll, revealAll, show, useFilm } from '../lib/useFilm';
-
-const NAMES = profileNames.join(', ');
-const INSTALLED = profile.candidates.map((c) => `${c.skill} ${c.latest}`).join(' · ');
-const PROPOSES = profile.candidates.map((c) => `${c.skill} ${c.latest}`).join(' · ');
-const NAMES_JSON = `{"names": [${profileNames.map((n) => `"${n}"`).join(', ')}]}`;
 
 function SignalBeam({
   direction,
@@ -46,7 +41,13 @@ function SignalBeam({
   );
 }
 
-export function Hero() {
+export function Hero({
+  stackId,
+  onStackChange,
+}: {
+  stackId: StackPresetId;
+  onStackChange: (id: StackPresetId) => void;
+}) {
   const heroRef = useRef<HTMLElement>(null);
   const fig = useRef<HTMLElement>(null);
   const ctl = useRef<HTMLButtonElement>(null);
@@ -56,47 +57,79 @@ export function Hero() {
   const [announce, setAnnounce] = useState('');
 
   usePointerSpotlight(heroRef);
+  useSpecularSurface(fig, { maxTilt: 0 });
   const { scrollY } = useScroll();
   const gridY = useTransform(scrollY, [0, 620], [0, 44]);
 
-  const { state, toggle, phase, jumpTo, complete } = useFilm(fig, ctl, () => {
-    const root = fig.current;
-    const card = you.current;
-    if (!root || !card) return null;
-    return {
-      total: 6800,
-      phases: [
-        { id: 1, at: 200 },
-        { id: 2, at: 2400 },
-        { id: 3, at: 4800 },
-      ],
-      steps: [
-        { at: 250, fn: () => show(root, 'a1') },
-        { at: 1150, fn: () => show(root, 'a2') },
-        { at: 2450, fn: () => show(root, 'b1') },
-        { at: 3050, fn: () => show(root, 'b2') },
-        {
-          at: 4250,
-          fn: () => {
-            card.classList.remove('is-pending');
-            setApprovalState('allowed');
+  const preset = useMemo(() => STACK_PRESETS.find((p) => p.id === stackId) ?? STACK_PRESETS[0], [stackId]);
+  const candidates = useMemo(() => {
+    if (!preset) return profile.candidates;
+    if (preset.useRealProfileVersions) return profile.candidates;
+    return preset.skills.map((skill) => ({
+      skill,
+      latest: data.latest[skill] ?? 'latest',
+      installed: false,
+      because: [],
+    }));
+  }, [preset]);
+
+  const names = candidates.map((c) => c.skill);
+  const namesCsv = names.join(', ');
+  const summaryList = candidates.map((c) => `${c.skill} ${c.latest}`).join(' · ');
+  const namesJson = `{"names": [${names.map((n) => `"${n}"`).join(', ')}]}`;
+  const signals = preset?.signals ?? profile.signals;
+  const isRealPreset = Boolean(preset?.real);
+
+  const { state, toggle, phase, jumpTo, complete } = useFilm(
+    fig,
+    ctl,
+    () => {
+      const root = fig.current;
+      const card = you.current;
+      if (!root || !card) return null;
+      return {
+        total: 6800,
+        phases: [
+          { id: 1, at: 200 },
+          { id: 2, at: 2400 },
+          { id: 3, at: 4800 },
+        ],
+        steps: [
+          { at: 250, fn: () => show(root, 'a1') },
+          { at: 1150, fn: () => show(root, 'a2') },
+          { at: 2450, fn: () => show(root, 'b1') },
+          { at: 3050, fn: () => show(root, 'b2') },
+          {
+            at: 4250,
+            fn: () => {
+              card.classList.remove('is-pending');
+              setApprovalState('allowed');
+            },
           },
+          { at: 4850, fn: () => show(root, 'c1') },
+          { at: 5750, fn: () => show(root, 'c2') },
+        ],
+        reset: () => {
+          hideAll(root);
+          card.classList.add('is-pending');
+          setApprovalState('pending');
         },
-        { at: 4850, fn: () => show(root, 'c1') },
-        { at: 5750, fn: () => show(root, 'c2') },
-      ],
-      reset: () => {
-        hideAll(root);
-        card.classList.add('is-pending');
-        setApprovalState('pending');
-      },
-      end: () => {
-        revealAll(root);
-        card.classList.remove('is-pending');
-        setApprovalState('allowed');
-      },
-    };
-  });
+        end: () => {
+          revealAll(root);
+          card.classList.remove('is-pending');
+          setApprovalState('allowed');
+        },
+      };
+    },
+    stackId,
+  );
+
+  const handleStackSelect = (nextId: StackPresetId, label: string) => {
+    if (nextId === stackId) return;
+    setApprovalState('allowed');
+    onStackChange(nextId);
+    setAnnounce(`Switched example stack to ${label}. Protocol trace and manifest updated.`);
+  };
 
   const handleDeny = () => {
     complete();
@@ -107,7 +140,7 @@ export function Hero() {
   const handleAllow = () => {
     complete();
     setApprovalState('allowed');
-    setAnnounce('install_skills approved; three skills installed.');
+    setAnnounce(`install_skills approved; ${names.length} skills installed.`);
   };
 
   const activeHeadline = approvalState === 'denied' ? 2 : phase;
@@ -124,6 +157,31 @@ export function Hero() {
               ? { tone: 'ok' as const, label: '03 install_skills' }
               : { tone: 'accent' as const, label: '01 project_profile' };
 
+  const wireFrame =
+    approvalState === 'denied'
+      ? {
+          id: 'denied',
+          tone: 'danger' as const,
+          json: '{"jsonrpc":"2.0","id":3,"error":{"code":-32001,"message":"user denied install_skills"}}',
+        }
+      : phase === 1
+        ? {
+            id: `p1-${stackId}`,
+            tone: 'accent' as const,
+            json: '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"project_profile","arguments":{}}}',
+          }
+        : phase === 2
+          ? {
+              id: `p2-${stackId}`,
+              tone: 'human' as const,
+              json: `{"jsonrpc":"2.0","id":2,"_meta":{"anthropic/requiresUserInteraction":true},"params":${namesJson}}`,
+            }
+          : {
+              id: `p3-${stackId}`,
+              tone: 'ok' as const,
+              json: `{"jsonrpc":"2.0","id":3,"result":{"installed":[${names.map((n) => `"${n}"`).join(',')}],"failed":[]}}`,
+            };
+
   return (
     <section
       ref={heroRef}
@@ -134,6 +192,7 @@ export function Hero() {
     >
       <m.div className="grid-texture" aria-hidden="true" style={canMotion ? { y: gridY } : undefined} />
       <div className="grid-spotlight" aria-hidden="true" />
+      <BlueprintCircuit />
       <div className="container agent-hero__container">
         <div className="agent-hero__top">
           <div>
@@ -152,7 +211,7 @@ export function Hero() {
               </span>
             </h1>
           </div>
-          <div>
+          <div className="agent-hero__right">
             <p className="agent-hero__lede reveal" style={{ '--i': 2 } as CSSProperties}>
               <code>rsk</code> gives your coding agent nine tools. Six only read: your project’s files, a catalogue of{' '}
               {data.skills.length} skills and the skill sources on your machine. The three that write,{' '}
@@ -160,34 +219,40 @@ export function Hero() {
               you on every call; the other clients get the read-only six until their approval flow is verified. None can
               trust a source: only you can, in a terminal.
             </p>
-            <div className="agent-hero__actions reveal" style={{ '--i': 3 } as CSSProperties}>
-              <ButtonLink href="#start" variant="primary">
-                Install rsk
-              </ButtonLink>
-              <ButtonLink href="#tools">The nine tools</ButtonLink>
+            <div className="agent-hero__cta-row reveal" style={{ '--i': 3 } as CSSProperties}>
+              <div className="agent-hero__actions">
+                <Magnetic>
+                  <ButtonLink href="#start" variant="primary">
+                    Install rsk
+                  </ButtonLink>
+                </Magnetic>
+                <Magnetic>
+                  <ButtonLink href="#tools">The nine tools</ButtonLink>
+                </Magnetic>
+              </div>
+              <dl className="hero-metrics" aria-label="Catalogue summary">
+                <div>
+                  <dt>skills</dt>
+                  <dd>{data.skills.length}</dd>
+                </div>
+                <div>
+                  <dt>bundles</dt>
+                  <dd>{data.bundles.length}</dd>
+                </div>
+                <div>
+                  <dt>clients</dt>
+                  <dd>10</dd>
+                </div>
+                <div>
+                  <dt>releases</dt>
+                  <dd>{data.releases}</dd>
+                </div>
+              </dl>
             </div>
-            <dl className="hero-metrics reveal" aria-label="Catalogue summary" style={{ '--i': 4 } as CSSProperties}>
-              <div>
-                <dt>skills</dt>
-                <dd>{data.skills.length}</dd>
-              </div>
-              <div>
-                <dt>bundles</dt>
-                <dd>{data.bundles.length}</dd>
-              </div>
-              <div>
-                <dt>clients</dt>
-                <dd>10</dd>
-              </div>
-              <div>
-                <dt>releases</dt>
-                <dd>{data.releases}</dd>
-              </div>
-            </dl>
           </div>
         </div>
 
-        <figure ref={fig} className="agent-loop agent-stage" id="c-film" aria-describedby="c-cap">
+        <figure ref={fig} className="agent-loop agent-stage specular-panel" id="c-film" aria-describedby="c-cap">
           <div className="agent-stage__bar">
             <span className="agent-stage__title">
               <span className="panel__dots" aria-hidden="true">
@@ -195,12 +260,61 @@ export function Hero() {
                 <i />
                 <i />
               </span>
-              MCP STDIO · PROTOCOL TRACE
+              MCP STDIO · TRACE
             </span>
+
+            <fieldset
+              className={`stack-switcher${canMotion ? ' has-spring-pill' : ''}`}
+              aria-label="Choose example stack"
+            >
+              {STACK_PRESETS.map((item) => {
+                const selected = item.id === stackId;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="stack-switcher__btn"
+                    aria-pressed={selected}
+                    onClick={() => handleStackSelect(item.id, item.label)}
+                  >
+                    {selected && canMotion ? (
+                      <m.span
+                        layoutId="hero-stack-pill"
+                        className="stack-switcher__pill"
+                        transition={SPRING_SNAPPY}
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                    {item.label}
+                  </button>
+                );
+              })}
+            </fieldset>
+
             <span className="agent-stage__status" data-tone={stageStatus.tone}>
               <i aria-hidden="true" />
               {stageStatus.label}
             </span>
+          </div>
+
+          <div className="wire-ticker" data-tone={wireFrame.tone} aria-hidden="true">
+            <span className="wire-ticker__badge">stdio</span>
+            {canMotion ? (
+              <AnimatePresence mode="wait" initial={false}>
+                <m.code
+                  key={wireFrame.id}
+                  className="wire-ticker__frame"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6, transition: { duration: 0.12, ease: EASE_OUT } }}
+                  transition={{ duration: 0.2, ease: EASE_OUT }}
+                >
+                  {wireFrame.json}
+                </m.code>
+              </AnimatePresence>
+            ) : (
+              <code className="wire-ticker__frame">{wireFrame.json}</code>
+            )}
           </div>
 
           <ol className="agent-loop__list" aria-label="The three calls, in order">
@@ -239,18 +353,18 @@ export function Hero() {
                     <dt>signals</dt>
                     <dd>
                       <dl className="signal-pairs" style={{ margin: 0 }}>
-                        {profile.signals.map((s) => (
-                          <Fragment key={s.kind}>
+                        {signals.map((s) => (
+                          <div className="signal-pair" key={`${stackId}-${s.kind}-${s.proof}`}>
                             <dt>{s.kind}</dt>
                             <dd>
                               <span className="call-card__note">←</span> {s.proof}
                             </dd>
-                          </Fragment>
+                          </div>
                         ))}
                       </dl>
                     </dd>
                     <dt>proposes</dt>
-                    <dd>{PROPOSES}</dd>
+                    <dd>{summaryList}</dd>
                   </dl>
                 </div>
               </div>
@@ -279,7 +393,7 @@ export function Hero() {
                   <p className="approval__question">
                     Allow <code>install_skills</code> from rsk?
                   </p>
-                  <p className="approval__names">{NAMES}</p>
+                  <p className="approval__names">{namesCsv}</p>
                   <div className="approval__actions">
                     <button
                       type="button"
@@ -361,7 +475,7 @@ export function Hero() {
                       <SignalBeam direction="right" tone="accent" />
                       <div className="call-card">
                         <span className="call-card__method">install_skills</span>
-                        <Tag tone="destructive">writes</Tag> <span className="call-card__note">{NAMES_JSON}</span>
+                        <Tag tone="destructive">writes</Tag> <span className="call-card__note">{namesJson}</span>
                       </div>
                     </div>
                     <div className="call__message" data-f="c2">
@@ -370,7 +484,7 @@ export function Hero() {
                         <span className="sr-only">rsk mcp replies: </span>
                         <dl>
                           <dt>installed</dt>
-                          <dd>{INSTALLED}</dd>
+                          <dd>{summaryList}</dd>
                           <dt>failed</dt>
                           <dd>none</dd>
                         </dl>
@@ -385,12 +499,21 @@ export function Hero() {
             {announce}
           </p>
           <figcaption className="agent-loop__caption" id="c-cap">
-            <p>
-              <Tag tone="readonly">real</Tag> Call 1 is a real <code>project_profile</code> response for a scratch Go
-              folder (go.mod, Dockerfile, cmd/demo/main.go). <Tag tone="sample">sample</Tag> Click <strong>Deny</strong>{' '}
-              or <strong>Allow</strong> in call 2 to test the gate; the dialog is drawn, and call 3’s reply is the shape
-              from <code>internal/mcp/install_tool.go</code> with real latest versions.
-            </p>
+            {isRealPreset ? (
+              <p>
+                <Tag tone="readonly">real</Tag> Call 1 is a real <code>project_profile</code> response for a scratch Go
+                folder (go.mod, Dockerfile, cmd/demo/main.go). <Tag tone="sample">sample</Tag> Click{' '}
+                <strong>Deny</strong> or <strong>Allow</strong> in call 2 to test the gate; the dialog is drawn, and
+                call 3’s reply is the shape from <code>internal/mcp/install_tool.go</code> with real latest versions.
+              </p>
+            ) : (
+              <p>
+                <Tag tone="sample">sample stack</Tag> Illustrative {preset?.label} folder (
+                {signals.map((s) => s.proof).join(', ')}) synced live into <code>#writes</code> below, using real latest
+                versions from <code>catalog.json</code>. Switch back to <strong>Go + Docker CLI</strong> for the real
+                captured call.
+              </p>
+            )}
             <FilmControl
               state={state}
               onToggle={toggle}

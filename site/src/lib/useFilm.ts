@@ -32,6 +32,7 @@ interface FilmControls {
   pause: () => void;
   jumpTo: (ms: number) => void;
   complete: () => void;
+  replay: () => void;
 }
 
 /**
@@ -44,6 +45,7 @@ export function useFilm(
   rootRef: React.RefObject<HTMLElement | null>,
   ctlRef: React.RefObject<HTMLButtonElement | null>,
   build: () => Timeline | null,
+  timelineKey = '',
 ) {
   const [state, setState] = useState<FilmState>('done');
   const [phase, setPhase] = useState<number>(0);
@@ -52,9 +54,11 @@ export function useFilm(
     pause: () => {},
     jumpTo: () => {},
     complete: () => {},
+    replay: () => {},
   });
   const buildRef = useRef(build);
   buildRef.current = build;
+  const prevKeyRef = useRef(timelineKey);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -62,6 +66,9 @@ export function useFilm(
     if (!root || !ctl) return;
     const timeline = buildRef.current();
     if (!timeline) return;
+
+    const keyChanged = prevKeyRef.current !== timelineKey;
+    prevKeyRef.current = timelineKey;
 
     let t = 0;
     let last = 0;
@@ -174,7 +181,16 @@ export function useFilm(
       setState('paused');
     };
 
-    controlsRef.current = { play, pause, jumpTo, complete: finish };
+    const replay = () => {
+      if (!motionAllowed()) {
+        finish();
+        return;
+      }
+      started = false;
+      play();
+    };
+
+    controlsRef.current = { play, pause, jumpTo, complete: finish, replay };
 
     const onVisibility = () => {
       if (document.hidden && playing) pause();
@@ -182,7 +198,36 @@ export function useFilm(
     document.addEventListener('visibilitychange', onVisibility);
 
     let io: IntersectionObserver | undefined;
-    if (motionAllowed() && 'IntersectionObserver' in window) {
+    if (keyChanged) {
+      if (!motionAllowed()) {
+        finish();
+      } else {
+        const rect = root.getBoundingClientRect();
+        const inView = rect.top < window.innerHeight * 0.92 && rect.bottom > window.innerHeight * 0.08;
+        if (inView) {
+          replay();
+        } else {
+          // Off-screen stack swap: keep settled markup visible until scrolled into view.
+          revealAll(root);
+          root.classList.remove('is-filming');
+          ctl.style.setProperty('--p', '1');
+          updatePhase(0);
+          setState('done');
+          if ('IntersectionObserver' in window) {
+            io = new IntersectionObserver(
+              (entries) => {
+                if (entries[0]?.isIntersecting && !started) {
+                  io?.disconnect();
+                  play();
+                }
+              },
+              { threshold: 0.3 },
+            );
+            io.observe(root);
+          }
+        }
+      }
+    } else if (motionAllowed() && 'IntersectionObserver' in window) {
       io = new IntersectionObserver(
         (entries) => {
           if (entries[0]?.isIntersecting && !started) {
@@ -201,7 +246,7 @@ export function useFilm(
       io?.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [rootRef, ctlRef]);
+  }, [rootRef, ctlRef, timelineKey]);
 
   const toggle = useCallback(() => {
     if (state === 'playing') controlsRef.current.pause();
@@ -216,7 +261,11 @@ export function useFilm(
     controlsRef.current.complete();
   }, []);
 
-  return { state, toggle, phase, jumpTo, complete };
+  const replay = useCallback(() => {
+    controlsRef.current.replay();
+  }, []);
+
+  return { state, toggle, phase, jumpTo, complete, replay };
 }
 
 /** Film helpers that work on the rendered figure. */

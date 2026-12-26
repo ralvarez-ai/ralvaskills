@@ -1,6 +1,7 @@
 import { m } from 'motion/react';
 import { useState } from 'react';
 
+import { ClientFanOut } from '../components/ClientFanOut';
 import { CodeRegion, Eyebrow, Panel, Section, Tag } from '../components/ui';
 import { rskNewClaudeMd } from '../data/facts';
 import { FILE_PHASE_OPTIONS, type FilePhase, INSTALL_FILES, NEW_FILES, UNTOUCHED_FILES } from '../data/site';
@@ -149,6 +150,9 @@ export function Files() {
             <code>rsk destroy</code> removes the note and the MCP registration and leaves <code>AGENTS.md</code> alone.
           </p>
         </div>
+      </div>
+      <div className="container">
+        <ClientFanOut />
       </div>
     </Section>
   );

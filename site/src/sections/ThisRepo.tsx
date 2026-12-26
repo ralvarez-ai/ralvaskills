@@ -1,6 +1,15 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { CodeRegion, Eyebrow, Panel, Section, Tag } from '../components/ui';
+import {
+  BezierWireOverlay,
+  CodeRegion,
+  Eyebrow,
+  measureWire,
+  Panel,
+  Section,
+  Tag,
+  type WireSegment,
+} from '../components/ui';
 import { data } from '../data/types';
 
 const LOCK = [...data.repoLock].sort((a, b) => a.name.localeCompare(b.name));
@@ -15,10 +24,41 @@ function extractSkillName(line: string): string | null {
 }
 
 export function ThisRepo() {
+  const manifestRef = useRef<HTMLDivElement>(null);
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
   const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
+  const [wires, setWires] = useState<WireSegment[]>([]);
   const activeSkill = hoveredSkill ?? selectedSkill;
   const lineSkills = useMemo(() => MOD_LINES.map((line) => extractSkillName(line)), []);
+
+  const recomputeWires = useCallback(() => {
+    const container = manifestRef.current;
+    if (!container || !activeSkill) {
+      setWires([]);
+      return;
+    }
+    const modEl = container.querySelector(`[data-mod-skill="${activeSkill}"]`);
+    const lockEl = container.querySelector(`[data-lock-skill="${activeSkill}"]`);
+    const seg = measureWire(container, modEl, lockEl, `repo-${activeSkill}`, {
+      tone: PINNED.has(activeSkill) ? 'ok' : 'accent',
+      active: true,
+      pulse: true,
+    });
+    setWires(seg ? [seg] : []);
+  }, [activeSkill]);
+
+  useEffect(() => {
+    recomputeWires();
+    const container = manifestRef.current;
+    if (!container) return;
+    const ro = new ResizeObserver(recomputeWires);
+    ro.observe(container);
+    window.addEventListener('resize', recomputeWires, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', recomputeWires);
+    };
+  }, [recomputeWires]);
 
   return (
     <Section id="this-repo" labelledBy="a-real-h" tone="ink" className="manifest-ink">
@@ -29,7 +69,8 @@ export function ThisRepo() {
         <h2 id="a-real-h" className="reveal">
           The repository that ships rsk runs on rsk.
         </h2>
-        <div className="real-manifest">
+        <div ref={manifestRef} className="real-manifest real-manifest--wired">
+          <BezierWireOverlay containerRef={manifestRef} segments={wires} />
           <div className="reveal">
             <Panel
               title="ralvaskills/.rsk/rsk.mod"
@@ -46,6 +87,7 @@ export function ThisRepo() {
                         // biome-ignore lint/suspicious/noArrayIndexKey: static manifest lines
                         key={i}
                         type="button"
+                        data-mod-skill={skill}
                         className={`mod-line mod-line--btn${isLit ? ' is-lit' : ''}`}
                         aria-pressed={selectedSkill === skill}
                         onPointerEnter={() => setHoveredSkill(skill)}
@@ -107,6 +149,7 @@ export function ThisRepo() {
                   return (
                     <tr
                       key={entry.name}
+                      data-lock-skill={entry.name}
                       className={isLit ? 'is-lit' : undefined}
                       onPointerEnter={() => setHoveredSkill(entry.name)}
                       onPointerLeave={() => setHoveredSkill(null)}

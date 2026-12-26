@@ -3,12 +3,17 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Eyebrow, Section } from '../components/ui';
 import { registryHost } from '../data/facts';
-import { useCanMotion } from '../lib/motion';
+import { useCanMotion, useSpecularSurface } from '../lib/motion';
 
 export function Trade() {
   const canMotion = useCanMotion();
   const gridRef = useRef<HTMLDivElement>(null);
+  const giveRef = useRef<HTMLDivElement>(null);
+  const takeRef = useRef<HTMLDivElement>(null);
   const [wide, setWide] = useState(false);
+
+  useSpecularSurface(giveRef, { maxTilt: 2.2 });
+  useSpecularSurface(takeRef, { maxTilt: 2.2 });
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 900px)');
@@ -35,7 +40,16 @@ export function Trade() {
           One binary and one config file for every project. One dependency in exchange.
         </h2>
         <div ref={gridRef} className="tradeoff">
-          <m.div className="tradeoff__give reveal" style={parallaxActive ? { y: giveY } : undefined}>
+          <m.div
+            ref={giveRef}
+            className="tradeoff__give specular-panel specular-panel--tilt reveal"
+            style={
+              {
+                ...(parallaxActive ? { y: giveY } : undefined),
+                '--specular-color': 'var(--status-ok)',
+              } as React.CSSProperties
+            }
+          >
             <span className="tradeoff__rule" aria-hidden="true" />
             <h3>
               <svg className="tradeoff__icon" viewBox="0 0 16 16" aria-hidden="true">
@@ -62,7 +76,16 @@ export function Trade() {
               </li>
             </ul>
           </m.div>
-          <m.div className="tradeoff__take reveal" style={parallaxActive ? { y: takeY } : undefined}>
+          <m.div
+            ref={takeRef}
+            className="tradeoff__take specular-panel specular-panel--tilt reveal"
+            style={
+              {
+                ...(parallaxActive ? { y: takeY } : undefined),
+                '--specular-color': 'var(--status-warn)',
+              } as React.CSSProperties
+            }
+          >
             <span className="tradeoff__rule" aria-hidden="true" />
             <h3>
               <svg className="tradeoff__icon" viewBox="0 0 16 16" aria-hidden="true">

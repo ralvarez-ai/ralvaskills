@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { CodeRegion, Eyebrow, Section, Tag } from '../components/ui';
+import { BezierWireOverlay, CodeRegion, Eyebrow, measureWire, Section, Tag, type WireSegment } from '../components/ui';
 import { profile, signals } from '../data/facts';
 import { useCanMotion } from '../lib/motion';
 
@@ -8,9 +8,10 @@ const HITS = new Set(profile.signals.map((s) => s.kind));
 const JSON_LINES = JSON.stringify(profile, null, 1).split('\n');
 
 /** Map each matched signal kind to the JSON lines in `candidates` and `signals`. */
-function findMatchingLines(kind: string | null): Set<number> {
+function findMatchingLines(kind: string | null): { lit: Set<number>; anchors: number[] } {
   const lit = new Set<number>();
-  if (!kind || !HITS.has(kind)) return lit;
+  const anchors: number[] = [];
+  if (!kind || !HITS.has(kind)) return { lit, anchors };
 
   const candidate = profile.candidates.find((c) => c.because.includes(kind));
   let inBlock = false;
@@ -31,6 +32,7 @@ function findMatchingLines(kind: string | null): Set<number> {
         const matchesSignal = blockText.includes(`"kind": "${kind}"`);
         const matchesCandidate = candidate ? blockText.includes(`"skill": "${candidate.skill}"`) : false;
         if (matchesSignal || matchesCandidate) {
+          anchors.push(Math.round((blockStart + i) / 2));
           for (let j = blockStart; j <= i; j += 1) lit.add(j);
         }
         inBlock = false;
@@ -39,15 +41,17 @@ function findMatchingLines(kind: string | null): Set<number> {
       }
     }
   }
-  return lit;
+  return { lit, anchors };
 }
 
 export function Signals() {
   const canMotion = useCanMotion();
+  const splitRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLTableElement>(null);
   const [scanning, setScanning] = useState(false);
   const [selectedSignal, setSelectedSignal] = useState<string | null>(null);
   const [hoveredSignal, setHoveredSignal] = useState<string | null>(null);
+  const [wires, setWires] = useState<WireSegment[]>([]);
   const activeSignal = hoveredSignal ?? selectedSignal;
 
   useEffect(() => {
@@ -66,10 +70,45 @@ export function Signals() {
     return () => io.disconnect();
   }, [canMotion]);
 
-  const litLines = useMemo(() => findMatchingLines(activeSignal), [activeSignal]);
+  const { lit: litLines, anchors } = useMemo(() => findMatchingLines(activeSignal), [activeSignal]);
   const activeRow = signals.find((s) => s.kind === activeSignal);
   const activeHit = activeSignal ? profile.signals.find((s) => s.kind === activeSignal) : undefined;
   const activeCandidate = activeSignal ? profile.candidates.find((c) => c.because.includes(activeSignal)) : undefined;
+
+  const recomputeWires = useCallback(() => {
+    const container = splitRef.current;
+    if (!container || !activeSignal || anchors.length === 0) {
+      setWires([]);
+      return;
+    }
+    const rowEl = container.querySelector(`[data-signal-row="${activeSignal}"]`);
+    const next: WireSegment[] = [];
+    for (let i = 0; i < anchors.length; i += 1) {
+      const lineIdx = anchors[i];
+      if (lineIdx === undefined) continue;
+      const lineEl = container.querySelector(`[data-json-line="${lineIdx}"]`);
+      const seg = measureWire(container, rowEl, lineEl, `sig-${activeSignal}-${lineIdx}`, {
+        tone: i === 0 ? 'accent' : 'ok',
+        active: true,
+        pulse: true,
+      });
+      if (seg) next.push(seg);
+    }
+    setWires(next);
+  }, [activeSignal, anchors]);
+
+  useEffect(() => {
+    recomputeWires();
+    const container = splitRef.current;
+    if (!container) return;
+    const ro = new ResizeObserver(recomputeWires);
+    ro.observe(container);
+    window.addEventListener('resize', recomputeWires, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', recomputeWires);
+    };
+  }, [recomputeWires]);
 
   return (
     <Section id="profile" labelledBy="c-sig-h">
@@ -79,7 +118,8 @@ export function Signals() {
         <h2 id="c-sig-h" className="reveal">
           What <code>project_profile</code> looks for.
         </h2>
-        <div className="split">
+        <div ref={splitRef} className="split split--wired">
+          <BezierWireOverlay containerRef={splitRef} segments={wires} />
           <div className="reveal">
             <table ref={tableRef} className={`signal-table${scanning ? ' is-scanning' : ''}`}>
               <caption className="sr-only">Signals, the files that prove them, and the skills proposed</caption>
@@ -97,6 +137,7 @@ export function Signals() {
                   return (
                     <tr
                       key={s.kind}
+                      data-signal-row={s.kind}
                       className={`${isHit ? 'is-hit' : ''}${isTraced ? ' is-traced' : ''}`.trim() || undefined}
                       onPointerEnter={() => setHoveredSignal(s.kind)}
                       onPointerLeave={() => setHoveredSignal(null)}
@@ -143,6 +184,7 @@ export function Signals() {
                 <span
                   // biome-ignore lint/suspicious/noArrayIndexKey: static JSON output lines
                   key={i}
+                  data-json-line={i}
                   className={`json-line${litLines.has(i) ? ' is-lit' : ''}`}
                 >
                   {line}

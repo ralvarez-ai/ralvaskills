@@ -47,9 +47,9 @@
   margin-left: 1px;
   vertical-align: -0.15em;
   background: currentColor;
-  animation: k-blink 1s steps(1) infinite;
+  animation: rsk-blink 1s steps(1) infinite;
 }
-@keyframes k-blink {
+@keyframes rsk-blink {
   50% {
     opacity: 0;
   }
@@ -194,6 +194,175 @@
       transform: scaleY(var(--h, 1));
     }
   }
+  @keyframes rsk-circuit-pulse {
+    0% {
+      stroke-dashoffset: 1.25;
+      opacity: 0;
+    }
+    12% {
+      opacity: 0.9;
+    }
+    70% {
+      opacity: 0.8;
+    }
+    100% {
+      stroke-dashoffset: -0.25;
+      opacity: 0;
+    }
+  }
+  @keyframes rsk-wire-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes rsk-curve-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+/* Magnetic control wrapper */
+.magnetic {
+  display: inline-flex;
+}
+
+/* Specular machined border sheen and optional subtle 3D perspective tilt */
+.specular-panel {
+  position: relative;
+  --specular-color: var(--text-accent);
+}
+.specular-panel::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  background: radial-gradient(
+    280px circle at var(--sx, 50%) var(--sy, 50%),
+    color-mix(in srgb, var(--specular-color) 78%, transparent),
+    transparent 62%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: opacity 0.24s var(--ease-out);
+}
+.specular-panel[data-specular="on"]::before {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .has-motion .specular-panel--tilt {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.28s var(--ease-out);
+    will-change: transform;
+  }
+  .has-motion .specular-panel--tilt[data-specular="on"] {
+    transition: transform 0.1s linear;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .specular-panel::before {
+    display: none;
+  }
+}
+
+/* Mechanical vertical-drum odometer */
+.odometer {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.odometer__slot {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+}
+.odometer__strip {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+.odometer__digit,
+.odometer__char {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+/* Dynamic SVG Bezier wire overlays */
+.bezier-wire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 0;
+}
+.bezier-wire__group {
+  color: var(--text-accent);
+}
+.bezier-wire__group[data-tone="ok"] {
+  color: var(--status-ok);
+}
+.bezier-wire__group[data-tone="human"] {
+  color: var(--human);
+}
+.bezier-wire__path {
+  fill: none;
+  stroke: var(--border-control);
+  stroke-width: 1.25;
+  stroke-opacity: 0.36;
+  transition:
+    stroke 0.2s ease,
+    stroke-opacity 0.2s ease,
+    stroke-width 0.2s ease;
+}
+.bezier-wire__path.is-active {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-opacity: 0.95;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.bezier-wire__glow {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 6;
+  stroke-opacity: 0.16;
+  stroke-linecap: round;
+}
+.bezier-wire__node {
+  fill: currentColor;
+}
+.bezier-wire__pulse {
+  fill: var(--surface-raised);
+  stroke: currentColor;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bezier-wire__path.is-active {
+    animation: rsk-wire-draw 0.32s var(--ease-out) 1 both;
+  }
 }
 
 /* View Transition scoping: root wipe for theme, local domain morph for catalogue. */
@@ -242,5 +411,11 @@ html[data-vt="catalogue"] ::view-transition {
   .section-rail__spine i {
     background: CanvasText;
     forced-color-adjust: none;
+  }
+  .specular-panel::before,
+  .blueprint-circuit,
+  .bezier-wire__glow,
+  .bezier-wire__pulse {
+    display: none;
   }
 }

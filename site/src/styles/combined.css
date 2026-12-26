@@ -23,7 +23,7 @@
     align-self: start;
   }
 }
-#catalogue .filter-count {
+.catalogue__top .filter-count {
   font-size: var(--text-numeral);
 }
 .call-marker {

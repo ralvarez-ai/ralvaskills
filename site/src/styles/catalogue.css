@@ -53,11 +53,61 @@
 .release-sparkline__readout {
   color: var(--text-accent);
 }
+.release-sparkline__chart {
+  position: relative;
+  height: 60px;
+}
+.release-sparkline__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.release-sparkline__area {
+  transition: opacity 0.45s var(--ease-out);
+}
+.release-sparkline__line {
+  fill: none;
+  stroke: var(--text-accent);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.release-sparkline__crosshair {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  transform: translateX(-0.5px);
+  background: color-mix(in srgb, var(--text-accent) 46%, transparent);
+  pointer-events: none;
+  z-index: 2;
+}
+.release-sparkline__dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  transform: translate(-50%, 50%);
+  background: var(--text-accent);
+  border: 2px solid var(--surface-raised);
+  box-shadow: 0 0 0 3px var(--glow-accent);
+  pointer-events: none;
+  z-index: 3;
+  transition:
+    left 120ms var(--ease-out),
+    bottom 120ms var(--ease-out);
+}
 .release-sparkline__bars {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: repeat(32, minmax(0, 1fr));
   gap: 3px;
-  height: 44px;
+  height: 100%;
   align-items: stretch;
 }
 .release-sparkline__bar {
@@ -73,14 +123,14 @@
   width: 100%;
   height: 100%;
   border-radius: 2px 2px 1px 1px;
-  background: color-mix(in srgb, var(--text-accent) 42%, var(--surface-sunken));
+  background: color-mix(in srgb, var(--text-accent) 22%, transparent);
   transform-origin: 50% 100%;
   transform: scaleY(var(--h, 1));
   transition: background-color var(--duration-1);
 }
 .release-sparkline__bar:hover .release-sparkline__fill,
 .release-sparkline__bar.is-active .release-sparkline__fill {
-  background: var(--text-accent);
+  background: color-mix(in srgb, var(--text-accent) 68%, transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
   .release-sparkline.is-animated .release-sparkline__fill {
@@ -89,6 +139,132 @@
   .release-sparkline.is-animated.is-entered .release-sparkline__fill {
     animation: rsk-spark-rise 0.52s var(--ease-out) var(--d, 0ms) both;
   }
+  .release-sparkline.is-animated .release-sparkline__line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .release-sparkline.is-animated.is-entered .release-sparkline__line {
+    animation: rsk-curve-draw 0.9s var(--ease-out) 0.1s both;
+  }
+  .release-sparkline.is-animated .release-sparkline__area {
+    opacity: 0;
+  }
+  .release-sparkline.is-animated.is-entered .release-sparkline__area {
+    opacity: 1;
+  }
+}
+
+/* Instant catalogue search */
+.catalogue-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0 12px 0 14px;
+  min-height: 46px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-panel);
+  background: var(--surface-raised);
+  transition:
+    border-color var(--duration-1),
+    box-shadow var(--duration-1);
+}
+.catalogue-search:focus-within {
+  border-color: var(--text-accent);
+  box-shadow: 0 0 0 3px var(--glow-accent);
+}
+.catalogue-search__icon {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  flex: none;
+}
+.catalogue-search__input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-strong);
+  font: 500 var(--text-sm) / 1.4 var(--font-mono);
+  padding: 10px 0;
+}
+.catalogue-search__input::placeholder {
+  color: var(--text-muted);
+}
+.catalogue-search__kbd {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font: 600 var(--text-2xs) var(--font-mono);
+}
+.catalogue-search__clear {
+  flex: none;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--surface-sunken);
+  color: var(--text-strong);
+  font: 600 var(--text-2xs) var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+.catalogue-search__clear:hover {
+  border-color: var(--text-accent);
+  color: var(--text-accent);
+}
+@media (pointer: coarse) {
+  .catalogue-search__clear {
+    min-height: 44px;
+  }
+}
+
+/* Empty search recovery card */
+.catalogue-empty {
+  padding: 28px 24px;
+  border: 1px dashed var(--border-control);
+  border-radius: var(--radius-panel);
+  background: var(--surface-raised);
+  text-align: center;
+}
+.catalogue-empty p {
+  margin: 0 0 16px;
+  color: var(--text-muted);
+}
+.catalogue-empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.catalogue-empty__btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-strong);
+  font: 600 var(--text-xs) var(--font-mono);
+  cursor: pointer;
+}
+.catalogue-empty__btn:hover {
+  border-color: var(--text-accent);
+}
+.catalogue-empty__btn--accent {
+  background: var(--text-accent);
+  border-color: var(--text-accent);
+  color: var(--on-accent);
 }
 
 /* Explorer header + filter chips */
@@ -195,6 +371,7 @@
 
 /* Interactive Skill Spec Inspector */
 .skill-inspector {
+  scroll-margin-top: 84px;
   margin: 0 0 22px;
   padding: 18px 22px;
   border: 1px solid var(--text-accent);
@@ -350,15 +527,23 @@
   gap: 6px;
 }
 .skill {
+  scroll-margin-top: 84px;
   border: 1px solid var(--border-subtle);
   border-radius: 3px;
   background: var(--surface-raised);
   transition:
     border-color var(--duration-1),
-    background-color var(--duration-1);
+    background-color var(--duration-1),
+    box-shadow var(--duration-1);
 }
-.skill:hover {
+.skill:hover,
+.skill.is-hovered {
   border-color: var(--text-accent);
+}
+.skill.is-peer {
+  border-color: color-mix(in srgb, var(--text-accent) 72%, var(--border-subtle));
+  background: var(--surface-selected);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text-accent) 22%, transparent);
 }
 .skill.is-selected {
   border-color: var(--text-accent);

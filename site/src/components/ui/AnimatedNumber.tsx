@@ -1,36 +1,56 @@
-import { useMotionValue, useSpring } from 'motion/react';
-import { useEffect, useRef } from 'react';
+import { m } from 'motion/react';
 
 import { useCanMotion } from '../../lib/motion';
+import { cx } from './cx';
+
+const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 
 /**
- * Spring-interpolated integer counter that writes directly to the DOM node to
- * avoid React re-renders while keeping SSR and reduced-motion output exact.
+ * Mechanical vertical-drum odometer for live integer counters.
+ * Renders plain exact text during SSR and under `prefers-reduced-motion: reduce`.
  */
 export function AnimatedNumber({ value, className }: { value: number; className?: string }) {
-  const spanRef = useRef<HTMLSpanElement>(null);
   const canMotion = useCanMotion();
-  const raw = useMotionValue(value);
-  const spring = useSpring(raw, { stiffness: 260, damping: 28, mass: 0.7 });
+  const text = String(value);
 
-  useEffect(() => {
-    if (!canMotion) {
-      if (spanRef.current) spanRef.current.textContent = String(value);
-      raw.jump(value);
-      return;
-    }
-    raw.set(value);
-  }, [canMotion, raw, value]);
+  if (!canMotion) {
+    return (
+      <span className={className} aria-hidden="true">
+        {text}
+      </span>
+    );
+  }
 
-  useEffect(() => {
-    return spring.on('change', (latest) => {
-      if (spanRef.current) spanRef.current.textContent = String(Math.round(latest));
-    });
-  }, [spring]);
-
+  const chars = text.split('');
   return (
-    <span ref={spanRef} className={className} aria-hidden="true">
-      {value}
+    <span className={cx('odometer', className)} aria-hidden="true" data-value={text}>
+      {chars.map((char, idx) => {
+        const digit = Number(char);
+        const slotKey = chars.length - idx;
+        if (Number.isNaN(digit)) {
+          return (
+            <span key={`c-${slotKey}`} className="odometer__char">
+              {char}
+            </span>
+          );
+        }
+        return (
+          <span key={`d-${slotKey}`} className="odometer__slot">
+            <m.span
+              className="odometer__strip"
+              initial={false}
+              animate={{ y: `${-digit * 10}%` }}
+              transition={{ type: 'spring', stiffness: 240, damping: 24, mass: 0.75 }}
+            >
+              {DIGITS.map((d) => (
+                <span key={d} className="odometer__digit">
+                  {d}
+                </span>
+              ))}
+            </m.span>
+          </span>
+        );
+      })}
     </span>
   );
 }

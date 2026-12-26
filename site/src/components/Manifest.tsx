@@ -11,12 +11,22 @@ import { FilmControl, Panel, Tag } from './ui';
 
 interface ManifestProps {
   names: string[];
+  pinned: string;
+  dirLabel: string;
+  stackKey: string;
   second: string;
   agent?: boolean;
   caption: ReactNode;
 }
 
 const S = ({ value }: { value: string }) => <span className="syntax-string">{`"${value}"`}</span>;
+
+function fillPinned(el: HTMLSpanElement, pinned: string) {
+  const str = document.createElement('span');
+  str.className = 'syntax-string';
+  str.textContent = `"${pinned}"`;
+  el.replaceChildren('[', str, ']');
+}
 
 function Cmd({ k, text }: { k: string; text: string }) {
   return (
@@ -38,7 +48,7 @@ function Cmd({ k, text }: { k: string; text: string }) {
  * The manifest device: terminal, SVG causal conduit, manifest assembling line
  * by line and lock resolving beneath it.
  */
-export function Manifest({ names, second, agent = false, caption }: ManifestProps) {
+export function Manifest({ names, pinned, dirLabel, stackKey, second, agent = false, caption }: ManifestProps) {
   const fig = useRef<HTMLElement>(null);
   const ctl = useRef<HTMLButtonElement>(null);
   const pin = useRef<HTMLSpanElement>(null);
@@ -69,7 +79,7 @@ export function Manifest({ names, second, agent = false, caption }: ManifestProp
         <>
           <span className="syntax-key">pinned</span> ={' '}
           <span className="manifest-file__pinned" ref={pin}>
-            [<S value="go-architect" />]
+            [<S value={pinned} />]
           </span>
         </>
       ),
@@ -88,59 +98,60 @@ export function Manifest({ names, second, agent = false, caption }: ManifestProp
     })),
   ];
 
-  const { state, toggle, phase, jumpTo } = useFilm(fig, ctl, () => {
-    const root = fig.current;
-    if (!root) return null;
-    const pinEl = pin.current;
-    const pinRow = pinLine.current;
-    const rows = root.querySelectorAll('tr[data-f]').length;
-    const steps: { at: number; dur?: number; fn: (p: number) => void }[] = [
-      { at: 150, fn: () => show(root, 'c1') },
-      { at: 200, dur: 550, fn: (p) => type(root.querySelector('[data-f="c1"] [data-t]'), p) },
-      { at: 950, fn: () => show(root, 'o1') },
-      { at: 1150, fn: () => show(root, 'new') },
-      { at: 1700, fn: () => show(root, 'c2') },
-      { at: 1750, dur: 900, fn: (p) => type(root.querySelector('[data-f="c2"] [data-t]'), p) },
-    ];
-    for (let i = 0; i < rows; i += 1) steps.push({ at: 2850 + i * 230, fn: () => show(root, `s${i}`) });
-    steps.push({ at: 4200, fn: () => show(root, 'c3') });
-    steps.push({ at: 4250, dur: 800, fn: (p) => type(root.querySelector('[data-f="c3"] [data-t]'), p) });
-    steps.push({
-      at: 5250,
-      fn: () => {
-        if (!pinEl) return;
-        pinEl.dataset.full ??= pinEl.innerHTML;
-        pinEl.innerHTML = pinEl.dataset.full;
-        pinRow?.classList.add('is-changed');
-      },
-    });
+  const { state, toggle, phase, jumpTo } = useFilm(
+    fig,
+    ctl,
+    () => {
+      const root = fig.current;
+      if (!root) return null;
+      const pinEl = pin.current;
+      const pinRow = pinLine.current;
+      const rows = root.querySelectorAll('tr[data-f]').length;
+      const steps: { at: number; dur?: number; fn: (p: number) => void }[] = [
+        { at: 150, fn: () => show(root, 'c1') },
+        { at: 200, dur: 550, fn: (p) => type(root.querySelector('[data-f="c1"] [data-t]'), p) },
+        { at: 950, fn: () => show(root, 'o1') },
+        { at: 1150, fn: () => show(root, 'new') },
+        { at: 1700, fn: () => show(root, 'c2') },
+        { at: 1750, dur: 900, fn: (p) => type(root.querySelector('[data-f="c2"] [data-t]'), p) },
+      ];
+      for (let i = 0; i < rows; i += 1) steps.push({ at: 2850 + i * 230, fn: () => show(root, `s${i}`) });
+      steps.push({ at: 4200, fn: () => show(root, 'c3') });
+      steps.push({ at: 4250, dur: 800, fn: (p) => type(root.querySelector('[data-f="c3"] [data-t]'), p) });
+      steps.push({
+        at: 5250,
+        fn: () => {
+          if (!pinEl) return;
+          fillPinned(pinEl, pinned);
+          pinRow?.classList.add('is-changed');
+        },
+      });
 
-    return {
-      total: 6400,
-      phases: [
-        { id: 1, at: 150 },
-        { id: 2, at: 1700 },
-        { id: 3, at: 4200 },
-      ],
-      steps,
-      reset: () => {
-        hideAll(root);
-        root.querySelectorAll<HTMLElement>('[data-t]').forEach((el) => {
-          el.textContent = '';
-        });
-        if (pinEl) {
-          pinEl.dataset.full ??= pinEl.innerHTML;
-          pinEl.textContent = '[]';
-        }
-        pinRow?.classList.remove('is-changed');
-      },
-      end: () => {
-        revealAll(root);
-        if (pinEl?.dataset.full) pinEl.innerHTML = pinEl.dataset.full;
-        if (pinRow) setTimeout(() => pinRow.classList.remove('is-changed'), 900);
-      },
-    };
-  });
+      return {
+        total: 6400,
+        phases: [
+          { id: 1, at: 150 },
+          { id: 2, at: 1700 },
+          { id: 3, at: 4200 },
+        ],
+        steps,
+        reset: () => {
+          hideAll(root);
+          root.querySelectorAll<HTMLElement>('[data-t]').forEach((el) => {
+            el.textContent = '';
+          });
+          if (pinEl) pinEl.textContent = '[]';
+          pinRow?.classList.remove('is-changed');
+        },
+        end: () => {
+          revealAll(root);
+          if (pinEl) fillPinned(pinEl, pinned);
+          if (pinRow) setTimeout(() => pinRow.classList.remove('is-changed'), 900);
+        },
+      };
+    },
+    stackKey,
+  );
 
   const leftLit = phase === 1 || phase === 2 || phase === 3;
   const rightLit = phase === 2;
@@ -183,7 +194,7 @@ export function Manifest({ names, second, agent = false, caption }: ManifestProp
             <i />
             <i />
           </span>
-          ~/demo — a Go project
+          {dirLabel}
         </div>
         <ol className="command-list" aria-label="Commands run">
           <Cmd k="c1" text="rsk new" />
@@ -207,7 +218,7 @@ export function Manifest({ names, second, agent = false, caption }: ManifestProp
           ) : (
             <Cmd k="c2" text={second} />
           )}
-          <Cmd k="c3" text="rsk pin go-architect" />
+          <Cmd k="c3" text={`rsk pin ${pinned}`} />
         </ol>
       </div>
 
@@ -234,7 +245,7 @@ export function Manifest({ names, second, agent = false, caption }: ManifestProp
                 className="manifest-file__line"
                 data-f={line.k}
                 // biome-ignore lint/suspicious/noArrayIndexKey: a static list of lines; the step keys repeat, so the index is what makes them unique
-                key={`${line.k}-${i}`}
+                key={`${stackKey}-${line.k}-${i}`}
                 id={line.pinned ? 'a-pin' : undefined}
                 ref={line.pinned ? pinLine : undefined}
               >
@@ -259,7 +270,7 @@ export function Manifest({ names, second, agent = false, caption }: ManifestProp
             </thead>
             <tbody>
               {names.map((n, i) => (
-                <tr data-f={`s${i}`} key={n}>
+                <tr data-f={`s${i}`} key={`${stackKey}-${n}`}>
                   <td>{n}</td>
                   <td className="lock-table__version">{data.latest[n]}</td>
                 </tr>
