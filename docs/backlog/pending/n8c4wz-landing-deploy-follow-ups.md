@@ -19,3 +19,5 @@ Per-repo bullets moved on 2026-11-24: `ralvapass`, `ralvasend`, `ralvafi`, `ralv
 - **Local commits not pushed:** `1798c8d` (the refreshed `rsk.lock`) is committed here and not pushed; v3.6.0 and everything before it is on `origin`.
 
 Done when each bullet is closed or consciously dropped.
+
+Update 2026-12-26: `cd site && node --env-file=.env scripts/deploy.mjs` is blocked (exit 2) because neither `/home/ralvarezdev/Secrets/cloudflare/workers/ralva-dev-workers` (configured in `site/.env`) nor `/home/ralvarezdev/Secrets/personal/cloudflare/workers/ralva-dev-workers` (documented in `site/.env.example`) exists on disk. `site/dist/` is built and verified (`ALL CLEAN` on port `4329` mirror) for `https://rsk.ralva.dev` with the pipe title (`rsk | your agent asks, you approve, rsk installs`).

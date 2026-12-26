@@ -19,3 +19,9 @@ Roll out the same lightweight setup across the other active marketing/docs sites
 - Wire `lint:css` into each package's `lint` script and add `*.mjs` to `biome.json`.
 
 Done when each target site with custom CSS classes runs Stylelint inside `lint` with zero errors (or documents intentional exceptions).
+
+Audit findings (2026-12-26):
+- Cleanest adopters: `ralvafi`, `ralvasend`, `ralvapass`, `ralvagym` (0 non-BEM, 0 `#id`; rename un-prefixed keyframes to `fi-`, `rs-`, `rp-`, `rg-`).
+- Needs small cleanup first: `ralvadocket` (6 `#id` selectors, 33 non-token hexes, `ui-landing` `0.4.2`), `ralvarez.dev` (rename `t-label`; `fx-*` keyframes already prefixed), `repuestos-edge-site` (27 non-token hexes; `re-*` keyframes already prefixed).
+- Optional docs-only site: `automation-labs-mando/site` (1 CSS file, 8 classes, 26 non-token hexes; Starlight docs, no item-layout `project.md`).
+- Also spotted em dashes in `<title>` tags in `ralvapass/site`, `ralvasend/site`, and `repuestos-edge-site`.
