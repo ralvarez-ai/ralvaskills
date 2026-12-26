@@ -6,6 +6,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Changed
+- **Site scrollbars:** added themed 8px pill scrollbars in `site/src/styles/reset.css` using `--border-control` and `--text-accent` (wrapping `scrollbar-width`/`scrollbar-color` in `@supports not selector(::-webkit-scrollbar)` so Chromium/Safari render the custom pill thumb without arrow fallbacks), and removed the redundant `scrollbar-width: thin` rule from `site/src/styles/catalogue.css`.
+
 Web frontend coverage for designing, building, extending and reviewing sites and web apps.
 
 - **Default tools stated once each:** `ui-ux-architect` 1.3.0 (testing and visual regression), `web-app-reviewer` 1.1.0 (Playwright CLI for flows, MSW for states), `mockup-architect` 1.2.0 (which mockup method).

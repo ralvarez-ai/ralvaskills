@@ -129,3 +129,33 @@ pre {
 html:not(.is-js) .reading-progress {
   display: none;
 }
+/* Scrollbar — thin, visible thumb; highlights in accent on hover/drag.
+   Wrap standard properties in @supports so Chromium/Safari keep ::-webkit-scrollbar
+   instead of falling back to the arrowed standard scrollbar. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-control) transparent;
+  }
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-control);
+  background-clip: content-box;
+  border: 2px solid transparent;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background: var(--text-accent);
+  background-clip: content-box;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}

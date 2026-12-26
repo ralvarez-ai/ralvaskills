@@ -352,7 +352,6 @@
     padding-bottom: 6px;
     margin-inline: calc(-1 * clamp(20px, 4vw, 56px));
     padding-inline: clamp(20px, 4vw, 56px);
-    scrollbar-width: thin;
   }
   .filter__chip {
     flex: none;
