@@ -204,7 +204,7 @@ func createTarball(skillPath, skillName, dest string) (retErr error) {
 		if d.IsDir() {
 			return nil
 		}
-		src, openErr := os.Open(path)
+		src, openErr := os.Open(path) //nolint:gosec // G122: walks local repo skills dir during offline registry build
 		if openErr != nil {
 			return openErr
 		}

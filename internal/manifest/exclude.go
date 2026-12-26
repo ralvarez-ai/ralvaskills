@@ -53,7 +53,7 @@ func ExcludeLocalFiles(projectRoot string, links ...string) error {
 		return err
 	}
 	// .git/info/exclude holds no secrets and matches git's 0644 convention.
-	f, err := os.OpenFile(excludePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, fsperm.File) //nolint:gosec // see above
+	f, err := os.OpenFile(excludePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, fsperm.File)
 	if err != nil {
 		return err
 	}

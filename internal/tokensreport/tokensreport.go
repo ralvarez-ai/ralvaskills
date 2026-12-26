@@ -49,8 +49,8 @@ const (
 	skillsDir           = rskSkill.SkillsFolderName
 	catalogFilePath     = "internal/config/catalog.toml"
 	docsDir             = "docs"
-	tokenCountsFile     = "TOKEN_COUNTS.md"
-	tokenCountsJSONFile = "TOKEN_COUNTS.json"
+	tokenCountsFile     = "TOKEN_COUNTS.md"   //nolint:gosec // G101: report filename, not a credential
+	tokenCountsJSONFile = "TOKEN_COUNTS.json" //nolint:gosec // G101: report filename, not a credential
 
 	// Global bundle name.
 	globalBundleName = "global"
@@ -229,7 +229,7 @@ func scan(skillsDir string) ([]skill, error) {
 			return nil
 		}
 
-		data, readErr := os.ReadFile(path)
+		data, readErr := os.ReadFile(path) //nolint:gosec // G122: local repo walk for offline token report
 		if readErr != nil {
 			fmt.Fprintf(os.Stderr, "warn: skipping %s: %v\n", path, readErr)
 			return nil

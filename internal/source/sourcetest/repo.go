@@ -4,7 +4,7 @@ package sourcetest
 
 import (
 	"context"
-	"crypto/sha1"
+	"crypto/sha1" //nolint:gosec // G505: git object id for in-memory test mock, not security crypto
 	"encoding/hex"
 	"os"
 	"path/filepath"

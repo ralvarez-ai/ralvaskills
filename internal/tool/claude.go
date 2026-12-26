@@ -209,7 +209,7 @@ func appendClaudeImport(claudeMDPath string) error {
 	}
 
 	// CLAUDE.md holds no secrets and must stay readable by tools and editors.
-	f, err := os.OpenFile(claudeMDPath, claudeFileOpenFlags, fsperm.File) //nolint:gosec // see above
+	f, err := os.OpenFile(claudeMDPath, claudeFileOpenFlags, fsperm.File)
 	if err != nil {
 		return fmt.Errorf("open %s: %w", claudeMDPath, err)
 	}
