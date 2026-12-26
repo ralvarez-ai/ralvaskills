@@ -258,11 +258,11 @@ tasks:
   test:unit:
     desc: Logic tests; no network, no Docker and no binary build
     cmds:
-      - go test -short -p {{.TEST_P | default "2"}} -parallel {{.TEST_PARALLEL | default "2"}} -timeout 5m ./...
+      - go test -race -short -p {{.TEST_P | default "2"}} -parallel {{.TEST_PARALLEL | default "2"}} -timeout 5m ./...
   test:e2e:
     desc: CLI journeys against the built binary in temporary directories
     cmds:
-      - go test -p 1 -timeout 10m ./e2e/ -parallel {{.TEST_PARALLEL | default "2"}}
+      - go test -race -p 1 -timeout 10m ./e2e/ -parallel {{.TEST_PARALLEL | default "2"}}
   test:capped:
     desc: Run every tier under a ceiling; PROFILE=light|standard|heavy, or MEM/SWAP/CPU
     cmds:
@@ -282,7 +282,7 @@ tasks:
   skills:check:
     desc: "Fail if a skill name is illegal, duplicated, mismatched with its directory, or retired"
     cmds:
-      - go test ./internal/skill/ -v -p {{.TEST_P | default "2"}} -parallel {{.TEST_PARALLEL | default "2"}}
+      - go test -race ./internal/skill/ -v -p {{.TEST_P | default "2"}} -parallel {{.TEST_PARALLEL | default "2"}}
 
   # Local CI: runs a real workflow file in Docker with act, so the gate that
   # guards a pull request can run here first. Scoped with -W on purpose:
@@ -332,7 +332,7 @@ tasks:
   site:deploy:
     desc: Gate, then deploy site/dist as the Cloudflare Worker `ralvaskills` on $SITE_HOST (static assets; needs CLOUDFLARE_API_TOKEN_FILE, CLOUDFLARE_ACCOUNT_ID, SITE_HOST in site/.env)
     dir: site
-    dotenv: ['.env']
+    dotenv: ['.env.local', '.env']
     cmds:
       # Not a `preconditions:` entry: Task evaluates those before it loads the task's dotenv file.
       - 'test -n "$CLOUDFLARE_API_TOKEN$CLOUDFLARE_API_TOKEN_FILE" -a -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "set CLOUDFLARE_API_TOKEN_FILE (or CLOUDFLARE_API_TOKEN) and CLOUDFLARE_ACCOUNT_ID first (see site/.env.example)"; exit 1; }'
