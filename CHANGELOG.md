@@ -16,6 +16,9 @@ Web frontend coverage for designing, building, extending and reviewing sites and
 
 - **Default tools stated once each:** `ui-ux-architect` 1.3.0 (testing and visual regression), `web-app-reviewer` 1.1.0 (Playwright CLI for flows, MSW for states), `mockup-architect` 1.2.0 (which mockup method).
 
+### Fixed
+- **Mermaid renders lose their labels:** `task docs:diagrams` ran mmdc with the default `htmlLabels:true`, which emits `<foreignObject>` HTML labels; consumers that do not execute foreignObject (GitHub's SVG sanitizer among them) drop the labels, and the HTML text reads white-on-white. mmdc 12.x reads `htmlLabels:false` only from a config file, so the task now passes a `mktemp` config and post-processes every render with `scripts/bake-diagram-bg.py`, which string-inserts a white `<rect>` from the viewBox. The six committed SVGs that carried foreignObject were re-rendered and baked; the same boilerplate patch rolled out to the 79 other repos carrying the task. The config also sets `flowchart.wrappingWidth:100000`: `htmlLabels:false` switches mermaid to plain-text mode, which wraps labels at the ~200px default (the HTML mode it replaces was `white-space:nowrap`); without the wide wrap, long labels split mid-word and lose the spaces at wrap points.
+
 ### Added
 - **Full 80-skill catalogue hardening audit** (`50` minor, `29` patch, `rsk-guide` `0.6.0 -> 0.7.0`; `adhd-mode` unchanged):
   - **Policy and leak scrubs:** scrubbed private project/repo references and pasted editing notes from `secrets-architect`, `mcp-architect`, `narration-writer`, `demo-deck-designer`, `comment-hygiene`, and `repo-tooling-architect`; removed git-tracked `.pyc` files under `skills/quality/comment-hygiene/` and ignored Python/ruff caches in `.gitignore`.
