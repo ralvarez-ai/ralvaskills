@@ -19,4 +19,5 @@ sections:
     - lean-suites
     - no-tests
     - test-sweep
+    - diagrams
 ---
