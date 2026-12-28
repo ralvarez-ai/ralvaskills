@@ -18,6 +18,7 @@ Purpose: one `docs/` tree where the folder is the doc type, frontmatter is the s
 
 - Never edit an accepted ADR body; only `status` and `superseded_by`. Never reuse an ADR number. Keep `adr/` flat, no per-project subfolder.
 - Never rewrite reviews or changes; add a new dated doc.
+- Never scatter a review or audit: its findings go in the owning repo's `docs/reviews/`, never `/tmp`, `~/Downloads`, or a scratch dir.
 - Create a per-project subfolder inside a type only after ~10 files of that type.
 - Migrate: propose moves and renames, wait for approval, then move. Drafts over 2 months old are promoted or deleted.
 - Stale work is pruned, not archived: a backlog item unmoved for 2-3 months is deleted or demoted.

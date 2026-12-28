@@ -89,10 +89,16 @@ docs:diagrams:
         echo "no .d2 files found under docs/diagrams/"
       fi
       if command -v mmdc >/dev/null 2>&1; then
+        mmdc_cfg=$(mktemp)
+        # wrappingWidth:100000 turns off text-mode word wrap (the HTML mode htmlLabels:false
+        # replaces was white-space:nowrap); the default ~200px splits words and eats spaces
+        printf '{"htmlLabels":false,"flowchart":{"wrappingWidth":100000}}' > "$mmdc_cfg"
         for f in $(find docs/diagrams -name '*.mmd' | sort); do
           echo "mmdc: $f -> ${f%.mmd}.svg"
-          mmdc -i "$f" -o "${f%.mmd}.svg"
+          mmdc -i "$f" -o "${f%.mmd}.svg" -c "$mmdc_cfg"
+          python3 scripts/bake-diagram-bg.py "${f%.mmd}.svg"
         done
+        rm -f "$mmdc_cfg"
       else
         echo "mmdc not on PATH: skipping .mmd (GitHub renders .mmd file views natively)"
       fi

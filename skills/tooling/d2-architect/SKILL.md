@@ -1,6 +1,6 @@
 ---
 name: d2-architect
-version: 1.0.0
+version: 1.1.0
 description: Diagrams-as-code standards: D2 0.12 .d2 sources rendered to committed SVG or PNG (ELK/dagre layout, frames, classes) for standalone or complex diagrams; inline Mermaid fences for Markdown, where GitHub renders fences in place and .mmd file views natively. Use when creating, rendering, or reviewing .d2, .mmd or Mermaid diagrams or diagram render tasks.
 ---
 
@@ -35,6 +35,9 @@ One diagram, one surface: never maintain the same diagram in both Mermaid and D2
 - Commit the source and its rendered artifact together. Edit the source, never the SVG.
 - Never gitignore the rendered `.svg`: on GitHub it is the only thing that displays.
 - Pin the layout engine inside the `.d2` file so every machine renders the same graph.
+- Keep a `README.md` index in `docs/diagrams/` once the folder grows past a handful of
+  diagrams: one line per diagram (source -> artifact, what it shows), so the right one is
+  findable without opening each.
 
 ## 3. D2 essentials
 
