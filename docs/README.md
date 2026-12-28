@@ -10,12 +10,33 @@ frontmatter `status` tell you the state.
 | ideas/ plans/ designs/ | The path from thought to build |
 | reviews/ changes/ | Dated records; never rewritten |
 | guides/ methodology/ | Living procedures and working rules |
+| diagrams/ | Diagram sources (.d2, .mmd) + rendered SVGs (`task docs:diagrams`) |
 | templates/ archive/ | Doc templates; finished or obsolete docs |
 
 Rules: frontmatter on every doc; relative links; drafts older than 2 months are promoted
 or deleted; moving a file changes its state.
+Diagrams: three surfaces, one diagram per surface. A diagram that belongs to a doc page is
+an inline fenced Mermaid block (GitHub renders fences in place); a diagram browsed on its
+own is a `.mmd` in `diagrams/` (GitHub renders `.mmd` file views natively); a complex
+layout is a `.d2` source rendered to `.svg` by `task docs:diagrams` (needs `d2` on PATH;
+`.mmd` exports via `mmdc` only when installed, GitHub does not need it). Commit source and
+rendered `.svg` together; edit the source, never the SVG; never gitignore the `.svg`.
+Group into domain subfolders once diagrams grow; the task renders any depth.
 Routine: capture daily, triage weekly, prune monthly.
 Check: `python3 <skill>/scripts/docs_lint.py docs`
+
+The path from thought to archive:
+
+```mermaid
+flowchart LR
+  inbox[backlog inbox] --> ideas[ideas]
+  ideas --> plans[plans]
+  plans --> designs[designs]
+  designs --> adr[adr]
+  adr --> backlog[backlog item]
+  backlog --> done["done/ + status: done"]
+  done --> archive[archive]
+```
 
 ## Index
 

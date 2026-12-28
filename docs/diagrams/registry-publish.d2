@@ -1,0 +1,112 @@
+# Registry publish pipeline — visual companion to docs/guides/registry-flow.md.
+# Render with `task docs:diagrams` (needs d2 on PATH; https://d2lang.com/tour/install).
+# The sibling .svg is generated: commit it, but edit this file, never the SVG.
+
+direction: down
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
+classes: {
+  primary: {
+    style: {
+      fill: "#1a7f37"
+      font-color: "#ffffff"
+      stroke: "#1a7f37"
+      bold: true
+    }
+  }
+  backup: {
+    style: {
+      fill: "#0969da"
+      font-color: "#ffffff"
+      stroke: "#0969da"
+    }
+  }
+  gate: {
+    style: {
+      fill: "#9a6700"
+      font-color: "#ffffff"
+      stroke: "#9a6700"
+      bold: true
+    }
+  }
+  muted: {
+    style: {
+      font-color: "#57606a"
+      stroke-dash: 3
+    }
+  }
+}
+
+you: You {
+  direction: right
+  edit: "Edit skills/<domain>/<name>/SKILL.md\nbump version (1.0.0 → 1.1.0)" {
+    shape: page
+  }
+  push: git push origin main
+  edit -> push
+}
+
+ci: "CI · .github/workflows/publish-registry.yml" {
+  direction: right
+  trigger: "paths changed:\nskills/** · cmd/registrygen/** · internal/**" {
+    shape: parallelogram
+  }
+  gen: "go run ./cmd/registrygen\nwalk skills/ · diff vs registry/index.json" {
+    shape: page
+  }
+  dist: "dist/\n<name>-v<ver>.tar.gz · new-versions.json · index.json" {
+    shape: document
+  }
+  gate: "count != 0 ?" {
+    shape: diamond
+    class: gate
+  }
+  noop: "no-op — job ends" {
+    class: muted
+  }
+  trigger -> gen -> dist -> gate
+  gate -> noop: no
+}
+
+publish: "Publish — gated on count != 0" {
+  direction: right
+  release: "GitHub Releases\ngh release create <name>@v<ver>\nPRIMARY" {
+    shape: package
+    class: primary
+  }
+  r2: "R2 private bucket\naws s3 cp — recovery only\nBACKUP" {
+    shape: cloud
+    class: backup
+  }
+  index: "cp dist/index.json registry/index.json\ngit commit [skip ci] · git push" {
+    shape: page
+  }
+}
+
+pages: GitHub Pages {
+  shape: cloud
+  url: "https://skills.ralva.dev/index.json" {
+    shape: text
+    style.font-size: 16
+  }
+}
+
+consumer: "Consumer · rsk" {
+  direction: right
+  install: rsk install <name>
+  index_get: "GET index.json\n→ latest version + archive_url"
+  cache: "cache miss → download tarball\nextract → ~/.cache/rsk/registry/<name>/<ver>/"
+  manifest: "symlink .rsk/skills/<name> → cache\nupdate .rsk/rsk.mod + rsk.lock"
+  install -> index_get -> cache -> manifest
+}
+
+you.push -> ci.trigger: push
+ci.gate -> publish: yes
+publish.index -> pages
+pages -> consumer.index_get: "GET (install · update)"
+publish.release -> consumer.cache: archive_url

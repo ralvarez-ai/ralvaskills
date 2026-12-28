@@ -19,6 +19,8 @@ is the `rsk mcp` server; `registry/` is the generated index served at
 - Registry: `task registry:gen`, `registry:sync-index`, `registry:check`, `registry:clean`,
   `registry:remove[*]`, `registry:lint`, `registry:fmt`
 - Tokens: `task tokens`, `task tokens:lint`, `task tokens:fmt`
+- Docs: `task docs:diagrams` — render `docs/diagrams/` sources (.d2 via d2, .mmd via mmdc
+  when present) to committed SVGs
 - Local CI: `task ci:local` runs `.github/workflows/check-site.yml` in Docker with `act` (needs Docker
   and `NODE_AUTH_TOKEN`, or a `.secrets` file copied from `.secrets.example`); never run
   `publish-registry.yml` with it
@@ -61,7 +63,8 @@ runtime, only at build.
   refactoring, robotics, tooling, workflows). One skill per directory; the directory name matches
   the frontmatter `name`.
 - `registry/index.json` — the published index; `docs/` — design docs (e.g. `MCP_SERVER_PLAN.md`,
-  `REGISTRY_FLOW.md`, `SPECS.md`).
+  `REGISTRY_FLOW.md`, `SPECS.md`); `docs/diagrams/` — D2/Mermaid diagram sources + rendered
+  SVGs (`task docs:diagrams`).
 
 ## Conventions (non-obvious only)
 
