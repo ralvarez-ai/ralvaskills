@@ -1,7 +1,7 @@
 ---
 name: app-planner
-version: 2.1.1
-description: Plan a website, web app or native app before building it - requirements, top flows, screen map, target platform and form-factor matrix, layouts, static vs SSR vs SPA, framework choice, boundaries, data and state, auth, quality budgets, delivery order, agentic design loop. Use when starting a new site, web or native app, or adding a new set of screens to one. One feature is feature-planner; a portfolio concept is website-concept-designer.
+version: 2.2.0
+description: Plan a website, web app or native app before building it - requirements, top flows, screen map and URL map, target platform and form-factor matrix, layouts, static vs SSR vs SPA, framework choice, boundaries, data and state, auth, quality budgets, delivery order, agentic design loop. Use when starting a new site, web or native app, or adding a new set of screens to one. One feature is feature-planner; a portfolio concept is website-concept-designer.
 ---
 
 # App Planner
@@ -21,13 +21,15 @@ Read the repository and docs, then ask only what they do not answer:
 
 For a new area in an existing app, the existing choices stand unless a requirement breaks them.
 
-## 2. Flows and screen map
+## 2. Flows, screen map and URL map
 
 Write the top flows with their unhappy branches ([FLOW §1](../ui-ux-architect/FLOW.md#1-write-the-flows-first)), derive the routes from them, and give every route an archetype ([LAYOUT §2](../ui-ux-architect/LAYOUT.md#2-page-archetypes)), a primary action and its URL state. A route no flow reaches is a question.
 
+Then give every route its URL semantics: a slug convention stated once (lowercase, hyphenated, no dates unless the page is dated content), the canonical URL, an indexable vs `noindex` call with the reason (auth screens, search results and internal tools are `noindex`), and any redirect from an old or alternate URL. This URL map is the app's sitemap: it feeds the build's sitemap generation and is the checklist [seo-reviewer](../../quality/seo-reviewer/SKILL.md) audits the shipped `sitemap.xml` against. A web app with no public pages still writes the map and marks every route `noindex`.
+
 ## 3. Layout and visual direction
 
-Decide the target matrix first: web phone/tablet/desktop, Android, iOS/iPadOS, macOS, Windows/Linux or a cross-platform framework ([PLATFORMS §1](../ui-ux-architect/PLATFORMS.md#1-decide-the-target-matrix-first)). Then decide the shell, navigation, size-class and narrow-screen behavior, insets and density, then the character, colour, type, shape and elevation roles and themes ([VISUAL](../ui-ux-architect/VISUAL.md)), and map shared tokens - colour, type, shape and elevation - to the platform roles ([PLATFORMS §4](../ui-ux-architect/PLATFORMS.md#4-shared-tokens-native-expression)). Draw the two or three hardest screens with real content before any code ([mockup-architect](../mockup-architect/SKILL.md)). State where motion earns its place ([MOTION §2](../ui-ux-architect/MOTION.md#2-when-to-animate)).
+Decide the target matrix first: web phone/tablet/desktop, Android, iOS/iPadOS, macOS, Windows/Linux or a cross-platform framework ([PLATFORMS §1](../ui-ux-architect/PLATFORMS.md#1-decide-the-target-matrix-first)). Then decide the shell, navigation, size-class and narrow-screen behavior, insets and density, then the character, colour, type, shape and elevation roles and themes ([VISUAL](../ui-ux-architect/VISUAL.md)), and map shared tokens - colour, type, shape and elevation - to the platform roles ([PLATFORMS §4](../ui-ux-architect/PLATFORMS.md#4-shared-tokens-native-expression)). Draw the two or three hardest screens before any code: lo-fi wireframe first in [mockup-architect](../mockup-architect/SKILL.md) (structure, breakpoints, states), then high fidelity with real content. State where motion earns its place ([MOTION §2](../ui-ux-architect/MOTION.md#2-when-to-animate)).
 
 Set the agentic design loop now: criteria to grade against, who generates and who evaluates, and what context the agent receives ([AGENTIC_DESIGN](../ui-ux-architect/AGENTIC_DESIGN.md)). A generator never approves its own screen.
 

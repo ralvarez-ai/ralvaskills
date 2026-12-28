@@ -20,6 +20,9 @@ Templates moved out of [SKILL.md](SKILL.md).
 ## Information architecture
 <tree of pages/sections, max 2 levels deep; keep [deferred] sections marked without invented content>
 
+## Sitemap
+<one line per page: /path - purpose, nav level (1 or 2), indexable or noindex + reason; slug convention; top-level nav order; redirects/aliases. No invented pages - [deferred] sections get placeholder URLs marked [deferred]>
+
 ## Homepage strategy
 <what the homepage does in 2-3 sentences - first impression, primary action, what the visitor leaves knowing>
 

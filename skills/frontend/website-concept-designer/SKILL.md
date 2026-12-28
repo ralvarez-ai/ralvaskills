@@ -1,7 +1,7 @@
 ---
 name: website-concept-designer
-version: 2.0.3
-description: Walk the user through designing a website concept before any code - purpose, audience, content inventory, tone, visual archetype, structure - and output 2-3 distinct concept directions plus an ASCII homepage wireframe. Use when planning a new personal site, portfolio, or landing/marketing page (upstream of landing-page-designer for product landing HTML proposals); an app is app-planner. Hands off to landing-page-designer / ui-ux-architect / frontend-design.
+version: 2.1.0
+description: Walk the user through designing a website concept before any code - purpose, audience, content inventory, tone, visual archetype, structure - and output 2-3 distinct concept directions with a URL-level sitemap and an ASCII homepage wireframe. Use when planning a new personal site, portfolio, or landing/marketing page (upstream of landing-page-designer for product landing HTML proposals); an app is app-planner. Hands off to landing-page-designer / mockup-architect / ui-ux-architect / frontend-design.
 ---
 
 # Website Concept Designer
@@ -129,9 +129,20 @@ The three directions should differ on **a real axis**, not be cosmetic variants:
 
 If two of the three end up nearly identical, drop one and explain why.
 
+### Sitemap
+
+The information architecture is navigation; the sitemap is URLs. For each concept, write one line per page:
+
+- `/path` - purpose in a few words, nav level (1 or 2), and indexable or `noindex` with the reason.
+- State the slug convention once: lowercase, hyphenated, no dates unless the page is dated content.
+- Record the top-level nav order, plus footer links that are not nav.
+- List redirects and aliases: old or alternate URLs that must 301 to one canonical page.
+
+Rules: every indexable URL appears exactly once and is reachable from nav or an internal link; `noindex` pages (search results, auth screens, internal tools) are listed but flagged; no invented pages - a `[deferred]` section gets a placeholder URL marked `[deferred]`, never content. This list is the input the build's sitemap generation consumes ([astro-architect](../../frameworks/astro-architect/SKILL.md), [hugo-architect](../../frameworks/hugo-architect/SKILL.md), [nextjs-architect](../../frameworks/nextjs-architect/SKILL.md)) and the checklist [seo-reviewer](../../quality/seo-reviewer/SKILL.md) audits the shipped `sitemap.xml` against.
+
 ## 9. ASCII homepage wireframe
 
-One per concept. Keep it **80 cols wide**, label regions in `[BRACKETS]`. Show hierarchy with box-drawing or simple dashes.
+One per concept. Keep it **80 cols wide**, label regions in `[BRACKETS]`. Show hierarchy with box-drawing or simple dashes. Homepage only: interior pages and multi-breakpoint wireframes belong to [mockup-architect](../mockup-architect/SKILL.md)'s lo-fi wireframe mode once a concept is picked.
 
 See the terminal/CLI portfolio example in [REFERENCE.md](REFERENCE.md#ascii-homepage-wireframe-example-9).
 
@@ -150,6 +161,7 @@ Wireframes are about **proportion and hierarchy**, not pixel layout. No colors, 
 
 Once the user picks one of the 2-3 concepts, the concept doc is the brief for:
 - [landing-page-designer](../landing-page-designer/SKILL.md) - for turning a product landing concept into self-contained HTML proposal rounds.
+- [mockup-architect](../mockup-architect/SKILL.md) - lo-fi wireframes for interior pages and multi-breakpoint screens, then high-fidelity rounds.
 - [ui-ux-architect](../ui-ux-architect/SKILL.md) - for tokens, components, accessibility, the four required states.
 - Built-in `frontend-design` skill - for the actual code if going production-grade.
 
@@ -161,3 +173,4 @@ The concept doc should be saved to the project repo (e.g. `docs/concept.md`) so 
 - [ui-ux-architect](../ui-ux-architect/SKILL.md) - implementation-level standards; this skill feeds it the brief.
 - [demo-deck-designer](../demo-deck-designer/SKILL.md) - similar interactive walk-through structure, different domain.
 - [demo-script-designer](../demo-script-designer/SKILL.md) - narrative principles (audience-first, progressive reveal) apply to homepage copy too.
+- [seo-reviewer](../../quality/seo-reviewer/SKILL.md) - audits the shipped `sitemap.xml`, `robots.txt` and metadata post-build; the concept's sitemap is the checklist it measures against.
