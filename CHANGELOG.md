@@ -8,6 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - **d2-architect skill** (1.0.0, `skills/tooling/d2-architect/`): diagrams-as-code conventions: inline Mermaid fences for doc pages, standalone `.mmd` for browsable diagrams, D2 `.d2` sources rendered to committed SVGs for complex ones. New `task docs:diagrams` render task and `docs/diagrams/` folder; pilot diagram is the registry publish pipeline.
+- **d2-architect 1.2.0:** mermaid labels are plain text: HTML style tags (`<b>`, `<small>`) are escaped into literal label text under the `htmlLabels:false` render standard; use `<br/>` for line breaks.
 
 ### Changed
 - **Site scrollbars:** added themed 8px pill scrollbars in `site/src/styles/reset.css` using `--border-control` and `--text-accent` (wrapping `scrollbar-width`/`scrollbar-color` in `@supports not selector(::-webkit-scrollbar)` so Chromium/Safari render the custom pill thumb without arrow fallbacks), and removed the redundant `scrollbar-width: thin` rule from `site/src/styles/catalogue.css`.

@@ -19,8 +19,8 @@ Description tokens hit **every turn** for installed skills. Body tokens are paid
 
 | What | When loaded | Estimated tokens |
 |---|---|---:|
-| All `SKILL.md` bodies | Only when invoked | ~230602 |
-| All side files (`STACK` + `RECIPES` + topic files) | On-demand only | ~266799 |
+| All `SKILL.md` bodies | Only when invoked | ~230666 |
+| All side files (`STACK` + `RECIPES` + topic files) | On-demand only | ~266900 |
 | All `description:` fields (every skill) | Every turn, if all installed | ~10296 |
 
 ## Session profiles
@@ -81,7 +81,7 @@ These skills are not part of any bundle. They are installed individually with `r
 | `jupyter-architect` | tooling | ~2786 | ~137 | ~3075 |
 | `notify-on-finish` | tooling | ~1459 | ~135 | ~493 |
 | `ml-paper-format` | academic | ~2688 | ~121 | ~2732 |
-| `d2-architect` | tooling | ~1033 | ~118 | ~1314 |
+| `d2-architect` | tooling | ~1097 | ~118 | ~1415 |
 | `seo-reviewer` | quality | ~1329 | ~118 | ~2383 |
 | `wails-architect` | frameworks | ~2562 | ~117 | ~5496 |
 | `latex-architect` | languages | ~3111 | ~116 | ~2913 |
@@ -105,8 +105,8 @@ These skills are not part of any bundle. They are installed individually with `r
 | languages | 5 | ~22535 | ~688 | ~19424 |
 | protocols | 4 | ~20596 | ~709 | ~30956 |
 | infra | 6 | ~17568 | ~771 | ~18432 |
+| tooling | 5 | ~13937 | ~663 | ~14839 |
 | workflows | 7 | ~13917 | ~679 | ~16717 |
-| tooling | 5 | ~13873 | ~663 | ~14738 |
 | meta | 6 | ~12872 | ~525 | ~9769 |
 | refactoring | 4 | ~6885 | ~276 | ~8393 |
 | academic | 2 | ~5234 | ~270 | ~10914 |
@@ -218,14 +218,14 @@ Catalog from `internal/config/catalog.toml`. `External` are `source = "official"
 | 74 | `blast-radius-reviewer` | quality | 5259 | ~1315 | ~91 | ~0 | ~0 | ~379 |
 | 75 | `demo-script-designer` | frontend | 4989 | ~1287 | ~95 | ~0 | ~0 | ~838 |
 | 76 | `commit-author` | workflows | 4803 | ~1201 | ~81 | ~0 | ~0 | ~509 |
-| 77 | `d2-architect` | tooling | 4130 | ~1033 | ~118 | ~137 | ~750 | ~427 |
+| 77 | `d2-architect` | tooling | 4388 | ~1097 | ~118 | ~137 | ~806 | ~472 |
 | 78 | `guardrail-builder` | workflows | 4017 | ~1005 | ~108 | ~0 | ~0 | ~401 |
 | 79 | `grill-with-docs` | workflows | 3941 | ~986 | ~63 | ~0 | ~0 | ~2232 |
 | 80 | `unslop` | meta | 3531 | ~883 | ~94 | ~0 | ~0 | ~338 |
 | 81 | `logic-cleaner` | refactoring | 2910 | ~728 | ~93 | ~0 | ~0 | ~478 |
 | 82 | `caveman` | meta | 2511 | ~628 | ~94 | ~0 | ~0 | ~348 |
 
-**Totals:** 917529 body bytes · ~230602 body tokens · ~10296 desc tokens · ~266799 side tokens
+**Totals:** 917787 body bytes · ~230666 body tokens · ~10296 desc tokens · ~266900 side tokens
 
 ## Topic files
 
@@ -424,14 +424,14 @@ Side files in a skill directory other than `STACK.md` and `RECIPES.md` — typic
   - `DIGEST.md` — ~478 tokens
 - `codebase-hygiene-reviewer` (~477 tokens total):
   - `DIGEST.md` — ~477 tokens
+- `d2-architect` (~472 tokens total):
+  - `DIGEST.md` — ~472 tokens
 - `typescript-architect` (~457 tokens total):
   - `DIGEST.md` — ~457 tokens
 - `feature-planner` (~452 tokens total):
   - `DIGEST.md` — ~452 tokens
 - `notebook-source-writer` (~435 tokens total):
   - `DIGEST.md` — ~435 tokens
-- `d2-architect` (~427 tokens total):
-  - `DIGEST.md` — ~427 tokens
 - `guardrail-builder` (~401 tokens total):
   - `DIGEST.md` — ~401 tokens
 - `mockup-architect` (~392 tokens total):

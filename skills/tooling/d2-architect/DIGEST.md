@@ -10,6 +10,7 @@ Diagrams as code with the right GitHub surface: inline Mermaid fences inside doc
 - Check the aspect ratio after rendering (viewBox in the SVG); beyond ~4:1, restructure the layout instead of enlarging the canvas.
 - One diagram, one surface: never maintain the same diagram in both Mermaid and D2.
 - Render with the repo's diagram task or `d2 in.d2 out.svg` directly; run `d2 fmt` before committing.
+- Mermaid labels are plain text: no HTML style tags (`<b>`, `<small>`) - the `htmlLabels:false` render standard escapes them into literal label text; use `<br/>` for line breaks.
 
 ## Hard constraints
 - Never hand-edit a rendered .svg or commit a render whose source is missing.

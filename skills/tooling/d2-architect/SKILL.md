@@ -1,6 +1,6 @@
 ---
 name: d2-architect
-version: 1.1.0
+version: 1.2.0
 description: Diagrams-as-code standards: D2 0.12 .d2 sources rendered to committed SVG or PNG (ELK/dagre layout, frames, classes) for standalone or complex diagrams; inline Mermaid fences for Markdown, where GitHub renders fences in place and .mmd file views natively. Use when creating, rendering, or reviewing .d2, .mmd or Mermaid diagrams or diagram render tasks.
 ---
 
@@ -70,6 +70,9 @@ One diagram, one surface: never maintain the same diagram in both Mermaid and D2
   as its own file view. Embed a fenced block for pages.
 - GitHub's Mermaid has known quirks (sequence-diagram padding, actor popovers). A Mermaid
   diagram that will not lay out is a signal to move it to D2.
+- Mermaid labels are plain text: the render standard (`htmlLabels:false`, RECIPES.md)
+  escapes HTML style tags (`<b>`, `<small>`) into literal label text instead of formatting
+  them. Use `<br/>` for line breaks; carry emphasis in the wording, not in tags.
 - The `oss.terrastruct.com/d2` Go module is a stale mirror, stuck at v0.7.1; install
   `github.com/d2lang/d2@latest`.
 
