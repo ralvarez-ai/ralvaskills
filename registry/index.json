@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-26T13:57:10Z",
+  "generated_at": "2026-12-28T01:35:06Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -609,6 +609,18 @@
           "version": "1.2.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/connectrpc-architect@v1.2.0/connectrpc-architect-v1.2.0.tar.gz"
+        }
+      }
+    },
+    "d2-architect": {
+      "name": "d2-architect",
+      "description": "Diagrams-as-code standards: D2 0.12 .d2 sources rendered to committed SVG or PNG (ELK/dagre layout, frames, classes) for standalone or complex diagrams; inline Mermaid fences for Markdown, where GitHub renders fences in place and .mmd file views natively. Use when creating, rendering, or reviewing .d2, .mmd or Mermaid diagrams or diagram render tasks.",
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "version": "1.0.0",
+          "published_at": "2026-12-28T01:35:06Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/d2-architect@v1.0.0/d2-architect-v1.0.0.tar.gz"
         }
       }
     },
