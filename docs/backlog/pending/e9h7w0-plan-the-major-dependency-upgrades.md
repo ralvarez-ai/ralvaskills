@@ -6,7 +6,7 @@ topics:
     - deps
     - major-upgrades
 ---
-Revisión de majors el 2026-12-16 (informe `/tmp/opencode/sweep/major-review-2026-12-16.tsv`; copia durable `~/Dev/sweep-2026-12-16/major-review-2026-12-16.tsv`). Formato: **actual → última del mismo major → última major**.
+Revisión de majors el 2026-12-16 (informe `/tmp/opencode/sweep/major-review-2026-12-16.tsv` y copia durable `~/Dev/sweep-2026-12-16/major-review-2026-12-16.tsv`; ambos directorios se eliminaron). Formato: **actual → última del mismo major → última major**.
 
 Hallazgos en este repo: **1 pares repo/paquete**, **1 paquetes únicos**.
 
