@@ -1,6 +1,6 @@
 ---
 name: cli-tool-architect
-version: 1.3.0
+version: 1.3.1
 description: Cross-language CLI standards - subcommand structure, flag/env/config/default precedence, TOML in XDG, stdout-data/stderr-logs split, --output json|yaml, exit codes, NO_COLOR, completions. Go (cobra+pflag+viper) and Python (typer) recipes. Use when designing or reviewing a CLI.
 ---
 
@@ -76,7 +76,7 @@ Every command, subcommand, and flag has documented help. Help is the API surface
 - **Logs, progress, errors → stderr.** Anything the user doesn't want piped into the next command.
 - **Errors that prevent producing data must exit non-zero** (see §8). Don't print an error to stdout and exit 0.
 
-Non-negotiable. Tools that mix the streams break every shell pipeline. Concrete pipe examples in [RECIPES § Output discipline](RECIPES.md#output-discipline--stdoutstderr-separation).
+Non-negotiable. Tools that mix the streams break every shell pipeline. Concrete pipe examples in [RECIPES § Output discipline](RECIPES.md#output-discipline---stdoutstderr-separation).
 
 ## 7. Output formats - `--output json|yaml` mandatory on list/get
 

@@ -1,6 +1,6 @@
 ---
 name: connectrpc-architect
-version: 1.2.0
+version: 1.2.1
 description: ConnectRPC standards - one .proto serving Connect, gRPC and gRPC-Web from a single http.Handler via protoc-gen-connect-go, connect.Code error mapping, the mandatory interceptor chain, streaming caveats (HTTP/2 for client/bidi, gRPC-Web server-stream only), browser callers with no proxy, generic typed clients and conformance testing. Use when designing or reviewing a Connect handler, choosing Connect over vanilla gRPC, or serving proto to browser callers.
 ---
 
@@ -53,7 +53,7 @@ Interceptors are Connect's middleware, implementing `connect.Interceptor` (or `c
 - **Recovery first** - pass `connect.WithRecover(handle)` (which registers a recovery interceptor covering both unary and streaming RPCs and preserves `http.ErrAbortHandler`) to convert panics anywhere downstream to `CodeInternal` with the correlation id (never a stack trace). A `connect.UnaryInterceptorFunc` skips streams.
 - **Request-id second** - read `X-Request-Id` from `req.Header()` or mint one, inject it into `context.Context`, and echo it on the response header (and on `cerr.Meta()` when `err != nil`, since `resp` is `nil` on errors). Implement `connect.Interceptor` rather than `UnaryInterceptorFunc` so streaming calls carry it too.
 - **Auth before validation** - no point validating an unauthenticated request's body. Auth reads the bearer token, verifies it locally against cached JWKS, and stores the principal in the context; per-method authorization happens in the handler.
-- **Validation is centralized** via [connectrpc.com/validate](STACK.md) (protovalidate, per [protobuf-architect §5](../../encoding/protobuf-architect/SKILL.md#5-validation--protovalidate-cel)) - `validate.NewInterceptor()`, no hand-written checks per handler.
+- **Validation is centralized** via [connectrpc.com/validate](STACK.md) (protovalidate, per [protobuf-architect §5](../../encoding/protobuf-architect/SKILL.md#5-validation---protovalidate-cel)) - `validate.NewInterceptor()`, no hand-written checks per handler.
 - **Metrics/OTel last** - [connectrpc.com/otelconnect](STACK.md) instruments every call (latency, codes, RPC attributes) without touching handlers. Both `validate.NewInterceptor()` and `otelconnect.NewInterceptor()` implement `connect.Interceptor`, so one `connect.WithInterceptors(...)` call covers unary and streaming across all three protocols; only the rendered error detail differs.
 
 ## 5. Streaming patterns

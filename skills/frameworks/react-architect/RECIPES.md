@@ -4,7 +4,7 @@ Reference scaffolds extracted from [SKILL.md](SKILL.md). Load on demand when you
 
 ## Feature-based project structure
 
-Mirrors [fastapi-architect](../fastapi-architect/SKILL.md#1-project-structure--feature-based) and [gin-architect](../gin-architect/SKILL.md#1-project-structure--feature-based) - same shape, different language.
+Mirrors [fastapi-architect](../fastapi-architect/SKILL.md#1-project-structure---feature-based) and [gin-architect](../gin-architect/SKILL.md#1-project-structure---feature-based) - same shape, different language.
 
 ```
 src/

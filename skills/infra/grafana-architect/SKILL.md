@@ -1,6 +1,6 @@
 ---
 name: grafana-architect
-version: 1.2.0
+version: 1.2.1
 description: Grafana dashboards + alerts - dashboards-as-code (gcx, native provisioning, Terraform, Foundation SDK, Git Sync), per-service folders, one-question-per-panel, PromQL rate/histogram rules, unified alerting with routing/inhibition and runbooks, low-cardinality discipline. Use when designing dashboards, writing alert rules, or auditing.
 ---
 
@@ -110,7 +110,7 @@ This dashboard is the single source of truth during an incident. Link to it from
 ## 10. Cross-skill ties
 
 - [observability-architect](../observability-architect/SKILL.md) - produces what Grafana consumes. Naming and cardinality discipline established there must hold for queries here to work.
-- [docker-architect §10](../docker-architect/SKILL.md#10-vulnerability-scanning--trivy) - Trivy scan results can be dashboards too (security metric over time).
+- [docker-architect §10](../docker-architect/SKILL.md#10-vulnerability-scanning---trivy) - Trivy scan results can be dashboards too (security metric over time).
 - [rest-api-architect](../../protocols/rest-api-architect/SKILL.md) - SLO burn rate alerts reference REST status codes (`5xx` → error budget) and latency.
 - [improve-codebase-architecture](../../refactoring/improve-codebase-architecture/SKILL.md) - friction visible in dashboards is input to architecture review.
 - [grpc-architect §2](../../protocols/grpc-architect/SKILL.md) - gRPC status codes feed equivalent metrics; same SLO mechanics apply.

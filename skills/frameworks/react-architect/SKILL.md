@@ -1,6 +1,6 @@
 ---
 name: react-architect
-version: 1.8.0
+version: 1.8.1
 description: React 19 standards - TypeScript strict, feature-based components, hooks-first composition, TanStack Query for server state, zustand for cross-tree client state, Suspense + ErrorBoundary at every async boundary, Radix for a11y. Use when writing or reviewing React components, hooks, or client-side state.
 ---
 
@@ -10,7 +10,7 @@ Targets **React 19** with **TypeScript strict**. Type-level, module and tooling 
 
 ## 1. TypeScript posture - strict, always
 
-`tsconfig.json` baseline in [RECIPES.md § `tsconfig.json` - strict baseline](RECIPES.md#tsconfigjson--strict-baseline).
+`tsconfig.json` baseline in [RECIPES.md § `tsconfig.json` - strict baseline](RECIPES.md#tsconfigjson---strict-baseline).
 
 - **No `any`.** Use `unknown` for truly untyped boundaries, then narrow.
 - **No type assertions (`as`)** except at validated I/O boundaries (after a Zod parse, etc.).
@@ -21,7 +21,7 @@ Targets **React 19** with **TypeScript strict**. Type-level, module and tooling 
 
 ## 2. Project structure - feature-based
 
-Mirrors [fastapi-architect](../fastapi-architect/SKILL.md#1-project-structure--feature-based) and [gin-architect](../gin-architect/SKILL.md#1-project-structure--feature-based) - same shape, different language. One folder per bounded feature. Full tree in [RECIPES § Feature-based project structure](RECIPES.md#feature-based-project-structure).
+Mirrors [fastapi-architect](../fastapi-architect/SKILL.md#1-project-structure---feature-based) and [gin-architect](../gin-architect/SKILL.md#1-project-structure---feature-based) - same shape, different language. One folder per bounded feature. Full tree in [RECIPES § Feature-based project structure](RECIPES.md#feature-based-project-structure).
 
 - **A feature folder owns its UI, hooks, types, schemas, and API queries.** Cross-feature reuse moves to `src/components/`.
 - **`schemas.ts` per feature** - Zod schemas for every request body and response shape. Parse at the API boundary; throw on parse failure.
@@ -38,7 +38,7 @@ Mirrors [fastapi-architect](../fastapi-architect/SKILL.md#1-project-structure--f
 
 ### Naming + structure
 
-Skeleton: [RECIPES.md § Component skeleton - `Props` type + loading/error guard](RECIPES.md#component-skeleton--props-type--loadingerror-guard).
+Skeleton: [RECIPES.md § Component skeleton - `Props` type + loading/error guard](RECIPES.md#component-skeleton---props-type--loadingerror-guard).
 
 - **`Props` type colocated**, named `<Component>Props`.
 - **Loading / error / empty states are real components**, not inline ternaries with cryptic JSX.
@@ -109,7 +109,7 @@ Full table of when to use each (`useState`, `useReducer`, `useContext`, `useEffe
 - **When state has a non-trivial reducer shape** with several actions, zustand's set/get is cleaner than `useReducer` + Context.
 - **Don't reach for it preemptively.** Most apps go years without needing it.
 
-Skeleton: [RECIPES.md § Zustand store - focused, single-purpose](RECIPES.md#zustand-store--focused-single-purpose).
+Skeleton: [RECIPES.md § Zustand store - focused, single-purpose](RECIPES.md#zustand-store---focused-single-purpose).
 
 ## 6. Suspense + ErrorBoundary
 

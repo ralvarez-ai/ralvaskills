@@ -18,7 +18,7 @@
 
 ## Framework islands
 
-Add **only if an island is unavoidable** - see [SKILL.md §1](SKILL.md#1-the-rendering-model--the-one-rule-that-governs-everything-else).
+Add **only if an island is unavoidable** - see [SKILL.md §1](SKILL.md#1-the-rendering-model---the-one-rule-that-governs-everything-else).
 
 | Dependency | Version | Purpose |
 |---|---|---|

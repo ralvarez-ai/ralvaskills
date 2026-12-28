@@ -146,7 +146,7 @@ Every async surface needs **loading / error / empty / success**. Concrete shapes
 
 ### Success / data
 - Tabular data uses `<table>` with `<th scope="col">`, `<caption>`.
-- Pagination matches [rest-api-architect §5](../../protocols/rest-api-architect/SKILL.md#5-pagination--cursor-not-offset) cursors - "Load more" or intersection-observer infinite scroll.
+- Pagination matches [rest-api-architect §5](../../protocols/rest-api-architect/SKILL.md#5-pagination---cursor-not-offset) cursors - "Load more" or intersection-observer infinite scroll.
 - Refetch indicator near the title; no full-screen overlay.
 
 ## 4. Design system maturity ladder

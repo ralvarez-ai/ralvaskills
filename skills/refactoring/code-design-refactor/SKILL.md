@@ -1,6 +1,6 @@
 ---
 name: code-design-refactor
-version: 1.1.4
+version: 1.1.5
 description: Design-level refactoring - extraction, decoupling, SRP, encapsulation, primitive obsession; language-agnostic. Use when restructuring code at the module, class or function level.
 ---
 
@@ -76,7 +76,7 @@ Restrict access to internal state; force callers through the methods.
 
 ## 8. Primitive obsession
 
-When a primitive carries hidden meaning across the codebase, **make it a value object** (per [ddd-architect §3](../../design/ddd-architect/SKILL.md#3-tactical-ddd--building-blocks)).
+When a primitive carries hidden meaning across the codebase, **make it a value object** (per [ddd-architect §3](../../design/ddd-architect/SKILL.md#3-tactical-ddd---building-blocks)).
 
 Symptoms:
 

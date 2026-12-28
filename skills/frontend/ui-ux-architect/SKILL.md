@@ -1,6 +1,6 @@
 ---
 name: ui-ux-architect
-version: 1.13.0
+version: 1.13.1
 description: UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, mobile app craft (navigation, gestures, reach, keyboards, offline), cross-platform token mapping, agentic AI interfaces, browser IDEs, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.
 ---
 
@@ -62,7 +62,7 @@ Centralize every visual decision as a token. Components reference tokens; tokens
 - **Type scale** centralized in tokens too (`--text-sm`, `--text-base`).
 - **Control height token** shared across buttons, icon buttons, inputs and segmented tracks (matching outer track height to option height plus padding), so `@media (pointer: coarse)` can scale targets to 44 px without changing component classes. Avoid hardcoded fixed heights on interactive controls.
 
-Full `@theme` template in [RECIPES §2](RECIPES.md#2-tailwind-4-theme-design-tokens).
+Full `@theme` template in [RECIPES §2](RECIPES.md#2-tailwind-4-theme-inline-design-tokens).
 
 ## 3b. Shared component libraries - who owns a look
 
@@ -98,7 +98,7 @@ Every UI surface that touches data has four states. Build all four; don't preten
 - **Separate hover and click selection state** on cross-highlighted tables, trees, and split panels (`const active = hovered ?? selected`), so `pointerleave` never cancels a click selection.
 - **Clear sticky headers on scroll:** set `scroll-margin-top` on focusable/interactive anchors, pills, and detail cards beneath sticky headers so scrolled-to targets keep their full WCAG 2.5.8 `target-size`.
 
-Full shape contracts in [RECIPES §3](RECIPES.md#3-required-ui-states--shape-contract).
+Full shape contracts in [RECIPES §3](RECIPES.md#3-required-ui-states---shape-contract).
 
 ## 6. Forms
 
@@ -164,7 +164,7 @@ Where a project sits informs how much investment is justified. Five levels from 
 - [app-planner](../app-planner/SKILL.md) and [app-reviewer](../../quality/app-reviewer/SKILL.md) - planning and the evaluation/review loop.
 - [react-architect](../../frameworks/react-architect/SKILL.md) - client component patterns, hooks, state. This skill is what they render.
 - [nextjs-architect](../../frameworks/nextjs-architect/SKILL.md) - server-component shells, server actions, image / font / metadata APIs.
-- [rest-api-architect §7](../../protocols/rest-api-architect/SKILL.md#7-error-contracts--rfc-9457-problem-details) - error contracts the UI consumes; correlation IDs surfaced in error states.
+- [rest-api-architect §7](../../protocols/rest-api-architect/SKILL.md#7-error-contracts---rfc-9457-problem-details) - error contracts the UI consumes; correlation IDs surfaced in error states.
 - [security-reviewer](../../quality/security-reviewer/SKILL.md) - security headers (CSP), no stack traces in error UI, no PII in URLs.
 - [observability-architect §5](../../infra/observability-architect/SKILL.md#5-correlation-rules) - correlation IDs visible in the UI so support can match logs.
 - [logic-cleaner](../../refactoring/logic-cleaner/SKILL.md) / [code-design-refactor](../../refactoring/code-design-refactor/SKILL.md) - same rules apply to component code as any other code.

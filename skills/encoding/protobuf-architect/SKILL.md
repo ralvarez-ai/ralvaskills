@@ -1,6 +1,6 @@
 ---
 name: protobuf-architect
-version: 1.3.0
+version: 1.3.1
 description: Protocol Buffers (proto3) standards - Buf-style package naming, protovalidate (CEL), buf toolchain for lint/breaking/generation, field-number reservation, well-known types. Language-agnostic schema design. Use when designing or evolving .proto files.
 ---
 
@@ -47,7 +47,7 @@ Buf-style hierarchical packages - `<org>.<product>.<resource>.<version>`. Mirror
 
 Buf's `protovalidate` is the modern, declarative replacement for the older `protoc-gen-validate` (PGV). Constraints are CEL expressions attached as field options; validation runs at runtime via per-language `protovalidate` libraries. Field-level and cross-field examples in [RECIPES.md](RECIPES.md).
 
-- **Validate at the boundary** - server-side, in the gRPC interceptor (see [grpc-architect §4](../../protocols/grpc-architect/SKILL.md#4-interceptors--mandatory-chain)). Don't rely on clients to validate.
+- **Validate at the boundary** - server-side, in the gRPC interceptor (see [grpc-architect §4](../../protocols/grpc-architect/SKILL.md#4-interceptors---mandatory-chain)). Don't rely on clients to validate.
 - **CEL allows cross-field rules** via `(buf.validate.message).cel`.
 - **Skip the old `protoc-gen-validate` (PGV).** It's deprecated; protovalidate's CEL is more expressive and the runtime is maintained.
 

@@ -1,6 +1,6 @@
 ---
 name: ros2-architect
-version: 1.2.0
+version: 1.2.1
 description: ROS2 standards for Lyrical Luth and Jazzy Jalisco LTS (Kilted Kaiju EOL Nov 2026) - colcon + ament_cmake/ament_python layout, lifecycle and composable nodes, explicit QoS (including TRANSIENT_LOCAL), DDS/Zenoh isolation, sim-time discipline, services/actions, parameters, Python launch DSL. Cross-platform dev env via Pixi + RoboStack. C++ (rclcpp) and Python (rclpy) equal first-class. Use when scaffolding or reviewing a ROS2 workspace.
 ---
 
@@ -33,7 +33,7 @@ A ROS2 workspace is the root of one or more packages built together by `colcon`.
 
 ## 2. Pixi for the development environment
 
-Pixi solves the historical ROS2 pain: needing a specific Ubuntu version, conflicting Python installs, broken updates from `apt`. RoboStack channel on conda-forge distributes ROS distros as conda packages, so Pixi can install ROS2 anywhere conda runs - Linux, macOS, Windows. Skeleton: [RECIPES.md § `pixi.toml` - workspace manifest](RECIPES.md#pixitoml--workspace-manifest).
+Pixi solves the historical ROS2 pain: needing a specific Ubuntu version, conflicting Python installs, broken updates from `apt`. RoboStack channel on conda-forge distributes ROS distros as conda packages, so Pixi can install ROS2 anywhere conda runs - Linux, macOS, Windows. Skeleton: [RECIPES.md § `pixi.toml` - workspace manifest](RECIPES.md#pixitoml---workspace-manifest).
 
 - **`pixi.lock` is committed.** Reproducibility is the whole point.
 - **`platforms = [...]`** declares every OS/arch your team uses. CI uses the same lockfile.
@@ -65,7 +65,7 @@ A **node** is the unit of computation. One process can host one or many nodes (`
 
 ## 5. Topics & QoS - explicit profiles
 
-Every publisher / subscriber declares an explicit QoS profile. Default behavior **bites**. Profile reference + C++/Python snippets in [RECIPES § QoS](RECIPES.md#qos--explicit-profiles).
+Every publisher / subscriber declares an explicit QoS profile. Default behavior **bites**. Profile reference + C++/Python snippets in [RECIPES § QoS](RECIPES.md#qos---explicit-profiles).
 
 - **Topic names use plural / hierarchical paths**: `/sensors/imu/data`, `/control/cmd_vel`. Namespace by subsystem.
 - **Publisher and subscriber QoS must match.** Mismatched QoS means subscribers silently fail to connect (visible only in `ros2 topic info -v`).
@@ -97,7 +97,7 @@ Every publisher / subscriber declares an explicit QoS profile. Default behavior 
 
 ## 8. Launch files - Python DSL
 
-Launch files describe how to bring up a system: which nodes to run, with which parameters, in which order, on which conditions. Skeleton: [RECIPES.md § Launch file - Python DSL](RECIPES.md#launch-file--python-dsl).
+Launch files describe how to bring up a system: which nodes to run, with which parameters, in which order, on which conditions. Skeleton: [RECIPES.md § Launch file - Python DSL](RECIPES.md#launch-file---python-dsl).
 
 - **Always Python launch (`*.launch.py`)** - XML launch is legacy.
 - **Launch arguments for environment differences** (`use_sim`, `robot_model`). One launch file, many configurations.

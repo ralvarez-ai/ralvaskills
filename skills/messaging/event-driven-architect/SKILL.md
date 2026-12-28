@@ -1,6 +1,6 @@
 ---
 name: event-driven-architect
-version: 1.2.0
+version: 1.2.1
 description: Event-driven architecture - event/command taxonomy, Protobuf schemas, topic naming, mandatory outbox, partitioning, idempotency, DLQs, schema evolution. Broker-agnostic (NATS/Kafka/RabbitMQ). Use when designing event flows or auditing consistency.
 ---
 
@@ -122,7 +122,7 @@ Per [protobuf-architect §4](../../encoding/protobuf-architect/SKILL.md#4-versio
 
 - **Additive:** new optional field, new enum value, new event type on a new topic. Safe.
 - **Breaking:** field removal, type change, semantic change. Bump to `<topic>.v2`; both run side-by-side until consumers migrate.
-- **`buf breaking` in CI** catches accidental breakage in the proto files. Per [protobuf-architect §8](../../encoding/protobuf-architect/SKILL.md#8-breaking-change-detection--buf-breaking-in-ci).
+- **`buf breaking` in CI** catches accidental breakage in the proto files. Per [protobuf-architect §8](../../encoding/protobuf-architect/SKILL.md#8-breaking-change-detection---buf-breaking-in-ci).
 - **Consumer compatibility tests** - for each known consumer version, replay a sample event and assert it deserializes cleanly. Catches semantic-level breakage that's still wire-compatible.
 
 ## 10. Saga / orchestration / choreography
@@ -148,4 +148,4 @@ Pick once per system; switching mid-flight is expensive.
 - [ddd-architect §6](../../design/ddd-architect/SKILL.md#6-domain-events) - domain events as the natural source of integration events.
 - [observability-architect](../../infra/observability-architect/SKILL.md) - consumer lag, DLQ depth, processing latency are first-class metrics.
 - [grafana-architect](../../infra/grafana-architect/SKILL.md) - per-consumer-group lag dashboards; DLQ alerts.
-- [rest-api-architect §8](../../protocols/rest-api-architect/SKILL.md#8-idempotency--idempotency-key-mandatory) - the HTTP `Idempotency-Key` discipline is the same idea consumers need internally.
+- [rest-api-architect §8](../../protocols/rest-api-architect/SKILL.md#8-idempotency---idempotency-key-mandatory) - the HTTP `Idempotency-Key` discipline is the same idea consumers need internally.

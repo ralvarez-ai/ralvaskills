@@ -1,6 +1,6 @@
 ---
 name: api-contract-reviewer
-version: 1.3.0
+version: 1.3.1
 description: Reviews REST + gRPC contracts for stability, versioning, completeness, backwards compatibility. References rest-api-architect / protobuf-architect / grpc-architect for rules; runs `buf breaking` / `oasdiff breaking`. Severity-keyed findings. Use when reviewing a new endpoint, proto change, or before a breaking-change release.
 ---
 
@@ -46,7 +46,7 @@ Severity guide:
 
 ### Versioning
 
-Per [rest-api-architect §4](../../protocols/rest-api-architect/SKILL.md#4-versioning--url-prefix) and [protobuf-architect §4](../../encoding/protobuf-architect/SKILL.md#4-versioning):
+Per [rest-api-architect §4](../../protocols/rest-api-architect/SKILL.md#4-versioning---url-prefix) and [protobuf-architect §4](../../encoding/protobuf-architect/SKILL.md#4-versioning):
 
 - **REST:** every endpoint under `/v1/`, `/v2/`, etc. Not in headers, not in query params.
 - **gRPC / proto:** version is part of the package path (`acme.shop.orders.v1`), never appended to message names (`OrderV1` is wrong).
@@ -69,7 +69,7 @@ Per [protobuf-architect §3](../../encoding/protobuf-architect/SKILL.md#3-field-
 
 ### Error contracts
 
-Per [rest-api-architect §7](../../protocols/rest-api-architect/SKILL.md#7-error-contracts--rfc-9457-problem-details) for REST and [grpc-architect §2](../../protocols/grpc-architect/SKILL.md#2-error-handling--statuserror-with-codes) for gRPC:
+Per [rest-api-architect §7](../../protocols/rest-api-architect/SKILL.md#7-error-contracts---rfc-9457-problem-details) for REST and [grpc-architect §2](../../protocols/grpc-architect/SKILL.md#2-error-handling---statuserror-with-codes) for gRPC:
 
 - **REST: every error returns `application/problem+json`** (RFC 9457) - `type`, `title`, `status`, `detail`, `instance`, `correlation_id`. Never `{"detail": "..."}` and `{"errors": [...]}` mixed in one API.
 - **gRPC: `status.Error` with a standard code.** Domain-error → code mapping is centralized; no handler invents its own.
@@ -79,7 +79,7 @@ Per [rest-api-architect §7](../../protocols/rest-api-architect/SKILL.md#7-error
 
 ### Idempotency and concurrency
 
-Per [rest-api-architect §8](../../protocols/rest-api-architect/SKILL.md#8-idempotency--idempotency-key-mandatory) and [§9](../../protocols/rest-api-architect/SKILL.md#9-concurrency-control--etag--if-match-mandatory):
+Per [rest-api-architect §8](../../protocols/rest-api-architect/SKILL.md#8-idempotency---idempotency-key-mandatory) and [§9](../../protocols/rest-api-architect/SKILL.md#9-concurrency-control---etag--if-match-mandatory):
 
 - **`Idempotency-Key` mandatory on POST/PATCH.** Missing → `400`. Documented in OpenAPI as a required header.
 - **`ETag` + `If-Match` mandatory on PUT/PATCH.** Stale → `412`. Documented.
@@ -121,7 +121,7 @@ The spec is the contract; drift between code and spec is a contract failure:
 
 - **OpenAPI generated from code, not hand-written.** Per [rest-api-architect §15](../../protocols/rest-api-architect/SKILL.md#15-openapi-as-the-source-of-truth).
 - **Snapshot test in CI:** the spec is asserted against a committed snapshot file. Any change is reviewed.
-- **gRPC equivalent:** generated code is committed under `gen/` per [protobuf-architect §6](../../encoding/protobuf-architect/SKILL.md#6-code-generation--buf-generate--bufgenyaml). PR shows the generated diff alongside the proto diff.
+- **gRPC equivalent:** generated code is committed under `gen/` per [protobuf-architect §6](../../encoding/protobuf-architect/SKILL.md#6-code-generation---buf-generate--bufgenyaml). PR shows the generated diff alongside the proto diff.
 
 ## 5. Tooling
 
@@ -137,7 +137,7 @@ Run these on the diff before the read pass; their output goes into the report.
 | `redocly lint openapi.yaml` | OpenAPI 3.1 style and completeness rules (`oasdiff validate` does not lint) |
 | Snapshot diff in CI | `assert(app.openapi() == snapshot)` per [fastapi-architect §10](../../frameworks/fastapi-architect/SKILL.md#10-testing) |
 
-These run in CI per [rest-api-architect §15](../../protocols/rest-api-architect/SKILL.md#15-openapi-as-the-source-of-truth) and [protobuf-architect §8](../../encoding/protobuf-architect/SKILL.md#8-breaking-change-detection--buf-breaking-in-ci) - review they're actually wired and failing builds on findings.
+These run in CI per [rest-api-architect §15](../../protocols/rest-api-architect/SKILL.md#15-openapi-as-the-source-of-truth) and [protobuf-architect §8](../../encoding/protobuf-architect/SKILL.md#8-breaking-change-detection---buf-breaking-in-ci) - review they're actually wired and failing builds on findings.
 
 ## 6. What this skill does NOT do
 

@@ -21,7 +21,7 @@
 
 ## Notes
 
-- **TypeScript is non-negotiable.** Strict flags: [RECIPES.md § `tsconfig.json` - strict baseline](RECIPES.md#tsconfigjson--strict-baseline).
+- **TypeScript is non-negotiable.** Strict flags: [RECIPES.md § `tsconfig.json` - strict baseline](RECIPES.md#tsconfigjson---strict-baseline).
 - **`@tanstack/react-query` for server state** - never store fetched data in `useState` / `zustand`.
 - **`zustand` only when Context + local state don't fit.**
 - **`@biomejs/biome`** replaces both ESLint and Prettier in 2026 - one tool, one config. Per [repo-tooling-architect](../../tooling/repo-tooling-architect/SKILL.md).

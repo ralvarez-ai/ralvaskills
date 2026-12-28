@@ -109,7 +109,7 @@ Notes:
 
 ## 3. Structured tool output
 
-Two channels coexist on every result: unstructured `content[]` (always populated; what the model reads) and `structuredContent` (populated when `outputSchema` is declared; what the client app parses). See [SKILL.md §3a](SKILL.md#3a-tool-output--unstructured-content-vs-structuredcontent).
+Two channels coexist on every result: unstructured `content[]` (always populated; what the model reads) and `structuredContent` (populated when `outputSchema` is declared; what the client app parses). See [SKILL.md §3a](SKILL.md#3a-tool-output---unstructured-content-vs-structuredcontent).
 
 ### Structured + auto fallback (Python)
 
@@ -256,7 +256,7 @@ if __name__ == "__main__":
 
 Every request is independent and can be routed to any replica by a plain round-robin load balancer - no sticky sessions, no shared session store. `Mcp-Method` and `Mcp-Name` request headers and `MCP-Protocol-Version` are handled by the SDK; you don't set them by hand server-side.
 
-Need state across calls? Use the explicit-handle pattern ([SKILL.md §8](SKILL.md#8-request-model--the-stateless-core)): a tool returns an ID, the model passes it back as an argument on later calls. For "push something to the client mid-call" (confirmation, missing param), return an `InputRequiredResult` instead of completing - see [SKILL.md §8](SKILL.md#8-request-model--the-stateless-core) for the MRTR shape. Resource subscriptions register via `resources/subscribe` as before, but updates now arrive over `subscriptions/listen` rather than a held-open per-connection stream.
+Need state across calls? Use the explicit-handle pattern ([SKILL.md §8](SKILL.md#8-request-model---the-stateless-core)): a tool returns an ID, the model passes it back as an argument on later calls. For "push something to the client mid-call" (confirmation, missing param), return an `InputRequiredResult` instead of completing - see [SKILL.md §8](SKILL.md#8-request-model---the-stateless-core) for the MRTR shape. Resource subscriptions register via `resources/subscribe` as before, but updates now arrive over `subscriptions/listen` rather than a held-open per-connection stream.
 
 ---
 
@@ -307,7 +307,7 @@ func main() {
 }
 ```
 
-Share the pre-built `*mcp.Server` across requests (matching [SKILL.md §3c](SKILL.md#3c-tool-surface-economy--the-loaded-cost-of-a-tool-list) and [§14.7](#147-go-skeleton---catalog-groups-paths)); `Stateless: true` creates a temporary session per request. Only construct a server per request inside `getServer` when the exposed tool set genuinely varies per request. Need cross-call state? Return an explicit handle from a tool and have the model pass it back - see [SKILL.md §8](SKILL.md#8-request-model--the-stateless-core).
+Share the pre-built `*mcp.Server` across requests (matching [SKILL.md §3c](SKILL.md#3c-tool-surface-economy---the-loaded-cost-of-a-tool-list) and [§14.7](#147-go-skeleton---catalog-groups-paths)); `Stateless: true` creates a temporary session per request. Only construct a server per request inside `getServer` when the exposed tool set genuinely varies per request. Need cross-call state? Return an explicit handle from a tool and have the model pass it back - see [SKILL.md §8](SKILL.md#8-request-model---the-stateless-core).
 
 ---
 
@@ -879,7 +879,7 @@ requires is exactly the bug the schema exists to catch.
 
 ## 13. MCP Apps panel (Go)
 
-A tool linked to a panel that is an addition to a complete text result ([SKILL §3b](SKILL.md#3b-mcp-apps-panels--an-addition-never-the-only-path)).
+A tool linked to a panel that is an addition to a complete text result ([SKILL §3b](SKILL.md#3b-mcp-apps-panels---an-addition-never-the-only-path)).
 
 ```go
 const (

@@ -1,6 +1,6 @@
 ---
 name: go-architect
-version: 1.26.0
+version: 1.26.1
 description: Go 1.27 architectural standards - memory-aligned structs, typed enums, interface design, goroutine safety, iterators, idiomatic errors, package and adapter naming (client/<protocol>, postgres/, inbound <protocol> packages) with the shared cross-context vocabulary package, co-located gen/ layout for generated contract code, sqlc (default) and sqlx + //go:embed SQL patterns, go.work multi-module layout, and the two app-repo shapes for a Go module with a SPA (module at the root + web/, or backend/ + frontend/, module path, cmd/internal pairing). Use when writing, reviewing, or scaffolding Go code, naming or placing a shared package, or deciding where a Go module, its generated code and its frontend live in a repo.
 ---
 
@@ -99,7 +99,7 @@ Prefer stdlib over hand-rolled or third-party when stdlib now covers it.
 
 - **Injection:** Pass dependencies via constructors. No global state, no package `init()` setups. For larger graphs use `uber-go/fx` or `google/wire`.
 - **The container lives at the composition root, never in a library.** A library exposes `New(deps...)` and never imports `fx`/`wire` - doing so drags the container into every consumer. When a graph is large, the *deployable* owns the container (`internal/<service>`, `internal/bootstrap`, `cmd/`); libraries stay constructor-only. Optional courtesy for `fx` users: ship an `fx.Module` in a dedicated subpackage (`<pkg>/fxmod`) that groups the `fx.Provide`s for the library's constructors - whoever uses `fx` includes it, whoever doesn't calls `New` by hand, and the library stays DI-agnostic.
-- **Ports and constructors live in the packages; the container lives at the edge.** The rest of the code sees only interfaces - the DI framework never leaks past the composition root (see [hexagonal-architecture §2](../../design/hexagonal-architecture/SKILL.md#2-dependency-direction--always-inward)).
+- **Ports and constructors live in the packages; the container lives at the edge.** The rest of the code sees only interfaces - the DI framework never leaks past the composition root (see [hexagonal-architecture §2](../../design/hexagonal-architecture/SKILL.md#2-dependency-direction---always-inward)).
 - **Config:** `spf13/viper` for layered env + file + flag configuration.
 - **Logging:** `log/slog` (stdlib), see §5. Structured, context-aware.
 
@@ -185,7 +185,7 @@ Principles that hold across them:
 - **Group contexts at the root by area** (not a generic `contexts/`) past ~7; extract a group as a module past ~8-10 or with its own team.
 - **No infrastructure in the model; wire schemas in `contracts/`; no stutter; name the composition root for what it is, not `app`.**
 - **Layer-first (`core/<ctx>`, `services/<ctx>`, `adapters/<ctx>`) is a valid but suggestive option** - it trades context extractability for a trivial rank rule.
-- **App repo with a SPA: two shapes, pick one per repo and record it.** (A) the module at the repo root with the SPA in `web/`, the ecosystem majority; (B) `backend/` with a sibling `frontend/`, for monorepos where the SPA is the product. Both: the module path names the directory that holds `go.mod`, one composition root per binary with a wiring-only `main.go`, operational dirs (`config/`, `bin/`, `scripts/`) only at the root, `go.work` only for real second modules (never a single `use .`), binaries named for the process, and a `.gitkeep` for every directory an embed or a bind mount needs. Trees, the choice table, the frontend-directory naming rule and the embed routes are in [LAYOUTS.md](LAYOUTS.md#app-repo-with-a-spa--two-shapes).
+- **App repo with a SPA: two shapes, pick one per repo and record it.** (A) the module at the repo root with the SPA in `web/`, the ecosystem majority; (B) `backend/` with a sibling `frontend/`, for monorepos where the SPA is the product. Both: the module path names the directory that holds `go.mod`, one composition root per binary with a wiring-only `main.go`, operational dirs (`config/`, `bin/`, `scripts/`) only at the root, `go.work` only for real second modules (never a single `use .`), binaries named for the process, and a `.gitkeep` for every directory an embed or a bind mount needs. Trees, the choice table, the frontend-directory naming rule and the embed routes are in [LAYOUTS.md](LAYOUTS.md#app-repo-with-a-spa---two-shapes).
 - **An adapter never imports another adapter's SDK** - a REST client shared with a CLI must not pull the MCP SDK for a helper; the caller owns credential resolution.
 - **Module paths and `cmd/<name>` directories carry no hyphens.** Use lowercase letters and digits, so the imported path and the binary name read as one word (`cmd/registrygen`, not `cmd/generate-registry`). The host and owner keep their own names; the check skips them. A dash inside a file (comments, strings, prose) is fine. Opt-in check: [`assets/check-no-dash-names.sh`](assets/check-no-dash-names.sh).
 

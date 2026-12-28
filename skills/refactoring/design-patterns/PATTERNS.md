@@ -46,7 +46,7 @@ Pass `cmp.Compare(a.Name, b.Name)` (Go 1.21+) or a key selector like `lambda u: 
 
 ### Decorator (middleware-style wrapping)
 
-Wrap a function or handler to add cross-cutting concerns (logging, timing, retry, auth). Idiomatic in both languages - Python `@decorator`; Go `func(http.Handler) http.Handler` middleware chain (per [nethttp-architect §7](../../frameworks/nethttp-architect/SKILL.md#7-middleware--function-wrapping)).
+Wrap a function or handler to add cross-cutting concerns (logging, timing, retry, auth). Idiomatic in both languages - Python `@decorator`; Go `func(http.Handler) http.Handler` middleware chain (per [nethttp-architect §7](../../frameworks/nethttp-architect/SKILL.md#7-middleware---function-wrapping)).
 
 - **Use when:** the concern is genuinely cross-cutting and orthogonal to the wrapped logic.
 - **Skip when:** there's only one wrapped function - just inline the concern.
@@ -103,7 +103,7 @@ No `accept(visitor)`, no `VisitCircle`, no `ConcreteVisitor`. Direct, exhaustive
 
 ### Chain of Responsibility
 
-Replaced by middleware chains (`func(handler) handler`), per [nethttp-architect §7](../../frameworks/nethttp-architect/SKILL.md#7-middleware--function-wrapping) and Gin/FastAPI equivalents. Same idea, less ceremony.
+Replaced by middleware chains (`func(handler) handler`), per [nethttp-architect §7](../../frameworks/nethttp-architect/SKILL.md#7-middleware---function-wrapping) and Gin/FastAPI equivalents. Same idea, less ceremony.
 
 ### Mediator (god object in disguise)
 

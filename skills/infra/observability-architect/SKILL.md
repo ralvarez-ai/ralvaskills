@@ -1,6 +1,6 @@
 ---
 name: observability-architect
-version: 1.2.0
+version: 1.2.1
 description: Application-side observability - structured logs, Prometheus metrics, OTel traces, signal correlation, sampling (head vs Collector tail sampling), PII discipline, RED+USE. Use when instrumenting code, naming metrics, or auditing what a service emits.
 ---
 
@@ -64,7 +64,7 @@ The single most expensive observability mistake: high-cardinality labels.
 
 ## 3. Logging: structured, leveled, correlated
 
-- **Structured JSON** to stderr (per [cli-tool-architect §6](../../tooling/cli-tool-architect/SKILL.md#6-output-discipline--stdout-for-data-stderr-for-logs)). One log line = one JSON object.
+- **Structured JSON** to stderr (per [cli-tool-architect §6](../../tooling/cli-tool-architect/SKILL.md#6-output-discipline---stdout-for-data-stderr-for-logs)). One log line = one JSON object.
 - **Stdlib first:**
   - Go: `log/slog` per [go-architect §5](../../languages/go-architect/SKILL.md#5-stdlib-defaults). `slog.JSONHandler` in production.
   - Python: [python-architect](../../languages/python-architect/SKILL.md) `structlog` configured to emit JSON.
@@ -144,8 +144,8 @@ What to measure for *every* service.
 
 Full instrumentation stacks (metrics + tracing + logging together) in [RECIPES](RECIPES.md):
 
-- Go: [RECIPES §2](RECIPES.md#2-full-instrumentation-stack--go)
-- Python: [RECIPES §3](RECIPES.md#3-full-instrumentation-stack--python)
+- Go: [RECIPES §2](RECIPES.md#2-full-instrumentation-stack---go)
+- Python: [RECIPES §3](RECIPES.md#3-full-instrumentation-stack---python)
 
 ## 10. Cross-skill ties
 

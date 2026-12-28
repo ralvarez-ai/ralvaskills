@@ -40,4 +40,4 @@ End with a one-sentence summary: *"3 Critical, 2 High, 5 Medium; not safe to shi
 | `pnpm audit` / `npm audit` | Node | Registry advisories at severity threshold (`scan:web`) |
 
 - Run in CI, **not** in pre-commit hooks (most are too slow). `gitleaks` is the exception - fast enough for pre-commit.
-- Per [repo-tooling-architect §5](../../tooling/repo-tooling-architect/SKILL.md#5-pre-commit-hooks--minimal-opt-in).
+- Per [repo-tooling-architect §5](../../tooling/repo-tooling-architect/SKILL.md#5-pre-commit-hooks---minimal-opt-in).

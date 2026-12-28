@@ -1,6 +1,6 @@
 ---
 name: nextjs-architect
-version: 1.3.0
+version: 1.3.1
 description: Next.js 16 standards - App Router only, server components by default with explicit `"use client"` boundaries, server actions for mutations, streaming Suspense, edge vs node runtime, Image/Font/Metadata APIs. Pairs with react-architect. Use when scaffolding or reviewing a Next.js app or auditing server/client boundaries.
 ---
 
@@ -71,7 +71,7 @@ Server actions are the canonical mutation pattern. No client-side fetch, no manu
 
 - **`"use server"`** at the top of a file marks every export as a server action - accessible from client components via `import`.
 - **Always re-authenticate inside the action.** Don't trust the calling context; verify the session.
-- **Validate with Zod** at the boundary - same discipline as REST handlers per [rest-api-architect §7](../../protocols/rest-api-architect/SKILL.md#7-error-contracts--rfc-9457-problem-details).
+- **Validate with Zod** at the boundary - same discipline as REST handlers per [rest-api-architect §7](../../protocols/rest-api-architect/SKILL.md#7-error-contracts---rfc-9457-problem-details).
 - **`updateTag(tag)` in Server Actions** for immediate read-your-own-writes expiry (blocks the next render for fresh data); **`revalidateTag(tag, profile)`** (e.g. `revalidateTag("products", "max")`) for stale-while-revalidate background updates (Route Handlers/webhooks). Single-argument `revalidateTag(tag)` is deprecated in Next 16. Use `revalidatePath` when invalidating by route path.
 - **Return discriminated unions** (`{ok: true, ...} | {ok: false, ...}`) so the client renders success vs. errors based on the field.
 
@@ -79,7 +79,7 @@ Skeleton: [RECIPES § Server action with Zod validation + form binding](RECIPES.
 
 ### TanStack Query - when?
 
-The [react-architect §5](../react-architect/SKILL.md#5-state-management--three-layers) recommendation stands inside client components - but in Next.js the trade-off shifts:
+The [react-architect §5](../react-architect/SKILL.md#5-state-management---three-layers) recommendation stands inside client components - but in Next.js the trade-off shifts:
 
 - **Server components fetch on the server.** TanStack Query's "server state cache" benefits don't apply when the page is server-rendered fresh.
 - **TanStack Query earns its place in Next when:** there's substantial client-side data fetching (autocomplete, real-time updates, infinite scroll, polling), or you want optimistic UI for mutations beyond what server actions give.

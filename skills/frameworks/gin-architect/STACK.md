@@ -21,7 +21,7 @@
   - Pattern A (in-house JWT): `golang-jwt/jwt/v5` + `golang.org/x/crypto/argon2`
   - Pattern B (external IdP): `golang-jwt/jwt/v5` only - keys come from JWKS
 - **OpenAPI library choice:** default to OpenAPI 3.1 via `getkin/kin-openapi` (or `danielgtaylor/huma/v2` code-first, or `oapi-codegen`/`ogen` spec-first). `swaggo/swag` v1 emits Swagger 2.0 only and cannot pass the `oasdiff` OpenAPI 3.1 CI gate.
-- **Data access:** `sqlc` (schema-first codegen) is the default; `sqlx + //go:embed` is the fallback for dynamic queries, per [go-architect §12](../../languages/go-architect/SKILL.md#12-database-access--sqlc-default-sqlx--goembed-alternative). No ORM.
+- **Data access:** `sqlc` (schema-first codegen) is the default; `sqlx + //go:embed` is the fallback for dynamic queries, per [go-architect §12](../../languages/go-architect/SKILL.md#12-database-access---sqlc-default-sqlx--goembed-alternative). No ORM.
 
 _Last reviewed: 2026-05-21_
 _Skill version at last review: 1.0.0_

@@ -1,6 +1,6 @@
 ---
 name: grpc-architect
-version: 1.3.0
+version: 1.3.1
 description: Vanilla gRPC standards - .proto services, status.Error with standard codes, domain→code mapping, interceptor chain (auth/log/recovery/validation/metrics), client deadlines, context propagation, reflection off in prod, bufconn testing. Language-agnostic; Go examples. Use when designing or reviewing a gRPC service.
 ---
 
@@ -13,7 +13,7 @@ Vanilla gRPC over HTTP/2 - backend-to-backend services. Pair with [protobuf-arch
 One service per file, named after the resource. Methods are verb-noun, request and response are always typed messages - never raw primitives or `google.protobuf.Empty` as input. Example in [RECIPES.md](RECIPES.md).
 
 - **`<Verb><Noun>Request` / `<Verb><Noun>Response`** naming for every method's I/O message. Even when the response is a single resource, prefer `CreateUserResponse { User user = 1; }` over returning `User` directly - leaves room to add fields without bumping the major version.
-- **Pagination via cursor**, mirroring [rest-api-architect §5](../../protocols/rest-api-architect/SKILL.md#5-pagination--cursor-not-offset). `ListUsersRequest { string cursor = 1; int32 limit = 2; }` → `ListUsersResponse { repeated User users = 1; string next_cursor = 2; }`.
+- **Pagination via cursor**, mirroring [rest-api-architect §5](../../protocols/rest-api-architect/SKILL.md#5-pagination---cursor-not-offset). `ListUsersRequest { string cursor = 1; int32 limit = 2; }` → `ListUsersResponse { repeated User users = 1; string next_cursor = 2; }`.
 - **`google.protobuf.Empty`** only as a response type for "fire and forget" actions with no useful return, and never as input. Under strict `buf lint STANDARD` (`RPC_RESPONSE_STANDARD_NAME`, `RPC_REQUEST_RESPONSE_UNIQUE`), define an empty `<Verb><Noun>Response {}` per method instead of reusing `google.protobuf.Empty`.
 
 ## 2. Error handling - `status.Error` with codes
@@ -41,13 +41,13 @@ Use gRPC standard codes, return errors via `status.Error(code, msg)`. Map domain
 
 **Don't reach for `INTERNAL` as a default.** Map every known domain error to a specific code.
 
-- **`status.WithDetails`** attaches structured detail (`google.rpc.ErrorInfo`, `google.rpc.BadRequest`) when clients need machine-readable error context - equivalent to REST's RFC 9457 (see [rest-api-architect §7](../../protocols/rest-api-architect/SKILL.md#7-error-contracts--rfc-9457-problem-details)). Always include a correlation id.
+- **`status.WithDetails`** attaches structured detail (`google.rpc.ErrorInfo`, `google.rpc.BadRequest`) when clients need machine-readable error context - equivalent to REST's RFC 9457 (see [rest-api-architect §7](../../protocols/rest-api-architect/SKILL.md#7-error-contracts---rfc-9457-problem-details)). Always include a correlation id.
 - **Never leak stack traces or DB errors** to clients. Log server-side; return a generic `INTERNAL` with the correlation id.
 
 ## 3. Request / response shape
 
 - **Always typed messages** (see §1; `Ping` example in [RECIPES.md](RECIPES.md#service-definition)).
-- **Validation at the boundary** via `protovalidate` (see [protobuf-architect §5](../../encoding/protobuf-architect/SKILL.md#5-validation--protovalidate-cel)).
+- **Validation at the boundary** via `protovalidate` (see [protobuf-architect §5](../../encoding/protobuf-architect/SKILL.md#5-validation---protovalidate-cel)).
 - **No business logic in generated handler files.** Generated handlers are thin shims that call into service-layer code (same discipline as REST routers per [fastapi-architect](../../frameworks/fastapi-architect/SKILL.md) / [gin-architect](../../frameworks/gin-architect/SKILL.md)).
 
 ## 4. Interceptors - mandatory chain

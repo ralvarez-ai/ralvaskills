@@ -1,6 +1,6 @@
 ---
 name: performance-reviewer
-version: 1.3.0
+version: 1.3.1
 description: Cross-language perf review - N+1, missing indexes, blocking I/O in async, allocation hot paths, unbounded memory, slow algorithms. Findings grounded in EXPLAIN / pprof / py-spy / metrics. Use when reviewing for perf or investigating a slow endpoint.
 ---
 
@@ -108,7 +108,7 @@ Before reporting or acting on a measured number (a speedup, a regression, a benc
 - [sql-architect §3-§5, §9](../../databases/sql-architect/SKILL.md) - indexing, query patterns, N+1, `EXPLAIN ANALYZE`. Most common source of findings.
 - [observability-architect](../../infra/observability-architect/SKILL.md) - RED/USE metrics reveal where to look. Findings often start with "this dashboard shows..."
 - [grafana-architect](../../infra/grafana-architect/SKILL.md) - burn rate / SLO dashboards trigger reviews.
-- [rest-api-architect §5](../../protocols/rest-api-architect/SKILL.md#5-pagination--cursor-not-offset) / [§14](../../protocols/rest-api-architect/SKILL.md#14-rate-limiting) - cursor pagination, rate limiting at the API layer.
+- [rest-api-architect §5](../../protocols/rest-api-architect/SKILL.md#5-pagination---cursor-not-offset) / [§14](../../protocols/rest-api-architect/SKILL.md#14-rate-limiting) - cursor pagination, rate limiting at the API layer.
 - [improve-codebase-architecture](../../refactoring/improve-codebase-architecture/SKILL.md) - when a finding requires structural change, promote to architecture review.
 
 ---

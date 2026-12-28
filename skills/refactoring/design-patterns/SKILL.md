@@ -1,6 +1,6 @@
 ---
 name: design-patterns
-version: 1.1.4
+version: 1.1.5
 description: Skeptical design-patterns catalog for Go and Python - which few still earn their place, which are anti-patterns. Consult before introducing a pattern, or when pushing back on a cargo-cult one.
 ---
 
@@ -33,7 +33,7 @@ The "Gang of Four" book is a museum piece. Most of its patterns were workarounds
 | **Factory method** | Caller can't know concrete type at compile time | Caller knows - call constructor directly |
 | **Iterator** | Use the language feature (`iter.Seq`, generators) | - never reach for a separate class |
 
-Code samples + rationale in [PATTERNS §1](PATTERNS.md#1-patterns-worth-knowing--detail).
+Code samples + rationale in [PATTERNS §1](PATTERNS.md#1-patterns-worth-knowing---detail).
 
 ## 3. Patterns to avoid (or replace) - summary
 
@@ -47,7 +47,7 @@ Code samples + rationale in [PATTERNS §1](PATTERNS.md#1-patterns-worth-knowing-
 | **Template Method** (inheritance) | Composition + functions/strategies passed in |
 | **Prototype / Memento** | Native cloning + serialization |
 
-Detail + worked examples in [PATTERNS §2](PATTERNS.md#2-patterns-to-avoid-or-replace--detail).
+Detail + worked examples in [PATTERNS §2](PATTERNS.md#2-patterns-to-avoid-or-replace---detail).
 
 ## 4. Patterns deferred to other skills
 

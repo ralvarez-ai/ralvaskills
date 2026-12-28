@@ -1,6 +1,6 @@
 ---
 name: demo-deck-designer
-version: 2.0.2
+version: 2.0.3
 description: Design slide-deck specifications - slide budget, narrative arc, splitting rule, takeaway-led titles, body word budgets, per-slide layout from a fixed catalog. Outputs one `.md` slide-by-slide; never HTML/PDF/PPTX. Always interviews for language + core info first. Use when authoring presentation specs.
 ---
 
@@ -77,7 +77,7 @@ Once a slide's topic is fixed, organize its content using these rules.
 
 ### 5.1 Title carries the takeaway, not the topic
 
-The title is what the audience remembers if they read nothing else. Prefer the conclusion over the label. Side-by-side weak vs strong examples in [RECIPES § 3](RECIPES.md#3-title-takeaway-phrasing--examples).
+The title is what the audience remembers if they read nothing else. Prefer the conclusion over the label. Side-by-side weak vs strong examples in [RECIPES § 3](RECIPES.md#3-title-takeaway-phrasing---examples).
 
 The `<em>` accent always carries the takeaway word.
 

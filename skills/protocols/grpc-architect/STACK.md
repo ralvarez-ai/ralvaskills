@@ -18,7 +18,7 @@ This skill pins **protocol-level** versions (gRPC spec, codes) and **Go-specific
 
 - **Vanilla gRPC, not Connect-RPC.** Browser callers and gRPC-Web are out of scope here. If browser support becomes a requirement, [Connect-RPC](https://connectrpc.com) is the documented upgrade path (same `.proto` files, additional generator).
 - **Protocol design comes from [protobuf-architect](../../encoding/protobuf-architect/SKILL.md).** This skill targets the runtime behavior of services that already follow proto3 + Buf conventions.
-- **Validation library:** `protovalidate-go` server-side via `github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/protovalidate` (unary + stream). Don't hand-write validation in handlers; field constraints live in `.proto` files (see [protobuf-architect §5](../../encoding/protobuf-architect/SKILL.md#5-validation--protovalidate-cel)).
+- **Validation library:** `protovalidate-go` server-side via `github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/protovalidate` (unary + stream). Don't hand-write validation in handlers; field constraints live in `.proto` files (see [protobuf-architect §5](../../encoding/protobuf-architect/SKILL.md#5-validation---protovalidate-cel)).
 - **REST is a separate OpenAPI surface, not generated from proto.** `grpc-gateway` is out of scope; use Connect-RPC when browser or gRPC-Web callers need to speak the `.proto` contract directly (see [connectrpc-architect](../connectrpc-architect/SKILL.md)).
 - **Per-language runtimes** (Python `grpcio`, Java `grpc-java`, Rust `tonic`) follow the same protocol conventions; pin those in the consuming project's `pyproject.toml` / `pom.xml` / `Cargo.toml`.
 

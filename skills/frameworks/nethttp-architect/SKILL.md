@@ -1,6 +1,6 @@
 ---
 name: nethttp-architect
-version: 1.2.0
+version: 1.2.1
 description: Framework-specific delta on rest-api-architect - Go stdlib net/http (Go 1.22+ ServeMux, no router) on Go 1.27. Feature layout, struct-tag validation, RFC 9457 errors, JWT or IdP auth, graceful shutdown, OpenAPI via kin-openapi. Read rest-api-architect first for the cross-cutting REST conventions. Use when scaffolding or reviewing a stdlib net/http service.
 ---
 
@@ -103,7 +103,7 @@ Same `problem` package shape as `gin-architect`. Helpers take `http.ResponseWrit
 
 Same guidance as gin-architect - Go has no FastAPI-style `BackgroundTasks`. Detach with `context.Background()`, set timeouts, log errors, track detached goroutines with a `sync.WaitGroup` drained **after** `srv.Shutdown(shutdownCtx)` under a shutdown deadline, and cap concurrency with a semaphore channel so spikes cannot exhaust goroutines or DB connections.
 
-Snippet in [RECIPES.md](RECIPES.md#concurrency--detached-work).
+Snippet in [RECIPES.md](RECIPES.md#concurrency---detached-work).
 
 ## 11. Testing
 

@@ -1,6 +1,6 @@
 ---
 name: mcp-architect
-version: 2.11.0
+version: 2.11.1
 description: MCP (Model Context Protocol) 2026-07-28 server standards - tools, resources, prompts, stateless core (no initialize handshake, no Mcp-Session-Id), Mcp-Method/Mcp-Name routing, MRTR for elicitation/sampling, cacheable lists (ttlMs/cacheScope), OAuth 2.1 (RFC 8707 resources, RFC 9207 issuer), annotations, structured output, JSON-RPC errors, injection/SSRF defenses, Inspector testing. Tool-surface economy: the token budget of the tool list, merging reads, endpoint splits, resources for read-mostly data, Code Mode (search + execute behind a sandbox). Python (FastMCP) and Go (official SDK) recipes. Use when designing, reviewing or scaffolding an MCP server, or when its tool list has grown too large. Go schema-driven contracts - JSON Schemas as the source of truth, types via atombender/go-jsonschema, enums in $defs, and the traps (SDK OutputSchema with no loader; generator ignores $ref). MCP Apps panels only add to a complete text result.
 ---
 
@@ -195,7 +195,7 @@ Wire example (headers + body) in [RECIPES §10](RECIPES.md#wire-example-streamab
 - **`server/discover` RPC** - servers MUST implement it; it returns supported protocol versions, capabilities, and server identity. Clients MAY call it up front for version selection, but nothing requires it before the first real call.
 - **`DELETE /mcp` session termination is gone** along with `Mcp-Session-Id` - there's no session to terminate.
 
-Server skeleton in [RECIPES §5 (Python)](RECIPES.md#5-streamable-http-server--python) and [§6 (Go)](RECIPES.md#6-streamable-http-server--go).
+Server skeleton in [RECIPES §5 (Python)](RECIPES.md#5-streamable-http-server---python) and [§6 (Go)](RECIPES.md#6-streamable-http-server---go).
 
 ### stdio (for local subprocess servers)
 
@@ -222,7 +222,7 @@ MCP moved from a bidirectional stateful protocol to request/response stateless (
   - One `InputRequiredResult` can batch an elicitation and a sampling request in a single round trip.
   - Sampling stays human-in-the-loop by design: the client picks the model, can edit the prompt, and can deny. Your server never sees API keys.
 
-Sample skeleton in [RECIPES §5](RECIPES.md#5-streamable-http-server--python)/[§6](RECIPES.md#6-streamable-http-server--go). Deprecated primitives (Roots, server-initiated Sampling, Logging): see [§12](#12-versioning--deprecation) for replacements and grace period.
+Sample skeleton in [RECIPES §5](RECIPES.md#5-streamable-http-server---python)/[§6](RECIPES.md#6-streamable-http-server---go). Deprecated primitives (Roots, server-initiated Sampling, Logging): see [§12](#12-versioning--deprecation) for replacements and grace period.
 
 ## 9. Authorization - OAuth 2.1 + RFC 8707
 
@@ -320,7 +320,7 @@ Per [§9](#9-authorization--oauth-21--rfc-8707): missing audience validation, ig
 ## 13. Testing
 
 - **MCP Inspector** (`npx @modelcontextprotocol/inspector`) is the canonical interactive tester. Visual UI for tools/resources/prompts; CLI mode via `--cli` for scripted assertions. Pin to ≥0.10 to avoid CVE-2025-49596 (RCE in older versions); use a spec-2026-07-28-aware release when testing header-based routing and MRTR.
-- **Per-language testing in [RECIPES §9](RECIPES.md#9-testing--in-process--mcp-inspector).** Both SDKs ship in-process test transports (Python: `mcp.shared.memory`; Go: in-process pipe pair) - use them for unit/integration tests; spin a real HTTP server only for transport-level checks (auth, header routing).
+- **Per-language testing in [RECIPES §9](RECIPES.md#9-testing---in-process--mcp-inspector).** Both SDKs ship in-process test transports (Python: `mcp.shared.memory`; Go: in-process pipe pair) - use them for unit/integration tests; spin a real HTTP server only for transport-level checks (auth, header routing).
 - **Test the explicit-handle pattern, not session state.** Since there's no protocol session ([§8](#8-request-model--the-stateless-core)), a stateful workflow test should call your server as if each request could land on a different instance - pass the handle explicitly, don't rely on in-memory state surviving between test calls.
 - **Test MRTR round trips.** For any tool that can return `InputRequiredResult`, assert the retry-with-`inputResponses`-and-echoed-`requestState` path actually resumes correctly, including when the two calls are dispatched against separate server instances in a multi-replica test setup.
 - **Adversarial test cases mandatory** for tools that take URLs (SSRF), file paths (traversal), or user-controlled SQL/shell fragments (injection). At least one negative test per attack class.

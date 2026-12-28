@@ -1,6 +1,6 @@
 ---
 name: gin-architect
-version: 1.3.0
+version: 1.3.1
 description: Framework-specific delta on rest-api-architect - Gin 1.12 on Go 1.27. Feature layout, struct-tag validation, RFC 9457 errors, in-house JWT or external IdP, route groups for URL-prefix versioning, OpenAPI. Read rest-api-architect first for the cross-cutting REST conventions. Use when scaffolding or reviewing a Gin service.
 ---
 
@@ -73,7 +73,7 @@ Open shared resources in `main.go`, never per-request. Close them on shutdown si
 
 ## 8. Error handling - RFC 9457 middleware
 
-A central `problem` package emits `application/problem+json` (per [rest-api-architect §7](../../protocols/rest-api-architect/SKILL.md#7-error-contracts--rfc-9457-problem-details)). Handlers either call `problem.Render(c, p)` directly or `c.Error(err)` and let the recovery middleware convert. Renderer in [RECIPES.md](RECIPES.md).
+A central `problem` package emits `application/problem+json` (per [rest-api-architect §7](../../protocols/rest-api-architect/SKILL.md#7-error-contracts---rfc-9457-problem-details)). Handlers either call `problem.Render(c, p)` directly or `c.Error(err)` and let the recovery middleware convert. Renderer in [RECIPES.md](RECIPES.md).
 
 - **One handler per domain-error family** - map known sentinel errors to `Problem` types in a single switch.
 - **`gin.CustomRecovery(handle gin.RecoveryFunc)`** that emits a 500 RFC 9457 `Problem` with `correlation_id` - never bare `gin.Recovery()` (empty 500) and never a stack trace.

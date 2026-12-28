@@ -1,6 +1,6 @@
 ---
 name: astro-architect
-version: 1.4.0
+version: 1.4.1
 description: Astro 6/7+ standards - islands architecture with zero JS by default, Content Layer collections with loader + Zod schema validation, processed `<script>` interactive stages, native MPA cross-document View Transitions, `getStaticPaths`, Actions and Sessions for forms, Server Islands for dynamic islands, per-adapter deployment. Use when scaffolding or reviewing an Astro site, wiring content collections, or auditing where client JS leaked into a static page.
 ---
 
@@ -105,7 +105,7 @@ for form handling.
 Example: [RECIPES § Actions](RECIPES.md#actions).
 
 - **Actions require an on-demand rendering route.** They don't work in a fully static build without an adapter.
-- **Validate at the boundary with Zod**, same discipline as [rest-api-architect §7](../../protocols/rest-api-architect/SKILL.md#7-error-contracts--rfc-9457-problem-details).
+- **Validate at the boundary with Zod**, same discipline as [rest-api-architect §7](../../protocols/rest-api-architect/SKILL.md#7-error-contracts---rfc-9457-problem-details).
 - **Re-verify auth inside the handler.** The calling context is not trust.
 - **`Astro.getActionResult()`** to read the result in a page; `isInputError()` narrows the validation error case.
 - **For a static site, a plain HTML `<form>` to a third-party (Formspree, Buttondown) beats adding a server runtime.** Only adopt Actions if you're already on-demand.

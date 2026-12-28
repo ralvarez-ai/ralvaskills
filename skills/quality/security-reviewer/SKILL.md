@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-version: 1.4.0
+version: 1.4.1
 description: Cross-language security review - injection, auth/authz, secrets, insecure defaults, deserialization, CSRF/SSRF/IDOR, dep vulns. Emits a Critical/High/Medium/Low report with file:line + fixes. Use when auditing a PR or pre-release.
 ---
 
@@ -95,9 +95,9 @@ Two passes:
 
 ### Dependency hygiene
 
-- **`trivy image` + `trivy fs`** in CI per [docker-architect §10](../../infra/docker-architect/SKILL.md#10-vulnerability-scanning--trivy). Fail on HIGH/CRITICAL.
-- **Ecosystem CVE scanners** per [repo-tooling-architect §7](../../tooling/repo-tooling-architect/SKILL.md#7-dependency-updates--renovate-default-dependabot-acceptable): `osv-scanner` (`scan:deps`, all lockfiles), `govulncheck` (`scan:go`, reachable Go CVEs), `uv audit --frozen` (or `pip-audit` if not uv-managed), and `pnpm audit` (or `npm audit`).
-- **Renovate-managed updates** per [repo-tooling-architect §7](../../tooling/repo-tooling-architect/SKILL.md#7-dependency-updates--renovate-default-dependabot-acceptable). Security updates land immediately.
+- **`trivy image` + `trivy fs`** in CI per [docker-architect §10](../../infra/docker-architect/SKILL.md#10-vulnerability-scanning---trivy). Fail on HIGH/CRITICAL.
+- **Ecosystem CVE scanners** per [repo-tooling-architect §7](../../tooling/repo-tooling-architect/SKILL.md#7-dependency-updates---renovate-default-dependabot-acceptable): `osv-scanner` (`scan:deps`, all lockfiles), `govulncheck` (`scan:go`, reachable Go CVEs), `uv audit --frozen` (or `pip-audit` if not uv-managed), and `pnpm audit` (or `npm audit`).
+- **Renovate-managed updates** per [repo-tooling-architect §7](../../tooling/repo-tooling-architect/SKILL.md#7-dependency-updates---renovate-default-dependabot-acceptable). Security updates land immediately.
 - **Lockfiles committed.** `go.sum`, `uv.lock`, `package-lock.json` - never edit by hand.
 - **No `:latest` tags** in Dockerfiles. Digest-pin in production.
 
@@ -119,5 +119,5 @@ This skill stops at code- and configuration-level findings. Findings that imply 
 - [sql-architect §4 & §8](../../databases/sql-architect/SKILL.md#4-query-patterns) - parameter binding, RLS for multi-tenancy.
 - [docker-architect §4 & §10](../../infra/docker-architect/SKILL.md#4-image-security) - image security baseline + Trivy scanning.
 - [observability-architect §7](../../infra/observability-architect/SKILL.md#7-what-not-to-emit) - PII / secret redaction in signals.
-- [repo-tooling-architect §5 & §7](../../tooling/repo-tooling-architect/SKILL.md#5-pre-commit-hooks--minimal-opt-in) - gitleaks in pre-commit, Renovate for security updates.
+- [repo-tooling-architect §5 & §7](../../tooling/repo-tooling-architect/SKILL.md#5-pre-commit-hooks---minimal-opt-in) - gitleaks in pre-commit, Renovate for security updates.
 - [commit-author](../../workflows/commit-author/SKILL.md) - security fix commits use `fix(scope): ...` with `BREAKING CHANGE` footer if API behavior changes.

@@ -1,6 +1,6 @@
 # MCP surface layouts
 
-Companion to [§3c](SKILL.md#3c-tool-surface-economy--the-loaded-cost-of-a-tool-list). The tool list is a budget, and there is more than one shape to spend it on. Pick the shape by four numbers: how many operations you have, how large the responses are, how often the agent chains steps, and what your hosts can render. Then read the Code Mode section below if the first three are large.
+Companion to [§3c](SKILL.md#3c-tool-surface-economy---the-loaded-cost-of-a-tool-list). The tool list is a budget, and there is more than one shape to spend it on. Pick the shape by four numbers: how many operations you have, how large the responses are, how often the agent chains steps, and what your hosts can render. Then read the Code Mode section below if the first three are large.
 
 ## The shapes
 
@@ -45,7 +45,7 @@ Instead of exposing every operation as its own tool, expose two:
 - `search` - a read tool over the operation catalog (OpenAPI, proto, an internal registry). It returns compact signatures, not full JSON Schemas.
 - `execute` - takes a short script (normally TypeScript or JavaScript), runs it in a sandbox where the only capabilities are injected, already-authenticated proxy functions, and returns the script's final value.
 
-The model discovers only the operations it needs, chains calls, loops, filters and aggregates inside the sandbox, and puts only the clean result into context. Cloudflare popularised it as Code Mode (running the script in a Dynamic Worker V8 isolate), and Anthropic proposed the same shape in parallel as code execution with MCP. It is a server-side pattern built from ordinary tools: no protocol version defines a code-execution primitive, so it works on any spec revision and in any host that can render a tool result. The panel caveat from [§3b](SKILL.md#3b-mcp-apps-panels--an-addition-never-the-only-path) does not apply for the same reason: the sandbox runs on your server, not in the host.
+The model discovers only the operations it needs, chains calls, loops, filters and aggregates inside the sandbox, and puts only the clean result into context. Cloudflare popularised it as Code Mode (running the script in a Dynamic Worker V8 isolate), and Anthropic proposed the same shape in parallel as code execution with MCP. It is a server-side pattern built from ordinary tools: no protocol version defines a code-execution primitive, so it works on any spec revision and in any host that can render a tool result. The panel caveat from [§3b](SKILL.md#3b-mcp-apps-panels---an-addition-never-the-only-path) does not apply for the same reason: the sandbox runs on your server, not in the host.
 
 Why it wins:
 
@@ -64,7 +64,7 @@ Why it wins:
 ### The `execute` contract
 
 - Input: `code`, optional `timeoutMs` (the server clamps it to its own maximum), optional `description`.
-- Output: the script's final value. Declare a small `outputSchema` such as `{ result: <any>, logs: string[] }`, populate `structuredContent`, and emit the JSON text copy in `content[]` (see [§3a](SKILL.md#3a-tool-output--unstructured-content-vs-structuredcontent)).
+- Output: the script's final value. Declare a small `outputSchema` such as `{ result: <any>, logs: string[] }`, populate `structuredContent`, and emit the JSON text copy in `content[]` (see [§3a](SKILL.md#3a-tool-output---unstructured-content-vs-structuredcontent)).
 - Cap the returned bytes and the log lines. A script that prints a 40 MB page is the same failure as a chatty tool, only worse.
 - A script error is a tool error (`isError: true`) with the message and the last lines of the script's stderr, so the model can repair the script. A sandbox limit hit (timeout, memory, call cap) is also a tool error, named as such.
 - Annotations: `destructiveHint: true`, `openWorldHint: true`, never `readOnlyHint`, whatever most scripts do. `execute` can do anything the proxy can, and the client cannot inspect the code.
@@ -76,7 +76,7 @@ The script is untrusted input. The model wrote it, and earlier tool results may 
 
 - **No ambient anything.** No network, no filesystem, no environment variables, no child processes. The only capability is the injected binding.
 - **Hard limits.** Wall time, CPU, memory, output bytes and proxied calls per execution. Enforced by the parent process, not only by the runtime's flags.
-- **Fresh instance per call.** Nothing survives into the next execution; cross-call state uses the explicit-handle pattern ([§8](SKILL.md#8-request-model--the-stateless-core)).
+- **Fresh instance per call.** Nothing survives into the next execution; cross-call state uses the explicit-handle pattern ([§8](SKILL.md#8-request-model---the-stateless-core)).
 - **No credentials in the sandbox.** The binding is a proxy to your backend that enforces RBAC and scopes and audits every call. The script never sees a token, and cannot ask for more scope than the caller already had.
 - **Attribute everything.** Log the script source, the correlation ID, and every proxied call with its arguments summary. A code-execution tool without an audit trail is a blind spot.
 - **The proxy decides, not the script.** Content the script reads from one call may carry injected instructions for the next. The proxy checks each call against the caller's scopes regardless of what the script believes it is doing.
