@@ -5,7 +5,7 @@ section: ralvaskills
 topics:
     - mcp
 ---
-Follow-up of the MCP audit in ~/Dev/active/mcp-audits/2026-12-20/rsk.md.
+Follow-up of the MCP audit in ~/Dev/active/projects/ralvarez-ai/ralvaskills/docs/reviews/2026-12-20-rsk.md.
 
 ## Recommendation
 1. Dedupe batch input schemas with `$defs`/`oneOf`.
