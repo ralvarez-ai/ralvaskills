@@ -50,6 +50,8 @@ version match), autoplc-harbor `12f8447` (uv 0.13.17, harbor 0.28.0, task 3.55.0
 iec-diagrams `b501d6e` (node 26.15.1, pnpm 12.29.0, task 3.55.0). The `@pnpm/exe` +27
 lockfile deltas found alongside are pnpm metadata, not dependency updates — left alone.
 
+**Update 2026-12-27 (backlog sweep):** resume step 2 landed — `st-corpus` `f1ca7ac` sets `golangci-lint = "2.16.0"` in `mise.toml` (was unset, falling back to the global 2.15.0 shim); `mise exec -- task lint` runs 2.16.0, 0 issues. Resume step 4 (`ui` ChartDataTable) assessed and deferred: the three `noArrayIndexKey` findings (`ChartDataTable.tsx:29,32,36`) sit in the published `@ralvarez-ts/charts` library, rows carry no stable id (a real fix needs a row-identity product call — `row.join()` keys collide on duplicate rows — and `columns[cellIndex]` is `string | undefined` under `noUncheckedIndexedAccess`), and the step's second half (pnpm 12) is the owner-gated global chezmoi pin, so it is not a clean autonomous fix.
+
 Lists: `~/Dev/major-sweep-2026-12-18/refreshed-defer.json` (52 rows / 26 dirs) and
 `~/Dev/sweep-2026-12-17/mise-bump-plan-v2.json` key `defer` (original 277). Done when each family has a
 keep-or-adopt decision recorded here and the adopted ones are applied repo by repo with the usual `task check` gate.
