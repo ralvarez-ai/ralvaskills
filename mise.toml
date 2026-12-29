@@ -1,4 +1,5 @@
 [tools]
+"go:go.ralva.dev/ralvabacklog/cmd/rbg" = "0.3.0"
 # Cross-ecosystem lockfile vulnerability scan (task scan:deps).
 osv-scanner = "2.8.0"
 # The separator lint runs python3 directly.

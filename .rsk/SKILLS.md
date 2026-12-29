@@ -91,7 +91,7 @@ Invoke the full skill when: the user wants a commit message or asks to commit, a
 
 Full guide: invoke the commit-author skill.
 
-## repo-tooling-architect v1.17.0
+## repo-tooling-architect v1.18.0
 
 Repo-root tooling: `.editorconfig`, `.gitignore`, agent ignore files, pins, task runner, pre-commit, env files, Renovate, scanners, `AGENTS.md`.
 
@@ -101,7 +101,7 @@ Repo-root tooling: `.editorconfig`, `.gitignore`, agent ignore files, pins, task
 - Add curated agent ignore files (`.geminiignore`, `.ignore`, Claude `permissions.deny` `Read(...)`) for lockfiles/caches/vendor/builds while keeping manifests readable.
 - Pin tools in `mise.toml` (`.prototools` alternative); CI installs the same pins. Scripts/tests use declared packages, not unpinned host binaries.
 - Task runner only when multi-language/multi-service/multi-step (`Taskfile.yml` default, `justfile` alternative, one per repo). Grammar: `module[:sub]:verb[:target|mode]`; flat until 5+ tasks.
-- One modernise linter per language at the root (`golangci-lint` `modernize` + `go fix -diff`, ruff `UP`/`FURB`, Biome/oxlint); `tsc --noEmit` is `typecheck`. Add coverage-floor gates (`task coverage`) and, in multi-repo orgs, an internal module-path allowlist gate.
+- One modernise linter per language at the root (`golangci-lint` `modernize` + `go fix -diff`, ruff `UP`/`FURB`, Biome/oxlint); `tsc --noEmit` is `typecheck`. For custom CSS class naming, pair Biome (`css.parser.tailwindDirectives: true`) with bare Stylelint (`selector-class-pattern` BEM + `is-*`/`has-*`, `keyframes-name-pattern`, `custom-property-pattern`, `selector-max-id: 0`) as `lint:css` inside `lint`. Add coverage-floor gates (`task coverage`) and, in multi-repo orgs, an internal module-path allowlist gate.
 - Daily + pre-release dependency scanning in CI: `scan:deps` (osv-scanner) across lockfiles, trivy fs/secrets, govulncheck (>=1.10), uv/pip-audit, pnpm audit.
 - Minimal pre-commit (whitespace, EOF, large files, conflicts, YAML/JSON, gitleaks); language linters run in editor/CI.
 - Non-secret `.env` (committed) + `.env.local` (ignored, via Task `dotenv:`); real secrets in an external manager. Renovate groups minor/patch weekly, security immediate, major labeled/manual.
@@ -212,7 +212,7 @@ SEO audit of static and marketing sites on the built dist plus live probes: head
 Invoke the full skill when: asked to audit a site's SEO, search visibility, or social/link previews.
 Full guide: invoke the seo-reviewer skill.
 
-## docs-architect v1.5.0
+## docs-architect v1.6.0
 
 Purpose: one `docs/` tree where the folder is the doc type, frontmatter is the state, and moving a file is a state change.
 
@@ -232,6 +232,7 @@ Purpose: one `docs/` tree where the folder is the doc type, frontmatter is the s
 
 - Never edit an accepted ADR body; only `status` and `superseded_by`. Never reuse an ADR number. Keep `adr/` flat, no per-project subfolder.
 - Never rewrite reviews or changes; add a new dated doc.
+- Never scatter a review or audit: its findings go in the owning repo's `docs/reviews/`, never `/tmp`, `~/Downloads`, or a scratch dir.
 - Create a per-project subfolder inside a type only after ~10 files of that type.
 - Migrate: propose moves and renames, wait for approval, then move. Drafts over 2 months old are promoted or deleted.
 - Stale work is pruned, not archived: a backlog item unmoved for 2-3 months is deleted or demoted.
