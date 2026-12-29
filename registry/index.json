@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-29T20:12:56Z",
+  "generated_at": "2026-12-29T20:14:25Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -287,7 +287,7 @@
     "brand-identity-designer": {
       "name": "brand-identity-designer",
       "description": "Visual identity and logo system design in dated proposal rounds - audit legacy assets, define palette, type and shape tokens, iterate lockups and short marks at real small sizes, test contrast, clear space and rights, export vector masters and record ADRs. Use when auditing a brand, creating or refining a logo, lockup or short mark, choosing a brand palette or type system, or writing identity usage rules; not for app or site UI (ui-ux-architect) or landing pages (landing-page-designer).",
-      "latest": "1.0.1",
+      "latest": "1.0.2",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -298,6 +298,11 @@
           "version": "1.0.1",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/brand-identity-designer@v1.0.1/brand-identity-designer-v1.0.1.tar.gz"
+        },
+        "1.0.2": {
+          "version": "1.0.2",
+          "published_at": "2026-12-29T20:14:25Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/brand-identity-designer@v1.0.2/brand-identity-designer-v1.0.2.tar.gz"
         }
       }
     },
@@ -3432,7 +3437,7 @@
     "ui-ux-architect": {
       "name": "ui-ux-architect",
       "description": "UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, mobile app craft (navigation, gestures, reach, keyboards, offline), cross-platform token mapping, agentic AI interfaces, browser IDEs, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.",
-      "latest": "1.13.1",
+      "latest": "1.13.2",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -3483,6 +3488,11 @@
           "version": "1.13.1",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.13.1/ui-ux-architect-v1.13.1.tar.gz"
+        },
+        "1.13.2": {
+          "version": "1.13.2",
+          "published_at": "2026-12-29T20:14:25Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.13.2/ui-ux-architect-v1.13.2.tar.gz"
         },
         "1.2.0": {
           "version": "1.2.0",
