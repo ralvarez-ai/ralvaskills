@@ -19,3 +19,5 @@ Audit 2026-12-27 — Constants & magic values.
 - `site/src/data/facts.ts` — hand-checked constants by documented design (header comment `:1-7`) — no action; it is the intended escape hatch.
 
 Source: repo-audit-2026-12-27/ralvaskills.md
+
+Update 2026-12-29: `digest.LoadInstalled` now uses `internal.ProjectFolderName` and the dead `missing-skills` path is gone; `source.IndexFileName` is the single `index.json` constant used by `internal/mcp/cache.go`, `internal/registrygen/registrygen.go` and the `cmd/registryremove` flag default. Remaining: the jsonschema limit text, the duplicated archive limits, `gitHubRepoDefault`, and the config help paths.

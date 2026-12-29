@@ -19,3 +19,5 @@ Audit 2026-12-27 — Duplication -> reusable functions.
 - `site/src/components/ui/cx.ts` — reimplements edge-site's `src/lib/cn.ts` (see cross-repo).
 
 Source: repo-audit-2026-12-27/ralvaskills.md
+
+Update 2026-12-29: the two `writeJSON` helpers are now one `fsx.WriteJSON(io.Writer, any)` in `internal/fsx/json.go`, used by `cmd/rsk/source.go` and `internal/registrygen/registrygen.go`. Remaining: the other duplication bullets (target dirs, tar extractors, index schema, site browser helpers, section headers, film steps, `cx.ts`).

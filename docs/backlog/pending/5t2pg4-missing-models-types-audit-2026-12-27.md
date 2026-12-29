@@ -15,3 +15,5 @@ Audit 2026-12-27 — Missing models/types.
 - `site/src/data/facts.ts:24-26` — `ProfileSignal.kind: string` — union of the kinds the generator emits; drives conditional rendering downstream.
 
 Source: repo-audit-2026-12-27/ralvaskills.md
+
+Update 2026-12-29: `ProfileSignal.kind` is now the `ProfileSignalKind` union in `site/src/data/facts.ts`, with `Signals.tsx` keeping a `Set<string>` for the lookup. Remaining: the typed JSON-client entries, the `resolveHandler` output type, the name→value maps and the two `catalog as unknown as Catalog` casts.

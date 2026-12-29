@@ -16,3 +16,5 @@ Audit 2026-12-27 — Language-specific.
 - Py — `scripts/rewrite_mcp_recipes_section12.py` is a one-shot migration (giant `SECTION` string, already applied to a bundled skill). — Candidate for deletion once confirmed applied; keeping it invites re-running it.
 
 Source: repo-audit-2026-12-27/ralvaskills.md
+
+Update 2026-12-29: the error-based panic-on-wiring sites now call `cmdx.Must(err, context)` from `internal/cmdx/must.go` (`cmd/rsk/flags.go`, `internal/cmdx/flags.go`, `internal/cmdx/include.go`, `internal/config/bundles.go`); `internal/tool/tool.go` still panics on a duplicate ID, which has no error and is deliberately unchanged. `scripts/rewrite_mcp_recipes_section12.py` is deleted. Remaining: the digest folder list, the tar-limits merge, the TS bullets and the Python diff helper.
