@@ -44,6 +44,7 @@ Targets **PostgreSQL 18** as the primary engine; MySQL 9 and SQLite 3.53 noted w
 - **`RETURNING` on writes.** `INSERT ... RETURNING id, created_at` saves a round-trip and surfaces server defaults.
 - **`ON CONFLICT` for upserts.** `INSERT ... ON CONFLICT (email) WHERE deleted_at IS NULL DO UPDATE SET ...` - atomic, no race. When targeting a partial unique index, include the exact index `WHERE` predicate or Postgres fails with `no unique or exclusion constraint matching the ON CONFLICT specification`.
 - **Pagination = cursor, not OFFSET.** `WHERE (created_at, id) < ($1, $2) ORDER BY created_at DESC, id DESC LIMIT 20`. OFFSET is O(N) on every page.
+- **Text & code search:** stay inside Postgres (`immutable_unaccent` + weighted `tsvector` + `pg_trgm` `word_similarity` + normalized code indexes) up to ~10k rows; keep ranked lookup queries separate from keyset-cursor list endpoints - see [POSTGRES.md](POSTGRES.md#search-patterns).
 - **CTEs (`WITH`) for readability**, but be aware PG ≤ 11 materializes them (perf cliff). PG 12+ inlines unless `MATERIALIZED` is forced.
 
 ## 5. JOINs & N+1 prevention

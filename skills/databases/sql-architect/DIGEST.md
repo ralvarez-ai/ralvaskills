@@ -11,6 +11,7 @@ SQL standards for schemas, queries, migrations and database layers. PostgreSQL 1
 - Index every FK column. Composite B-tree order is ESR (Equality, Sort, Range), not most-selective first. Add other indexes only when EXPLAIN ANALYZE proves the need.
 - Explicit column lists, never `SELECT *`. Use RETURNING on writes. Use ON CONFLICT with matching partial-index WHERE predicate for upserts.
 - Paginate by cursor `(created_at, id)`, not OFFSET.
+- Text/code search: stay in Postgres (`immutable_unaccent` + weighted `tsvector` + `pg_trgm` `word_similarity` + normalized code indexes) until public storefront / ~10k+ rows; keep ranked lookup separate from cursor list endpoints.
 - Prevent N+1: one JOIN or a batched `WHERE id IN (...)`.
 - Keep transactions short. Roll back explicitly on error. Retry 40001 under SERIALIZABLE. Behind PgBouncer tx-mode, use `pg_advisory_xact_lock` (not session `pg_advisory_lock`).
 - Migrations: forward-only, idempotent where possible, one change each, named `NNNNNN_snake_case_description.sql`.

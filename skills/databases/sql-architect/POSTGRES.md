@@ -25,3 +25,26 @@ Patterns, types, and features specific to PostgreSQL 18 (the primary engine targ
 - `pg_stat_statements` extension for production query profiling.
 - `pg_stat_user_indexes` to find unused indexes (`idx_scan = 0`).
 - `pg_stat_activity` for live session inspection.
+
+## Search patterns
+
+Stay inside PostgreSQL for catalogs up to ~10k rows; add a dedicated engine only when concrete triggers justify the sync pipeline.
+
+- **Accent-insensitive indexing:** `public.unaccent(text)` is `STABLE`, so expression indexes and `GENERATED ... STORED` columns reject it. Wrap it once:
+  ```sql
+  CREATE EXTENSION IF NOT EXISTS unaccent;
+
+  CREATE OR REPLACE FUNCTION immutable_unaccent(text)
+  RETURNS text
+  LANGUAGE sql IMMUTABLE PARALLEL SAFE STRICT
+  AS $$ SELECT public.unaccent('public.unaccent', $1) $$;
+  ```
+- **Weighted full-text search:** combine high-value identifiers and text in a stored generated `tsvector` using the 2-arg `to_tsvector('<lang>'::regconfig, ...)` overload (which is `IMMUTABLE`):
+  - Weight `'A'`: exact + normalized alphanumeric codes (`regexp_replace(upper(COALESCE(sku, '')), '[^A-Z0-9]', '', 'g')`).
+  - Weight `'B'`: `immutable_unaccent(COALESCE(name, ''))`.
+  - Weight `'C'`: `immutable_unaccent(COALESCE(description, ''))`.
+  - Index with `USING gin (search_tsv) WHERE deleted_at IS NULL`; query with `websearch_to_tsquery('<lang>'::regconfig, immutable_unaccent($1))` and score with `ts_rank_cd`.
+- **Short tokens in long titles (`pg_trgm`):** prefer `word_similarity(q, col)` / `q <% col` over `similarity(col, q)`. Whole-string `similarity()` penalizes short queries (e.g. a single word inside a 60-char product title). Pair with `USING gin (immutable_unaccent(col) gin_trgm_ops) WHERE deleted_at IS NULL`.
+- **Normalized code indexes:** if users search dashless/spaced codes (`91207 p0x` -> `91207-P0X-003`), add **both** a partial btree index (for exact normalized tier-2 hits) and a partial GIN `gin_trgm_ops` index (for fuzzy fallback) on **every** table searched by code (e.g. both `products` and `product_variants`, not just variants).
+- **Tiered lookup vs. cursor pagination:** keep ranked search (`exact` -> `normalized` -> `FTS/word_similarity`, ordered by `match_tier, match_score DESC`) in bounded `LIMIT` lookup queries. Keep browse/list endpoints on deterministic keyset cursors (`(name, id)` or `(created_at, id)`) - do not mix `ORDER BY ts_rank_cd` with a `(name, id)` cursor.
+- **When to leave Postgres:** keep search in Postgres until you hit a real trigger (public storefront, >~10k SKUs, or heavy typo-tolerant faceted search / synonym dictionaries). When triggered, adopt **Typesense** or **Meilisearch**. Treat **`pgvector`** as a hybrid complement for natural-language prose only - never for part numbers or exact codes.
