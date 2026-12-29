@@ -15,10 +15,6 @@ import (
 )
 
 const (
-	// indexCacheFileName is the file the registry index is cached under, inside
-	// the registry cache directory.
-	indexCacheFileName = "index.json"
-
 	// indexCacheTempPattern is the temp-file pattern for atomic cache writes.
 	indexCacheTempPattern = ".rsk-index-*.tmp"
 
@@ -60,7 +56,7 @@ type cachedIndex struct {
 // than ttl and refetches through fetch otherwise. fetch must not be nil.
 func NewIndexCache(cacheDir string, ttl time.Duration, fetch IndexFetchFunc) *IndexCache {
 	return &IndexCache{
-		path:  filepath.Join(cacheDir, indexCacheFileName),
+		path:  filepath.Join(cacheDir, source.IndexFileName),
 		ttl:   ttl,
 		fetch: fetch,
 	}
@@ -132,7 +128,7 @@ func writeIndexCache(path string, fetchedAt time.Time, index source.Index) error
 // age, without fetching. It returns nil when the cache is missing or unreadable,
 // so a caller that only wants a hint stays silent offline.
 func CachedAliases(cacheDir string) map[string]string {
-	cached, err := readIndexCache(filepath.Join(cacheDir, indexCacheFileName))
+	cached, err := readIndexCache(filepath.Join(cacheDir, source.IndexFileName))
 	if err != nil {
 		return nil
 	}

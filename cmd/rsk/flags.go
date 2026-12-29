@@ -51,7 +51,7 @@ func registerSourceCompletion(cmd *cobra.Command) {
 				cobra.ShellCompDirectiveNoFileComp
 		})
 	if err != nil {
-		panic("register --source completion on " + cmd.Name() + ": " + err.Error())
+		cmdx.Must(err, "register --source completion on "+cmd.Name())
 	}
 }
 
@@ -67,6 +67,6 @@ func registerForCompletion(cmd *cobra.Command, includeAll bool) {
 			return values, cobra.ShellCompDirectiveNoFileComp
 		})
 	if err != nil {
-		panic("register --for completion on " + cmd.Name() + ": " + err.Error())
+		cmdx.Must(err, "register --for completion on "+cmd.Name())
 	}
 }

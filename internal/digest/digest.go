@@ -168,9 +168,10 @@ func loadEntries(projectDir string, pinned []string) []Entry {
 }
 
 // LoadInstalled reads the digest of the skill installed under name in the
-// project, from whichever tool's skills directory has it.
+// project, from whichever tool's skills directory has it. A pin installed
+// nowhere reads as missing: .rsk/<name> never holds a skill.
 func LoadInstalled(projectDir, name string) Entry {
-	dir := filepath.Join(projectDir, ".rsk", "missing-skills", name)
+	dir := filepath.Join(projectDir, internal.ProjectFolderName, name)
 	for _, base := range []string{internal.ClaudeFolderName, internal.OpenCodeProjectFolderName, internal.AgentsFolderName} {
 		candidate := filepath.Join(projectDir, base, skill.SkillsFolderName, name)
 		if _, err := os.Stat(filepath.Join(candidate, skill.SkillFileName)); err == nil {

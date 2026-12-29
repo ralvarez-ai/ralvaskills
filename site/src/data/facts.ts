@@ -21,8 +21,24 @@ export const rskNewClaudeMd = `@AGENTS.md
 Before scaffolding or a non-trivial change, call the rsk MCP \`project_profile\` tool to learn which skills apply here. Installed skills appear automatically in your skill list — invoke them with the Skill tool. Never install without asking.
 <!-- rsk-mcp:end -->`;
 
+/** The signal kinds internal/mcp/profile.go emits (its SignalKind constants). */
+export type ProfileSignalKind =
+  | 'language:go'
+  | 'language:python'
+  | 'language:typescript'
+  | 'framework:nextjs'
+  | 'framework:astro'
+  | 'protocol:grpc'
+  | 'protocol:rest'
+  | 'infra:docker'
+  | 'infra:k8s'
+  | 'infra:ci'
+  | 'repo:tooling'
+  | 'repo:cli'
+  | 'data:postgres';
+
 export interface ProfileSignal {
-  kind: string;
+  kind: ProfileSignalKind;
   proof: string;
 }
 export interface ProfileCandidate {

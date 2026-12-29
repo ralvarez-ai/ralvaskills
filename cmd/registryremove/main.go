@@ -8,13 +8,20 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"go.ralva.dev/ralvaskills/v3/internal/registryremove"
+	"go.ralva.dev/ralvaskills/v3/internal/source"
 )
 
 func main() {
 	var o registryremove.Options
-	flag.StringVar(&o.IndexPath, "index", "registry/index.json", "Path to the registry index to edit")
+	flag.StringVar(
+		&o.IndexPath,
+		"index",
+		filepath.Join("registry", source.IndexFileName),
+		"Path to the registry index to edit",
+	)
 	flag.StringVar(&o.Skill, "skill", "", "Name of the skill to remove from (required)")
 	flag.StringVar(&o.Version, "version", "", "Remove only this exact version (mutually exclusive with --min/--max)")
 	flag.StringVar(&o.Min, "min", "", "Remove versions >= this version (inclusive; use with --max for a range)")

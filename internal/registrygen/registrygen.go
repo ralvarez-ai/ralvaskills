@@ -27,6 +27,7 @@ import (
 	"go.ralva.dev/ralvaskills/v3/internal/fsperm"
 	"go.ralva.dev/ralvaskills/v3/internal/fsx"
 	"go.ralva.dev/ralvaskills/v3/internal/skill"
+	"go.ralva.dev/ralvaskills/v3/internal/source"
 )
 
 const (
@@ -35,7 +36,7 @@ const (
 	archiveSuffix       = ".tar.gz"
 	tempFilePattern     = ".rsk-gen-*.tmp"
 	releaseURLPath      = "releases/download"
-	indexFileName       = "index.json"
+	indexFileName       = source.IndexFileName
 	newVersionsFileName = "new-versions.json"
 	gitHubRepoDefault   = "ralvarez-ai/ralvaskills"
 
@@ -244,14 +245,8 @@ func loadIndex(path string) *Index {
 }
 
 func writeJSON(path string, v any) error {
-	data, err := json.MarshalIndent(v, "", "  ")
-	if err != nil {
-		return err
-	}
-	data = append(data, '\n')
 	return fsx.WriteAtomic(path, tempFilePattern, func(w io.Writer) error {
-		_, writeErr := w.Write(data)
-		return writeErr
+		return fsx.WriteJSON(w, v)
 	})
 }
 

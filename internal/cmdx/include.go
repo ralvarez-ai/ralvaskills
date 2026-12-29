@@ -46,7 +46,7 @@ func RegisterInclude(cmd *cobra.Command, usage string, allowed ...string) {
 			return allowed, cobra.ShellCompDirectiveNoFileComp
 		})
 	if err != nil {
-		panic(fmt.Sprintf("register completion for --%s on %q: %v", FlagInclude, cmd.Name(), err))
+		Must(err, fmt.Sprintf("register completion for --%s on %q", FlagInclude, cmd.Name()))
 	}
 }
 
@@ -57,7 +57,7 @@ func ReadIncludes(cmd *cobra.Command, allowed ...string) (Includes, error) {
 
 	values, err := cmd.Flags().GetStringSlice(FlagInclude)
 	if err != nil {
-		panic(fmt.Sprintf("flag %q not registered on %q: %v", FlagInclude, cmd.Name(), err))
+		Must(err, fmt.Sprintf("flag %q not registered on %q", FlagInclude, cmd.Name()))
 	}
 	for _, value := range values {
 		switch v := strings.ToLower(strings.TrimSpace(value)); {

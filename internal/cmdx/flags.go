@@ -12,7 +12,7 @@ import (
 func Bool(cmd *cobra.Command, name string) bool {
 	v, err := cmd.Flags().GetBool(name)
 	if err != nil {
-		panic(fmt.Sprintf("flag %q not registered on %q: %v", name, cmd.Name(), err))
+		Must(err, fmt.Sprintf("flag %q not registered on %q", name, cmd.Name()))
 	}
 	return v
 }
@@ -22,7 +22,7 @@ func Bool(cmd *cobra.Command, name string) bool {
 func String(cmd *cobra.Command, name string) string {
 	v, err := cmd.Flags().GetString(name)
 	if err != nil {
-		panic(fmt.Sprintf("flag %q not registered on %q: %v", name, cmd.Name(), err))
+		Must(err, fmt.Sprintf("flag %q not registered on %q", name, cmd.Name()))
 	}
 	return v
 }

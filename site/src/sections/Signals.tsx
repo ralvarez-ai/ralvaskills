@@ -4,7 +4,7 @@ import { BezierWireOverlay, CodeRegion, Eyebrow, measureWire, Section, Tag, type
 import { profile, signals } from '../data/facts';
 import { useCanMotion } from '../lib/motion';
 
-const HITS = new Set(profile.signals.map((s) => s.kind));
+const HITS: Set<string> = new Set(profile.signals.map((s) => s.kind));
 const JSON_LINES = JSON.stringify(profile, null, 1).split('\n');
 
 /** Map each matched signal kind to the JSON lines in `candidates` and `signals`. */

@@ -7,6 +7,7 @@ import (
 
 	"github.com/BurntSushi/toml"
 
+	"go.ralva.dev/ralvaskills/v3/internal/cmdx"
 	"go.ralva.dev/ralvaskills/v3/internal/schema"
 	"go.ralva.dev/ralvaskills/v3/internal/skill"
 )
@@ -76,7 +77,7 @@ func LoadCatalog(userCatalogPath string) ([]Bundle, error) {
 func mustParseEmbedded() []Bundle {
 	var cat catalogFile
 	if _, err := toml.Decode(string(defaultCatalogData), &cat); err != nil {
-		panic(fmt.Sprintf("bundles: embedded catalog.toml is malformed: %v", err))
+		cmdx.Must(err, "bundles: embedded catalog.toml is malformed")
 	}
 	return cat.Bundle
 }
