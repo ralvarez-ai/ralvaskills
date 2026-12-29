@@ -34,6 +34,7 @@ GOOD_HEAD = """<!doctype html>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://acme.dev/og.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Acme"}</script>
 </head>
 <body>
@@ -259,6 +260,80 @@ class AuditTest(unittest.TestCase):
         report = audit_seo.audit(d)
         self.assertEqual([p["path"] for p in report["pages"]], ["about/index.html"])
         self.assertTrue(any(fl.get("page") == "about/index.html" and fl["code"] == "title-missing" for fl in report["flags"]))
+        self.assertTrue(any(fl.get("page") == "about/index.html" and fl["code"] == "sitemap-missing-page" for fl in report["flags"]))
+
+    def test_duplicate_og_image_and_host_mismatch(self):
+        head = GOOD_HEAD.replace(
+            '<meta property="og:image" content="https://acme.dev/og.png">',
+            '<meta property="og:image" content="https://old.acme.dev/og.png">\n'
+            '<meta property="og:image" content="https://acme.dev/og.png">',
+        )
+        report = audit_seo.audit(self.site(head=head))
+        found = {f["code"]: f["level"] for f in report["flags"]}
+        self.assertEqual(found.get("og-image-duplicate"), "defect")
+        self.assertEqual(found.get("og-image-host-mismatch"), "warn")
+
+        identical = GOOD_HEAD.replace(
+            '<meta property="og:image" content="https://acme.dev/og.png">',
+            '<meta property="og:image" content="https://acme.dev/og.png">\n'
+            '<meta property="og:image" content="https://acme.dev/og.png">',
+        )
+        report2 = audit_seo.audit(self.site(head=identical))
+        self.assertEqual({f["code"]: f["level"] for f in report2["flags"]}.get("og-image-duplicate"), "warn")
+
+    def test_twitter_image_missing_warns_for_large_card(self):
+        head = GOOD_HEAD.replace('<meta name="twitter:image" content="https://acme.dev/og.png">\n', "")
+        report = audit_seo.audit(self.site(head=head))
+        self.assertIn("twitter-image-missing", codes(report))
+
+    def test_robots_content_signals_and_sitemap_host(self):
+        robots = "# content signals comment only\nSitemap: https://other.dev/sitemap.xml\n"
+        report = audit_seo.audit(self.site(robots=robots))
+        found = codes(report)
+        self.assertIn("robots-no-user-agent", found)
+        self.assertIn("robots-sitemap-host-mismatch", found)
+
+    def test_sitemap_duplicates_and_canonical_mismatch(self):
+        sitemap = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            '<url><loc>https://acme.dev</loc></url>\n'
+            '<url><loc>https://acme.dev</loc></url>\n'
+            '</urlset>\n'
+        )
+        report = audit_seo.audit(self.site(sitemap=sitemap))
+        found = codes(report)
+        self.assertIn("sitemap-duplicate-loc", found)
+        self.assertIn("sitemap-canonical-mismatch", found)
+
+    def test_noindex_subpage_and_redirect_stub(self):
+        d = self.site()
+        os.makedirs(os.path.join(d, "play"), exist_ok=True)
+        with open(os.path.join(d, "play", "index.html"), "w", encoding="utf-8") as f:
+            f.write('<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>Play</title><meta name="robots" content="noindex"></head><body></body></html>')
+        os.makedirs(os.path.join(d, "old"), exist_ok=True)
+        with open(os.path.join(d, "old", "index.html"), "w", encoding="utf-8") as f:
+            f.write('<!doctype html><html lang="en"><head><title>Moved</title><link rel="canonical" href="/new/"><meta http-equiv="refresh" content="0;url=/new/"></head><body></body></html>')
+        os.makedirs(os.path.join(d, "bad"), exist_ok=True)
+        with open(os.path.join(d, "bad", "index.html"), "w", encoding="utf-8") as f:
+            f.write('<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>Bad</title><meta name="robots" content="noindex"><link rel="canonical" href="https://acme.dev/bad/"></head><body></body></html>')
+        sitemap = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            '<url><loc>https://acme.dev/</loc></url>\n'
+            '<url><loc>https://acme.dev/bad/</loc></url>\n'
+            '</urlset>\n'
+        )
+        with open(os.path.join(d, "sitemap.xml"), "w", encoding="utf-8") as f:
+            f.write(sitemap)
+        report = audit_seo.audit(d)
+        play_codes = {f["code"] for f in report["flags"] if f.get("page") == "play/index.html"}
+        self.assertEqual(play_codes, set())
+        old_codes = {f["code"] for f in report["flags"] if f.get("page") == "old/index.html"}
+        self.assertEqual(old_codes, {"redirect-meta-refresh", "canonical-relative"})
+        bad_codes = {f["code"] for f in report["flags"] if f.get("page") == "bad/index.html"}
+        self.assertIn("noindex-has-canonical", bad_codes)
+        self.assertIn("noindex-in-sitemap", bad_codes)
 
 
 class ExitCodeTest(unittest.TestCase):

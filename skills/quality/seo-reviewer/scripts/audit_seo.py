@@ -48,7 +48,10 @@ class _PageParser(HTMLParser):
         self.in_title = False
         self.title_parts = None
         self.meta_name = {}
+        self.meta_name_all = {}
         self.meta_property = {}
+        self.meta_property_all = {}
+        self.meta_refresh = None
         self.robots_meta = []
         self.canonicals = []
         self.in_jsonld = False
@@ -76,13 +79,18 @@ class _PageParser(HTMLParser):
         elif tag == "meta" and not self.in_body and self.in_svg == 0:
             name = attr_map.get("name", "").lower()
             prop = attr_map.get("property", "").lower()
+            http_equiv = attr_map.get("http-equiv", "").lower()
             content = attr_map.get("content")
+            if http_equiv == "refresh" and content is not None and self.meta_refresh is None:
+                self.meta_refresh = content
             if name and content is not None:
                 self.meta_name.setdefault(name, content)
+                self.meta_name_all.setdefault(name, []).append(content)
                 if name in ("robots", "googlebot"):
                     self.robots_meta.append((name, content))
             if prop and content is not None:
                 self.meta_property.setdefault(prop, content)
+                self.meta_property_all.setdefault(prop, []).append(content)
         elif tag == "link" and not self.in_body and self.in_svg == 0:
             rel_tokens = attr_map.get("rel", "").lower().split()
             if "canonical" in rel_tokens and "href" in attr_map:
@@ -164,10 +172,13 @@ def _collect_jsonld_types(node, out):
         _collect_jsonld_types(graph, out)
 
 
-def _robots_disallows_all(content):
-    """True when a User-agent: * group contains Disallow: /."""
+def _parse_robots(content):
+    """Return (has_user_agent, disallow_all, sitemap_urls)."""
     agents = []
     saw_rule = False
+    has_user_agent = False
+    disallow_all = False
+    sitemap_urls = []
     for raw in content.splitlines():
         line = raw.split("#", 1)[0].strip()
         if not line or ":" not in line:
@@ -175,15 +186,30 @@ def _robots_disallows_all(content):
         key, value = (part.strip() for part in line.split(":", 1))
         key = key.lower()
         if key == "user-agent":
+            has_user_agent = True
             if saw_rule:
                 agents = []
                 saw_rule = False
             agents.append(value.lower())
+        elif key == "sitemap":
+            if value:
+                sitemap_urls.append(value)
         else:
             saw_rule = True
             if key == "disallow" and value == "/" and "*" in agents:
-                return True
-    return False
+                disallow_all = True
+    return has_user_agent, disallow_all, sitemap_urls
+
+
+def _check_duplicates(flag, code_prefix, label, values):
+    if len(values) <= 1:
+        return
+    if len(set(values)) > 1:
+        flag("defect", f"{code_prefix}-duplicate",
+             f"found {len(values)} conflicting {label} tags: {values}")
+    else:
+        flag("warn", f"{code_prefix}-duplicate",
+             f"found {len(values)} identical {label} tags")
 
 
 def _local_tag(tag):
@@ -206,60 +232,83 @@ def _audit_page(html, page_rel=None):
     parser.close()
 
     out = {}
+    robots_meta = [content for _, content in parser.robots_meta]
+    out["robots_meta"] = robots_meta or None
+    is_noindex = False
+    for name, content in parser.robots_meta:
+        directives = {part.strip().lower() for part in content.split(",") if part.strip()}
+        if "noindex" in directives or "none" in directives:
+            is_noindex = True
+            if page_rel is None:
+                flag("defect", "robots-noindex", f"meta {name} blocks indexing: {content}")
+    out["is_noindex"] = is_noindex
+
+    out["meta_refresh"] = parser.meta_refresh
+    is_redirect = bool(parser.meta_refresh)
+    out["is_redirect"] = is_redirect
+    if is_redirect:
+        flag("warn", "redirect-meta-refresh",
+             f"meta refresh redirect ({parser.meta_refresh}); prefer an HTTP 301 redirect")
+
+    skip_content_checks = is_redirect or (is_noindex and page_rel is not None)
+
     # head metadata
     title = "".join(parser.title_parts).strip() if parser.title_parts is not None else None
     out["title"] = title
     out["title_len"] = len(title) if title else 0
-    if not title:
+    if not title and not is_redirect:
         flag("defect", "title-missing", "no <title> element")
-    elif len(title) > TITLE_WARN:
+    elif title and len(title) > TITLE_WARN:
         flag("warn", "title-long",
              f"{len(title)} chars > {TITLE_WARN} (pixel proxy; confirm in a SERP preview)")
 
     desc = parser.meta_name.get("description")
     out["description"] = desc
     out["description_len"] = len(desc) if desc else 0
-    if not desc:
+    if not desc and not skip_content_checks:
         flag("defect", "description-missing", "no meta description")
-    elif len(desc) > DESC_WARN:
+    elif desc and len(desc) > DESC_WARN:
         flag("warn", "description-long",
              f"{len(desc)} chars > {DESC_WARN} (pixel proxy; SERPs truncate near 160)")
+    _check_duplicates(flag, "description", "meta description",
+                      parser.meta_name_all.get("description", []))
 
     out["lang"] = parser.lang
     if not out["lang"]:
         flag("warn", "lang-missing", "no lang attribute on <html>")
 
     out["viewport"] = "viewport" in parser.meta_name
-    if not out["viewport"]:
+    if not out["viewport"] and not is_redirect:
         flag("warn", "viewport-missing", "no viewport meta")
-
-    robots_meta = [content for _, content in parser.robots_meta]
-    out["robots_meta"] = robots_meta or None
-    for name, content in parser.robots_meta:
-        directives = {part.strip().lower() for part in content.split(",") if part.strip()}
-        if "noindex" in directives or "none" in directives:
-            flag("defect", "robots-noindex", f"meta {name} blocks indexing: {content}")
 
     # canonical
     canonical = parser.canonicals[0] if parser.canonicals else None
     out["canonical"] = canonical
-    if not canonical:
+    if is_noindex and page_rel is not None and canonical:
+        flag("defect", "noindex-has-canonical",
+             f"noindex page declares rel=canonical: {canonical}")
+    elif not canonical and not skip_content_checks:
         flag("warn", "canonical-missing",
              "no rel=canonical (self-referencing, absolute, on every indexable page)")
-    elif not _is_absolute(canonical):
+    elif canonical and not _is_absolute(canonical):
         flag("defect", "canonical-relative", f"canonical must be an absolute URL: {canonical}")
-    elif _placeholder_host(canonical):
+    elif canonical and _placeholder_host(canonical):
         flag("defect", "canonical-placeholder",
              f"canonical points at a placeholder host: {canonical}")
     if len(parser.canonicals) > 1:
-        flag("warn", "canonical-multiple", f"found {len(parser.canonicals)} rel=canonical links")
+        level = "defect" if len(set(parser.canonicals)) > 1 else "warn"
+        flag(level, "canonical-multiple", f"found {len(parser.canonicals)} rel=canonical links")
 
     # Open Graph
     og = {prop: parser.meta_property.get(prop) for prop in OG_REQUIRED + OG_EXTRA}
     out["og"] = {k.replace(":", "_"): v for k, v in og.items()}
-    for prop in OG_REQUIRED:
-        if not og[prop]:
-            flag("warn", f"og-missing:{prop}", f"required Open Graph property absent: {prop}")
+    for prop in OG_REQUIRED + ("og:description",):
+        _check_duplicates(flag, prop.replace(":", "-"), prop,
+                          parser.meta_property_all.get(prop, []))
+    if not skip_content_checks:
+        for prop in OG_REQUIRED:
+            if not og[prop]:
+                flag("warn", f"og-missing:{prop}", f"required Open Graph property absent: {prop}")
     for prop in ("og:url", "og:image"):
         value = og[prop]
         if value and not _is_absolute(value):
@@ -272,6 +321,14 @@ def _audit_page(html, page_rel=None):
         if canonical != og["og:url"]:
             flag("warn", "og-url-canonical-mismatch",
                  f"og:url ({og['og:url']}) differs from canonical ({canonical})")
+    if (canonical and og["og:image"] and _is_absolute(canonical) and _is_absolute(og["og:image"])
+            and not _placeholder_host(canonical) and not _placeholder_host(og["og:image"])):
+        chost = (urlparse(canonical).hostname or "").lower()
+        ihost = (urlparse(og["og:image"]).hostname or "").lower()
+        if chost and ihost and chost != ihost:
+            flag("warn", "og-image-host-mismatch",
+                 f"og:image host ({ihost}) differs from canonical host ({chost}); "
+                 "verify it is an intentional CDN and not a stale origin")
     if og["og:image"] and not og["og:image:alt"]:
         flag("warn", "og-image-alt-missing", "og:image is set without og:image:alt")
     if (og["og:image:width"] or og["og:image:height"]) and not og["og:image"]:
@@ -281,8 +338,17 @@ def _audit_page(html, page_rel=None):
 
     # Twitter card
     out["twitter_card"] = parser.meta_name.get("twitter:card")
-    if not out["twitter_card"]:
-        flag("warn", "twitter-card-missing", "no twitter:card meta")
+    out["twitter_image"] = parser.meta_name.get("twitter:image")
+    _check_duplicates(flag, "twitter-card", "twitter:card",
+                      parser.meta_name_all.get("twitter:card", []))
+    _check_duplicates(flag, "twitter-image", "twitter:image",
+                      parser.meta_name_all.get("twitter:image", []))
+    if not skip_content_checks:
+        if not out["twitter_card"]:
+            flag("warn", "twitter-card-missing", "no twitter:card meta")
+        elif out["twitter_card"].lower() == "summary_large_image" and not out["twitter_image"]:
+            flag("warn", "twitter-image-missing",
+                 "twitter:card is summary_large_image without twitter:image")
 
     # structured data
     jsonld_types = []
@@ -303,7 +369,7 @@ def _audit_page(html, page_rel=None):
     h1_text = [text for text, _ in parser.h1s]
     out["h1_count"] = len(parser.h1s)
     out["h1_text"] = [t[:120] for t in h1_text]
-    if len(parser.h1s) != 1:
+    if len(parser.h1s) != 1 and not (skip_content_checks and len(parser.h1s) == 0):
         flag("warn", f"h1-count:{len(parser.h1s)}",
              f"expected exactly one h1, found {len(parser.h1s)}")
     for i, (text, joined) in enumerate(parser.h1s):
@@ -361,6 +427,7 @@ def audit(site_dir):
 
     # subpages in multi-page dists
     pages = []
+    subpage_meta = []
     for rel, full in _iter_subpages(site_dir):
         with open(full, encoding="utf-8", errors="replace") as f:
             sub_html = f.read()
@@ -370,24 +437,29 @@ def audit(site_dir):
             "title": sub_data["title"],
             "canonical": sub_data["canonical"],
             "robots_meta": sub_data["robots_meta"],
+            "is_redirect": sub_data["is_redirect"],
             "flag_count": len(sub_flags),
         })
+        subpage_meta.append((rel, sub_data))
         flags.extend(sub_flags)
     out["pages"] = pages
 
     # robots.txt
     robots_path = os.path.join(site_dir, "robots.txt")
-    robots = {"present": os.path.isfile(robots_path), "sitemap_line": False,
+    robots = {"present": os.path.isfile(robots_path), "has_user_agent": False,
+              "sitemap_line": False, "sitemap_urls": [],
               "html": False, "disallow_all": False, "content_head": None}
     if robots["present"]:
         with open(robots_path, encoding="utf-8", errors="replace") as f:
             content = f.read()
         robots["content_head"] = content.strip()[:200]
         robots["html"] = content.lstrip()[:1] == "<"
-        robots["sitemap_line"] = any(
-            line.strip().lower().startswith("sitemap:")
-            for line in content.splitlines())
-        robots["disallow_all"] = (not robots["html"]) and _robots_disallows_all(content)
+        if not robots["html"]:
+            has_ua, disallow_all, sm_urls = _parse_robots(content)
+            robots["has_user_agent"] = has_ua
+            robots["disallow_all"] = disallow_all
+            robots["sitemap_urls"] = sm_urls
+            robots["sitemap_line"] = bool(sm_urls)
     out["robots"] = robots
     if not robots["present"]:
         flag("warn", "robots-missing", "no robots.txt in the build output")
@@ -395,17 +467,31 @@ def audit(site_dir):
         flag("defect", "robots-html",
              "robots.txt serves HTML (SPA fallback or wrong file); crawlers need text")
     else:
+        if not robots["has_user_agent"]:
+            flag("warn", "robots-no-user-agent",
+                 "robots.txt has no User-agent: directive (e.g. bare Content Signals comment block)")
         if robots["disallow_all"]:
             flag("defect", "robots-disallow-all",
                  "robots.txt disallows all crawlers (User-agent: * / Disallow: /)")
         if not robots["sitemap_line"]:
             flag("warn", "robots-no-sitemap-line",
                  "robots.txt has no Sitemap: line naming sitemap.xml")
+        for sm_url in robots["sitemap_urls"]:
+            if not _is_absolute(sm_url):
+                flag("warn", "robots-sitemap-relative",
+                     f"robots.txt Sitemap: URL must be absolute: {sm_url}")
+            elif _is_absolute(canonical):
+                chost = (urlparse(canonical).hostname or "").lower()
+                shost = (urlparse(sm_url).hostname or "").lower()
+                if chost and shost and chost != shost:
+                    flag("warn", "robots-sitemap-host-mismatch",
+                         f"robots.txt Sitemap: host ({shost}) differs from canonical host ({chost})")
 
     # sitemap.xml
     sitemap_path = os.path.join(site_dir, "sitemap.xml")
-    sitemap = {"present": os.path.isfile(sitemap_path), "url_count": 0, "hosts": [],
-               "html": False, "valid": False, "size_bytes": 0}
+    sitemap = {"present": os.path.isfile(sitemap_path), "url_count": 0, "duplicate_locs": [],
+               "hosts": [], "html": False, "valid": False, "size_bytes": 0}
+    locs = []
     if sitemap["present"]:
         size_bytes = os.path.getsize(sitemap_path)
         sitemap["size_bytes"] = size_bytes
@@ -438,6 +524,16 @@ def audit(site_dir):
                             if _local_tag(el.tag) == "loc" and (el.text or "").strip()
                         ]
                         sitemap["url_count"] = len(locs)
+                        seen_locs = set()
+                        dup_locs = set()
+                        for u in locs:
+                            if u in seen_locs:
+                                dup_locs.add(u)
+                            seen_locs.add(u)
+                        sitemap["duplicate_locs"] = sorted(dup_locs)
+                        if dup_locs:
+                            flag("warn", "sitemap-duplicate-loc",
+                                 f"duplicate <loc> entries in sitemap.xml: {sitemap['duplicate_locs']}")
                         hosts = sorted({urlparse(u).hostname or "" for u in locs} - {""})
                         sitemap["hosts"] = hosts
                         if not locs:
@@ -452,9 +548,45 @@ def audit(site_dir):
                             if mismatched:
                                 flag("warn", "sitemap-host-mismatch",
                                      f"sitemap hosts {mismatched} differ from canonical host {chost}")
+                            if locs and not out["is_noindex"] and not out["is_redirect"] and chost in hosts:
+                                if canonical not in seen_locs:
+                                    flag("warn", "sitemap-canonical-mismatch",
+                                         f"root canonical ({canonical}) not found verbatim in sitemap.xml")
                         if len(locs) > 50000:
                             flag("warn", "sitemap-too-large",
                                  f"{len(locs)} URLs; one file holds 50,000 max, use a sitemap index")
+                        if root_tag == "urlset" and locs and _is_absolute(canonical):
+                            parsed_c = urlparse(canonical)
+                            origin = f"{parsed_c.scheme}://{parsed_c.netloc}"
+                            for rel, sub_data in subpage_meta:
+                                sub_can = sub_data["canonical"]
+                                if rel.endswith("/index.html"):
+                                    derived = f"{origin}/{rel[:-len('index.html')]}"
+                                    alt = derived.rstrip("/")
+                                else:
+                                    derived = f"{origin}/{rel}"
+                                    alt = derived
+                                candidates = {derived, alt}
+                                if sub_can and _is_absolute(sub_can):
+                                    candidates.add(sub_can)
+                                if sub_data["is_noindex"]:
+                                    matched = sorted(c for c in candidates if c in seen_locs)
+                                    if matched:
+                                        flags.append({
+                                            "level": "defect",
+                                            "code": "noindex-in-sitemap",
+                                            "page": rel,
+                                            "detail": f"[{rel}] noindex page is listed in sitemap.xml: {matched}",
+                                        })
+                                elif not sub_data["is_redirect"]:
+                                    expected = sub_can if (sub_can and _is_absolute(sub_can)) else derived
+                                    if expected not in seen_locs and not (not sub_can and alt in seen_locs):
+                                        flags.append({
+                                            "level": "warn",
+                                            "code": "sitemap-missing-page",
+                                            "page": rel,
+                                            "detail": f"[{rel}] indexable subpage missing from sitemap.xml: {expected}",
+                                        })
     out["sitemap"] = sitemap
     if not sitemap["present"]:
         flag("warn", "sitemap-missing", "no sitemap.xml in the build output")
