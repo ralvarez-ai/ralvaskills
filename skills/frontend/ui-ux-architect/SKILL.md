@@ -1,6 +1,6 @@
 ---
 name: ui-ux-architect
-version: 1.13.1
+version: 1.13.2
 description: UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, mobile app craft (navigation, gestures, reach, keyboards, offline), cross-platform token mapping, agentic AI interfaces, browser IDEs, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.
 ---
 
@@ -61,6 +61,7 @@ Centralize every visual decision as a token. Components reference tokens; tokens
 - **Spacing scale based on 4 px** (or 8 px). Don't introduce one-off values; reuse `--spacing-N`.
 - **Type scale** centralized in tokens too (`--text-sm`, `--text-base`).
 - **Control height token** shared across buttons, icon buttons, inputs and segmented tracks (matching outer track height to option height plus padding), so `@media (pointer: coarse)` can scale targets to 44 px without changing component classes. Avoid hardcoded fixed heights on interactive controls.
+- **One estate-level catalogue.** When several apps or surfaces share a library, keep a single registry of style layers, palettes and themes (name, selector, source path, status) beside the package. Apps layer only their domain roles; they never fork a shared layer or copy a palette between surfaces, and an override names the package gap it covers.
 
 Full `@theme` template in [RECIPES §2](RECIPES.md#2-tailwind-4-theme-inline-design-tokens).
 

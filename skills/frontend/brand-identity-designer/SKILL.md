@@ -1,6 +1,6 @@
 ---
 name: brand-identity-designer
-version: 1.0.1
+version: 1.0.2
 description: Visual identity and logo system design in dated proposal rounds - audit legacy assets, define palette, type and shape tokens, iterate lockups and short marks at real small sizes, test contrast, clear space and rights, export vector masters and record ADRs. Use when auditing a brand, creating or refining a logo, lockup or short mark, choosing a brand palette or type system, or writing identity usage rules; not for app or site UI (ui-ux-architect) or landing pages (landing-page-designer).
 ---
 
@@ -45,6 +45,10 @@ the tokens.
 - **Tokens first.** Keep raw values separate from semantic roles: background, surface, text,
   muted, line, accent, on-accent, highlight, buttons. Four to six core values are usually
   enough.
+- **Catalogue the system.** When the identity spans several surfaces or apps, keep one registry
+  of style layers, palettes and themes (name, selector, source path, status) beside the assets.
+  App-local overrides name the gap they cover; the catalogue is updated in the same change as a
+  palette or token, not re-described from memory.
 - **Palette.** One primary accent, one dark, one light and one highlight. Document semantic
   pairs and two or three grounded palettes (light, dark, accent ground) instead of one
   accidental combination. When print or signage is in scope, check CMYK and spot-ink gamut
