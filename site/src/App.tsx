@@ -12,6 +12,7 @@ import { Faq } from './sections/Faq';
 import { Files } from './sections/Files';
 import { Hero } from './sections/Hero';
 import { QuickStart } from './sections/QuickStart';
+import { Showcase } from './sections/Showcase';
 import { Signals } from './sections/Signals';
 import { ThisRepo } from './sections/ThisRepo';
 import { Tools } from './sections/Tools';
@@ -40,6 +41,7 @@ export default function App() {
           <Writes stackId={stackId} />
           <Files />
           <Catalogue />
+          <Showcase />
           <Tools />
           <Signals />
           <ThisRepo />

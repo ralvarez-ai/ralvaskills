@@ -49,6 +49,7 @@ export const THEME_COLORS = {
 export const NAV_ITEMS: NavItem[] = [
   { label: 'How it works', href: '#top', optional: true },
   { label: 'Catalogue', href: '#catalogue', optional: true },
+  { label: 'Showcase', href: '#showcase', optional: true },
   { label: 'Trade-off', href: '#trade', optional: true },
   { label: 'Install', href: '#start' },
 ];
@@ -58,6 +59,7 @@ export const PAGE_SECTIONS: RailItem[] = [
   { id: 'writes', label: 'What it writes' },
   { id: 'files', label: 'rsk new' },
   { id: 'catalogue', label: 'Catalogue' },
+  { id: 'showcase', label: 'Showcase' },
   { id: 'tools', label: 'Tools' },
   { id: 'profile', label: 'Detection' },
   { id: 'this-repo', label: 'Real file' },
