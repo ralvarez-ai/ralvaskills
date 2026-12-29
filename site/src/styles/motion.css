@@ -325,7 +325,11 @@ html[data-vt="catalogue"] ::view-transition {
     background: Highlight;
     color: HighlightText;
   }
-  .brand-mark i,
+  .brand-mark rect,
+  .brand-mark .brand-mark__dot {
+    fill: CanvasText;
+    forced-color-adjust: none;
+  }
   .rule,
   .reading-progress i,
   .section-rail a::before,

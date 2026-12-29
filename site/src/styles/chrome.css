@@ -1,19 +1,10 @@
-/* family micro-detail: the brand-kit square and dot (12px, radius 2.6 at 64-unit scale) */
+/* rsk mark: three block bars and the accent dot (assets/logo/symbol.svg) */
 .brand-mark {
-  display: inline-grid;
-  grid-template-columns: repeat(2, 5px);
-  gap: 2px;
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex: none;
   vertical-align: middle;
-}
-.brand-mark i {
-  width: 5px;
-  height: 5px;
-  border-radius: 1px;
-  background: currentColor;
-}
-.brand-mark i:last-child {
-  border-radius: 50%;
-  background: var(--fill-accent);
 }
 /* header + scroll progress */
 .site-header {
