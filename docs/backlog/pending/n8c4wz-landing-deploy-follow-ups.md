@@ -21,3 +21,5 @@ Per-repo bullets moved on 2026-11-24: `ralvapass`, `ralvasend`, `ralvafi`, `ralv
 Done when each bullet is closed or consciously dropped.
 
 Update 2026-12-26: corrected the local `CLOUDFLARE_API_TOKEN_FILE` path in gitignored `site/.env`, rebuilt with `SITE_URL=https://rsk.ralva.dev` and `VITE_REGISTRY_HOST=skills.ralva.dev`, and deployed `ralvaskills` to `rsk.ralva.dev` (Worker version `149a2558-3044-415c-a9d0-70372ded0ba4`) with the updated pipe title (`rsk | your agent asks, you approve, rsk installs`) and Level-2 showcases.
+
+Update 2026-12-29: the "local commits not pushed" bullet is stale: `1798c8d` has long been superseded and `main` is now only 1 ahead of `origin/main` (`dbe10c3`). The real-URL `verify.mjs`, the GitHub workflow proof and the token-permission bullets remain open; the duplicate/incorrect `og:image` is tracked in `ralvaskills#yfk42z`.

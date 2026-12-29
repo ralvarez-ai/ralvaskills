@@ -19,3 +19,5 @@ Progress (2026-12-26): Done — preflight `echo ok | gpg --batch --no-tty --clea
 outside the sandbox (`GPG_EXIT=0`). All 6 sweep commits (`tokens`, `ui`, `ralvapass`,
 `automation-labs-busbar`, `automation-labs-busbar-py`, `vtitan`) landed GPG-signed (`G`) and
 pushed cleanly to `origin`. Remaining — owner decision on permanent policy for unattended runs.
+
+Update 2026-12-29: the GPG preflight `echo ok | gpg --batch --no-tty --clearsign` exits 0, and the 2026-12-29 tooling/backlog commits inspected are signed (`G`). The permanent policy decision (keep signing with the key unlocked during sweeps vs set `commit.gpgsign=false` in sweep repos only) is still the owner's.

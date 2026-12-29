@@ -59,3 +59,12 @@ item list was not persisted anywhere else.
 - End-of-sweep verification per repo touched: `git diff --cached --name-only` empty,
   `git log -1 --show-signature` valid, backlogs updated; report
   closed/progressed/skipped/blocked and repos ready to push. Never push.
+
+Update 2026-12-29 (state delta):
+
+- Library migration: `explainers`, `iec-st-lsp`, `plcopenxml`, `plcopenxml-py`, `plcopenxml-ts`, `plc-memories`, `busbar`, `busbar-py`, `plcruntime`, `scada-kit`, `st-corpus`, `blackboard-py`, `idebridge`, `plc-platform-py` now live under `libraries/ralvarez-studio/`; `blackboard` moved during this check. Still queued in `projects/ralvarez-studio/`: `planttalk-components` (plus the owner-held `plc-platform`). Active item: `bj7pv7`.
+- Publication: `ralvabacklog` is PUBLIC; `ralvarez-go/identity`, `notifier`, `fx`, `kt/shared`, `ts/tokens`, `ts/charts`, `apis/contracts` (private by decision) and the earlier waves are settled; `ralvarez-ts/ui` is the last open private-vs-public decision; `ralvafi` has 3 unpushed commits.
+- Estate pin sweep 2026-12-29: about 96 repos carry an unpushed `chore(tooling): upgrade rbg/rsk pins and skills` commit (rsk 3.11.0 + refreshed skill locks); no push was made.
+- Backlog/audit updates: the 2026-12-27 audit items were progress-annotated; `m3waxe` is still open (digest still hardcodes 3 skill folders); `q7m2xd` was corrected to the 4000-token budget (92/111 checkouts over); new items were added for the landing `og:image` duplicate, the pin-sweep push, notifier README, brand-kit/ralvarez.dev LICENSE, tokens/charts Dependabot critical alerts, ui publication, and the repuestos-edge lightningcss notice.
+- Parallel activity: another active session is moving backlog items and repos (`backlog-sync` worktrees, logo work, blackboard move); re-check `git status` and paths before touching any repo. `vtitan` is archived as `~/Dev/archived/projects/teamvoltimor/vtitan.zip` (the ROS 2 note is moot).
+- Continuation prompt lives in the session reply of 2026-12-29; start from this item plus `ymr61y`, `whfkvz`, `9m3rtc`, and the new items above.

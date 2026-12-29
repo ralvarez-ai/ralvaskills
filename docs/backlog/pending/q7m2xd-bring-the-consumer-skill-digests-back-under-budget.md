@@ -20,3 +20,5 @@ Decide between three options before adding another skill anywhere:
 
 The warning is correct today: the file is loaded on every session in every
 consumer, so this is a token cost paid on each start.
+
+Update 2026-12-29: the default budget was raised to 4000 tokens (`fae138e`, `internal/digest/digest.go` `BudgetTokens`), with `RSK_DIGEST_BUDGET` still overriding it. A scan of the 111 main checkouts with `.rsk/SKILLS.md` today finds 92 over 4000 tokens (largest: `wro-fe-2027` ~10002, `automation-labs-mando` ~7930, `automation-labs-agent-runtime` ~7677, `automation-labs-plc-workbench` ~7184, `ralvarez-kt/shared` ~7135, `ralvafi` ~7055, `identity` ~7028). The policy decision (prune pins, shorten digests, or keep the budget with warnings) is still open.

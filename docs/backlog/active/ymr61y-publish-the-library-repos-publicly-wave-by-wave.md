@@ -156,3 +156,15 @@ Remaining:
 
 Audit artifacts (volatile, `/tmp/opencode/repo-review/`): `HANDOFF.md`,
 `inventory.txt`, `audit-out.txt`, `private-deps.txt`, `vis-now.txt`.
+
+Progress 2026-12-29:
+
+- `ralvabacklog` is now PUBLIC; `jw4z5s` (publish assessment) and `a3tkng` (finish publishing) are done in its backlog, so that decision is resolved. The remaining owner decisions are `ralvarez-ts/ui` (still PRIVATE; see the new ui-repo item), `NODE_AUTH_TOKEN` (`6azjzw`), and the rbg pins question.
+- `ralvarez-ts/ui` is still PRIVATE: the workspace root and every package under `packages/` declare `"license": "UNLICENSED"`, the ui landing branding is open, and the repo has 104 doc files.
+- Per-repo items were added for the cross-repo follow-ups: `notifier` README expansion (`notifier#6t7yqz`), MIT LICENSE on `ralvarez-brand-kit` (`brand-kit#kdcctb`) and `ralvarez.dev` (`ralvarez-dev#d5n3bj`), Dependabot alert #1 on `ralvarez-ts/tokens` (`tokens#dmhkkq`) and `ralvarez-ts/charts` (`charts#s8sv84`), and the ui publish decision (`ui#yqpagf`).
+- `ralvafi` is 3 commits ahead of `origin/master` (`217738be`, `2e0cbecd`, `22dbedb5`); none pushed.
+- Verified 2026-12-29: `ralvarez-go/notifier` README is still 21 lines; `ralvarez-brand-kit` and `ralvarez.dev` still have no `LICENSE` file; Dependabot critical alert #1 (`vite`, GHSA-p4f5-76q4-ffq7) is still open on both `tokens` and `charts`.
+- `NODE_AUTH_TOKEN` is still absent from `ralvarez-ai/ralvaskills` secrets (only `CLOUDFLARE_ACCOUNT_ID`, `GH_PRIVATE_MODULES_TOKEN`, `R2_*`), so `6azjzw` and the Wave 3 `task site:check` stay blocked.
+- The 2026-12-29 pin sweep committed `chore(tooling): upgrade rbg/rsk pins and skills` (rsk 3.11.0, refreshed skills) in about 96 repos, all unpushed; tracked by the new push item (`ralvaskills#ygsqms`) and `whfkvz`.
+- `ralvaskills` main is ahead of `origin/main` by 1 (`dbe10c3`); the earlier 1-behind/9-ahead WIP note is stale. The 80-skill hardening (`9aca232`) is committed and the live registry index (91 skills, generated 2026-12-28) carries the releases.
+- `blackboard` was moved into `libraries/ralvarez-studio/` during this check; the active `bj7pv7` item tracks the remaining migration queue (`planttalk-components`).

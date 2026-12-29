@@ -30,3 +30,5 @@ Thirteen checkouts still carry the pre-transfer `origin` (all confirmed moved vi
 Note: the two renames mean the local directory names (`automation-labs-coding-agents-research`, `automation-labs-st-corpus`) already match the new remote names; only the URL is stale. Mixed `https://` and `git@` forms in the old origins both resolve through the global `insteadOf` rewrite, so the re-point can normalise to `git@github.com:ralvarez-studio/<name>.git`.
 
 Done when each of the thirteen has its `origin` re-pointed (or a recorded decision to keep the redirect), the tracking refs verified with a fetch, and any repo that turns out diverged or unpushed is noted here — same decision pattern as `w8nq2s`.
+
+Update 2026-12-29: all 13 checkouts still carry the pre-transfer origin (checked with `git remote get-url origin`). Since the table was written, `automation-labs-plc-memories` and `automation-labs-st-corpus` moved to `libraries/ralvarez-studio/`; the other 11 remain under `projects/ralvarez-studio/`. Re-point each origin to its canonical `ralvarez-studio` URL and verify with fetch; the two renamed-remote rows stay as written.
