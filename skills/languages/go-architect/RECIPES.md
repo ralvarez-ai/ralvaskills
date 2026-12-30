@@ -545,7 +545,7 @@ sql:
     gen:
       go:
         package: "db"
-        out: "db"
+        out: "gen"
 ```
 
 ```go
@@ -561,10 +561,10 @@ internal/userrepo/
 ├── repo.go
 ├── sqlc.yaml
 ├── query.sql
-└── db/              # generated: models.go, query.sql.go, db.go - never hand-edit
+└── gen/             # generated (package db): models.go, query.sql.go, db.go - never hand-edit
 ```
 
-`db/` stays beside its queries. The co-located `gen/` rule is for contract-derived code (OpenAPI, protobuf, JSON Schema), not the sqlc repository layer.
+`gen/` sits beside its queries, matching the co-located `gen/` rule for contract-derived code (OpenAPI, protobuf, JSON Schema). Keep the Go package named `db` (or `sqlcgen`), not `gen`. Repos already using `db/` may keep it until migrated.
 
 ### sqlx + `//go:embed` (alternative)
 
