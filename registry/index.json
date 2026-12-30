@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-30T05:04:28Z",
+  "generated_at": "2026-12-30T21:15:52Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -43,7 +43,7 @@
     "android-architect": {
       "name": "android-architect",
       "description": "Native Android and Jetpack Compose standards - AGP 9 built-in Kotlin, Compose BOM and SDK pairing, core library desugaring, KMP-ready day-one library choices and platform boundaries, Room with SQLCipher and schema export, Keystore AES-GCM and Tink (no EncryptedSharedPreferences), OIDC PKCE and Credential Manager passkeys, WorkManager, Glance widgets, Play Vitals and GlitchTip, Roborazzi matrix and TalkBack accessibility. Use when scaffolding, writing, or reviewing native Android Kotlin apps.",
-      "latest": "1.5.0",
+      "latest": "1.6.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -84,6 +84,11 @@
           "version": "1.5.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/android-architect@v1.5.0/android-architect-v1.5.0.tar.gz"
+        },
+        "1.6.0": {
+          "version": "1.6.0",
+          "published_at": "2026-12-30T21:15:52Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/android-architect@v1.6.0/android-architect-v1.6.0.tar.gz"
         }
       }
     },
