@@ -1,6 +1,6 @@
 ---
 name: android-architect
-version: 1.5.0
+version: 1.6.0
 description: Native Android and Jetpack Compose standards - AGP 9 built-in Kotlin, Compose BOM and SDK pairing, core library desugaring, KMP-ready day-one library choices and platform boundaries, Room with SQLCipher and schema export, Keystore AES-GCM and Tink (no EncryptedSharedPreferences), OIDC PKCE and Credential Manager passkeys, WorkManager, Glance widgets, Play Vitals and GlitchTip, Roborazzi matrix and TalkBack accessibility. Use when scaffolding, writing, or reviewing native Android Kotlin apps.
 ---
 
@@ -58,6 +58,17 @@ Even if the app ships Android-only today, choose libraries that do not make a la
 - **Key handling:** generate a random 32-byte key with `SecureRandom`, wrap it with Android Keystore AES-GCM, and pass `key.copyOf()` to `SupportOpenHelperFactory`. Zero the **caller's original unwrapped `key`** immediately, **never** the `copyOf()` array handed to `SupportOpenHelperFactory`: Room opens the DB lazily and the factory holds that `byte[]` by reference (clearing it on first open when `clearPassphrase = true`). Construct a new factory if reopening the DB after close. Keep `net.zetetic.**` in R8 rules and call `System.loadLibrary("sqlcipher")` before building Room.
 - **Always set `exportSchema = true` on Room** with `ksp { arg("room.schemaLocation", "$projectDir/schemas") }` and commit the exported JSON schemas so future migrations stay testable.
 - **Backups and recents:** set `android:allowBackup="false"` and `android:usesCleartextTraffic="false"` in `AndroidManifest.xml`. Because `allowBackup="false"` does **not** block device-to-device (D2D) transfers on API 31+, also set `android:dataExtractionRules="@xml/data_extraction_rules"` excluding both `<cloud-backup>` and `<device-transfer>`, plus `android:fullBackupContent="@xml/backup_rules"` for API 24-30 (otherwise D2D copies Keystore-wrapped blobs without the hardware key and crash-loops on launch). Suppress recents thumbnails when signed in via `setRecentsScreenshotEnabled(false)` on API 33+ and `FLAG_SECURE` below API 33 or while locked. Clear both session credentials and the local DB cache on sign-out.
+
+### Offline caching and outbox decision matrix
+
+| Concern | Default (companion apps, modest rows) | Promote when |
+|---|---|---|
+| Read storage | Snapshot table `(profileId, bucket, cacheKey, payloadJson, fetchedAtEpochMs, etag)` | Normalized Room entity tables + reactive `Flow` when ledgers exceed ~10k rows or require offline SQL search/joins/aggregates |
+| Paging | Cached page blobs + cursor keys | Paging 3 + `RemoteMediator` when lists scroll deeply offline |
+| Encryption | **SQLCipher + Keystore** for financial, PII, health, or private data | Plain Room only for non-sensitive data (public catalogs, workouts) |
+| Freshness & bounds | Store `etag`/`data_version`, enforce **TTL + byte cap** (prune oldest by `fetchedAtEpochMs`, e.g. 7d / 20 MB) | Event-driven invalidation / delta sync endpoints |
+| Writes offline | Relational `outbox_ops` table + `WorkManager` (`NetworkType.CONNECTED`), `Idempotency-Key`, weak-ETag `If-Match`, sign-out guard, and conflict review sheet | Same contract; keep outbox separate from cache so pruning never drops unsent user writes |
+| Migrations | `exportSchema = true`, explicit `Migration(from, to)`, and **tested migrations** (`MigrationTestHelper` / host test — never leave `commonTest` unattached) | Auto-migrations only for trivial additive changes with committed schema JSON |
 
 ## 5. Authentication and networking
 
