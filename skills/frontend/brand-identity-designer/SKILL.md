@@ -100,8 +100,14 @@ the tokens.
   [svg-designer](../svg-designer/SKILL.md)). For SVG favicons, handle dark tabs via
   `@media (prefers-color-scheme: dark)` ink switching or a high-contrast plate. Export PNG
   sizes from the master; never upscale a raster. Give `apple-touch-icon` (180x180) an opaque
-  background (iOS fills transparent corners black) and give Android maskable icons an opaque
-  background with the mark inside the central 80% safe zone.
+  background (iOS fills transparent corners black), give non-maskable home-screen and PWA icons
+  12-16% optical padding so corner masks do not clip flush strokes, and give Android maskable icons
+  an opaque background with the mark inside the central 80% safe zone. Add a separate 16-unit
+  integer optical cut for crisp 16/32 px favicons (avoid fractional coordinates that blur on
+  rasterization) and ship `ic_launcher_monochrome.xml` for Android 13+ themed icons. Wire the
+  `<head>` with `/favicon.svg`, PNG/`.ico` fallback, `apple-touch-icon`, `manifest`, separate
+  light/dark `theme-color` media queries, consistent `og.png`, and a CSP-safe external
+  `/theme-init.js` rather than inline scripts or data-URI favicons.
 - **Rights and retirements.** Check trademark, likeness, font and photo licences. List every
   retired file and the one folder exports come from. One lockup system stays in circulation.
 

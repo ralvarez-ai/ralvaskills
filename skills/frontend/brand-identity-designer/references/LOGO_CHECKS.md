@@ -90,9 +90,13 @@ colour alone to distinguish two states.
 - Lint every SVG master with `python3 ../svg-designer/scripts/check_svg.py <path>` before
   approval to reject `<text>`, rasters, external references and active/XSS payloads.
 - Export PNG sizes from the master at exact target pixels. Never upscale a raster export.
-  Give `apple-touch-icon` (180x180) an opaque background, give Android maskable icons an opaque
-  background with the mark inside the central 80% safe zone, and give SVG favicons a
-  `@media (prefers-color-scheme: dark)` variant or plate for dark browser tabs.
+  Give `apple-touch-icon` (180x180) and PWA icons an opaque background with 12-16% optical
+  padding, give Android maskable icons an opaque background with the mark inside the central 80%
+  safe zone, give SVG favicons a 16-unit integer optical cut and a
+  `@media (prefers-color-scheme: dark)` variant or rounded plate for dark browser tabs, and ship
+  `ic_launcher_monochrome.xml` for Android 13+. Wire `<head>` with `/favicon.svg`, PNG/`.ico`
+  fallback, `apple-touch-icon`, `manifest`, matching light/dark `theme-color` tags, `og.png`, and
+  external `/theme-init.js`.
 - Keep the editable master in the canonical logo folder. Review copies belong in the dated
   proposal round.
 
