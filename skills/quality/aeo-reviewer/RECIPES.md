@@ -21,7 +21,7 @@ Distinguish official vendor docs and open specs from emerging/third-party propos
 
 | Check | Rule | Source |
 |---|---|---|
-| `llms.txt` format | Plain-text Markdown at `/llms.txt`: one required H1, recommended blockquote summary, optional notes, zero or more H2 sections of `- [Title](URL): description` bullets; optional `## Optional` section for secondary context | [llmstxt.org](https://llmstxt.org/) |
+| `llms.txt` format | Plain-text Markdown at `/llms.txt`: one required H1, recommended blockquote summary, optional notes, zero or more H2 sections of `- [Title](URL): description` bullets; optional `## Optional` section for secondary context. Serve as `text/plain; charset=utf-8` (bare `text/plain` causes browser mojibake on accents and dashes) | [llmstxt.org](https://llmstxt.org/) |
 | Google AI features | No special AI markup required; pages must be indexed, snippet-eligible, and satisfy normal Search technical requirements. Google Search ignores `llms.txt` (neither helps nor hurts ranking/AI Overviews) | [developers.google.com/search/docs/appearance/ai-features](https://developers.google.com/search/docs/appearance/ai-features) |
 | Google-Extended | Control token (not a standalone crawler) for Gemini model training and non-Search grounding. Does **not** remove a site from AI Overviews or AI Mode in Search | [developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers](https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers) |
 | OpenAI crawlers | Separate bots: `GPTBot` (training), `OAI-SearchBot` (ChatGPT search indexing), `ChatGPT-User` (user-triggered fetch; standard `robots.txt` may not block all user fetches) | [platform.openai.com/docs/gptbot](https://platform.openai.com/docs/gptbot) |
@@ -59,7 +59,7 @@ Stdlib only; no network. Tests: `python3 -m unittest discover -s tests` from the
 Run these against the live origin root when a host exists:
 
 ```bash
-# llms.txt and llms-full.txt: check status, content-type (must not be text/html), and first lines
+# llms.txt and llms-full.txt: check status, content-type (must not be text/html; expect charset=utf-8), and first lines
 for p in /llms.txt /llms-full.txt /robots.txt; do
   printf '=== %s ===\n' "$p"
   curl -sS -o /tmp/aeo_probe -w '%{http_code} %{content_type}\n' "https://HOST$p"

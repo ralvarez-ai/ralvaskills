@@ -231,6 +231,26 @@ class AuditAeoTest(unittest.TestCase):
         self.assertNotIn("404.html", page_names)
         self.assertIn("private/index.html", page_names)
 
+    def test_llms_non_ascii_requires_charset_header(self):
+        accented = GOOD_LLMS.replace("Acme", "Ramón")
+        no_hdr = self.site(llms=accented)
+        report = audit_aeo.audit(no_hdr)
+        self.assertIn("llms-missing-charset", codes(report))
+        self.assertTrue(report["llms"]["has_non_ascii"])
+        self.assertFalse(report["llms"]["headers_utf8"])
+
+        with_hdr = self.site(
+            llms=accented,
+            extras={
+                "docs/quickstart.md": "# Quickstart\n",
+                "about/index.html": "<!doctype html><html><body><main><h1>About</h1></main></body></html>",
+                "_headers": "/llms.txt\n  Content-Type: text/plain; charset=utf-8\n",
+            },
+        )
+        clean_report = audit_aeo.audit(with_hdr)
+        self.assertNotIn("llms-missing-charset", codes(clean_report))
+        self.assertTrue(clean_report["llms"]["headers_utf8"])
+
     def test_cli_exit_codes(self):
         clean = self.site()
         res0 = subprocess.run([sys.executable, SCRIPT, clean], capture_output=True, text=True)

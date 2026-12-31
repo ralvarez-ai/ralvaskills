@@ -1,6 +1,6 @@
 ---
 name: aeo-reviewer
-version: 1.0.0
+version: 1.0.1
 description: AEO and llms.txt audit of static and marketing sites on the built dist plus live probes - llms.txt and llms-full.txt spec checks, AI-crawler robots.txt policies (training vs search vs user fetch), raw-HTML extractability, entity and provenance signals, ranked report with sources. Propose-only. Use when asked to audit answer-engine optimization, AI visibility, AI-crawler access, or llms.txt readiness; not for classic SEO or copywriting.
 ---
 # AEO Reviewer
@@ -21,12 +21,12 @@ Audits how answer engines, AI search indexers, and LLM retrieval agents read a s
 
 Full table with sources in [RECIPES §2](RECIPES.md#2-the-checklist-and-its-sources). The groups:
 
-1. **`llms.txt` and `llms-full.txt`** - Optional plain-text Markdown index at `/llms.txt` per llmstxt.org: **one** H1 (`# Name`), a blockquote summary (`> ...`), optional brief context, then H2 sections (`## Docs`) of `- [Title](URL): description` bullets. Absolute URLs on the canonical host; no placeholder origins; no dead internal links or broken `.md` mirrors; keep `llms.txt` concise (warn over ~50 KB). An SPA fallback returning HTML with `200` for `/llms.txt` or `/llms-full.txt` is a **defect** - agents ingest HTML garbage instead of a 404 or Markdown.
+1. **`llms.txt` and `llms-full.txt`** - Optional plain-text Markdown index at `/llms.txt` per llmstxt.org: **one** H1 (`# Name`), a blockquote summary (`> ...`), optional brief context, then H2 sections (`## Docs`) of `- [Title](URL): description` bullets. Absolute URLs on the canonical host; no placeholder origins; no dead internal links or broken `.md` mirrors; keep `llms.txt` concise (warn over ~50 KB). Serve with `Content-Type: text/plain; charset=utf-8` (without `charset=utf-8`, browsers decode non-ASCII accents and dashes as Windows-1252 mojibake). An SPA fallback returning HTML with `200` for `/llms.txt` or `/llms-full.txt` is a **defect** - agents ingest HTML garbage instead of a 404 or Markdown.
 2. **AI-crawler policy in `robots.txt`** - Separate **model training** (`GPTBot`, `ClaudeBot`), **control tokens** (`Google-Extended`, `Applebot-Extended` - control training/non-Search grounding, not Google AI Overviews or Siri/Spotlight search), **search indexing** (`OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot`), and **user-initiated fetch** (`ChatGPT-User`, `Claude-User`, `Perplexity-User`). Report each bot's effective rule (explicit vs inherited from `*`). Verify `User-agent:` exists (a bare Cloudflare Content Signals block omits crawl rules); note `Content-Signal` comments/directives as advisory.
 3. **Raw-HTML extractability** - Many AI retrieval bots do not execute client-side JavaScript. Indexable pages must carry their core facts and answers in raw HTML (not an empty `<div id="root"></div>` shell). Check `<main>` / `<article>` semantics, a single `h1`, and clean heading hierarchy without skipped levels.
 4. **Entity clarity and provenance** - Accurate JSON-LD matching visible content (`Organization`, `Person`, `SoftwareApplication`, `Product`, `Article`), with `sameAs` links to authoritative profiles where applicable, plus `author`, `datePublished`, and `dateModified` (and visible `<time datetime="...">`) on time-sensitive or editorial pages. Structured data is not a direct AI citation booster, only disambiguation.
 5. **Freshness and markdown parity** - Where Markdown mirrors (`.md` or `/llms-full.txt`) exist, verify they resolve with `text/markdown` or `text/plain`, stay in sync with HTML pages, and do not expose private drafts, staging routes, or `noindex` pages.
-6. **Live agent reachability** - Probe `/llms.txt`, `/llms-full.txt`, and `/robots.txt` at the origin root for status, `content-type`, and non-HTML bodies; test a real 404; check WAF/CDN behavior against unauthenticated fetches where safe (note Cloudflare/bot-fight challenges if observed, never bypass them).
+6. **Live agent reachability** - Probe `/llms.txt`, `/llms-full.txt`, and `/robots.txt` at the origin root for status, `content-type` (verify `charset=utf-8` on `/llms.txt` whenever non-ASCII text is present), and non-HTML bodies; test a real 404; check WAF/CDN behavior against unauthenticated fetches where safe (note Cloudflare/bot-fight challenges if observed, never bypass them).
 
 ## 3. Procedure
 

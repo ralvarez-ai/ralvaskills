@@ -153,6 +153,27 @@ def _resolve_local_target(site_dir, url_path):
     return False
 
 
+def _headers_sets_utf8(site_dir, filename):
+    headers_path = os.path.join(site_dir, "_headers")
+    if not os.path.isfile(headers_path):
+        return False
+    with open(headers_path, "r", encoding="utf-8", errors="replace") as f:
+        text = f.read()
+    target = f"/{filename}".lower()
+    in_section = False
+    for raw_line in text.splitlines():
+        if not raw_line.strip() or raw_line.lstrip().startswith("#"):
+            continue
+        if not raw_line[0].isspace():
+            in_section = raw_line.strip().lower() == target
+            continue
+        if in_section:
+            line = raw_line.strip().lower()
+            if line.startswith("content-type:") and "charset=utf-8" in line:
+                return True
+    return False
+
+
 def _audit_llms_file(site_dir, filename, canonical_host, flags, is_full=False):
     path = os.path.join(site_dir, filename)
     code_prefix = "llms-full" if is_full else "llms"
@@ -275,6 +296,15 @@ def _audit_llms_file(site_dir, filename, canonical_host, flags, is_full=False):
             "detail": f"llms.txt points to missing local file(s): {', '.join(broken_local_links[:5])}",
         })
 
+    has_non_ascii = any(b > 127 for b in raw_bytes)
+    headers_utf8 = _headers_sets_utf8(site_dir, filename)
+    if has_non_ascii and not headers_utf8:
+        flags.append({
+            "level": "warn",
+            "code": f"{code_prefix}-missing-charset",
+            "detail": f"{filename} contains non-ASCII bytes and _headers does not set Content-Type charset=utf-8 (bare text/plain causes browser mojibake)",
+        })
+
     info = {
         "present": True,
         "html": False,
@@ -282,6 +312,8 @@ def _audit_llms_file(site_dir, filename, canonical_host, flags, is_full=False):
         "line_count": len(text.splitlines()),
         "h1_count": len(h1s),
         "h1_text": h1s[0] if h1s else None,
+        "has_non_ascii": has_non_ascii,
+        "headers_utf8": headers_utf8,
         "placeholder_links": placeholder_links,
     }
     if not is_full:
