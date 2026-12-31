@@ -5,8 +5,10 @@ package status
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"go.ralva.dev/ralvaskills/v3/internal/config"
 	"go.ralva.dev/ralvaskills/v3/internal/skill"
@@ -47,7 +49,8 @@ func BuildSections(
 				})
 			}
 		} else {
-			for toolID, dir := range cfg.GlobalTargets {
+			for _, toolID := range slices.Sorted(maps.Keys(cfg.GlobalTargets)) {
+				dir := cfg.GlobalTargets[toolID]
 				sections = append(sections, Section{
 					Title:    "Global — " + toolID,
 					Subtitle: dir,

@@ -204,6 +204,37 @@ func buildProfile(ctx context.Context, deps Deps, prof Profile) ProjectProfileOu
 	return out
 }
 
+const (
+	androidSkillsID     = "@android/skills"
+	androidSkillsAddCmd = "rsk source add " + androidSkillsID
+	androidSkillsReason = "Official Android diagnostic, security, migration, and edge-to-edge skills complement android-architect."
+	kotlinSkillsID      = "@kotlin/kotlin-agent-skills"
+	kotlinSkillsAddCmd  = "rsk source add " + kotlinSkillsID
+	kotlinSkillsReason  = "Official Kotlin and KMP agent skills complement kotlin-architect."
+)
+
+type suggestedSourceRule struct {
+	signal     SignalKind
+	id         string
+	reason     string
+	addCommand string
+}
+
+var suggestedSourceRules = []suggestedSourceRule{
+	{
+		signal:     SignalFrameworkAndroid,
+		id:         androidSkillsID,
+		reason:     androidSkillsReason,
+		addCommand: androidSkillsAddCmd,
+	},
+	{
+		signal:     SignalLanguageKotlin,
+		id:         kotlinSkillsID,
+		reason:     kotlinSkillsReason,
+		addCommand: kotlinSkillsAddCmd,
+	},
+}
+
 // suggestedSources proposes undeclared external git sources matching detected
 // stack signals. It stays read-only: adding and trusting always stay with the
 // user in a terminal.
@@ -218,19 +249,14 @@ func suggestedSources(detected []Signal, declared []sourceops.View) []SuggestedS
 	}
 
 	var out []SuggestedSource
-	if kinds[SignalFrameworkAndroid] && !have["@android/skills"] {
-		out = append(out, SuggestedSource{
-			ID:         "@android/skills",
-			Reason:     "Official Android diagnostic, security, migration, and edge-to-edge skills complement android-architect.",
-			AddCommand: "rsk source add @android/skills",
-		})
-	}
-	if kinds[SignalLanguageKotlin] && !have["@kotlin/kotlin-agent-skills"] {
-		out = append(out, SuggestedSource{
-			ID:         "@kotlin/kotlin-agent-skills",
-			Reason:     "Official Kotlin and KMP agent skills complement kotlin-architect.",
-			AddCommand: "rsk source add @kotlin/kotlin-agent-skills",
-		})
+	for _, rule := range suggestedSourceRules {
+		if kinds[rule.signal] && !have[rule.id] {
+			out = append(out, SuggestedSource{
+				ID:         rule.id,
+				Reason:     rule.reason,
+				AddCommand: rule.addCommand,
+			})
+		}
 	}
 	return out
 }
