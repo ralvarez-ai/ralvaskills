@@ -1,6 +1,6 @@
 ---
 name: go-architect
-version: 1.27.0
+version: 1.28.0
 description: Go 1.27 architectural standards - memory-aligned structs, typed enums, interface design, goroutine safety, iterators, idiomatic errors, package and adapter naming (client/<protocol>, postgres/, inbound <protocol> packages) with the shared cross-context vocabulary package, co-located gen/ layout for generated contract code, sqlc (default) and sqlx + //go:embed SQL patterns, go.work multi-module layout, and the two app-repo shapes for a Go module with a SPA (module at the root + web/, or backend/ + frontend/, module path, cmd/internal pairing). Use when writing, reviewing, or scaffolding Go code, naming or placing a shared package, or deciding where a Go module, its generated code and its frontend live in a repo.
 ---
 
@@ -15,6 +15,7 @@ Targets **Go 1.27**. See [STACK.md](STACK.md) for pinned dependency versions.
 - **Grouping:** When a file declares multiple `type`, `const`, or `var` at package level, consolidate each kind into a single parenthesized block (`type (...)`, `const (...)`, `var (...)`) rather than repeating the keyword. Keep unrelated groups separated by a blank line inside the block.
 - **File-level ordering:** type → const → var → func (decorder's default order). Enforced by the `decorder` linter (see §14).
 - **Magic values:** a bare numeric or string literal used more than once becomes a named constant. Enforced by `mnd` (numbers) and `goconst` (strings) (see §14).
+- **Literal style:** no magic numbers in logic - name every threshold, limit and count. Write bitmasks in `0b` and other octal values in `0o`; use hex for byte and bit masks (`0xFF`, `0b1010`). Separate digit groups with `_` in literals of five or more digits (`1_000_000`, `0xDEAD_BEEF`). Express durations with `time` unit constants (`90 * time.Second`), never bare multiplied numbers (`90000`).
 
 ## 2. Structures & Memory
 
@@ -28,6 +29,8 @@ Targets **Go 1.27**. See [STACK.md](STACK.md) for pinned dependency versions.
 ## 3. Instantiation
 
 - **Constructors:** Always provide `New...` to initialize maps, slices, channels safely.
+- **`new(expr)` (Go 1.26):** the builtin accepts an expression and returns a pointer to a copy of it (`new(42)`, `new(time.Second)`, `new(Point{1, 2})`). Use it instead of writing local `intPtr`/`ptrOf`-style helpers; when a family genuinely needs one, share a single generic pointer helper rather than one per package.
+- **Struct literal keys (Go 1.27):** any valid field selector - including fields promoted through embedded structs - may be a key in a composite literal. Keep field names explicit; positional literals stay reserved for tiny, obvious structs.
 - **Configuration:** Functional Options pattern for complex setup; never large config structs passed by value.
 
 ## 4. Interfaces
@@ -43,6 +46,7 @@ Prefer stdlib over hand-rolled or third-party when stdlib now covers it.
 
 - `slices`, `maps` - collection helpers (`Sort`, `Contains`, `Index`, `Clone`, `Equal`, `Concat`, etc.)
 - `cmp` - `Compare`, `Less`, `Or`, `Ordered` - the default ordering toolkit.
+- **Stdlib over local helpers:** builtin `min`/`max` replace `clamp`; `slices.Contains`/`Index`, `slices.Sorted(maps.Keys(m))` and `slices.Compact` replace local `contains`, `sortedKeys` and `unique` helpers. Delete the local copy when the stdlib call reads the same.
 - `iter` - `iter.Seq[T]`, `iter.Seq2[K,V]` for sequence-shaped returns (see §6).
 - `log/slog` - structured logging; **default for new code**. Reach for `zap`/`zerolog` only when slog's allocator perf is provably insufficient.
 - `errors` - `errors.Is`, `errors.As`, `errors.Join`.
@@ -100,7 +104,7 @@ Prefer stdlib over hand-rolled or third-party when stdlib now covers it.
 - **Injection:** Pass dependencies via constructors. No global state, no package `init()` setups. For larger graphs use `uber-go/fx` or `google/wire`.
 - **The container lives at the composition root, never in a library.** A library exposes `New(deps...)` and never imports `fx`/`wire` - doing so drags the container into every consumer. When a graph is large, the *deployable* owns the container (`internal/<service>`, `internal/bootstrap`, `cmd/`); libraries stay constructor-only. Optional courtesy for `fx` users: ship an `fx.Module` in a dedicated subpackage (`<pkg>/fxmod`) that groups the `fx.Provide`s for the library's constructors - whoever uses `fx` includes it, whoever doesn't calls `New` by hand, and the library stays DI-agnostic.
 - **Ports and constructors live in the packages; the container lives at the edge.** The rest of the code sees only interfaces - the DI framework never leaks past the composition root (see [hexagonal-architecture §2](../../design/hexagonal-architecture/SKILL.md#2-dependency-direction---always-inward)).
-- **Config:** `spf13/viper` for layered env + file + flag configuration.
+- **Config:** `knadh/koanf` (v2) for layered env + file + flag configuration - typed, provider-based (file, env, flag), no global registry. `spf13/viper` is legacy: keep it only while migrating an existing repo, never in new code.
 - **Logging:** `log/slog` (stdlib), see §5. Structured, context-aware.
 
 ## 12. Database access - sqlc (default), sqlx + `//go:embed` (alternative)
@@ -121,8 +125,11 @@ Examples (query file, `sqlc.yaml`, repo method, layout): [RECIPES.md](RECIPES.md
 ## 13. Generics
 
 - **Usage:** Data structures and utility functions only. If an interface would serve, prefer it.
+- **Generic methods (Go 1.27):** a method may declare its own type parameters - `func (b Box[T]) Grab[U any](f func(T) U) U` - while interface methods may not. Use them for type-scoped helpers instead of duplicating a free function per type.
 - **Self-referential constraints (Go 1.26):** `type Adder[A Adder[A]] interface { Add(A) A }` is valid - useful for fluent-style domain types.
 - **Type aliases with type params (Go 1.24):** `type IntMap[V any] = map[int]V`.
+- **Inference first:** omit explicit type arguments when inference works (`Append(s, x)`, not `Append[Item](s, x)`).
+- **Function-type inference (Go 1.27):** assigning or converting a generic function to a `func` type infers its type parameters - with `func Map[T, U any](s []T, g func(T) U) []U`, then `var f func([]int) []string = Map`. No hand-written adapter needed.
 
 ## 14. Tooling
 
@@ -149,7 +156,7 @@ Examples (query file, `sqlc.yaml`, repo method, layout): [RECIPES.md](RECIPES.md
 - **Doc-comment coverage (opt-in):** the main config disables revive's `exported`/`package-comments` rules - doc coverage isn't part of the standard gate (see §15). Run it on demand with the secondary config [`assets/golangci.doccheck.yml`](assets/golangci.doccheck.yml): `golangci-lint run -c golangci.doccheck.yml ./...`.
 - **Repo-level style guards (opt-in, not golangci-lint):** three conventions golangci-lint has no linter for - no one-line function bodies, no decorative separator comments (`// ──`, `# ═══`), no anonymous interfaces (see §4; `interfacebloat` and `ireturn` count methods, they do not ask for a name). Ship as scripts, not lint rules, since existing codebases likely have violations needing a separate cleanup pass first: [`assets/check-no-oneline-functions.sh`](assets/check-no-oneline-functions.sh), [`assets/check-no-separator-comments.sh`](assets/check-no-separator-comments.sh), [`assets/check-no-anonymous-interfaces.sh`](assets/check-no-anonymous-interfaces.sh) (this one is a `go/ast` walker, because a grep cannot tell `type X interface` from an inline one). Wire each into its own task-runner target (see `repo-tooling-architect` §4 for Task/just setup) rather than the main lint gate, so a legacy-codebase failure doesn't block unrelated CI.
 - **Generated-location guard (opt-in, not golangci-lint):** a script fails when `*.gen.go`, `*.pb.go`, `*.sql.go`, `*.gen.ts` or `schema.d.ts` sits outside `**/gen/**`. `<ctx>/postgres/gen/` satisfies the rule directly; allowlist tool scaffolding explicitly (`routeTree.gen.ts`, `vite-env.d.ts`, and `**/postgres/db/` only in repos not yet moved to `gen/`). The guard keeps a later hand-written file from drifting into `gen/` and keeps generated output from scattering again.
-- **Modernization:** Run `go fix` periodically (revamped in Go 1.26 as push-button modernizers). It rewrites legacy patterns toward current stdlib APIs and respects `//go:fix inline` directives for local refactors. Ongoing hygiene, not a one-off.
+- **Modernization:** Run `go fix` periodically (revamped in Go 1.26 as push-button modernizers; Go 1.27 adds the `atomictypes`, `embedlit`, `slicesbackward` and `unsafefuncs` modernizers). It rewrites legacy patterns toward current stdlib APIs and respects `//go:fix inline` directives for local refactors. The vet `waitgroup` analyzer was renamed `waitgroupgo` and `fmtappendf` was removed - retarget any config, script or `nolint` directive that names them. Ongoing hygiene, not a one-off.
 - **Format:** `gofmt` (built-in) plus `goimports` and `golines` (`max-len: 120`, enabled via `assets/golangci.yml`) - no other formatter, no debate.
 - **Build/run:** `go build`, `go test`, `go vet`, `go work` for multi-module repos. Stdlib only - avoid Make/Task wrappers unless multi-language CI demands it.
 - **Build output:** binaries land in `<repo>/bin/<name>` (`go build -o bin/<name> ./cmd/<name>`, or the repo's build task when it has one), never a bare `go build ./cmd/<name>` at the root, which writes the binary there under the package name. `.gitignore` holds `/bin/`, `*.exe` and one `/<name>` line per `main` package as a guard, so a stray root build can never be committed. A Windows build keeps its `.exe` suffix in `bin/`.
@@ -171,6 +178,11 @@ For repos where `go.work` ties together independently-versioned modules - one pe
 - **`cmd/<service>` vs `internal/<service>`** - keep distinct rather than merging composition into `cmd`. `cmd/<service>/main.go` stays minimal: parse flags/env, wire `signal.NotifyContext`, call into `internal/<service>`, handle the exit code. `internal/<service>` is the actual composition root - DI graph, adapter wiring, server lifecycle - so it's exercisable independently of process-level concerns.
 - **Cross-context calls never reach into another context's `domain/` or `adapters/`.** They go through that context's public API (HTTP/gRPC, since each service is a separate deployable in a multi-module workspace). The calling context defines its *own* ports shaped for what it needs (`OrderCreator`, not `order.Repository`) - the same "define interfaces where used" rule from §4, applied across a context boundary. This is the Go-flavored version of [ddd-architect's Customer/Supplier or Open Host Service patterns](../../design/ddd-architect/PATTERNS.md#1-context-mapping-patterns).
 - **Scaling past a handful of contexts** - grouping, flat-by-default features, the rank rule and what large Go projects do: see §17.
+- **`use` paths are relative.** A `go.work` `use` entry names a module directory relative to the workspace root (`use ./services/order`). A machine-specific absolute path (`use /home/<user>/...`) breaks every other checkout and CI; never commit one.
+- **Never an empty `go.work` or a single `use .`** - a workspace with one entry changes how versions resolve and buys nothing; delete it and keep the module's own `go.mod` (see §17 and [LAYOUTS.md](LAYOUTS.md#app-repo-with-a-spa---two-shapes)).
+- **A module is a bounded context, a client or a contract - never a package or a binary.** One module per package or per `cmd/` over-splits: every split multiplies `go.mod`/`go.sum`, tags and CI work. Split only for an independent release cadence, a dependency firewall, a team boundary or an extractable context ([LAYOUTS.md module count](LAYOUTS.md#module-count-and-versioning)).
+- **Never vendor a first-party sibling repo under `third-party/`.** Depend on it as a module - a workspace `use` locally, a versioned `require` otherwise. A copied tree under a third-party name hides the real dependency and forks the code.
+- **The module path names the directory that holds `go.mod`** (see §17 and [LAYOUTS.md](LAYOUTS.md#app-repo-with-a-spa---two-shapes)).
 - **Full worked example** - an order-owning service plus a checkout orchestrator service, with code - lives in [RECIPES.md](RECIPES.md).
 
 ## 17. Layout at scale (large repos)
@@ -198,4 +210,4 @@ Principles that hold across them:
 
 ## Canonical libraries
 
-See [STACK.md](STACK.md) for the full pinned list - viper, validator, cobra/pflag, gin, sqlc (default), sqlx (fallback), grpc, protobuf-go, testify, fx, golang-migrate, buf.
+See [STACK.md](STACK.md) for the full pinned list - koanf (config), validator, cobra/pflag, gin, sqlc (default), sqlx (fallback), grpc, protobuf-go, testify, fx, golang-migrate, buf.

@@ -98,7 +98,7 @@ One `go.mod` is the default. Add modules only for a concrete reason:
 | Team boundary where `go.mod` should forbid imports | CI must build and test each module; tooling that assumes one module (some linters, coverage) needs `go.work` or loops |
 | Extractable context or group | Cross-module refactors become multi-step |
 
-A single module with many `cmd/*` binaries and an enforced rank rule covers most repos. Do not split only because the tree is big. Major-version directories (`v2/`) and versioned `api/` packages belong to libraries and wire contracts, not to internal layout.
+A single module with many `cmd/*` binaries and an enforced rank rule covers most repos. Do not split only because the tree is big, and never one module per package or per `cmd/` binary: a module is a bounded context, a client or a contract, and every split multiplies `go.mod`/`go.sum`, tags and CI. Major-version directories (`v2/`) and versioned `api/` packages belong to libraries and wire contracts, not to internal layout.
 
 ## Process types
 
@@ -134,7 +134,7 @@ internal/api/
 - **Integration events and shared contract types** live in the publishing context's contract package (or `contracts/` when wire-only). Consumers depend on the contract, never on the publisher's model.
 - **Shared vocabulary stays tiny and deliberate:** value objects and pure rules only, no behaviour that one context would want to change alone. Name it for what it provides (`finance`, `money`, `permission`), not a catch-all (`shared`, `common`, `types`); DDD's `kernel`/`domain` are acceptable but generic. Prefer the focused name when the domain word is already a context, split it when it holds unrelated clusters, and keep vocabulary-free helpers in `internal/` unless an external module imports them (then `pkg/`).
 - **Port signatures are part of the boundary.** An interface or func type may use the shared vocabulary, `pkg` and the standard library, never a sibling context's exported type - even when the import itself is allowlisted. Put the shared type in the vocabulary package or declare a consumer-local interface. Enforce it with an AST test over the context root; the import-level rank test cannot see this leak.
-- **Cross-repo sharing is a library, not a copied package.** When the same vocabulary is needed by independently versioned modules, publish it as a small library (`corekit`-style error kinds, a contracts module) and let each app compose it; do not fork a `kernel` into every repo. Inside one module, a `domain/<concept>/` tree is the same idea split by concept - keep each subpackage small and named for its concept.
+- **Cross-repo sharing is a library, not a copied package.** When the same vocabulary is needed by independently versioned modules, publish it as a small library (`corekit`-style error kinds, a contracts module) and let each app compose it; do not fork a `kernel` into every repo. Never vendor a first-party sibling repo under `third-party/` - depend on it as a module (workspace `use` locally, versioned `require` otherwise); a copied tree hides the real dependency and forks the code. Inside one module, a `domain/<concept>/` tree is the same idea split by concept - keep each subpackage small and named for its concept.
 - **Rule:** a context never imports another context's `core/`, feature root or adapters. If two contexts need the same type, either the shared vocabulary owns it or each defines its own and a translator sits at the boundary.
 
 ## Adapter names: role and protocol
@@ -270,7 +270,9 @@ Docker, docs) and changes no behaviour.
    big tree is not one.
 2. **`go.work` only for real second modules, never for a single entry.** A workspace whose only
    line is `use .` (or `use ./backend`) is friction: it changes how versions resolve, can hide a
-   missing `go.sum` entry, and buys nothing. Delete it and keep the module's own `go.mod`. A
+   missing `go.sum` entry, and buys nothing. Delete it and keep the module's own `go.mod`. Every
+   `use` path is relative to the workspace root; a machine-specific absolute path breaks every
+   other checkout and CI, so never commit one. A
    `go.work.sum` is meaningful only next to a `go.work`; without one, remove it. `go.work` is local
    by default - gitignore it. A workspace monorepo may commit it when CI builds the workspace as one
    unit; record that choice in the repo.

@@ -6,7 +6,7 @@
 |---|---|---|
 | go | 1.27 | Language |
 | log/slog | stdlib (tracks Go) | Structured logging - **default** for new code |
-| spf13/viper | 1.21 | Layered config (env + file + flag) |
+| knadh/koanf/v2 | 2.4 | Layered config (env + file + flag) - **default**; `spf13/viper` only when migrating an existing repo |
 | go-playground/validator | 10.30 | Struct-tag validation |
 | spf13/cobra | 1.10 | CLI command framework |
 | spf13/pflag | 1.0 | POSIX-style flags |
@@ -28,8 +28,9 @@
 ## Notes
 
 - **`log/slog` is the logging default.** Reach for `uber-go/zap` or `rs/zerolog` only when slog's allocator performance is provably insufficient - start with slog.
+- **Config default is `knadh/koanf` (v2).** Typed, provider-based config (file, env, flag), no global registry. `spf13/viper` appears only in existing repos being migrated off it; new code uses koanf.
 - **No ORM.** Database access defaults to `sqlc`-generated queries against the real migrated schema; `sqlx` with raw SQL in `.sql` files embedded via `//go:embed` is the alternative for runtime-composed queries sqlc can't express. This is an architectural opinion enforced by `go-architect`.
 - **Dependency injection:** `uber-go/fx` is the default for larger graphs. `google/wire` is acceptable when compile-time-only wiring is preferred.
 
-_Last reviewed: 2026-10-12_
-_Skill version at last review: 1.7.2_
+_Last reviewed: 2026-12-31_
+_Skill version at last review: 1.28.0_
