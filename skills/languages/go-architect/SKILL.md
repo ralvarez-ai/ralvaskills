@@ -1,7 +1,7 @@
 ---
 name: go-architect
-version: 1.28.0
-description: Go 1.27 architectural standards - memory-aligned structs, typed enums, interface design, goroutine safety, iterators, idiomatic errors, package and adapter naming (client/<protocol>, postgres/, inbound <protocol> packages) with the shared cross-context vocabulary package, co-located gen/ layout for generated contract code, sqlc (default) and sqlx + //go:embed SQL patterns, go.work multi-module layout, and the two app-repo shapes for a Go module with a SPA (module at the root + web/, or backend/ + frontend/, module path, cmd/internal pairing). Use when writing, reviewing, or scaffolding Go code, naming or placing a shared package, or deciding where a Go module, its generated code and its frontend live in a repo.
+version: 1.29.0
+description: Go 1.27 architectural standards - memory-aligned structs, typed enums, interface design, goroutine safety, iterators, idiomatic errors, package and adapter naming (client/<protocol>, postgres/, inbound <protocol> packages) with the shared cross-context vocabulary package, co-located gen/ layout for generated contract code, sqlc (default) and sqlx + //go:embed SQL patterns, pgx batching and pooler rules, go.work multi-module layout, and the two app-repo shapes for a Go module with a SPA (module at the root + web/, or backend/ + frontend/, module path, cmd/internal pairing). Use when writing, reviewing, or scaffolding Go code, naming or placing a shared package, or deciding where a Go module, its generated code and its frontend live in a repo.
 ---
 
 # Go Architecture & Domain Modeling
@@ -207,6 +207,8 @@ Principles that hold across them:
 - **Outbound `http.Client`:** Never use `http.DefaultClient` (no timeout) or leave `Transport: nil` under concurrency (`DefaultMaxIdleConnsPerHost` is `2`). Clone `http.DefaultTransport.(*http.Transport).Clone()`, raise `MaxIdleConns`, `MaxIdleConnsPerHost`, and `IdleConnTimeout`, and set an explicit `Client.Timeout`.
 - **Body limits & draining:** Always drain `resp.Body` to EOF (`io.Copy(io.Discard, resp.Body)`) before closing on non-2xx/early-return paths so keep-alive sockets are reused. Wrap `io.ReadAll(resp.Body)` with `io.LimitReader`, and cap inbound request bodies with `http.MaxBytesHandler` / `http.MaxBytesReader`.
 - **Database pools (`database/sql` & `pgxpool`):** Always bound pools explicitly (`SetMaxOpenConns`, `SetMaxIdleConns`, `SetConnMaxLifetime`, `SetConnMaxIdleTime` or `pgxpool` `MaxConns`, `MinConns`, `MaxConnLifetime`, `MaxConnIdleTime`). Pass `context.Context` with deadlines to every query, `defer rows.Close()` right after checking the error, and use bulk `COPY` (`pgx.CopyFrom`) or `pgx.Batch` instead of looped single inserts.
+- **Batch write shape:** `pgx.CopyFrom` (`COPY`) for large appends (no `ON CONFLICT`/`RETURNING`/`WHERE`, fires triggers); `UNNEST($1::t[], ...)` or multi-row `INSERT` when upserts or returned rows are needed; `pgx.Batch`/`SendBatch` for heterogeneous statements in one round trip. Keep batches to hundreds or ~1,000 rows on a live request; move huge backfills to a worker.
+- **Pooler & server guardrails:** behind a transaction-mode pooler (PgBouncer), either enable its prepared-statement support (`max_prepared_statements > 0`) or set pgx `DefaultQueryExecMode = pgx.QueryExecModeExec` to skip the statement cache - never mix; keep session state out (bare `SET`, `pg_advisory_lock`, `LISTEN`, temp tables). Set `statement_timeout`, `lock_timeout` and `idle_in_transaction_session_timeout` as database/role defaults, not only via context deadlines.
 
 ## Canonical libraries
 
