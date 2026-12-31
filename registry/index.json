@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-30T21:15:52Z",
+  "generated_at": "2026-12-31T06:19:45Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -43,7 +43,7 @@
     "android-architect": {
       "name": "android-architect",
       "description": "Native Android and Jetpack Compose standards - AGP 9 built-in Kotlin, Compose BOM and SDK pairing, core library desugaring, KMP-ready day-one library choices and platform boundaries, Room with SQLCipher and schema export, Keystore AES-GCM and Tink (no EncryptedSharedPreferences), OIDC PKCE and Credential Manager passkeys, WorkManager, Glance widgets, Play Vitals and GlitchTip, Roborazzi matrix and TalkBack accessibility. Use when scaffolding, writing, or reviewing native Android Kotlin apps.",
-      "latest": "1.6.0",
+      "latest": "1.7.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -89,6 +89,11 @@
           "version": "1.6.0",
           "published_at": "2026-12-30T21:15:52Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/android-architect@v1.6.0/android-architect-v1.6.0.tar.gz"
+        },
+        "1.7.0": {
+          "version": "1.7.0",
+          "published_at": "2026-12-31T06:19:45Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/android-architect@v1.7.0/android-architect-v1.7.0.tar.gz"
         }
       }
     },
@@ -164,7 +169,7 @@
     "app-reviewer": {
       "name": "app-reviewer",
       "description": "End-to-end audit of an existing website, web app or native app - run it, capture real screens, walk the top flows, judge layout, visual design, motion, platform conformance, accessibility, performance, SEO, security and structure, then report ranked findings. Proposes, never edits. Use when asked to review, audit or critique a running site or web or native app; not for polishing one component or backend latency.",
-      "latest": "2.1.1",
+      "latest": "2.1.2",
       "versions": {
         "2.0.0": {
           "version": "2.0.0",
@@ -185,6 +190,11 @@
           "version": "2.1.1",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/app-reviewer@v2.1.1/app-reviewer-v2.1.1.tar.gz"
+        },
+        "2.1.2": {
+          "version": "2.1.2",
+          "published_at": "2026-12-31T06:19:45Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/app-reviewer@v2.1.2/app-reviewer-v2.1.2.tar.gz"
         }
       }
     },
@@ -1708,7 +1718,7 @@
     "landing-page-designer": {
       "name": "landing-page-designer",
       "description": "Design and ship product and multi-project/portfolio landing pages grounded in code, real captures and brand - proposal rounds in self-contained HTML and production builds with interactive proof devices, tech-to-work provenance matrices, hero films, command-center catalogues, zero-runtime static budgets, and an accessibility verification bar (axe x8/x12, parser check, smoke test). Use when asked to draw, propose, build or improve a public/landing page, compare directions, or \"make it more attractive / more dynamic\". Upstream concept work is website-concept-designer; app screens are ui-ux-architect.",
-      "latest": "1.5.0",
+      "latest": "1.6.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1749,6 +1759,11 @@
           "version": "1.5.0",
           "published_at": "2026-12-26T13:57:10Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/landing-page-designer@v1.5.0/landing-page-designer-v1.5.0.tar.gz"
+        },
+        "1.6.0": {
+          "version": "1.6.0",
+          "published_at": "2026-12-31T06:19:45Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/landing-page-designer@v1.6.0/landing-page-designer-v1.6.0.tar.gz"
         }
       }
     },
@@ -2520,7 +2535,7 @@
     "react-architect": {
       "name": "react-architect",
       "description": "React 19 standards - TypeScript strict, feature-based components, hooks-first composition, TanStack Query for server state, zustand for cross-tree client state, Suspense + ErrorBoundary at every async boundary, Radix for a11y. Use when writing or reviewing React components, hooks, or client-side state.",
-      "latest": "1.8.1",
+      "latest": "1.8.2",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2581,6 +2596,11 @@
           "version": "1.8.1",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/react-architect@v1.8.1/react-architect-v1.8.1.tar.gz"
+        },
+        "1.8.2": {
+          "version": "1.8.2",
+          "published_at": "2026-12-31T06:19:45Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/react-architect@v1.8.2/react-architect-v1.8.2.tar.gz"
         }
       }
     },
@@ -3186,7 +3206,7 @@
     "storybook-architect": {
       "name": "storybook-architect",
       "description": "Storybook 11 standards - CSF3 stories, decorator and toolbar layers, play-function interaction tests, Vitest and a11y addons, MSW fixtures, visual regression, CI, and the agent skill/MCP surface. Use when writing or reviewing stories, configuring .storybook/, or deciding where UI proposals live.",
-      "latest": "0.5.0",
+      "latest": "0.6.0",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -3217,6 +3237,11 @@
           "version": "0.5.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/storybook-architect@v0.5.0/storybook-architect-v0.5.0.tar.gz"
+        },
+        "0.6.0": {
+          "version": "0.6.0",
+          "published_at": "2026-12-31T06:19:45Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/storybook-architect@v0.6.0/storybook-architect-v0.6.0.tar.gz"
         }
       }
     },
@@ -3447,7 +3472,7 @@
     "ui-ux-architect": {
       "name": "ui-ux-architect",
       "description": "UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, mobile app craft (navigation, gestures, reach, keyboards, offline), cross-platform token mapping, agentic AI interfaces, browser IDEs, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.",
-      "latest": "1.13.2",
+      "latest": "1.13.3",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -3503,6 +3528,11 @@
           "version": "1.13.2",
           "published_at": "2026-12-29T20:14:25Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.13.2/ui-ux-architect-v1.13.2.tar.gz"
+        },
+        "1.13.3": {
+          "version": "1.13.3",
+          "published_at": "2026-12-31T06:19:45Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.13.3/ui-ux-architect-v1.13.3.tar.gz"
         },
         "1.2.0": {
           "version": "1.2.0",
@@ -3566,7 +3596,7 @@
     "wails-architect": {
       "name": "wails-architect",
       "description": "Wails v3.1 shell around an existing web app - embedded SPA build, same-origin API proxy with server-held session cookies (WebKit drops Set-Cookie on custom schemes), per-OS window chrome, Android fetch shim and insets, packaging and Play signing. Use when scaffolding or reviewing a Wails desktop/mobile shell, or when sign-in fails inside the webview.",
-      "latest": "1.1.0",
+      "latest": "1.2.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -3592,6 +3622,11 @@
           "version": "1.1.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/wails-architect@v1.1.0/wails-architect-v1.1.0.tar.gz"
+        },
+        "1.2.0": {
+          "version": "1.2.0",
+          "published_at": "2026-12-31T06:19:45Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/wails-architect@v1.2.0/wails-architect-v1.2.0.tar.gz"
         }
       }
     },
