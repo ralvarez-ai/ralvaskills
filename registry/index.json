@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-31T06:19:45Z",
+  "generated_at": "2026-12-31T19:36:31Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -252,8 +252,8 @@
     },
     "backend-performance-architect": {
       "name": "backend-performance-architect",
-      "description": "Backend latency and throughput design - an impact-ordered playbook: query and index shape, cache layers and invalidation, moving work off the hot path (queues, outbox, precompute), fewer and parallel network hops, tail-latency controls (deadlines, retries, backpressure, load shedding, single-flight), then serialization and lock contention. Covers Go transport choices - unary RPC vs streaming/bidi gRPC, and when a fasthttp server is worth it. Use whenever a service feels slow, an endpoint misses its p99, a load test is coming, or someone asks whether a faster transport, framework or server would help.",
-      "latest": "1.1.0",
+      "description": "Backend latency and throughput design - an impact-ordered playbook: query and index shape, cache layers and invalidation, moving work off the hot path (queues, outbox, 202 async writes, precompute), fewer and parallel network hops, tail-latency controls (deadlines, retries, backpressure, load shedding, single-flight), then serialization and lock contention. Covers database read/write scaling - replicas, partitioning, workload isolation, sharding - and Go transport choices (unary RPC vs streaming/bidi gRPC, when a fasthttp server is worth it). Use whenever a service feels slow, an endpoint misses its p99, a load test is coming, or someone asks whether a faster transport, framework, replica or shard would help.",
+      "latest": "1.2.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -279,6 +279,11 @@
           "version": "1.1.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/backend-performance-architect@v1.1.0/backend-performance-architect-v1.1.0.tar.gz"
+        },
+        "1.2.0": {
+          "version": "1.2.0",
+          "published_at": "2026-12-31T19:36:31Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/backend-performance-architect@v1.2.0/backend-performance-architect-v1.2.0.tar.gz"
         }
       }
     },
@@ -1184,8 +1189,8 @@
     },
     "go-architect": {
       "name": "go-architect",
-      "description": "Go 1.27 architectural standards - memory-aligned structs, typed enums, interface design, goroutine safety, iterators, idiomatic errors, package and adapter naming (client/\u003cprotocol\u003e, postgres/, inbound \u003cprotocol\u003e packages) with the shared cross-context vocabulary package, co-located gen/ layout for generated contract code, sqlc (default) and sqlx + //go:embed SQL patterns, go.work multi-module layout, and the two app-repo shapes for a Go module with a SPA (module at the root + web/, or backend/ + frontend/, module path, cmd/internal pairing). Use when writing, reviewing, or scaffolding Go code, naming or placing a shared package, or deciding where a Go module, its generated code and its frontend live in a repo.",
-      "latest": "1.27.0",
+      "description": "Go 1.27 architectural standards - memory-aligned structs, typed enums, interface design, goroutine safety, iterators, idiomatic errors, package and adapter naming (client/\u003cprotocol\u003e, postgres/, inbound \u003cprotocol\u003e packages) with the shared cross-context vocabulary package, co-located gen/ layout for generated contract code, sqlc (default) and sqlx + //go:embed SQL patterns, pgx batching and pooler rules, go.work multi-module layout, and the two app-repo shapes for a Go module with a SPA (module at the root + web/, or backend/ + frontend/, module path, cmd/internal pairing). Use when writing, reviewing, or scaffolding Go code, naming or placing a shared package, or deciding where a Go module, its generated code and its frontend live in a repo.",
+      "latest": "1.29.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1346,6 +1351,11 @@
           "version": "1.27.0",
           "published_at": "2026-12-30T05:04:28Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/go-architect@v1.27.0/go-architect-v1.27.0.tar.gz"
+        },
+        "1.29.0": {
+          "version": "1.29.0",
+          "published_at": "2026-12-31T19:36:31Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/go-architect@v1.29.0/go-architect-v1.29.0.tar.gz"
         },
         "1.3.0": {
           "version": "1.3.0",
@@ -2433,6 +2443,18 @@
         }
       }
     },
+    "postgres-scaling-architect": {
+      "name": "postgres-scaling-architect",
+      "description": "PostgreSQL and Go scaling playbook from thousands to millions of TPS - write-path tuning (batching, PgBouncer, write amplification, NVMe), Tier 2 decoupling (caches, read replicas, 202 async writes, analytics offload, partitioning) and Tier 3 horizontal sharding (app-level hashing, Citus/PgDog, workload isolation, load shedding). Use when a single primary nears its write ceiling, a workload needs replicas or sharding, or before adding a pooler, cache, queue or shard.",
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "version": "1.0.0",
+          "published_at": "2026-12-31T19:36:31Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/postgres-scaling-architect@v1.0.0/postgres-scaling-architect-v1.0.0.tar.gz"
+        }
+      }
+    },
     "protobuf-architect": {
       "name": "protobuf-architect",
       "description": "Protocol Buffers (proto3) standards - Buf-style package naming, protovalidate (CEL), buf toolchain for lint/breaking/generation, field-number reservation, well-known types. Language-agnostic schema design. Use when designing or evolving .proto files.",
@@ -3168,8 +3190,8 @@
     },
     "sql-architect": {
       "name": "sql-architect",
-      "description": "SQL standards - UUID v7 PKs, snake_case, soft delete, forward-only migrations, parameter binding, N+1 prevention, EXPLAIN-driven indexing. PostgreSQL 18 primary; MySQL 9 and SQLite 3.53 noted. Use when designing schemas, writing queries, or auditing a database layer.",
-      "latest": "1.3.0",
+      "description": "SQL standards - UUID v7 PKs, snake_case, soft delete, forward-only migrations, parameter binding, N+1 prevention, EXPLAIN-driven indexing, write amplification (fillfactor/HOT, WAL) and server guardrails. PostgreSQL 18 primary; MySQL 9 and SQLite 3.53 noted. Use when designing schemas, writing queries, or auditing a database layer.",
+      "latest": "1.4.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -3200,6 +3222,11 @@
           "version": "1.3.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/sql-architect@v1.3.0/sql-architect-v1.3.0.tar.gz"
+        },
+        "1.4.0": {
+          "version": "1.4.0",
+          "published_at": "2026-12-31T19:36:31Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/sql-architect@v1.4.0/sql-architect-v1.4.0.tar.gz"
         }
       }
     },
