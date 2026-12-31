@@ -88,3 +88,10 @@ Pick one and keep it for every screen of the same kind. A new archetype needs a 
 | Same kind of screen, same archetype | screenshot sibling routes side by side |
 | Spacing comes from the scale | grep arbitrary values (`-\[\d+px\]`) |
 | Nothing jumps on load | throttle the network and watch; measure CLS |
+
+## 9. Density and attention queue (December 2026)
+
+- **Keep one compact command bar** (search + filter trigger + view switch) with active removable chips only when filters are set; do not stack a second filter row or a standalone CTA row.
+- **Pin actionable exceptions above the fold** on both desktop and phone (Overdue, over-budget, out of stock, blocked sync). Recessed muted surfaces hold passive context; urgent items belong at the top.
+- **In admin/operator tables mask operator identity by default** and collapse repeated self references to `You`.
+- **Verify the style layer hierarchy on the real viewport**: a tab strip that overflows or a fixed `w-40` date input clips its placeholder; measure `scrollWidth > clientWidth`, not only a screenshot glance.

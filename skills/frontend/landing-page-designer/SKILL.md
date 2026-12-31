@@ -1,6 +1,6 @@
 ---
 name: landing-page-designer
-version: 1.5.0
+version: 1.6.0
 description: Design and ship product and multi-project/portfolio landing pages grounded in code, real captures and brand - proposal rounds in self-contained HTML and production builds with interactive proof devices, tech-to-work provenance matrices, hero films, command-center catalogues, zero-runtime static budgets, and an accessibility verification bar (axe x8/x12, parser check, smoke test). Use when asked to draw, propose, build or improve a public/landing page, compare directions, or "make it more attractive / more dynamic". Upstream concept work is website-concept-designer; app screens are ui-ux-architect.
 ---
 
@@ -142,3 +142,12 @@ The suggested proposals file tree and project-local tool conventions are in [REF
 - [ ] 390 px designed (own crops, reflowed diagrams), not just stacked.
 - [ ] Project-local axe verifier ALL CLEAN (8 runs over local HTTP), parser check clean, smoke test clean, under 200 KB.
 - [ ] Looked at the screenshots, both themes, both widths, and changed something because of what you saw.
+
+## 13. Performance gates and shared verification (December 2026)
+
+- **No idle `requestAnimationFrame` loops**: pause or cancel rAF when the canvas/SVG is offscreen, hidden, or settled. Measure idle frames in the performance panel.
+- **No synchronous layout reads in `pointermove`**: cache `getBoundingClientRect()` and sizes; read once on resize/intersection.
+- **No CSS `filter: blur()` on animated canvas/SVG layers**; it forces expensive repaints each frame.
+- **Static fallback for 3D scenes**: when `prefers-reduced-motion` matches or WebGL is unavailable, render a composed static frame, not an empty box, and release GPU resources on unmount.
+- **Use the shared `verify-site` script** (harvested from `ralvarez.dev`) across every landing site: axe at mobile/tablet/desktop/wide viewports, JS-off check, font-weight coverage (a 700 face prevents faux-bold), `scroll-margin-top >= sticky header`, gzip size budget, metadata/canonical/OG checks.
+- **Make the verification reproducible** in `package.json` and CI rather than a one-off manual check.

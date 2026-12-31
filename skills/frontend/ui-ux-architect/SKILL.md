@@ -1,6 +1,6 @@
 ---
 name: ui-ux-architect
-version: 1.13.2
+version: 1.13.3
 description: UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, mobile app craft (navigation, gestures, reach, keyboards, offline), cross-platform token mapping, agentic AI interfaces, browser IDEs, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.
 ---
 
@@ -169,3 +169,12 @@ Where a project sits informs how much investment is justified. Five levels from 
 - [security-reviewer](../../quality/security-reviewer/SKILL.md) - security headers (CSP), no stack traces in error UI, no PII in URLs.
 - [observability-architect §5](../../infra/observability-architect/SKILL.md#5-correlation-rules) - correlation IDs visible in the UI so support can match logs.
 - [logic-cleaner](../../refactoring/logic-cleaner/SKILL.md) / [code-design-refactor](../../refactoring/code-design-refactor/SKILL.md) - same rules apply to component code as any other code.
+
+## 13. CSS cascade, focus and kit i18n traps (December 2026)
+
+- **Never redefine `:root` tokens on `body`.** A `body { --control-h: … }` override silently beats the root token on every media query and theme; declare tokens on `:root` (attribute selectors for themes/styles) only. A 44px mobile `--control-h` regressed to 40px this way.
+- **Put base `:root` defaults before `[data-theme="..."]` overrides.** A later `:root` block overrides an earlier theme attribute block at equal specificity and silently replaces a palette (five of ten palettes were wiped once).
+- **Check non-text contrast (`>= 3:1`, WCAG 1.4.11) on raised surfaces**, not only the page background: control borders and focus rings sit on cards and elevated panels. A border that passes on the page can fail at 2.73:1 on a dark card.
+- **Route-change focus on `main h1:focus`:** moving focus to `<main><h1>` on client navigation is right for screen readers, but suppress the visible outline on the non-interactive programmatic heading (`main h1:focus { outline: none }`) and keep `:focus-visible` on every interactive control.
+- **Shared UI kits must expose injectable copy/labels** (provider or per-component prop) for close buttons, pagination/row counts, bulk selection, undo toasts, filters and empty/error defaults. Hard-coded English copy forces localized consumers to fork the kit. A `UiLabelsProvider` with per-key English defaults is the reference shape.
+- **Audit a shared kit before blaming an app:** when two apps re-implement the same primitive (tab strip, filter drawer, theme toggle, outage notice), promote it to the kit instead of letting copies drift.

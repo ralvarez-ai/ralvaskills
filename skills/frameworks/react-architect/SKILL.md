@@ -1,6 +1,6 @@
 ---
 name: react-architect
-version: 1.8.1
+version: 1.8.2
 description: React 19 standards - TypeScript strict, feature-based components, hooks-first composition, TanStack Query for server state, zustand for cross-tree client state, Suspense + ErrorBoundary at every async boundary, Radix for a11y. Use when writing or reviewing React components, hooks, or client-side state.
 ---
 
@@ -188,3 +188,22 @@ The rules above are the default for new code. In a codebase that already made ot
 - [fastapi-architect](../fastapi-architect/SKILL.md) / [gin-architect](../gin-architect/SKILL.md) / [nethttp-architect](../nethttp-architect/SKILL.md) - backend counterparts; feature-folder structure mirrors them.
 - [tdd](../../workflows/tdd/SKILL.md) - RTL "test through public interface" maps to TDD's "interface is the test surface".
 - [logic-cleaner](../../refactoring/logic-cleaner/SKILL.md) / [code-design-refactor](../../refactoring/code-design-refactor/SKILL.md) - apply to React the same way as any other code; React's structure doesn't exempt it.
+
+## 14. Offline-first TanStack Query and Workbox pitfalls (December 2026)
+
+- **Persister `maxAge` must be `<= gcTime`.** TanStack Query's default `gcTime` is 5 minutes; a 24-hour IndexedDB persister silently evicts the cache unless `gcTime` is set to at least the same window.
+- **Never wipe IndexedDB/auth cache on network errors.** Distinguish a terminal HTTP `401` from a network `TypeError` during refresh: offline failures must keep the session and cache; only an authoritative `401` clears them.
+- **Use `networkMode: "offlineFirst"` for persisted reads** and handle paused queries (`isLoading: false` with `data: undefined`) in root auth guards instead of treating them as signed-out.
+- **Include `woff2` in Workbox `globPatterns`** so self-hosted fonts do not fail offline.
+- **Keep hydration synchronous and guarded**: read the cached auth user and a `hadSession` flag before the first query; do not redirect to sign-in while offline.
+
+## 15. TanStack Router conventions (December 2026)
+
+- **Route-level RBAC in `beforeLoad`** so unauthorized route renders never fire data queries; a `HomePage` mount must not trigger protected queries before the guard redirects.
+- **Use `<Link>` for internal navigation** rather than raw `<a href>` so in-memory tokens survive without a reload.
+- **Sync tabs and filters to URL search params** (`validateSearch`) so deep links, back/forward and refresh restore the exact view.
+- **Lazy route splitting with `createLazyFileRoute`** for every page that is not the landing view; check the built chunks rather than assuming Vite split them.
+
+## 16. Timezone-sensitive test gate (December 2026)
+
+- **Run unit tests under both `TZ=UTC` and the product's local timezone** (for example `TZ=America/Caracas`) whenever date, day-boundary, or month grouping logic exists. A single timezone hides off-by-one day bugs that users hit every evening.

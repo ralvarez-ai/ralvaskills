@@ -1,6 +1,6 @@
 ---
 name: app-reviewer
-version: 2.1.1
+version: 2.1.2
 description: End-to-end audit of an existing website, web app or native app - run it, capture real screens, walk the top flows, judge layout, visual design, motion, platform conformance, accessibility, performance, SEO, security and structure, then report ranked findings. Proposes, never edits. Use when asked to review, audit or critique a running site or web or native app; not for polishing one component or backend latency.
 ---
 
@@ -85,3 +85,16 @@ Format and severity rubric in [RECIPES §1](RECIPES.md#1-report-format). Rules:
 - **Include what works**, so a fix does not remove it.
 - **Order the fixes**: quick wins, then shared causes (tokens, components), then structural work.
 - **Run the evaluator loop when iterating:** separate review from generation, grade each iteration against the written criteria, send detailed failing evidence to the change task, and re-capture after fixes ([AGENTIC_DESIGN](../../frontend/ui-ux-architect/AGENTIC_DESIGN.md)).
+
+## 13. DOM, cascade, offline and PII checks (December 2026)
+
+Run these automated checks in addition to screenshots and a11y sweeps:
+
+- **Clipped `<input>`** (`input.scrollWidth > input.clientWidth`): fixed-width date filters clip their placeholder and value; flag `w-40`-style inputs.
+- **Duplicate shell controls**: count sidebar/rail collapse toggles; one control only.
+- **Token cascade mismatch**: compare computed `:root` token values against `body` for the same token at each viewport and theme (`--control-h`, radii, colors); a `body` override hides media-query regressions.
+- **Redundant single-CTA rows** and **decorative colored card top stripes**.
+- **Offline reload resilience for PWAs**: `context.setOffline(true)`, reload, and assert the shell, cached session and last data render instead of a sign-in or error wall.
+- **PII exposure**: flag raw emails/names in operator consoles, tables, audit logs and screenshots unless masked (`o•••••@domain`, initials, `You`) or explicitly approved.
+- **Route-change focus ring**: on navigating between routes, verify focus lands on `main h1` without a visible outline box while interactive `:focus-visible` styles still show.
+- **Placeholder links**: `href="#"` or placeholder brand text in shipped chrome is a finding.

@@ -1,6 +1,6 @@
 ---
 name: wails-architect
-version: 1.1.0
+version: 1.2.0
 description: Wails v3.1 shell around an existing web app - embedded SPA build, same-origin API proxy with server-held session cookies (WebKit drops Set-Cookie on custom schemes), per-OS window chrome, Android fetch shim and insets, packaging and Play signing. Use when scaffolding or reviewing a Wails desktop/mobile shell, or when sign-in fails inside the webview.
 ---
 
@@ -101,3 +101,10 @@ Do not design around browser features the shell lacks, and put the missing capab
 - Version derived from the tag; upload key read from secrets; signature checked.
 - No reliance on service workers, Web Push, WebAuthn or a keychain.
 - Only the native features the shell actually needs are wired in.
+
+## 11. Retiring mobile targets after a native client ships (December 2026)
+
+- **Once an app ships a native Compose (Android) or SwiftUI (iOS) client, remove the Android/iOS build targets from the Wails shell.** Keeping both duplicates signing keys, manifests, icons and release pipelines and lets two APKs/AABs diverge.
+- **Keep the shell desktop-only** (Linux/Windows/macOS) if desktop still earns its place; otherwise retire the shell and let the PWA plus native client cover daily use.
+- **Record the retirement in the app's README and backlog** and delete stale packaging scripts and `bin/*.apk` / `bin/*.aab` artifacts from the shell build.
+- **Do not carry a mobile-only feature in the Wails shell** once native has it (deep links, push, biometrics, camera); the shell cannot match native quality there.

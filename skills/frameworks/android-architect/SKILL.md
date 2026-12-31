@@ -1,6 +1,6 @@
 ---
 name: android-architect
-version: 1.6.0
+version: 1.7.0
 description: Native Android and Jetpack Compose standards - AGP 9 built-in Kotlin, Compose BOM and SDK pairing, core library desugaring, KMP-ready day-one library choices and platform boundaries, Room with SQLCipher and schema export, Keystore AES-GCM and Tink (no EncryptedSharedPreferences), OIDC PKCE and Credential Manager passkeys, WorkManager, Glance widgets, Play Vitals and GlitchTip, Roborazzi matrix and TalkBack accessibility. Use when scaffolding, writing, or reviewing native Android Kotlin apps.
 ---
 
@@ -114,3 +114,15 @@ Design rules for a mobile screen (navigation model, reach, gestures, surfaces, p
 - **Wails v3 WebView Android shells** -> [wails-architect](../wails-architect/SKILL.md).
 - **Cross-platform shapes, mockups, and visual audits** -> [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md) and [mockup-architect](../../frontend/mockup-architect/SKILL.md).
 - **HTTP API contracts and backend auth endpoints** -> [rest-api-architect](../../protocols/rest-api-architect/SKILL.md).
+
+## 11. Cold start, demo flavors, media and cache safety (December 2026)
+
+- **Android 12+ `androidx.core:core-splashscreen`:** install the splash screen before `setContent`, theme the starting window with the app's vector mark and background, and keep the exit animation short. Without it the app can show a multi-second blank dark window on cold start.
+- **Ship an offline Demo/Mock build flavor** (`demoDebug` or an in-memory Demo mode) for every authenticated multi-screen app so emulator QA, TalkBack walks and Roborazzi baselines run without a live backend.
+- **Image loading and offline media:** prefer **Coil 3** (`coil3-compose` + `coil3-network-ktor3`) to reuse the shared Ktor engine without OkHttp bloat. Use two-tier disk caching (pinned catalog thumbnails in `filesDir`, LRU full-res in `cacheDir`), immutable content-addressed URLs, and ThumbHash placeholders. Keep decoding failures non-fatal.
+- **Native hardware behind Android-edge seams:** CameraX + ML Kit (barcode and throttled OCR) belong behind an Android-edge composable/interface so shared modules remain KMP-safe and testable with fakes.
+- **Tactile motion mechanics:** standardize `PullToRefreshBox` on scrollable feeds, `LocalHapticFeedback` on swipe commit / quick-add submit / destructive confirm / stepper ticks, `enableOnBackInvokedCallback="true"` with `PredictiveBackHandler` on detail overlays, and `NavigationSuiteScaffold` + `AdaptivePanes` for compact/medium/expanded layouts.
+- **Room cache write safety:** never overwrite a healthy persisted snapshot when a multi-endpoint enrichment fetch partially fails; merge or skip the write and keep the previous snapshot. Wrap persisted JSON decoding in `runCatching` so schema evolution never crashes startup.
+- **Manifest audit checklist (all five):** `android:allowBackup="false"`, `android:dataExtractionRules="@xml/data_extraction_rules"`, `android:fullBackupContent="@xml/backup_rules"`, `android:enableOnBackInvokedCallback="true"`, `android:usesCleartextTraffic="false"`. Missing extraction/backup rules let Android 12+ device-to-device transfer copy Keystore-wrapped blobs without their hardware keys and crash-loop on launch.
+- **Declare `ACCESS_NETWORK_STATE`** whenever connectivity is observed; check permissions alongside `INTERNET` in the manifest audit.
+- **Unified offline/outbox language:** one status banner (`Offline · synced 4m ago`, `2 pending · Tap to review`) and one outbox review sheet shared across screens.

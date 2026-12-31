@@ -1,6 +1,6 @@
 ---
 name: storybook-architect
-version: 0.5.0
+version: 0.6.0
 description: Storybook 11 standards - CSF3 stories, decorator and toolbar layers, play-function interaction tests, Vitest and a11y addons, MSW fixtures, visual regression, CI, and the agent skill/MCP surface. Use when writing or reviewing stories, configuring .storybook/, or deciding where UI proposals live.
 ---
 
@@ -120,3 +120,9 @@ parameters: {
 - Never ship Storybook packages in the production dependency graph; they are `devDependencies`.
 - Never use `sleep`, fixed timeouts or `fireEvent` in a play function.
 - Never let a story hit a real backend, a real clock or real randomness.
+
+## 12. Lab retirement and multi-axis runs (December 2026)
+
+- **Cap temporary redesign lab files** (`stories/labs/<round>/`): every lab kit or proposal file must carry a backlog item that deletes the folder when the decision lands. A 1,000-1,400-line `labKit`/`redesignKit`/`proposals.css` rots and floods style-lint warnings. Prefer small per-proposal files over one monolith.
+- **Test the full matrix, not one combination:** `initialGlobals` picks one theme/style/locale per run. Add scripts that run axe/Vitest Storybook across `light` and `dark`, the style axis (`sharp`/`hybrid`/`soft`), and both locales (`es`/`en`) where copy changes.
+- **Label provider in stories:** when the kit uses an injectable labels provider, add a story variant with a non-English label set to prove layout survives longer copy.

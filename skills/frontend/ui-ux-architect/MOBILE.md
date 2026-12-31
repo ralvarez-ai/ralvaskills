@@ -88,3 +88,11 @@ Platform guidance checked 2026-12-20 against Material 3, Apple HIG and WCAG 2.2 
 - Apple HIG, keyboards and layout: https://developer.apple.com/design/human-interface-guidelines/keyboards
 - WCAG 2.2, pointer gestures and target size: https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html
 - Android edge-to-edge and insets: https://developer.android.com/develop/ui/compose/system/insets
+
+## 10. PWA offline UX and touch targets (December 2026)
+
+- **Show cache age honestly** and make offline mode visible without blocking navigation.
+- **Never queue destructive actions silently**: confirm, then show queued state with a review path.
+- **Scale interactive targets to 44px on `pointer: coarse`** through tokens, not per-screen overrides.
+- **Keep an outbox review sheet** for queued offline writes showing entity, action, timestamp and retry/remove.
+- **Reload while offline must still render** the cached shell, auth session and last data snapshot; test with the network disabled and a hard reload.

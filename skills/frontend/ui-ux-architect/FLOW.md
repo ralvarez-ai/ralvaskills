@@ -94,3 +94,11 @@ Walk each top task in a browser, keyboard only for one pass and on a phone for a
 | Double submit is harmless | click twice, press Enter twice |
 | Focus lands somewhere sensible after every action | keyboard pass |
 | Empty and first-run states lead to an action | use a fresh account or empty data |
+
+## 9. Offline PWA feedback and focus hygiene (December 2026)
+
+- **Distinguish offline read-only cache from offline write outbox** in banners: say `Offline · cached 4m ago` vs `2 pending · Tap to review`, never an ambiguous "Offline" only.
+- **Disable non-queued mutations with an explanation** while offline instead of spinning a pending state forever; queued mutations show pending count and a review path.
+- **Do not duplicate the same offline status** in both a top bar and a banner; pick one location.
+- **Suppress the programmatic `main h1:focus` outline** on route changes while preserving screen-reader focus, and keep `:focus-visible` for interactive elements.
+- **Surface a first-error-per-message scope** (`ErrorScope`/`ErrorBoundary`) so one outage does not announce four identical error cards on a dashboard.

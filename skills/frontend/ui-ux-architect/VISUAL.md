@@ -73,3 +73,11 @@ Every interactive element defines: rest, hover, active (pressed), focus-visible,
 | All themes pass contrast | axe in each theme, plus manual on images and gradients |
 | Same element looks the same everywhere | screenshot the buttons, inputs and cards of five routes together |
 | All states exist | tab through, hover, press, disable, load |
+
+## 9. Operator console restraint and PII (December 2026)
+
+- **Mask PII by default in operator consoles and audit logs**: render emails as `o•••••@domain` (first character plus domain), names as initials or first name, with per-cell Reveal and Copy controls and `You` for the signed-in actor. Never expose raw addresses in table columns, filters, screenshots or audit details unless explicitly approved.
+- **No decorative colored top stripes on cards.** Color belongs on deltas, status and exceptions, not as ornament on neutral cards.
+- **No full-width row or card spent on a single button.** Lift the primary CTA into the page header and keep the workspace row for content.
+- **Keep neutral financial totals neutral ink.** Reserve semantic green/red/amber for deltas, warnings and exceptions; bright semantic colors on Net Worth, Cash or Investments reduce trust and hierarchy.
+- **Quiet settled states, loud exceptions**: a `Confirmed` state can be plain muted text; only `Draft`, `Overdue`, `Offline` and `Error` earn badge weight.
