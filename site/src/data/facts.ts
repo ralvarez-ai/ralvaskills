@@ -26,8 +26,10 @@ export type ProfileSignalKind =
   | 'language:go'
   | 'language:python'
   | 'language:typescript'
+  | 'language:kotlin'
   | 'framework:nextjs'
   | 'framework:astro'
+  | 'framework:android'
   | 'protocol:grpc'
   | 'protocol:rest'
   | 'infra:docker'
@@ -85,12 +87,18 @@ export const signals: Signal[] = [
   { kind: 'language:go', proof: 'go.mod', proposes: 'go-architect' },
   { kind: 'language:python', proof: 'pyproject.toml, requirements.txt, uv.lock', proposes: 'python-architect' },
   { kind: 'language:typescript', proof: 'tsconfig.json, package.json', proposes: '—' },
+  { kind: 'language:kotlin', proof: 'any .kt or .kts', proposes: 'kotlin-architect' },
   {
     kind: 'framework:nextjs',
     proof: 'next.config.*, or next in package.json',
     proposes: 'nextjs-architect, react-architect',
   },
   { kind: 'framework:astro', proof: 'astro.config.*', proposes: 'astro-architect' },
+  {
+    kind: 'framework:android',
+    proof: 'AndroidManifest.xml, or Android plugin in Gradle / libs.versions.toml',
+    proposes: 'android-architect, kotlin-architect',
+  },
   {
     kind: 'protocol:grpc',
     proof: 'any .proto, or google.golang.org/grpc in go.mod',

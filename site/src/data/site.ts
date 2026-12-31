@@ -6,7 +6,8 @@ import { type ProfileSignal, profile } from './facts';
 export type ApprovalState = 'pending' | 'allowed' | 'denied';
 export type FilePhase = 'all' | 'new' | 'install';
 export type ToolTier = 'all' | 'ro' | 'de' | 'res';
-export type StackPresetId = 'go' | 'nextjs' | 'python' | 'ros2';
+export type StackPresetId = 'go' | 'nextjs' | 'python' | 'android' | 'ros2';
+export type SourceScenarioId = 'trusted' | 'untrusted' | 'private' | 'ambiguous';
 export type ClientHubId = 'claude' | 'opencode' | 'agents';
 
 export interface StackPreset {
@@ -61,6 +62,7 @@ export const PAGE_SECTIONS: RailItem[] = [
   { id: 'catalogue', label: 'Catalogue' },
   { id: 'showcase', label: 'Showcase' },
   { id: 'tools', label: 'Tools' },
+  { id: 'sources', label: 'Source chain' },
   { id: 'profile', label: 'Detection' },
   { id: 'this-repo', label: 'Real file' },
   { id: 'commands', label: 'Commands' },
@@ -168,6 +170,20 @@ export const STACK_PRESETS: readonly StackPreset[] = [
     pinned: 'python-architect',
   },
   {
+    id: 'android',
+    label: 'Android + Kotlin',
+    dirLabel: '~/wallet-app — a native Android app',
+    projectRoot: '/tmp/rsk-demo-android',
+    real: false,
+    signals: [
+      { kind: 'language:kotlin', proof: 'app/src/main/java/App.kt' },
+      { kind: 'framework:android', proof: 'app/src/main/AndroidManifest.xml' },
+      { kind: 'infra:ci', proof: '.github/workflows/ci.yml' },
+    ],
+    skills: ['android-architect', 'kotlin-architect', 'ci-cd-architect'],
+    pinned: 'android-architect',
+  },
+  {
     id: 'ros2',
     label: 'ROS 2 + Docker',
     dirLabel: '~/rover-nav — a ROS 2 workspace',
@@ -180,6 +196,161 @@ export const STACK_PRESETS: readonly StackPreset[] = [
     ],
     skills: ['ros2-architect', 'docker-architect', 'ci-cd-architect'],
     pinned: 'ros2-architect',
+  },
+];
+
+export interface SourceScenario {
+  id: SourceScenarioId;
+  label: string;
+  tone: 'ok' | 'danger' | 'info' | 'warn';
+  command: string;
+  verdict: string;
+  detail: string;
+  steps: readonly { stage: string; value: string; tone: 'ok' | 'danger' | 'info' | 'warn' | 'muted' }[];
+  output: string;
+}
+
+export const SOURCE_SCENARIOS: readonly SourceScenario[] = [
+  {
+    id: 'trusted',
+    label: 'Trusted upstream',
+    tone: 'ok',
+    command: 'rsk install @android/skills/r8-analyzer',
+    verdict: 'Resolved & locked (v2)',
+    detail:
+      'Declared once and trusted at a terminal. The hardened git runner fetches only the skill subtree and records commit, tree, and path in rsk.lock.',
+    steps: [
+      { stage: '01 Identity', value: '@android/skills/r8-analyzer', tone: 'info' },
+      { stage: '02 Trust gate', value: 'Granted (URL match)', tone: 'ok' },
+      { stage: '03 Transport', value: 'Bare clone · no symlinks', tone: 'ok' },
+      { stage: '04 Lock v2', value: 'commit + tree + path', tone: 'ok' },
+      { stage: '05 Digest', value: 'Unpinned · loads on demand', tone: 'muted' },
+    ],
+    output: `# .rsk/rsk.lock (version 2)
+["@android/skills/r8-analyzer"]
+source = "@android/skills"
+transport = "git"
+path = "skills/performance/r8-analyzer"
+tree = "<git-tree-sha>"`,
+  },
+  {
+    id: 'untrusted',
+    label: 'Untrusted git source',
+    tone: 'danger',
+    command: 'rsk install @android/skills/r8-analyzer',
+    verdict: 'Refused before network',
+    detail:
+      'add_source and rsk source add always register untrusted. The gate runs inside the fetch path, so CLI, MCP, and lock restore all stop before contacting the remote.',
+    steps: [
+      { stage: '01 Identity', value: '@android/skills/r8-analyzer', tone: 'info' },
+      { stage: '02 Trust gate', value: 'No grant in trust.json', tone: 'danger' },
+      { stage: '03 Transport', value: 'Not invoked', tone: 'muted' },
+      { stage: '04 Lock v2', value: 'Unchanged', tone: 'muted' },
+      { stage: '05 Next step', value: 'Human runs TTY command', tone: 'warn' },
+    ],
+    output: `error: source @android/skills is not trusted
+run this yourself in an interactive terminal:
+  rsk source trust @android/skills`,
+  },
+  {
+    id: 'private',
+    label: 'Private source (--private)',
+    tone: 'info',
+    command: 'rsk pin @acme/skills/internal-runbook',
+    verdict: 'Isolated to local overlay',
+    detail:
+      'Private sources use your own SSH key or git credential helper — rsk stores zero secrets. They are hidden from catalog, search, and MCP, and pins stay out of committed files.',
+    steps: [
+      { stage: '01 Identity', value: '@acme/skills/internal-runbook', tone: 'info' },
+      { stage: '02 Trust gate', value: 'Granted · private=true', tone: 'ok' },
+      { stage: '03 MCP surface', value: 'Invisible', tone: 'info' },
+      { stage: '04 Manifest', value: '.rsk/rsk.local.mod + .lock', tone: 'info' },
+      { stage: '05 Digest', value: '.rsk/SKILLS.local.md (excluded)', tone: 'ok' },
+    ],
+    output: `# .git/info/exclude (managed by rsk)
+.rsk/rsk.local.mod
+.rsk/rsk.local.lock
+.rsk/SKILLS.local.md
+.claude/skills/internal-runbook`,
+  },
+  {
+    id: 'ambiguous',
+    label: 'Duplicate bare name',
+    tone: 'warn',
+    command: 'rsk resolve security-review',
+    verdict: 'Fail closed — qualify ref',
+    detail:
+      'There is no silent source priority. If two sources claim the same bare name — or if any declared source cannot be consulted — resolution fails and names both.',
+    steps: [
+      { stage: '01 Identity', value: 'security-review (bare)', tone: 'warn' },
+      { stage: '02 Chain query', value: 'Queries every source', tone: 'info' },
+      { stage: '03 Collision', value: '2 sources claim the name', tone: 'warn' },
+      { stage: '04 Fallback', value: 'Forbidden (fail closed)', tone: 'danger' },
+      { stage: '05 Fix', value: '@owner/repo/security-review', tone: 'ok' },
+    ],
+    output: `error: ambiguous skill "security-review"
+found in @ralvarez-ai/ralvaskills and @getsentry/skills
+pass a qualified reference: @owner/repo/security-review`,
+  },
+];
+
+export interface UpstreamPack {
+  id: string;
+  repo: string;
+  kind: 'built-in' | 'external';
+  tier: string;
+  summary: string;
+  command: string;
+}
+
+export const UPSTREAM_PACKS: readonly UpstreamPack[] = [
+  {
+    id: '@anthropics/skills',
+    repo: 'github.com/anthropics/skills',
+    kind: 'built-in',
+    tier: 'Built-in git',
+    summary: 'Document skills (docx, xlsx, pdf, pptx), frontend-design, and find-docs. Trusted for its exact URL.',
+    command: 'rsk install @anthropics/skills/frontend-design',
+  },
+  {
+    id: '@android/skills',
+    repo: 'github.com/android/skills',
+    kind: 'external',
+    tier: 'Tier 1 · Apache-2.0',
+    summary: 'R8, ANR, bitmap memory, edge-to-edge, intent/JNI/permission security, Play Billing, Nav 3, Wear, and XR.',
+    command: 'rsk source add @android/skills --roots skills && rsk source trust @android/skills',
+  },
+  {
+    id: '@kotlin/kotlin-agent-skills',
+    repo: 'github.com/Kotlin/kotlin-agent-skills',
+    kind: 'external',
+    tier: 'Tier 1 · Official',
+    summary: 'Kotlin Multiplatform, Gradle tooling, coroutines, and backend patterns complementing kotlin-architect.',
+    command: 'rsk source add @kotlin/kotlin-agent-skills && rsk source trust @kotlin/kotlin-agent-skills',
+  },
+  {
+    id: '@remotion-dev/skills',
+    repo: 'github.com/remotion-dev/skills',
+    kind: 'external',
+    tier: 'Tier 1 · Official',
+    summary: 'Programmatic video motion, composition, and rendering patterns alongside remotion-architect.',
+    command: 'rsk source add @remotion-dev/skills && rsk source trust @remotion-dev/skills',
+  },
+  {
+    id: '@microsoft/playwright-cli',
+    repo: 'github.com/microsoft/playwright-cli',
+    kind: 'external',
+    tier: 'Tier 1 · Official',
+    summary: 'Browser automation, selector inspection, and test generation paired with app-reviewer.',
+    command: 'rsk source add @microsoft/playwright-cli && rsk source trust @microsoft/playwright-cli',
+  },
+  {
+    id: '@getsentry/skills',
+    repo: 'github.com/getsentry/skills',
+    kind: 'external',
+    tier: 'Tier 2 · Official',
+    summary: 'Error-tracking, security review, and skill-scanner — useful with Sentry-compatible GlitchTip.',
+    command: 'rsk source add @getsentry/skills && rsk source trust @getsentry/skills',
   },
 ];
 

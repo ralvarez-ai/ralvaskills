@@ -144,6 +144,9 @@ export function Catalogue() {
           {b.official.length
             ? ` — includes ${b.official.length} official Anthropic skill${b.official.length > 1 ? 's' : ''} (${b.official.join(', ')}), fetched from Anthropic and not part of the ${data.skills.length}.`
             : ''}
+          {b.external?.length
+            ? ` — also references ${b.external.length} external git skill${b.external.length > 1 ? 's' : ''} (${b.external.join(', ')}).`
+            : ''}
           {b.missing.length
             ? ` — also names ${b.missing.join(' and ')}, which are not in the catalogue (flagged in the notes).`
             : ''}

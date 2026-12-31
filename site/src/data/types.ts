@@ -14,6 +14,7 @@ export interface Bundle {
   description: string;
   inCatalogue: string[];
   official: string[];
+  external?: string[];
   missing: string[];
 }
 

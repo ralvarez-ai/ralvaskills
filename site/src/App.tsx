@@ -14,6 +14,7 @@ import { Hero } from './sections/Hero';
 import { QuickStart } from './sections/QuickStart';
 import { Showcase } from './sections/Showcase';
 import { Signals } from './sections/Signals';
+import { SourceChain } from './sections/SourceChain';
 import { ThisRepo } from './sections/ThisRepo';
 import { Tools } from './sections/Tools';
 import { Trade } from './sections/Trade';
@@ -43,6 +44,7 @@ export default function App() {
           <Catalogue />
           <Showcase />
           <Tools />
+          <SourceChain />
           <Signals />
           <ThisRepo />
           <Commands />

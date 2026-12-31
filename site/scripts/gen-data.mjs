@@ -94,7 +94,10 @@ function main() {
     description: b.description ?? '',
     inCatalogue: b.skills.filter((s) => names.has(s.name)).map((s) => s.name),
     official: b.skills.filter((s) => s.source === 'official').map((s) => s.name),
-    missing: b.skills.filter((s) => s.source !== 'official' && !names.has(s.name)).map((s) => s.name),
+    external: b.skills.filter((s) => String(s.source).startsWith('@')).map((s) => `${s.source}/${s.name}`),
+    missing: b.skills
+      .filter((s) => s.source !== 'official' && !String(s.source).startsWith('@') && !names.has(s.name))
+      .map((s) => s.name),
   }));
 
   // Every subcommand registered on the root, in any file of the package, plus cobra's

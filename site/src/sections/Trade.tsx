@@ -114,6 +114,63 @@ export function Trade() {
             </ul>
           </m.div>
         </div>
+
+        <section
+          className="tradeoff-compare-wrap reveal"
+          aria-label="Comparison of rsk with npx skills add and vendor CLI installers"
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: horizontally scrollable region must be keyboard reachable
+          tabIndex={0}
+        >
+          <table className="tradeoff-compare">
+            <caption className="sr-only">Comparison of rsk with npx skills add and vendor CLI installers</caption>
+            <thead>
+              <tr>
+                <th scope="col">Capability</th>
+                <th scope="col">rsk</th>
+                <th scope="col">npx skills add</th>
+                <th scope="col">Vendor CLI / copy</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Reproducible lock</th>
+                <td className="is-yes">rsk.lock v2 (commit + tree + path)</td>
+                <td className="is-no">No lockfile</td>
+                <td className="is-no">Untracked copy</td>
+              </tr>
+              <tr>
+                <th scope="row">Trust gate before fetch</th>
+                <td className="is-yes">TTY-only grant in fetch path</td>
+                <td className="is-no">Fetches on invoke</td>
+                <td className="is-partial">Manual review</td>
+              </tr>
+              <tr>
+                <th scope="row">Private repos &amp; local overlay</th>
+                <td className="is-yes">Git SSH + gitignored .rsk/*.local.*</td>
+                <td className="is-no">Not isolated</td>
+                <td className="is-no">Manual gitignore</td>
+              </tr>
+              <tr>
+                <th scope="row">Always-on context budget</th>
+                <td className="is-yes">DIGEST.md → .rsk/SKILLS.md</td>
+                <td className="is-partial">Full SKILL.md</td>
+                <td className="is-partial">Full SKILL.md</td>
+              </tr>
+              <tr>
+                <th scope="row">Duplicate name handling</th>
+                <td className="is-yes">Fail closed + @owner/repo/name</td>
+                <td className="is-no">Overwrites</td>
+                <td className="is-no">Overwrites</td>
+              </tr>
+              <tr>
+                <th scope="row">Multi-agent + MCP server</th>
+                <td className="is-yes">10 clients + 9 MCP tools</td>
+                <td className="is-partial">File copy only</td>
+                <td className="is-partial">Single ecosystem</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
       </div>
     </Section>
   );
