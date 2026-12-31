@@ -9,7 +9,7 @@ topics:
 Portfolio Go review 2026-12-31: 39928 non-generated Go LOC across 1 module(s). Use go.ralva.dev/* personal libraries. Keep go-architect conventions; keep this task scoped.
 
 ## Findings
-- [ ] go-architect 1.28.0 docs update is in working tree (uncommitted): `SKILL.md`, `STACK.md`, `DIGEST.md`, `LAYOUTS.md`, `CHANGELOG.md` updated with koanf v2, Go 1.26/1.27 syntax, go.work/vendoring rules; review, commit skill/docs, regenerate registry index and publish when approved.
+- [ ] go-architect 1.28.0 docs update is in working tree (uncommitted): `SKILL.md`, `STACK.md`, `DIGEST.md`, `LAYOUTS.md`, `CHANGELOG.md` updated with koanf v2, Go 1.26/1.27 syntax, go.work/vendoring rules; review, commit skill/docs, regenerate registry index and publish when approved. (Docs committed in `99a7e33` and follow-up `628c78e` for 1.29.0; registry index regeneration and publish still pending.)
 - [ ] Reconcile `check-no-dash-names.sh` with ecosystem reality: 104/234 active modules contain hyphens (`github.com/planttalk/plc-platform`, `go.ralva.dev/uns-contracts`); decide grandfather/scope wording vs renames.
 - [ ] Split 4 long funcs, review 114 package vars / 2 init() (`cmd/rsk/root.go:98`, `internal/tool/tool.go:63`) / 27 map[string]any / 21 sort.Slice; add `go fix` pass to CI or task.
 - [ ] Add `String()` to exported iota enum type(s): `Mode`, `Level`, `Permission`.
