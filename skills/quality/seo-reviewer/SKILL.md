@@ -1,6 +1,6 @@
 ---
 name: seo-reviewer
-version: 1.1.0
+version: 1.1.1
 description: SEO audit of static and marketing sites on the built dist - title and description, canonical, Open Graph and Twitter cards, structured data, robots.txt, sitemap, h1 text and image alts, live probes, ranked report with sources. Propose-only. Use when asked to audit a site's SEO, search visibility or social preview; not for copywriting or off-page work.
 ---
 # SEO Reviewer
@@ -27,7 +27,7 @@ Full table with sources in [RECIPES §2](RECIPES.md#2-the-checklist-and-its-sour
 4. **Structured data** - a type that fits the page, all required properties for that type, markup in agreement with visible content. Missing structured data is a gap, not an error: it only costs rich-result eligibility.
 5. **robots.txt and sitemap** - robots served 200 as text at the **origin root** (even for subpath-hosted sites; a 5xx pauses crawling of the whole site; a 404 is treated as allow-all, but publish one anyway); at least one `User-agent:` directive (a bare Cloudflare Content Signals comment block lacks crawl rules and `Sitemap:`); allow by default; an absolute `Sitemap:` line on the canonical host; an SPA fallback returning HTML for `/robots.txt` shadows the real file, so check it live. Also check the `X-Robots-Tag` HTTP response header on live pages (staging/preview `noindex` leaks block indexing even when HTML and `robots.txt` look clean). The sitemap lists unique, canonical, indexable URLs only - never duplicates, `noindex`, redirect or 404 URLs; check indexable subpages aren't omitted; 50,000 URLs and 50MB uncompressed per file, beyond that a sitemap index. Alias domains pointing at the same dist should `301` to the canonical origin instead of serving `200`.
 6. **Content and rendering** - exactly one `h1` whose extracted text reads as spaced words (joined spans produce run-ons like "Say whatyou lifted." that screen readers and text-only crawlers see); `alt` on every `img` (empty alt for decoration is fine - flag missing, not empty); pages meant to be indexed carry their content in the raw HTML, not only after client JavaScript; real 404 status for missing pages (live).
-7. **Optional and emerging** - `llms.txt`: about 9% of the top 10k sites published one as of late 2026; its absence is not a defect. AI-crawler access is an owner decision, recorded explicitly in robots.txt, not an audit finding.
+7. **Optional and emerging** - `llms.txt` and AI-crawler access: about 9% of the top 10k sites published `llms.txt` as of late 2026; its absence is not a defect, and AI-crawler access is an owner decision. For the full `llms.txt`, AI-crawler policy, raw-HTML extractability, and provenance audit, use [aeo-reviewer](../aeo-reviewer/SKILL.md).
 
 ## 3. Procedure
 
@@ -41,6 +41,7 @@ Full table with sources in [RECIPES §2](RECIPES.md#2-the-checklist-and-its-sour
 
 - **Copywriting, keyword strategy, meta text authoring** - the owner decides the words; this skill audits structure and flags what is missing or wrong.
 - **Backlinks and off-page signals** - not measurable from the site.
+- **Answer-engine optimization, `llms.txt`, and AI-crawler policy auditing** → [aeo-reviewer](../aeo-reviewer/SKILL.md).
 - **Performance and Core Web Vitals** → [performance-reviewer](../performance-reviewer/SKILL.md) and [app-reviewer §8](../app-reviewer/SKILL.md).
 - **Full app audit of which SEO is one area** → [app-reviewer](../app-reviewer/SKILL.md).
 - **Framework boilerplate** (Hugo, Next, Astro SEO plugins and components) → the matching framework skill.

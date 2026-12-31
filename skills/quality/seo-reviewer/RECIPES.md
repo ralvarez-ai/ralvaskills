@@ -29,7 +29,7 @@ description on desktop). Every rule here has a source; cite it in the report.
 | Open Graph | Four required properties per page: `og:title`, `og:type`, `og:image`, `og:url`, each appearing once; `og:image:alt` should accompany `og:image`; verify `og:image` host matches canonical (or is an intentional CDN); `og:image:width`/`height` describe the image and mean nothing without it | [ogp.me](https://ogp.me/) |
 | Twitter card | Include `twitter:card`, and `twitter:image` when `twitter:card` is `summary_large_image` | [developer.x.com/en/docs/twitter-for-websites/cards/overview/summary-card-with-large-image](https://developer.x.com/en/docs/twitter-for-websites/cards/overview/summary-card-with-large-image) |
 | Structured data | All required properties for the chosen rich-result type, or the page is not eligible; markup must agree with visible content; verify with the Rich Results Test or Schema Markup Validator | [developers.google.com/search/docs/appearance/structured-data/search-gallery](https://developers.google.com/search/docs/appearance/structured-data/search-gallery) |
-| llms.txt | ~9% of the top 10k sites had a real llms.txt (Nov 2026 survey); optional, absence is not a defect | [llmsmarketing.com report](https://llmsmarketing.com/report/llm-crawler-access-llms-txt-2026/) (third-party survey) |
+| llms.txt | ~9% of the top 10k sites had a real llms.txt (Nov 2026 survey); optional, absence is not a defect. Deep audit in [aeo-reviewer](../aeo-reviewer/SKILL.md) | [llmsmarketing.com report](https://llmsmarketing.com/report/llm-crawler-access-llms-txt-2026/) (third-party survey) |
 
 Thresholds the script uses, all proxies: title > 60 chars warn, description
 > 160 chars warn, `og:image` target 1200x630 (1.91:1) - OGP sets no size;
