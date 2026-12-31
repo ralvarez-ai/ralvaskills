@@ -107,7 +107,11 @@ func Reference(ctx context.Context, raw string, chain source.Chain, opts Options
 		if bundle, ok := config.FindBundle(opts.Bundles, ref.Name); ok {
 			res.Status = Bundle
 			for _, m := range bundle.Skills {
-				res.Members = append(res.Members, m.Name)
+				if m.Source.IsDeclared() {
+					res.Members = append(res.Members, skill.Ref{Source: string(m.Source), Name: m.Name}.String())
+				} else {
+					res.Members = append(res.Members, m.Name)
+				}
 			}
 			return res, nil
 		}

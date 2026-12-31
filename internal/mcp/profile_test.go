@@ -49,6 +49,12 @@ func TestScanFixtures(t *testing.T) {
 			signals:    []string{"language:go"},
 			candidates: []string{"go-architect"},
 		},
+		{
+			name:       "android kotlin project",
+			fixture:    "android",
+			signals:    []string{"language:kotlin", "framework:android"},
+			candidates: []string{"kotlin-architect", "android-architect"},
+		},
 	}
 
 	for _, tc := range tests {

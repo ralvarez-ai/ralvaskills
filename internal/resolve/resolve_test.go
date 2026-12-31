@@ -205,14 +205,19 @@ func TestResolveAgreesWithChainFindOnEveryOutcome(t *testing.T) {
 
 func TestABundleNameIsReportedAsABundle(t *testing.T) {
 	t.Parallel()
-	bundle := config.Bundle{Name: "starter", Skills: []config.SkillRef{{Name: "only-local"}, {Name: "both"}}}
+	bundle := config.Bundle{Name: "starter", Skills: []config.SkillRef{
+		{Name: "only-local"},
+		{Name: "both"},
+		{Name: "r8-analyzer", Source: skill.DeclaredSource("@android/skills")},
+	}}
 	got, err := resolve.Reference(
 		context.Background(),
 		"starter",
 		world{}.chain(t),
 		resolve.Options{Bundles: []config.Bundle{bundle}},
 	)
-	if err != nil || got.Status != resolve.Bundle || strings.Join(got.Members, ",") != "only-local,both" {
+	if err != nil || got.Status != resolve.Bundle ||
+		strings.Join(got.Members, ",") != "only-local,both,@android/skills/r8-analyzer" {
 		t.Errorf("result = %+v, %v", got, err)
 	}
 }

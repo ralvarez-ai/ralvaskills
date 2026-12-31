@@ -39,6 +39,16 @@ func signalRules() []signalRule {
 			},
 		},
 		{
+			kind:       SignalLanguageKotlin,
+			candidates: []string{"kotlin-architect"},
+			detect: func(idx *fileIndex) (string, bool) {
+				if proof, ok := idx.firstBySuffix(".kt"); ok {
+					return proof, true
+				}
+				return idx.firstBySuffix(".kts")
+			},
+		},
+		{
 			kind:       SignalFrameworkNextJS,
 			candidates: []string{"nextjs-architect", "react-architect"},
 			detect: func(idx *fileIndex) (string, bool) {
@@ -56,6 +66,23 @@ func signalRules() []signalRule {
 			candidates: []string{"astro-architect"},
 			detect: func(idx *fileIndex) (string, bool) {
 				return idx.firstRootPrefixed("astro.config.")
+			},
+		},
+		{
+			kind:       SignalFrameworkAndroid,
+			candidates: []string{"android-architect", "kotlin-architect"},
+			detect: func(idx *fileIndex) (string, bool) {
+				if proof, ok := idx.firstByBaseName("AndroidManifest.xml"); ok {
+					return proof, true
+				}
+				return idx.firstFileWithAnyContent(
+					[]string{"build.gradle.kts", "build.gradle", "libs.versions.toml"},
+					[]string{
+						"com.android.application",
+						"com.android.library",
+						"com.android.kotlin.multiplatform.library",
+					},
+				)
 			},
 		},
 		{

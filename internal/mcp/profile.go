@@ -65,19 +65,21 @@ type (
 
 // Signal kinds, one per recognizable project trait.
 const (
-	SignalLanguageGo      SignalKind = "language:go"
-	SignalLanguagePython  SignalKind = "language:python"
-	SignalLanguageTS      SignalKind = "language:typescript"
-	SignalFrameworkNextJS SignalKind = "framework:nextjs"
-	SignalFrameworkAstro  SignalKind = "framework:astro"
-	SignalProtocolGRPC    SignalKind = "protocol:grpc"
-	SignalProtocolREST    SignalKind = "protocol:rest"
-	SignalInfraDocker     SignalKind = "infra:docker"
-	SignalInfraK8s        SignalKind = "infra:k8s"
-	SignalInfraCI         SignalKind = "infra:ci"
-	SignalRepoTooling     SignalKind = "repo:tooling"
-	SignalRepoCLI         SignalKind = "repo:cli"
-	SignalDataPostgres    SignalKind = "data:postgres"
+	SignalLanguageGo       SignalKind = "language:go"
+	SignalLanguagePython   SignalKind = "language:python"
+	SignalLanguageTS       SignalKind = "language:typescript"
+	SignalLanguageKotlin   SignalKind = "language:kotlin"
+	SignalFrameworkNextJS  SignalKind = "framework:nextjs"
+	SignalFrameworkAstro   SignalKind = "framework:astro"
+	SignalFrameworkAndroid SignalKind = "framework:android"
+	SignalProtocolGRPC     SignalKind = "protocol:grpc"
+	SignalProtocolREST     SignalKind = "protocol:rest"
+	SignalInfraDocker      SignalKind = "infra:docker"
+	SignalInfraK8s         SignalKind = "infra:k8s"
+	SignalInfraCI          SignalKind = "infra:ci"
+	SignalRepoTooling      SignalKind = "repo:tooling"
+	SignalRepoCLI          SignalKind = "repo:cli"
+	SignalDataPostgres     SignalKind = "data:postgres"
 )
 
 // String returns the wire value of the kind.
@@ -155,7 +157,8 @@ func newFileIndex(root string) *fileIndex {
 // stack and would only add noise.
 func skipDir(name string) bool {
 	switch name {
-	case ".git", internal.ProjectFolderName, "node_modules", "vendor", ".venv", "venv", ".next", ".cache", "testdata":
+	case ".git", internal.ProjectFolderName, "node_modules", "vendor", ".venv", "venv", ".next", ".cache", "testdata",
+		"build", ".gradle":
 		return true
 	default:
 		return false
@@ -225,6 +228,37 @@ func (idx *fileIndex) firstBySuffix(suffix string) (string, bool) {
 	for _, rel := range idx.list {
 		if strings.HasSuffix(rel, suffix) {
 			return rel, true
+		}
+	}
+	return "", false
+}
+
+// firstByBaseName returns the lexicographically first file whose base name
+// equals name, at any depth (e.g. "AndroidManifest.xml").
+func (idx *fileIndex) firstByBaseName(name string) (string, bool) {
+	for _, rel := range idx.list {
+		if path.Base(rel) == name {
+			return rel, true
+		}
+	}
+	return "", false
+}
+
+// firstFileWithAnyContent returns the first file matching baseNames whose text
+// contains one of needles.
+func (idx *fileIndex) firstFileWithAnyContent(baseNames, needles []string) (string, bool) {
+	for _, rel := range idx.list {
+		if !slices.Contains(baseNames, path.Base(rel)) {
+			continue
+		}
+		text, ok := idx.read(rel)
+		if !ok {
+			continue
+		}
+		for _, needle := range needles {
+			if strings.Contains(text, needle) {
+				return rel, true
+			}
 		}
 	}
 	return "", false

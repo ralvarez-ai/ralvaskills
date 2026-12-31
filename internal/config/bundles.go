@@ -29,12 +29,26 @@ type (
 		Skills      []SkillRef `toml:"skills"`
 	}
 
+	// rawSkillRef decodes a TOML bundle member before converting its source
+	// string with skill.SourceFromIdentity, so bundles may reference declared
+	// git sources (@owner/repo) without relaxing skill.Source.UnmarshalText.
+	rawSkillRef struct {
+		Name   string `toml:"name"`
+		Source string `toml:"source"`
+	}
+
+	rawBundle struct {
+		Name        string        `toml:"name"`
+		Description string        `toml:"description"`
+		Skills      []rawSkillRef `toml:"skills"`
+	}
+
 	// catalogFile is the top-level shape of a catalog TOML file.
 	catalogFile struct {
 		// SchemaVersion identifies the file format version. Version 0 is
 		// accepted as legacy (pre-versioning) and treated as version 1.
 		SchemaVersion schema.Version `toml:"version,omitempty"`
-		Bundle        []Bundle       `toml:"bundle"`
+		Bundle        []rawBundle    `toml:"bundle"`
 	}
 )
 
@@ -68,8 +82,12 @@ func LoadCatalog(userCatalogPath string) ([]Bundle, error) {
 	if err = schema.Check(user.SchemaVersion, schema.Catalog); err != nil {
 		return defaults, fmt.Errorf("user catalog %s: %w", userCatalogPath, err)
 	}
+	decoded, err := decodeBundles(user.Bundle)
+	if err != nil {
+		return defaults, fmt.Errorf("user catalog parse error (%s): %w", userCatalogPath, err)
+	}
 
-	return merge(defaults, user.Bundle), nil
+	return merge(defaults, decoded), nil
 }
 
 // mustParseEmbedded parses the embedded catalog.toml and panics on failure.
@@ -79,7 +97,27 @@ func mustParseEmbedded() []Bundle {
 	if err := toml.Unmarshal(defaultCatalogData, &cat); err != nil {
 		cmdx.Must(err, "bundles: embedded catalog.toml is malformed")
 	}
-	return cat.Bundle
+	bundles, err := decodeBundles(cat.Bundle)
+	if err != nil {
+		cmdx.Must(err, "bundles: embedded catalog.toml has an invalid source")
+	}
+	return bundles
+}
+
+func decodeBundles(raw []rawBundle) ([]Bundle, error) {
+	out := make([]Bundle, 0, len(raw))
+	for _, b := range raw {
+		refs := make([]SkillRef, 0, len(b.Skills))
+		for _, r := range b.Skills {
+			src, err := skill.SourceFromIdentity(r.Source)
+			if err != nil {
+				return nil, fmt.Errorf("bundle %q skill %q: %w", b.Name, r.Name, err)
+			}
+			refs = append(refs, SkillRef{Name: r.Name, Source: src})
+		}
+		out = append(out, Bundle{Name: b.Name, Description: b.Description, Skills: refs})
+	}
+	return out, nil
 }
 
 // merge applies user bundles on top of defaults. A user bundle whose name

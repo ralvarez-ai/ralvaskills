@@ -47,6 +47,18 @@ type (
 		// Sources are the sources the user declared and whether each is trusted:
 		// an untrusted one cannot be installed from until the user trusts it.
 		Sources []sourceops.View `json:"sources,omitempty"`
+
+		// SuggestedSources proposes external git sources matching the detected
+		// stack that are not yet declared. Read-only: nothing is registered or
+		// contacted.
+		SuggestedSources []SuggestedSource `json:"suggested_sources,omitempty"`
+	}
+
+	// SuggestedSource recommends a declared git source for the detected stack.
+	SuggestedSource struct {
+		ID         string `json:"id"`
+		Reason     string `json:"reason"`
+		AddCommand string `json:"add_command"`
 	}
 
 	// InstalledRef is one skill already present in the project manifest.
@@ -177,6 +189,7 @@ func buildProfile(ctx context.Context, deps Deps, prof Profile) ProjectProfileOu
 	mod, lock, state := readProjectState(prof.Root)
 	out.Manifest = state
 	out.Sources = declaredSources(deps)
+	out.SuggestedSources = suggestedSources(prof.Signals, out.Sources)
 	out.Installed = installedRefs(lock, mod)
 
 	installed := make(map[string]struct{}, len(lock.Skills))
@@ -187,6 +200,37 @@ func buildProfile(ctx context.Context, deps Deps, prof Profile) ProjectProfileOu
 		if _, ok := installed[out.Candidates[i].Skill]; ok {
 			out.Candidates[i].Installed = true
 		}
+	}
+	return out
+}
+
+// suggestedSources proposes undeclared external git sources matching detected
+// stack signals. It stays read-only: adding and trusting always stay with the
+// user in a terminal.
+func suggestedSources(detected []Signal, declared []sourceops.View) []SuggestedSource {
+	have := make(map[string]bool, len(declared))
+	for i := range declared {
+		have[declared[i].ID] = true
+	}
+	kinds := make(map[SignalKind]bool, len(detected))
+	for _, s := range detected {
+		kinds[s.Kind] = true
+	}
+
+	var out []SuggestedSource
+	if kinds[SignalFrameworkAndroid] && !have["@android/skills"] {
+		out = append(out, SuggestedSource{
+			ID:         "@android/skills",
+			Reason:     "Official Android diagnostic, security, migration, and edge-to-edge skills complement android-architect.",
+			AddCommand: "rsk source add @android/skills --roots skills",
+		})
+	}
+	if kinds[SignalLanguageKotlin] && !have["@kotlin/kotlin-agent-skills"] {
+		out = append(out, SuggestedSource{
+			ID:         "@kotlin/kotlin-agent-skills",
+			Reason:     "Official Kotlin and KMP agent skills complement kotlin-architect.",
+			AddCommand: "rsk source add @kotlin/kotlin-agent-skills",
+		})
 	}
 	return out
 }

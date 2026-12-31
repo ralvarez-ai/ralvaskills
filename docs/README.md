@@ -56,6 +56,7 @@ flowchart LR
 | 2026-11-04 | [Landing page — round 1 and combined page](designs/2026-11-04-ralvaskills-landing-page.md) | draft |
 | 2026-11-11 | [Skill rename aliases and manifest migration](designs/2026-11-11-skill-rename-aliases.md) | active |
 | 2026-11-21 | [Private and remote skill sources](designs/2026-11-21-private-and-remote-skill-sources.md) | draft |
+| 2026-12-31 | [External skill sources, qualified bundles, and mobile signals](designs/2026-12-31-external-skill-sources-and-bundles.md) | draft |
 
 ## guides/
 

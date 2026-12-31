@@ -121,6 +121,55 @@ func TestResolveBundleMembersStayInTheirSource(t *testing.T) {
 	}
 }
 
+func TestResolveBundleWithDeclaredGitSource(t *testing.T) {
+	t.Parallel()
+	repo := t.TempDir()
+	writeSkillDir(t, repo, "android-architect")
+	ext := &sourcetest.Repo{Commit: strings.Repeat("d", 40), Skills: map[string]string{"r8-analyzer": ""}}
+	cfg := config.Config{RepoPath: repo, OfficialCache: filepath.Join(t.TempDir(), "anthropic")}
+	specs := append(cfg.SourceSpecs(), source.Spec{
+		ID: "@android/skills", Type: source.KindGit, URL: "https://github.com/android/skills",
+	})
+	opts := cfg.SourceOptions()
+	opts.Gate = func(_, _ string) error { return nil }
+	opts.RepoFor = func(s source.Spec) source.RepoOps {
+		if s.ID == "@android/skills" {
+			return ext
+		}
+		return &sourcetest.Repo{Commit: strings.Repeat("c", 40)}
+	}
+	chain, err := source.Build(specs, opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	bundles := []config.Bundle{{Name: "android-ext", Skills: []config.SkillRef{
+		{Name: "android-architect", Source: skill.SourceLocal},
+		{Name: "r8-analyzer", Source: skill.DeclaredSource("@android/skills")},
+		{Name: "missing-ext", Source: skill.DeclaredSource("@android/skills")},
+		{Name: "unadded", Source: skill.DeclaredSource("@kotlin/kotlin-agent-skills")},
+	}}}
+
+	skills, warnings, err := install.Resolve(t.Context(), []string{"android-ext"}, bundles, chain)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(skills) != 2 || skills[0].Name != "android-architect" ||
+		skills[1].Source != skill.DeclaredSource("@android/skills") {
+		t.Fatalf("skills = %+v", skills)
+	}
+	if len(warnings) != 2 {
+		t.Fatalf("warnings = %q, want 2 warnings", warnings)
+	}
+	if !strings.Contains(warnings[0], "missing-ext not found in @android/skills") {
+		t.Errorf("warning[0] = %q", warnings[0])
+	}
+	if !strings.Contains(warnings[1], "rsk source add @kotlin/kotlin-agent-skills") ||
+		!strings.Contains(warnings[1], "rsk source trust @kotlin/kotlin-agent-skills") {
+		t.Errorf("warning[1] = %q", warnings[1])
+	}
+}
+
 func TestResolveQualifiedReferenceNamesItsSource(t *testing.T) {
 	t.Parallel()
 	// "both" is ambiguous bare, so the qualified form is the way out.

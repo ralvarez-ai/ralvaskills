@@ -113,12 +113,24 @@ func resolveBundleSkills(
 }
 
 // sourceForRef narrows the chain to the sources a bundle member names: the
-// official cache for an official member, the configured local source (a clone or
-// the hosted registry) otherwise.
+// official cache for an official member, the named git source for a declared
+// identity (@owner/repo), or the configured local source (a clone or the hosted
+// registry) otherwise.
 func sourceForRef(src skill.Source, chain source.Chain) (sub source.Chain, notFoundMsg string) {
 	if src == skill.SourceOfficial {
 		return chain.ByID(skill.OfficialID),
 			"%s (official) not in cache — run 'rsk update --include official' to fetch it"
+	}
+	if src.IsDeclared() {
+		id := string(src)
+		sub = chain.ByID(id)
+		if len(sub) == 0 {
+			return sub, fmt.Sprintf(
+				"%%s requires source %s — run 'rsk source add %s' and 'rsk source trust %s'",
+				id, id, id,
+			)
+		}
+		return sub, "%s not found in " + id
 	}
 	return chain.Primary(), "%s is not yet available (planned) — skipped"
 }
