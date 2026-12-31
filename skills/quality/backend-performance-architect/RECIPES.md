@@ -97,7 +97,47 @@ rows := pgx.CopyFromSlice(len(items), func(i int) ([]any, error) {
 _, err := pool.CopyFrom(ctx, pgx.Identifier{"things"}, []string{"id", "name"}, rows)
 ```
 
-`COPY` for large inserts, `UNNEST($1::uuid[], $2::text[])` for medium batches, multi-row `INSERT` for small ones. One round trip, one transaction.
+| Shape | Use for | Limits |
+|---|---|---|
+| `CopyFrom` (`COPY`) | large appends, hundreds to thousands of rows | no `ON CONFLICT`/`RETURNING`/`WHERE`; fires triggers; one statement |
+| `UNNEST($1::uuid[], $2::text[])` | medium batches, upserts, arrays of rows | one round trip; one array parameter per column |
+| multi-row `INSERT` | small fixed batches | 65,535 bind-parameter ceiling |
+| `pgx.Batch` / `SendBatch` | heterogeneous statements in one round trip | per-statement results; modest batch sizes |
+
+One round trip and one transaction beat N commits. Keep batches in the hundreds to ~1,000 rows in a live request; move large backfills and ingestion to a worker so one statement does not hold locks or balloon memory.
+
+**Transaction-mode pooler.**
+
+```ini
+# pgbouncer.ini
+pool_mode = transaction
+default_pool_size = 40          ; Postgres backend cap per (database, user)
+max_client_conn = 1000          ; Go connections the pooler accepts
+max_prepared_statements = 200   ; PgBouncer >= 1.21; else disable client statement cache
+```
+
+The pooler's `default_pool_size` is the real Postgres connection budget, not `MaxConns` in Go. Under transaction mode, avoid session-scoped state (bare `SET`, `pg_advisory_lock`, `LISTEN`, temp tables). Pick one prepared-statement strategy: PgBouncer's `max_prepared_statements > 0`, or pgx `cfg.DefaultQueryExecMode = pgx.QueryExecModeExec` (no statement cache). Do not mix.
+
+**Replica routing.**
+
+```go
+// Two explicit handles; a read must never silently flip to the replica.
+type DBPair struct {
+    Write *pgxpool.Pool
+    Read  *pgxpool.Pool // replica DSN, own pool budget
+}
+```
+
+Route only read-only work with a bounded staleness tolerance through `Read`. Check lag (`pg_last_xact_replay_timestamp()` or `pg_stat_replication.replay_lag`) and fall back to `Write` when it exceeds the budget. Read-after-write paths stay on `Write`.
+
+**Async write + bulk worker.**
+
+```go
+// handler: bookkeeping row + outbox event in one tx, then 202 Accepted
+// worker: claim a batch, CopyFrom/UNNEST rows in one tx, acknowledge
+```
+
+For high-volume telemetry or logs, insert into an `UNLOGGED` staging table and promote into the durable table in batches; UNLOGGED empties on crash, so use it only when the upstream can replay. Analytics belongs on CDC (Debezium) into a columnar store or a dedicated replica, never on the write primary.
 
 **Pool sizing.**
 

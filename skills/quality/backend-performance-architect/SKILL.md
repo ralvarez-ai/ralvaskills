@@ -1,7 +1,7 @@
 ---
 name: backend-performance-architect
-version: 1.1.0
-description: Backend latency and throughput design - an impact-ordered playbook: query and index shape, cache layers and invalidation, moving work off the hot path (queues, outbox, precompute), fewer and parallel network hops, tail-latency controls (deadlines, retries, backpressure, load shedding, single-flight), then serialization and lock contention. Covers Go transport choices - unary RPC vs streaming/bidi gRPC, and when a fasthttp server is worth it. Use whenever a service feels slow, an endpoint misses its p99, a load test is coming, or someone asks whether a faster transport, framework or server would help.
+version: 1.2.0
+description: Backend latency and throughput design - an impact-ordered playbook: query and index shape, cache layers and invalidation, moving work off the hot path (queues, outbox, 202 async writes, precompute), fewer and parallel network hops, tail-latency controls (deadlines, retries, backpressure, load shedding, single-flight), then serialization and lock contention. Covers database read/write scaling - replicas, partitioning, workload isolation, sharding - and Go transport choices (unary RPC vs streaming/bidi gRPC, when a fasthttp server is worth it). Use whenever a service feels slow, an endpoint misses its p99, a load test is coming, or someone asks whether a faster transport, framework, replica or shard would help.
 ---
 
 # Backend Performance - Impact-Ordered Playbook
@@ -56,9 +56,13 @@ The cheapest request is the one the server never performs in full.
 
 **Precompute and denormalize.** Materialized views, read models, counters maintained on write, and reports generated on a schedule instead of per request. The trade is always the same: read speed bought with write complexity.
 
-**Move work off the hot path.** Email, push, audit trails, exports and webhooks belong behind a queue or the outbox pattern; the request returns `202` with a resource and the work happens in a worker. This is a correctness win too - a slow SMTP server should not be able to fail a sign-up.
+**Move work off the hot path.** Email, push, audit trails, exports and webhooks belong behind a queue or the outbox pattern; the request returns `202` with a resource and the work happens in a worker. This is a correctness win too - a slow SMTP server should not be able to fail a sign-up. When the client does not need read-after-write consistency, apply the same shape to database writes: accept, return `202`, and let a worker bulk-insert (`COPY`/`UNNEST`) in batches. Telemetry and logs can stage in UNLOGGED tables and promote in batches, or skip Postgres and stream to a columnar store.
+
+**Isolate analytics from OLTP.** Reporting and dashboard scans evict the OS page cache and long read snapshots block VACUUM. Stream changes out (CDC/Debezium) to a columnar database (ClickHouse) or a dedicated analytics replica; keep analytics off the write primary.
 
 ## 4. Rung 2 - the database is usually the bottleneck
+
+A tuned single Postgres primary sustains roughly 1,000-2,000 durable write TPS on standard SSDs (up to tens of thousands on high-end local NVMe); reads are the easier axis to scale. Past that ceiling, split the write path along the steps below, in order.
 
 - **Index for the queries you have.** Every foreign key and every `WHERE`/`JOIN` column, composite indexes ordered equality columns first, then sort/range columns (ESR rule), partial indexes for soft-deleted rows. See [sql-architect §3](../../databases/sql-architect/SKILL.md).
 - **`EXPLAIN` tells the truth.** A `Seq Scan` on a large table, a `Sort` spilling to disk, or `actual rows` far from `plan rows` (stale statistics - run `ANALYZE`) are findings, not trivia.
@@ -66,8 +70,9 @@ The cheapest request is the one the server never performs in full.
 - **Batch writes.** `COPY` / `UNNEST` / multi-row `INSERT` for bulk paths; one round trip beats N, and one transaction beats N commits.
 - **Cursor pagination, not `OFFSET`.** `OFFSET 100000` is O(N) by construction.
 - **Size the pool.** Too few connections queue requests; too many thrash the database. Budget from DB CPU/memory capacity (commonly starting near 2x-4x DB cores *total* across the fleet, never per-replica app vCPUs), divide across replicas, and put a transaction-mode pooler in front before the fleets multiply.
-- **Read replicas** when reads dominate and bounded staleness is acceptable. Route explicitly (a distinct handle), never silently - a replica read that surprises a read-after-write test is a bug factory.
-- **Partition when one table no longer fits the working set; shard only after single-node limits are measured.** "We might grow" is not a measurement.
+- **Read replicas** when reads dominate and bounded staleness is acceptable. Route explicitly through a distinct read handle, never silently - a replica read that surprises a read-after-write test is a bug factory. Track replication lag and fall back to the primary when it exceeds the staleness budget; never send read-after-write paths to a replica.
+- **Partition before sharding.** Native declarative partitioning (by time or tenant) keeps the active index set in RAM and lets retention `DROP` a partition instead of mass `DELETE`. Shard only after a single-node measurement says the primary is the limit: a shard key (`tenant_id` or `user_id`) is hard to change later, and cross-shard joins and distributed transactions are expensive. See [postgres-scaling-architect](../../databases/postgres-scaling-architect/SKILL.md).
+- **Sharding options.** Application-level hashing in Go gives the most control and linear write scaling. A sharding proxy or extension (Citus, PgDog) moves routing into the data layer but still demands a clean shard key. Splitting by domain/service into separate Postgres clusters (workload isolation) is easier than full sharding and stops one hot table from starving everything else - it does not scale a single table past one node.
 - **Migrations are performance events.** `CREATE INDEX CONCURRENTLY`, no long `ACCESS EXCLUSIVE` locks on hot tables, backfills in batches.
 
 ## 5. Rung 3 - network hops and fan-out
