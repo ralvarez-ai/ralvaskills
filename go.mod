@@ -3,7 +3,6 @@ module go.ralva.dev/ralvaskills/v3
 go 1.27.4
 
 require (
-	github.com/BurntSushi/toml v1.6.0
 	github.com/adrg/xdg v0.5.3
 	github.com/charmbracelet/huh v1.0.1
 	github.com/charmbracelet/lipgloss v1.1.1
@@ -12,6 +11,7 @@ require (
 	github.com/lucasb-eyer/go-colorful v1.4.1
 	github.com/mattn/go-isatty v0.0.24
 	github.com/modelcontextprotocol/go-sdk v1.9.1
+	github.com/pelletier/go-toml/v2 v2.4.3
 	github.com/spf13/cobra v1.10.2
 	go.ralva.dev/lib/fileio v0.2.0
 	go.ralva.dev/lib/mcpserver v0.19.0

@@ -32,7 +32,7 @@ func TestRegistryOnlyFilesKeepWritingV1(t *testing.T) {
 	if err := WriteMod(dir, m); err != nil {
 		t.Fatal(err)
 	}
-	wantMod := "version = 1\ntools = [\"claude-code\"]\npinned = [\"go-architect\"]\n\n[skills]\n  go-architect = \"*\"\n  tdd = \"1.2.0\"\n"
+	wantMod := "version = 1\ntools = ['claude-code']\npinned = ['go-architect']\n\n[skills]\n  go-architect = '*'\n  tdd = '1.2.0'\n"
 	if got := readFile(t, ModPath(dir)); got != wantMod {
 		t.Errorf("rsk.mod =\n%s\nwant\n%s", got, wantMod)
 	}
@@ -41,7 +41,7 @@ func TestRegistryOnlyFilesKeepWritingV1(t *testing.T) {
 	if err := WriteLock(dir, lock); err != nil {
 		t.Fatal(err)
 	}
-	wantLock := "version = 1\n\n[[skills]]\n  name = \"tdd\"\n  version = \"1.2.0\"\n  source = \"registry\"\n"
+	wantLock := "version = 1\n\n[[skills]]\n  name = 'tdd'\n  version = '1.2.0'\n  source = 'registry'\n"
 	if got := readFile(t, LockPath(dir)); got != wantLock {
 		t.Errorf("rsk.lock =\n%s\nwant\n%s", got, wantLock)
 	}
@@ -61,12 +61,12 @@ func TestOfficialSkillsMakeBothFilesV2WithQualifiedKeys(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := readFile(t, ModPath(dir))
-	for _, want := range []string{"version = 2", `"@anthropics/skills/xlsx"`, `tdd = "*"`} {
+	for _, want := range []string{"version = 2", `'@anthropics/skills/xlsx'`, `tdd = '*'`} {
 		if !strings.Contains(text, want) {
 			t.Errorf("rsk.mod lacks %q:\n%s", want, text)
 		}
 	}
-	if strings.Contains(text, `"xlsx"`) {
+	if strings.Contains(text, `'xlsx'`) {
 		t.Errorf("rsk.mod still carries the bare key:\n%s", text)
 	}
 
@@ -90,8 +90,8 @@ func TestOfficialSkillsMakeBothFilesV2WithQualifiedKeys(t *testing.T) {
 	}
 	text = readFile(t, LockPath(dir))
 	for _, want := range []string{
-		"version = 2", `name = "@anthropics/skills/xlsx"`, `source = "@anthropics/skills"`, `transport = "git"`,
-		`name = "tdd"`, `source = "@ralvarez-ai/ralvaskills"`, `transport = "registry"`,
+		"version = 2", `name = '@anthropics/skills/xlsx'`, `source = '@anthropics/skills'`, `transport = 'git'`,
+		`name = 'tdd'`, `source = '@ralvarez-ai/ralvaskills'`, `transport = 'registry'`,
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("rsk.lock lacks %q:\n%s", want, text)
@@ -146,7 +146,7 @@ func TestV1FilesStillReadAndUpgradeOnWrite(t *testing.T) {
 	if err = WriteLock(dir, l); err != nil {
 		t.Fatal(err)
 	}
-	if text := readFile(t, LockPath(dir)); !strings.Contains(text, `name = "@anthropics/skills/xlsx"`) {
+	if text := readFile(t, LockPath(dir)); !strings.Contains(text, `name = '@anthropics/skills/xlsx'`) {
 		t.Errorf("lock was not upgraded:\n%s", text)
 	}
 	if err = WriteMod(dir, m); err != nil {
@@ -240,9 +240,9 @@ func TestGitEntriesRoundTripThroughAV2Lock(t *testing.T) {
 	}
 	text := readFile(t, LockPath(dir))
 	for _, line := range []string{
-		"version = 2", `name = "@acme/skills/alpha"`, `source = "@acme/skills"`, `transport = "git"`,
-		`url = "git@github.com:acme/skills.git"`, `rev = "main"`, `path = "skills/alpha"`,
-		`commit = "1111111111111111111111111111111111111111"`, `tree = "2222222222222222222222222222222222222222"`,
+		"version = 2", `name = '@acme/skills/alpha'`, `source = '@acme/skills'`, `transport = 'git'`,
+		`url = 'git@github.com:acme/skills.git'`, `rev = 'main'`, `path = 'skills/alpha'`,
+		`commit = '1111111111111111111111111111111111111111'`, `tree = '2222222222222222222222222222222222222222'`,
 	} {
 		if !strings.Contains(text, line) {
 			t.Errorf("rsk.lock lacks %q:\n%s", line, text)
@@ -338,7 +338,7 @@ func TestModQualifiesAGitSkillsKey(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := readFile(t, ModPath(dir))
-	if !strings.Contains(text, "version = 2") || !strings.Contains(text, `"@acme/skills/alpha" = "1.2.0"`) {
+	if !strings.Contains(text, "version = 2") || !strings.Contains(text, `'@acme/skills/alpha' = '1.2.0'`) {
 		t.Errorf("rsk.mod =\n%s", text)
 	}
 	got, err := ReadMod(dir)
@@ -366,9 +366,9 @@ func TestOfficialEntriesRecordTheirGitSourceToo(t *testing.T) {
 	}
 	text := readFile(t, LockPath(dir))
 	for _, line := range []string{
-		"version = 2", `name = "@anthropics/skills/xlsx"`, `source = "@anthropics/skills"`, `transport = "git"`,
-		`url = "https://github.com/anthropics/skills"`, `path = "skills/xlsx"`,
-		`commit = "1111111111111111111111111111111111111111"`,
+		"version = 2", `name = '@anthropics/skills/xlsx'`, `source = '@anthropics/skills'`, `transport = 'git'`,
+		`url = 'https://github.com/anthropics/skills'`, `path = 'skills/xlsx'`,
+		`commit = '1111111111111111111111111111111111111111'`,
 	} {
 		if !strings.Contains(text, line) {
 			t.Errorf("rsk.lock lacks %q:\n%s", line, text)
@@ -398,8 +398,12 @@ func TestAnOfficialEntryWithoutAGitRecordStillReadsAndWritesAsBefore(t *testing.
 	if err = WriteLock(dir, l); err != nil {
 		t.Fatal(err)
 	}
-	if got := readFile(t, LockPath(dir)); got != legacy {
-		t.Errorf("rewriting an entry with no git record changed it:\n%s\nwant\n%s", got, legacy)
+	// The rewrite carries no git record; it is only re-emitted in the
+	// current writer's literal-string form.
+	want := "version = 2\n\n[[skills]]\n  name = '@anthropics/skills/xlsx'\n  version = ''\n" +
+		"  source = '@anthropics/skills'\n  transport = 'git'\n"
+	if got := readFile(t, LockPath(dir)); got != want {
+		t.Errorf("rewriting an entry with no git record changed it:\n%s\nwant\n%s", got, want)
 	}
 }
 

@@ -174,3 +174,13 @@ func TestLoadAliasConfigKeepsRetiredSeparateAndAllMerges(t *testing.T) {
 		t.Errorf("cfg.All() = %v, want both old-a and old-b", all)
 	}
 }
+func TestLoadAliasConfigMalformed(t *testing.T) {
+	t.Parallel()
+	path := filepath.Join(t.TempDir(), "aliases.toml")
+	if err := os.WriteFile(path, []byte("[aliases\nold-a = "), fsperm.File); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LoadAliasConfig(path); err == nil {
+		t.Fatal("expected error for malformed aliases.toml, got nil")
+	}
+}

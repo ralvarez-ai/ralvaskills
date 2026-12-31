@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/BurntSushi/toml"
+	"github.com/pelletier/go-toml/v2"
 
 	"go.ralva.dev/ralvaskills/v3/internal"
 	"go.ralva.dev/ralvaskills/v3/internal/fsperm"
@@ -60,7 +60,7 @@ func (*codexTool) RegisterMCP(projectDir string) (string, error) {
 	}
 	content := string(data)
 	var cfg map[string]any
-	if _, err = toml.Decode(content, &cfg); err != nil {
+	if err = toml.Unmarshal(data, &cfg); err != nil {
 		return "", fmt.Errorf("parse %s: %w", path, err)
 	}
 	if strings.Contains(content, codexMCPStart) {

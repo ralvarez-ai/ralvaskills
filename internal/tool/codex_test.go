@@ -137,6 +137,28 @@ func TestCodexMCPRefusesConflictingServer(t *testing.T) {
 	}
 }
 
+func TestCodexMCPRefusesMalformedConfig(t *testing.T) {
+	t.Parallel()
+	project := t.TempDir()
+	dir := filepath.Join(project, ".codex")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, "config.toml")
+	original := "this is not toml {{{\n"
+	if err := os.WriteFile(path, []byte(original), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	client := &codexTool{}
+	if _, err := client.RegisterMCP(project); err == nil {
+		t.Fatal("expected parse error for malformed config")
+	}
+	data, err := os.ReadFile(path)
+	if err != nil || string(data) != original {
+		t.Fatalf("malformed config was modified: %q, err=%v", data, err)
+	}
+}
+
 // kimiGlobalSkillsDir is the expectation for Kimi's global directory, which
 // moves with KIMI_CODE_HOME.
 func kimiGlobalSkillsDir(home string) string {

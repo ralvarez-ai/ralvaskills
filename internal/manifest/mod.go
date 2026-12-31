@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/BurntSushi/toml"
+	"github.com/pelletier/go-toml/v2"
 
 	"go.ralva.dev/ralvaskills/v3/internal/fsperm"
 	"go.ralva.dev/ralvaskills/v3/internal/fsx"
@@ -108,7 +108,11 @@ func ReadMod(rskDir string) (Mod, error) {
 
 func decodeMod(path string) (modFile, error) {
 	var f modFile
-	if _, err := toml.DecodeFile(path, &f); err != nil {
+	raw, readErr := os.ReadFile(path)
+	if readErr != nil {
+		return modFile{}, fmt.Errorf("read %s: %w", path, readErr)
+	}
+	if err := toml.Unmarshal(raw, &f); err != nil {
 		return modFile{}, fmt.Errorf("read %s: %w", path, err)
 	}
 	if err := schema.Check(f.SchemaVersion, schema.Mod); err != nil {
@@ -204,7 +208,7 @@ func writeModFile(path string, m *Mod, keep func(name string) bool, withTools bo
 		return fmt.Errorf("create dir: %w", err)
 	}
 	return fsx.WriteAtomic(path, TempFilePattern, func(w io.Writer) error {
-		return toml.NewEncoder(w).Encode(f)
+		return toml.NewEncoder(w).SetIndentTables(true).Encode(f)
 	})
 }
 

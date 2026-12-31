@@ -1,8 +1,37 @@
 package tokensreport
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 )
+
+func TestLoadCatalogReadsBundles(t *testing.T) {
+	t.Parallel()
+	path := filepath.Join(t.TempDir(), "catalog.toml")
+	body := "[[bundle]]\nname = \"global\"\ndescription = \"Universal\"\nskills = [\n  { name = \"tdd\", source = \"local\" },\n]\n"
+	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got, err := loadCatalog(path)
+	if err != nil {
+		t.Fatalf("loadCatalog: %v", err)
+	}
+	if len(got) != 1 || got[0].Name != "global" || len(got[0].Skills) != 1 || got[0].Skills[0].Name != "tdd" {
+		t.Fatalf("got %+v", got)
+	}
+}
+
+func TestLoadCatalogMalformed(t *testing.T) {
+	t.Parallel()
+	path := filepath.Join(t.TempDir(), "catalog.toml")
+	if err := os.WriteFile(path, []byte("this is not toml {{{"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := loadCatalog(path); err == nil {
+		t.Fatal("expected error for malformed catalog, got nil")
+	}
+}
 
 func TestRoundDiv(t *testing.T) {
 	t.Parallel()

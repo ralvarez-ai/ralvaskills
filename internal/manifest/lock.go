@@ -8,7 +8,7 @@ import (
 	"path"
 	"path/filepath"
 
-	"github.com/BurntSushi/toml"
+	"github.com/pelletier/go-toml/v2"
 
 	"go.ralva.dev/ralvaskills/v3/internal/fsperm"
 	"go.ralva.dev/ralvaskills/v3/internal/fsx"
@@ -124,7 +124,11 @@ func readLockFile(file string, local bool) (Lock, error) {
 	}
 
 	var f lockFile
-	if _, err := toml.DecodeFile(file, &f); err != nil {
+	raw, readErr := os.ReadFile(file)
+	if readErr != nil {
+		return Lock{}, fmt.Errorf("read %s: %w", file, readErr)
+	}
+	if err := toml.Unmarshal(raw, &f); err != nil {
 		return Lock{}, fmt.Errorf("read %s: %w", file, err)
 	}
 	if err := schema.Check(f.SchemaVersion, schema.Lock); err != nil {
@@ -278,7 +282,7 @@ func writeLockFile(file string, entries []LockEntry) error {
 		return fmt.Errorf("create dir: %w", err)
 	}
 	return fsx.WriteAtomic(file, TempFilePattern, func(w io.Writer) error {
-		return toml.NewEncoder(w).Encode(f)
+		return toml.NewEncoder(w).SetIndentTables(true).Encode(f)
 	})
 }
 

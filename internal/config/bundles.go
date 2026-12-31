@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/BurntSushi/toml"
+	"github.com/pelletier/go-toml/v2"
 
 	"go.ralva.dev/ralvaskills/v3/internal/cmdx"
 	"go.ralva.dev/ralvaskills/v3/internal/schema"
@@ -62,7 +62,7 @@ func LoadCatalog(userCatalogPath string) ([]Bundle, error) {
 	}
 
 	var user catalogFile
-	if _, err = toml.Decode(string(raw), &user); err != nil {
+	if err = toml.Unmarshal(raw, &user); err != nil {
 		return defaults, fmt.Errorf("user catalog parse error (%s): %w", userCatalogPath, err)
 	}
 	if err = schema.Check(user.SchemaVersion, schema.Catalog); err != nil {
@@ -76,7 +76,7 @@ func LoadCatalog(userCatalogPath string) ([]Bundle, error) {
 // A parse error here is a build-time bug, not a runtime condition.
 func mustParseEmbedded() []Bundle {
 	var cat catalogFile
-	if _, err := toml.Decode(string(defaultCatalogData), &cat); err != nil {
+	if err := toml.Unmarshal(defaultCatalogData, &cat); err != nil {
 		cmdx.Must(err, "bundles: embedded catalog.toml is malformed")
 	}
 	return cat.Bundle

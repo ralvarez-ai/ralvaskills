@@ -157,7 +157,7 @@ func TestApplyProjectQualifiesAnOfficialSkillAndLeavesRegistryOnesBare(t *testin
 	}
 
 	modText, _ := os.ReadFile(manifest.ModPath(rskDir))
-	for _, want := range []string{"version = 2", `"@anthropics/skills/xlsx"`, `tdd = "*"`} {
+	for _, want := range []string{"version = 2", `'@anthropics/skills/xlsx'`, `tdd = '*'`} {
 		if !strings.Contains(string(modText), want) {
 			t.Errorf("rsk.mod lacks %q:\n%s", want, modText)
 		}

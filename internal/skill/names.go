@@ -11,7 +11,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/BurntSushi/toml"
+	"github.com/pelletier/go-toml/v2"
 )
 
 const (
@@ -51,7 +51,11 @@ type retirementsFile struct {
 // the check.
 func LoadAliasConfig(path string) (AliasConfig, error) {
 	var file retirementsFile
-	if _, err := toml.DecodeFile(path, &file); err != nil {
+	raw, readErr := os.ReadFile(path)
+	if readErr != nil {
+		return AliasConfig{}, fmt.Errorf("load retirements %s: %w", path, readErr)
+	}
+	if err := toml.Unmarshal(raw, &file); err != nil {
 		return AliasConfig{}, fmt.Errorf("load retirements %s: %w", path, err)
 	}
 	cfg := AliasConfig{

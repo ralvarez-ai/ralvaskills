@@ -184,3 +184,48 @@ func TestUpsertRemoveLockEntry(t *testing.T) {
 		t.Errorf("remove non-existent changed len to %d", len(l.Skills))
 	}
 }
+
+// A malformed rsk.mod fails with an error that names the file.
+func TestReadModMalformed(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	if err := os.WriteFile(ModPath(dir), []byte("this is not toml {{{"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ReadMod(dir); err == nil {
+		t.Fatal("expected error for malformed rsk.mod, got nil")
+	} else if !strings.Contains(err.Error(), "rsk.mod") {
+		t.Errorf("error should name the file, got: %v", err)
+	}
+}
+
+// A malformed rsk.lock fails with an error that names the file.
+func TestReadLockMalformed(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	if err := os.WriteFile(LockPath(dir), []byte("this is not toml {{{"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ReadLock(dir); err == nil {
+		t.Fatal("expected error for malformed rsk.lock, got nil")
+	} else if !strings.Contains(err.Error(), "rsk.lock") {
+		t.Errorf("error should name the file, got: %v", err)
+	}
+}
+
+// The writer keeps the table layout rsk has always committed: the keys inside
+// a [table] are indented by two spaces.
+func TestWriteModTableLayout(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	if err := WriteMod(dir, Mod{Skills: map[string]string{"tdd": "*"}}); err != nil {
+		t.Fatalf("WriteMod: %v", err)
+	}
+	raw, err := os.ReadFile(ModPath(dir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), "[skills]\n  tdd") {
+		t.Errorf("written rsk.mod lost the indented [skills] body:\n%s", raw)
+	}
+}

@@ -12,7 +12,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/BurntSushi/toml"
+	"github.com/pelletier/go-toml/v2"
 
 	"go.ralva.dev/lib/fileio"
 
@@ -189,7 +189,7 @@ func loadCatalog(path string) ([]bundle, error) {
 		return nil, fmt.Errorf("read %s: %w", path, err)
 	}
 	var cat catalogFile
-	if _, err = toml.Decode(string(raw), &cat); err != nil {
+	if err = toml.Unmarshal(raw, &cat); err != nil {
 		return nil, fmt.Errorf("parse %s: %w", path, err)
 	}
 	return cat.Bundle, nil

@@ -184,7 +184,7 @@ func TestNewOpencodeIsIdempotent(t *testing.T) {
 		t.Fatalf("first new: exit = %d (stderr: %s)", first.code, first.stderr)
 	}
 	mod := p.read(t, ".rsk/rsk.mod")
-	if !strings.Contains(mod, `tools = ["opencode"]`) {
+	if !strings.Contains(mod, `tools = ['opencode']`) {
 		t.Errorf("rsk.mod does not scope the project to opencode:\n%s", mod)
 	}
 	if !strings.Contains(p.read(t, "opencode.json"), `"rsk"`) {
