@@ -22,3 +22,7 @@ Portfolio Go review 2026-12-31: 39928 non-generated Go LOC across 1 module(s). U
 - [ ] Replace `init()` setup with explicit constructors: `cmd/rsk/root.go:98`, `internal/tool/tool.go:63`.
 - [ ] Pilot `encoding/json/v2`/`jsontext` on hot paths (currently 30 legacy import sites, 0 v2).
 - [ ] Extract repeated string literals to constants/typed keys: `git`x11, `.git`x9, `rsk`x9, `Proceed?`x8, `mcp`x6.
+
+## Progress (2026-12-31)
+- go-architect docs landed: 1.28.0 `99a7e33`, pgx rules `628c78e`, hyphen rule `fb66233`; merged `origin/main` at `39fe30d` and pushed; CI registry publish triggered.
+- Hyphen decision: existing hyphenated module paths grandfathered; new modules/all `cmd/*` checked (`--modules` opt-in); backlog item now ready for remaining ralvaskills cleanup.
