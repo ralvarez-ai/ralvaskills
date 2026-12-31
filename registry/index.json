@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-31T20:28:20Z",
+  "generated_at": "2026-12-31T21:24:15Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -43,19 +43,24 @@
     "aeo-reviewer": {
       "name": "aeo-reviewer",
       "description": "AEO and llms.txt audit of static and marketing sites on the built dist plus live probes - llms.txt and llms-full.txt spec checks, AI-crawler robots.txt policies (training vs search vs user fetch), raw-HTML extractability, entity and provenance signals, ranked report with sources. Propose-only. Use when asked to audit answer-engine optimization, AI visibility, AI-crawler access, or llms.txt readiness; not for classic SEO or copywriting.",
-      "latest": "1.0.0",
+      "latest": "1.0.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
           "published_at": "2026-12-31T20:28:20Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/aeo-reviewer@v1.0.0/aeo-reviewer-v1.0.0.tar.gz"
+        },
+        "1.0.1": {
+          "version": "1.0.1",
+          "published_at": "2026-12-31T21:24:15Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/aeo-reviewer@v1.0.1/aeo-reviewer-v1.0.1.tar.gz"
         }
       }
     },
     "android-architect": {
       "name": "android-architect",
       "description": "Native Android and Jetpack Compose standards - AGP 9 built-in Kotlin, Compose BOM and SDK pairing, core library desugaring, KMP-ready day-one library choices and platform boundaries, Room with SQLCipher and schema export, Keystore AES-GCM and Tink (no EncryptedSharedPreferences), OIDC PKCE and Credential Manager passkeys, WorkManager, Glance widgets, Play Vitals and GlitchTip, Roborazzi matrix and TalkBack accessibility. Use when scaffolding, writing, or reviewing native Android Kotlin apps.",
-      "latest": "1.7.0",
+      "latest": "1.8.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -106,6 +111,11 @@
           "version": "1.7.0",
           "published_at": "2026-12-31T06:19:45Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/android-architect@v1.7.0/android-architect-v1.7.0.tar.gz"
+        },
+        "1.8.0": {
+          "version": "1.8.0",
+          "published_at": "2026-12-31T21:24:15Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/android-architect@v1.8.0/android-architect-v1.8.0.tar.gz"
         }
       }
     },
