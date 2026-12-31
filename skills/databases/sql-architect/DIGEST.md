@@ -1,32 +1,34 @@
 # sql-architect digest
 
-SQL standards for schemas, queries, migrations and database layers. PostgreSQL 18 primary; MySQL 9 and SQLite 3.53 noted.
+SQL standards: schemas, queries, migrations, database layers. PostgreSQL 18 primary; MySQL 9 and SQLite 3.53 noted.
 
 ## Always-on rules
 
-- PK: `id UUID PRIMARY KEY DEFAULT uuidv7()` on every table. Natural identifiers stay unique (use partial unique indexes `WHERE deleted_at IS NULL` on soft-deleted tables).
+- PK: `id UUID PRIMARY KEY DEFAULT uuidv7()` on every table. Natural identifiers unique via partial unique index `WHERE deleted_at IS NULL` on soft-deleted tables.
 - Tables snake_case plural; columns snake_case singular; FKs `<reftable_singular>_id`.
 - Declare FKs in the DB, `ON DELETE RESTRICT` by default. NOT NULL by default. Push invariants into CHECK constraints.
-- Soft delete: `deleted_at timestamptz NULL`, paired with partial indexes and partial unique indexes so deleted natural keys can be reused. Hard delete only for GDPR/compliance or append-only event tables.
-- Index every FK column. Composite B-tree order is ESR (Equality, Sort, Range), not most-selective first. Add other indexes only when EXPLAIN ANALYZE proves the need.
-- Explicit column lists, never `SELECT *`. Use RETURNING on writes. Use ON CONFLICT with matching partial-index WHERE predicate for upserts.
+- Soft delete: `deleted_at timestamptz NULL` with partial indexes and partial unique indexes so deleted natural keys are reusable. Hard delete only for GDPR or append-only event tables.
+- Index every FK column. Composite B-tree order is ESR (Equality, Sort, Range), not most-selective first. Add indexes only when EXPLAIN ANALYZE proves the need.
+- Explicit column lists, never `SELECT *`. Use RETURNING on writes. ON CONFLICT must match the partial-index `WHERE` predicate.
 - Paginate by cursor `(created_at, id)`, not OFFSET.
-- Text/code search: stay in Postgres (`immutable_unaccent` + weighted `tsvector` + `pg_trgm` `word_similarity` + normalized code indexes) until public storefront / ~10k+ rows; keep ranked lookup separate from cursor list endpoints.
+- Text/code search: stay in Postgres (`immutable_unaccent` + weighted `tsvector` + `pg_trgm` `word_similarity` + normalized code indexes) to ~10k rows; keep ranked lookup separate from cursor lists.
 - Prevent N+1: one JOIN or a batched `WHERE id IN (...)`.
-- Keep transactions short. Roll back explicitly on error. Retry 40001 under SERIALIZABLE. Behind PgBouncer tx-mode, use `pg_advisory_xact_lock` (not session `pg_advisory_lock`).
+- Keep transactions short; roll back explicitly on error. Retry 40001 under SERIALIZABLE. Behind PgBouncer tx-mode use `pg_advisory_xact_lock` (not session `pg_advisory_lock`).
 - Migrations: forward-only, idempotent where possible, one change each, named `NNNNNN_snake_case_description.sql`.
-- Large tables: `SET lock_timeout = '2s'`; add nullable, backfill in batches; PG 18 `ADD CONSTRAINT ... NOT NULL col NOT VALID` + `VALIDATE CONSTRAINT`; `CREATE INDEX CONCURRENTLY` outside a tx.
+- Large tables: `SET lock_timeout = '2s'`; add nullable, backfill in batches; PG 18 `ADD CONSTRAINT ... NOT NULL ... NOT VALID` + `VALIDATE CONSTRAINT`; `CREATE INDEX CONCURRENTLY` outside tx.
 - RLS: `ENABLE` + `FORCE ROW LEVEL SECURITY`, explicit tx with `SET LOCAL` / `set_config(..., true)`, fail closed via `NULLIF(current_setting(..., true), '')`.
 - JSONB only for genuinely schemaless payloads. Structured data gets columns.
-- Read EXPLAIN ANALYZE before optimising.
-- Bound in-app connection pools explicitly (max open, max idle, max lifetime, max idle time); pass context deadlines to every query; close rows/txs promptly; batch bulk writes with `COPY` / multi-row inserts / `pgx.Batch` instead of looped `INSERT`s.
+- Read EXPLAIN ANALYZE first.
+- Bound in-app pools explicitly (max open/idle, lifetime, idle time); deadlines on every query; close rows/txs promptly; batch writes with `COPY`/`UNNEST`/multi-row/`pgx.Batch`, not looped `INSERT`s.
+- Write amp: drop unused indexes (`idx_scan = 0`), `fillfactor` 70-85 for HOT, `wal_compression = lz4|zstd`, larger `max_wal_size`/`checkpoint_timeout`, local NVMe; never disable `fsync`/`full_page_writes` on a durable primary.
+- Defaults: `idle_in_transaction_session_timeout` (30s), `statement_timeout`, `lock_timeout`. PgBouncer tx-mode: size `default_pool_size` for PG; pick PgBouncer prepared statements or pgx `QueryExecModeExec`, never both.
 
 ## Hard constraints
 
 - Parameter binding always. Never concatenate user input into SQL.
 - App runtime role: no CREATE, DROP or ALTER. Migrations run as a separate elevated role.
-- No secrets in connection strings stored in the repo.
+- No secrets in repo connection strings.
 
-Invoke the full skill when: designing schemas, writing or reviewing queries, writing migrations, indexing, choosing transaction isolation, or auditing a database layer. Per-engine detail (MySQL, SQLite, PostgreSQL types) is in the skill's ENGINES.md and POSTGRES.md.
+Invoke when designing schemas, writing/reviewing queries, migrations, indexing, isolation, or auditing a DB layer. Per-engine detail: ENGINES.md, POSTGRES.md; scaling past one primary: postgres-scaling-architect.
 
 Full guide: invoke the sql-architect skill.

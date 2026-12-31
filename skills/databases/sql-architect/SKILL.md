@@ -1,7 +1,7 @@
 ---
 name: sql-architect
-version: 1.3.0
-description: SQL standards - UUID v7 PKs, snake_case, soft delete, forward-only migrations, parameter binding, N+1 prevention, EXPLAIN-driven indexing. PostgreSQL 18 primary; MySQL 9 and SQLite 3.53 noted. Use when designing schemas, writing queries, or auditing a database layer.
+version: 1.4.0
+description: SQL standards - UUID v7 PKs, snake_case, soft delete, forward-only migrations, parameter binding, N+1 prevention, EXPLAIN-driven indexing, write amplification (fillfactor/HOT, WAL) and server guardrails. PostgreSQL 18 primary; MySQL 9 and SQLite 3.53 noted. Use when designing schemas, writing queries, or auditing a database layer.
 ---
 
 # SQL Architecture & Database Standards
@@ -84,9 +84,11 @@ Targets **PostgreSQL 18** as the primary engine; MySQL 9 and SQLite 3.53 noted w
 - **`EXPLAIN ANALYZE` is the only honest perf tool.** Don't optimize without it.
 - **Read the plan top-to-bottom.** Look for `Seq Scan` on large tables (missing index?), high `actual rows` vs `plan rows` (stale stats - run `ANALYZE`), nested loops over huge inputs (wrong index).
 - **Slow query logging:** `log_min_duration_statement = 200` (ms) in dev. Tighter in prod, but at least log the 99th percentile offenders.
-- **Connection pooling.** Postgres pays a real cost per connection. Use `pgbouncer` (transaction-mode for OLTP) in front - under transaction mode, avoid session-scoped state (bare `SET`, `pg_advisory_lock`, `LISTEN`, temp tables; see §6 and §8). In-app pools (e.g. `database/sql`, `pgxpool`, `psycopg`) **must be explicitly bounded** - never rely on driver defaults (Go's `database/sql` defaults to unlimited open / 2 idle connections). Set max open, max idle, max lifetime, and max idle time (e.g., `SetMaxOpenConns(25)`, `SetMaxIdleConns(25)`, `SetConnMaxLifetime(5*time.Minute)`, `SetConnMaxIdleTime(time.Minute)` or `pgxpool` equivalents), starting around DB CPU core count or 20-25 per instance and tuning from pool stats.
+- **Write amplification.** Every secondary index and every `UPDATE` costs WAL and tuple rewrites. Drop unused indexes (`pg_stat_user_indexes.idx_scan = 0`), set `fillfactor` 70-85 on heavily updated tables so HOT updates keep the new tuple on the same page without touching indexes (no indexed column may change), enable `wal_compression = lz4|zstd`, and raise `max_wal_size` and `checkpoint_timeout` to spread checkpoints and avoid full-page-write storms. WAL fsync latency is the real ceiling - local NVMe beats network-attached storage by several times.
+- **Server guardrails.** Set database/role defaults for `idle_in_transaction_session_timeout` (e.g. `30s`; leaked transactions hold locks and block VACUUM), `statement_timeout`, and `lock_timeout` (`2s` on DDL). App context deadlines alone leave a pooled connection sitting idle in a transaction.
+- **Connection pooling.** Postgres pays a real cost per connection (an idle backend costs 1.5-14.5 MB of RAM). Use `pgbouncer` (transaction-mode for OLTP) in front - under transaction mode, avoid session-scoped state (bare `SET`, `pg_advisory_lock`, `LISTEN`, temp tables; see §6 and §8). A transaction-mode pooler multiplies app connections onto a small backend pool (`default_pool_size` per user/database pair); size that backend ceiling for Postgres, not for Go goroutines. Prepared statements either use PgBouncer's protocol support (>= 1.21 with `max_prepared_statements > 0`) or are disabled client-side (pgx: `DefaultQueryExecMode = pgx.QueryExecModeExec`); pick one, don't mix. In-app pools (e.g. `database/sql`, `pgxpool`, `psycopg`) **must be explicitly bounded** - never rely on driver defaults (Go's `database/sql` defaults to unlimited open / 2 idle connections). Set max open, max idle, max lifetime, and max idle time (e.g., `SetMaxOpenConns(25)`, `SetMaxIdleConns(25)`, `SetConnMaxLifetime(5*time.Minute)`, `SetConnMaxIdleTime(time.Minute)` or `pgxpool` equivalents), starting around DB CPU core count or 20-25 per instance and tuning from pool stats.
 - **Query timeouts & prompt close.** Always pass a context/deadline to every query (`QueryContext` / `ExecContext` / `pgx` context) so a locked query never pins a pooled connection indefinitely. Close result sets and roll back transactions immediately on error (`defer rows.Close()` right after checking `err`).
-- **Bulk writes.** Avoid looping single `INSERT` statements for large batches; use bulk `COPY` (e.g., `pgx.CopyFrom`), multi-row inserts, or `pgx.Batch`.
+- **Bulk writes.** Avoid looping single `INSERT` statements for large batches; use bulk `COPY` (e.g., `pgx.CopyFrom`), `UNNEST($1::t[], ...)`, multi-row inserts, or `pgx.Batch`. One round trip and one transaction beat N commits.
 - **`VACUUM ANALYZE`** runs automatically (autovacuum) - be aware of bloat on heavy `UPDATE`/`DELETE` tables and tune autovacuum thresholds for them.
 
 ## 10. JSON columns - when (and when not)
@@ -99,5 +101,6 @@ Targets **PostgreSQL 18** as the primary engine; MySQL 9 and SQLite 3.53 noted w
 
 Per-engine references are split out to keep this skill focused:
 
-- **PostgreSQL-specific types and features** (timestamptz, text, citext, generated columns, partitioning, RLS, native `uuidv7()`, etc.) - see [POSTGRES.md](POSTGRES.md).
+- **PostgreSQL-specific types and features** (timestamptz, text, citext, generated columns, partitioning, RLS, native `uuidv7()`, write-path tuning) - see [POSTGRES.md](POSTGRES.md).
 - **MySQL 9 and SQLite 3.53 notes** (charset, primary key strategies, JSON support, concurrency caveats) - see [ENGINES.md](ENGINES.md).
+- **Scaling past one primary** (sustained thousands of write TPS, read replicas, partitioning, sharding toward millions) - see [postgres-scaling-architect](../postgres-scaling-architect/SKILL.md).
