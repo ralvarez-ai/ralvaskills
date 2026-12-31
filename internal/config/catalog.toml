@@ -170,3 +170,28 @@ skills = [
   { name = "performance-reviewer",  source = "local" },
   { name = "blast-radius-reviewer", source = "local" },
 ]
+
+[[bundle]]
+name        = "android"
+description = "Native Android and Kotlin standards plus core upstream playbooks"
+skills = [
+  { name = "android-architect",           source = "local" },
+  { name = "kotlin-architect",            source = "local" },
+  { name = "edge-to-edge",                source = "@android/skills" },
+  { name = "jetpack-compose-performance", source = "@android/skills" },
+  { name = "testing-setup",               source = "@android/skills" },
+  { name = "android-profiler",            source = "@android/skills" },
+]
+
+[[bundle]]
+name        = "android-audit"
+description = "Upstream Android performance, security, and Play policy audit skills"
+skills = [
+  { name = "r8-analyzer",                  source = "@android/skills" },
+  { name = "anr-audit-and-fix",            source = "@android/skills" },
+  { name = "bitmap-memory-analyzer",       source = "@android/skills" },
+  { name = "android-intent-security",      source = "@android/skills" },
+  { name = "android-jni-security",         source = "@android/skills" },
+  { name = "android-permissions-security", source = "@android/skills" },
+  { name = "play-policy-insights",         source = "@android/skills" },
+]

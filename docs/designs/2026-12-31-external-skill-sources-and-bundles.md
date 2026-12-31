@@ -21,7 +21,7 @@ External vendor repositories join as **declared git sources**, never as forks in
 
 1. **No forking into `skills/`.** Pushing `main` auto-publishes `skills/**` to the registry; mirroring ~50 fast-moving upstream skills creates drift and duplicate maintenance.
 2. **No new hardcoded built-ins.** Every extra built-in bypasses explicit trust and widens the fail-closed bare-name lookup domain.
-3. **Unpinned by default for upstream skills.** House standards (`android-architect`, `kotlin-architect`) stay pinned in `.rsk/SKILLS.md`. Task-specific upstream skills (`r8-analyzer`, `anr-audit-and-fix`, `bitmap-memory-analyzer`, `edge-to-edge`, `intent-security`, `permission-security`, `jni-security`) load on demand from their frontmatter description so always-on context stays within budget.
+3. **Unpinned by default for upstream skills.** House standards (`android-architect`, `kotlin-architect`) stay pinned in `.rsk/SKILLS.md`. Task-specific upstream skills (`r8-analyzer`, `anr-audit-and-fix`, `bitmap-memory-analyzer`, `edge-to-edge`, `android-intent-security`, `android-permissions-security`, `android-jni-security`) load on demand from their frontmatter description so always-on context stays within budget.
 4. **One installer.** Do not mix `android skills add` with `rsk` inside the same project; `rsk` owns the lock, symlinks, and adapter config.
 5. **Scan before trusting.** Run `rsk source scan @owner/repo` first to inspect clashes (`ErrDuplicate`), symlinks/submodules, and frontmatter issues before trusting or pinning.
 
@@ -39,7 +39,7 @@ External vendor repositories join as **declared git sources**, never as forks in
 - Add two `SignalKind` constants in `internal/mcp/profile.go`:
   - `language:kotlin` (`*.kt`, `*.kts`, `build.gradle.kts`, `settings.gradle.kts`) → proposes `kotlin-architect`.
   - `framework:android` (`AndroidManifest.xml`, or `com.android.application` / `com.android.library` in `build.gradle.kts` / `libs.versions.toml`) → proposes `android-architect`, `kotlin-architect`.
-- Add `SuggestedSources []SuggestedSource` (`id`, `reason`, `add_command`) to `ProjectProfileOut`. Detection stays strictly read-only and local: it suggests `@android/skills` (`rsk source add @android/skills --roots skills`) when `framework:android` matches and `@android/skills` is not already in `out.Sources`. It never registers or contacts a source.
+- Add `SuggestedSources []SuggestedSource` (`id`, `reason`, `add_command`) to `ProjectProfileOut`. Detection stays strictly read-only and local: it suggests `@android/skills` (`rsk source add @android/skills`) when `framework:android` matches and `@android/skills` is not already in `out.Sources`. It never registers or contacts a source.
 
 ### 3. External repository tiers
 
@@ -57,7 +57,7 @@ External vendor repositories join as **declared git sources**, never as forks in
 
 ## Rollout order
 
-1. **Validate on a connected machine:** `rsk source add @android/skills --roots skills`, `rsk source trust @android/skills`, `rsk source scan @android/skills`.
+1. **Validate on a connected machine (verified 2026-12-31):** `rsk source add @android/skills` (no `--roots skills` — skills live at repo root across 46 directories, 0 symlinks, 0 submodules, 0 basename clashes), `rsk source trust @android/skills`, `rsk source scan @android/skills`.
 2. **Audit native apps first:** Run targeted unpinned skills against `ralvafi` and `repuestos-edge-insiders` (requires `rsk >= 3.10.0`), writing dated reviews under each repo's `docs/reviews/`.
 3. **Close `g1zk6n` remote-digest follow-ups** before scaling to more third-party repos.
 4. **Land qualified bundle refs and mobile signals** (implemented alongside this doc), then add the `android` / `android-audit` bundles with verified member names from step 1.

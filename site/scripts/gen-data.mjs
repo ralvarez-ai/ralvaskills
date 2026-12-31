@@ -6,7 +6,7 @@
  * fails — not warns — when the tree drifts from the anchors the copy relies on:
  *
  *   skills: counted from the tree, every one must have a live registry index entry
- *   subcommands on the root (counted, not pinned) · 15 bundles
+ *   subcommands on the root (counted, not pinned) · 17 bundles
  *   9 MCP tools, exactly three mutating · rsk://catalog present
  *
  * Hand-checked constants that cannot be derived (a real `rsk new` run, the real
@@ -87,7 +87,7 @@ function main() {
   }
 
   const bundles = parseToml(read('internal/config/catalog.toml')).bundle;
-  assert(bundles.length === 15, `expected 15 bundles, found ${bundles.length}`);
+  assert(bundles.length === 17, `expected 17 bundles, found ${bundles.length}`);
   const names = new Set(skills.map((s) => s.name));
   const shaped = bundles.map((b) => ({
     name: b.name,

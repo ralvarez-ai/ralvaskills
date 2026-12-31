@@ -22,7 +22,7 @@ func TestProjectProfileSuggestsExternalSourcesForAndroid(t *testing.T) {
 		t.Fatalf("suggested_sources before = %+v", before.SuggestedSources)
 	}
 
-	w.call(t, "add_source", map[string]any{"target": "@android/skills", "roots": []string{"skills"}}, nil)
+	w.call(t, "add_source", map[string]any{"target": "@android/skills"}, nil)
 	var after mcp.ProjectProfileOut
 	if res := w.call(t, "project_profile", map[string]any{"path": fixture}, &after); res.IsError {
 		t.Fatal(errorText(res))

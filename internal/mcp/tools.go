@@ -222,7 +222,7 @@ func suggestedSources(detected []Signal, declared []sourceops.View) []SuggestedS
 		out = append(out, SuggestedSource{
 			ID:         "@android/skills",
 			Reason:     "Official Android diagnostic, security, migration, and edge-to-edge skills complement android-architect.",
-			AddCommand: "rsk source add @android/skills --roots skills",
+			AddCommand: "rsk source add @android/skills",
 		})
 	}
 	if kinds[SignalLanguageKotlin] && !have["@kotlin/kotlin-agent-skills"] {

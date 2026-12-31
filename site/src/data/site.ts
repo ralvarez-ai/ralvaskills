@@ -317,8 +317,9 @@ export const UPSTREAM_PACKS: readonly UpstreamPack[] = [
     repo: 'github.com/android/skills',
     kind: 'external',
     tier: 'Tier 1 · Apache-2.0',
-    summary: 'R8, ANR, bitmap memory, edge-to-edge, intent/JNI/permission security, Play Billing, Nav 3, Wear, and XR.',
-    command: 'rsk source add @android/skills --roots skills && rsk source trust @android/skills',
+    summary:
+      '46 skills: R8, ANR, bitmap memory, edge-to-edge, intent/JNI/permission security, Play Billing, Nav 3, Wear, and XR.',
+    command: 'rsk source add @android/skills && rsk source trust @android/skills',
   },
   {
     id: '@kotlin/kotlin-agent-skills',
