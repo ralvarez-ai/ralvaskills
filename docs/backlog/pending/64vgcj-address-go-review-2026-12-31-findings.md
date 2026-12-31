@@ -1,0 +1,24 @@
+---
+title: Address Go review 2026-12-31 findings
+priority: p2
+section: tech-debt
+topics:
+    - go-review-2026-12-31
+---
+## Context
+Portfolio Go review 2026-12-31: 39928 non-generated Go LOC across 1 module(s). Use go.ralva.dev/* personal libraries. Keep go-architect conventions; keep this task scoped.
+
+## Findings
+- [ ] go-architect 1.28.0 docs update is in working tree (uncommitted): `SKILL.md`, `STACK.md`, `DIGEST.md`, `LAYOUTS.md`, `CHANGELOG.md` updated with koanf v2, Go 1.26/1.27 syntax, go.work/vendoring rules; review, commit skill/docs, regenerate registry index and publish when approved.
+- [ ] Reconcile `check-no-dash-names.sh` with ecosystem reality: 104/234 active modules contain hyphens (`github.com/planttalk/plc-platform`, `go.ralva.dev/uns-contracts`); decide grandfather/scope wording vs renames.
+- [ ] Split 4 long funcs, review 114 package vars / 2 init() (`cmd/rsk/root.go:98`, `internal/tool/tool.go:63`) / 27 map[string]any / 21 sort.Slice; add `go fix` pass to CI or task.
+- [ ] Add `String()` to exported iota enum type(s): `Mode`, `Level`, `Permission`.
+- [ ] Replace `sort.Slice*` (22 calls) with `slices.SortFunc`/`SortStableFunc`.
+- [ ] Review `strings.Replace` calls for `ReplaceAll`/`Cut`/`CutPrefix` equivalents.
+- [ ] Review 24 ignored `_ = call()` sites (some are intentional Close discards; verify error paths).
+- [ ] Replace `map[string]any` (27 sites) with typed structs at boundaries where shape is known.
+- [ ] Review 114 package-level `var`s for constants/singletons/constructor injection (remove mutable globals where possible).
+- [ ] Split/review functions >80 lines (4 total; top: `cmd/rsk/source.go:66` newSourceCmds (127L), `internal/mcp/signals.go:19` signalRules (113L), `cmd/rsk/update.go:227` runUpdateRegistry (91L)).
+- [ ] Replace `init()` setup with explicit constructors: `cmd/rsk/root.go:98`, `internal/tool/tool.go:63`.
+- [ ] Pilot `encoding/json/v2`/`jsontext` on hot paths (currently 30 legacy import sites, 0 v2).
+- [ ] Extract repeated string literals to constants/typed keys: `git`x11, `.git`x9, `rsk`x9, `Proceed?`x8, `mcp`x6.
