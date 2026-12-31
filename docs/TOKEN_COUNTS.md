@@ -19,8 +19,8 @@ Description tokens hit **every turn** for installed skills. Body tokens are paid
 
 | What | When loaded | Estimated tokens |
 |---|---|---:|
-| All `SKILL.md` bodies | Only when invoked | ~239588 |
-| All side files (`STACK` + `RECIPES` + topic files) | On-demand only | ~271868 |
+| All `SKILL.md` bodies | Only when invoked | ~239648 |
+| All side files (`STACK` + `RECIPES` + topic files) | On-demand only | ~271884 |
 | All `description:` fields (every skill) | Every turn, if all installed | ~10578 |
 
 ## Session profiles
@@ -103,7 +103,7 @@ These skills are not part of any bundle. They are installed individually with `r
 | frameworks | 13 | ~41514 | ~1709 | ~49593 |
 | frontend | 14 | ~39626 | ~2348 | ~51393 |
 | quality | 10 | ~24845 | ~1203 | ~23330 |
-| languages | 5 | ~23720 | ~698 | ~19920 |
+| languages | 5 | ~23780 | ~698 | ~19936 |
 | protocols | 4 | ~20598 | ~709 | ~30959 |
 | infra | 6 | ~17569 | ~771 | ~18432 |
 | tooling | 5 | ~13937 | ~663 | ~14839 |
@@ -126,10 +126,10 @@ Catalog from `internal/config/catalog.toml`. `External` are `source = "official"
 | `global` | 18 | 0 | 0 | ~39365 | ~1500 |
 | `docs` | 1 | 5 | 0 | ~883 | ~94 |
 | `design` | 5 | 1 | 0 | ~17309 | ~723 |
-| `go-grpc` | 5 | 0 | 0 | ~21337 | ~684 |
-| `gin` | 5 | 0 | 0 | ~22327 | ~740 |
-| `nethttp` | 5 | 0 | 0 | ~22500 | ~751 |
-| `go-cli` | 3 | 0 | 0 | ~16017 | ~477 |
+| `go-grpc` | 5 | 0 | 0 | ~21397 | ~684 |
+| `gin` | 5 | 0 | 0 | ~22387 | ~740 |
+| `nethttp` | 5 | 0 | 0 | ~22560 | ~751 |
+| `go-cli` | 3 | 0 | 0 | ~16077 | ~477 |
 | `fastapi` | 5 | 0 | 0 | ~16742 | ~580 |
 | `llm-app` | 4 | 0 | 2 | ~12343 | ~404 |
 | `ros2` | 3 | 0 | 0 | ~10231 | ~359 |
@@ -144,7 +144,7 @@ Catalog from `internal/config/catalog.toml`. `External` are `source = "official"
 | # | Skill | Category | Body bytes | ~Body tkns | ~Desc tkns | ~Stack tkns | ~Recipes tkns | ~Topic tkns |
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | 1 | `mcp-architect` | protocols | 41162 | ~10291 | ~315 | ~1599 | ~12068 | ~3767 |
-| 2 | `go-architect` | languages | 38911 | ~9728 | ~250 | ~698 | ~4967 | ~8139 |
+| 2 | `go-architect` | languages | 39150 | ~9788 | ~250 | ~698 | ~4967 | ~8155 |
 | 3 | `android-architect` | frameworks | 21907 | ~5477 | ~165 | ~769 | ~0 | ~864 |
 | 4 | `repo-tooling-architect` | tooling | 21378 | ~5416 | ~181 | ~1027 | ~2016 | ~3329 |
 | 5 | `kotlin-architect` | languages | 21575 | ~5394 | ~115 | ~582 | ~0 | ~550 |
@@ -227,7 +227,7 @@ Catalog from `internal/config/catalog.toml`. `External` are `source = "official"
 | 82 | `logic-cleaner` | refactoring | 2910 | ~728 | ~93 | ~0 | ~0 | ~478 |
 | 83 | `caveman` | meta | 2511 | ~628 | ~94 | ~0 | ~0 | ~348 |
 
-**Totals:** 953480 body bytes · ~239588 body tokens · ~10578 desc tokens · ~271868 side tokens
+**Totals:** 953719 body bytes · ~239648 body tokens · ~10578 desc tokens · ~271884 side tokens
 
 ## Topic files
 
@@ -244,9 +244,9 @@ Side files in a skill directory other than `STACK.md` and `RECIPES.md` — typic
   - `AGENTIC_DESIGN.md` — ~1618 tokens
   - `VISUAL.md` — ~1609 tokens
   - `DIGEST.md` — ~789 tokens
-- `go-architect` (~8139 tokens total):
+- `go-architect` (~8155 tokens total):
   - `LAYOUTS.md` — ~7339 tokens
-  - `DIGEST.md` — ~800 tokens
+  - `DIGEST.md` — ~816 tokens
 - `docs-architect` (~5913 tokens total):
   - `BACKLOG.md` — ~2350 tokens
   - `MIGRATION.md` — ~1080 tokens
@@ -460,7 +460,7 @@ Side files in a skill directory other than `STACK.md` and `RECIPES.md` — typic
 Body > 2500 tokens — consider moving examples to `RECIPES.md` or topic files:
 
 - `mcp-architect` (~10291 body tokens)
-- `go-architect` (~9728 body tokens)
+- `go-architect` (~9788 body tokens)
 - `android-architect` (~5477 body tokens)
 - `repo-tooling-architect` (~5416 body tokens)
 - `kotlin-architect` (~5394 body tokens)
