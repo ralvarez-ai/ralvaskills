@@ -20,7 +20,20 @@ Platform guidance checked 2026-12-20 against Material 3, Apple HIG and WCAG 2.2 
 
 ## 3. Touch and gestures
 
-- **Targets:** 48 x 48 dp on Android, 44 x 44 pt on Apple, 44 x 44 px minimum on coarse-pointer web (`PLATFORMS.md` §3). Decouple hit area from the visible icon box: keep small glyphs optically balanced and expand the tappable region with invisible slop (padding, pseudo-element or platform minimum interactive size) rather than drawing a 44 px bordered square around a 12 to 16 px icon.
+- **Targets:** 48 x 48 dp on Android, 44 x 44 pt on Apple, 44 x 44 px minimum on coarse-pointer web (`PLATFORMS.md` §3). Decouple hit area from the visible icon box: keep small glyphs optically balanced and expand the tappable region with invisible slop (padding, pseudo-element or platform minimum interactive size) rather than drawing a 44 px bordered square around a 12 to 16 px icon. **Never inflate a visible pill, track or button chrome to 48 dp solely to satisfy target-size lint** — keep the drawn surface tight and extend the clickable bounds transparently.
+- **Visual box vs hit-target sizing (and density):** operational/data-dense apps avoid stacking `16dp` screen padding + `16dp` section gaps + `16dp` uniform card padding on compact phones.
+
+| Component | Visual height / padding | Hit target |
+| --- | --- | --- |
+| Segmented control | `36–40dp` Android / `32–36pt` iOS / `32–36px` web | `48dp` / `44pt` / `44px` coarse (transparent outer slop) |
+| Filter chip | `32dp` Android / `32px` web | `48dp` / `44px` coarse |
+| Primary / secondary button | `40–44dp` Android (M3 default `40dp`) | `48dp` (`minimumInteractiveComponentSize()`) |
+| Top app bar | `56dp` compact operational / `64dp` M3 consumer; `44pt` iOS | `48dp` / `44pt` per icon action |
+| Card padding | `12dp` V / `12–16dp` H operational; `16dp` consumer | Whole card if tappable |
+| Section gap (compact phone) | `12dp` operational / `16dp` consumer | — |
+| List row | `56dp` 1-line (`48–52dp` compact menu), `64–72dp` 2-line | Full row |
+| Chart callout / meta strip | `24–28dp` (`2–4dp` V pad) | Non-interactive or `48dp` if tappable |
+
 - **A gesture is an accelerator, never the only path.** Swipe-to-delete, drag and long-press each have a visible tap equivalent (WCAG 2.5.7), and the action is undoable where it destroys data. For swipe rows, keep at most one row open at a time, give haptic confirmation on commit, expose the same actions as screen-reader custom actions, and preserve a tap-through detail path.
 - **Use the platform vocabulary:** swipe-back, pull-to-refresh, long-press for selection or context, swipe actions on list rows, fling scroll.
 - **Feedback starts at touch-down:** pressed state, ripple or highlight, then the result. Hover-only affordances do not exist here.

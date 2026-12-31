@@ -90,7 +90,7 @@ Language and toolchain conventions for Kotlin services, CLIs, libraries and mult
 ## 8. Tooling and gates
 
 - **Format with ktlint**, lint with detekt; both run in the editor and in CI, not in commit hooks. Commit the config files (`.editorconfig`, `detekt.yml`). On Kotlin 2.5 + Gradle 9, Detekt 2.x (`dev.detekt`) replaces 1.x: use `config.validation: true`, `LongMethod.allowedLines` (not `threshold`), drop the legacy `build:` block, and place `@file:Suppress("MatchingDeclarationName")` at file scope (class-level suppression is ignored).
-- **Watch ktlint vs Detekt length:** ktlint wrapping long named-argument calls easily pushes functions past Detekt's 80-line `LongMethod` limit; decompose sub-helpers early. For Roborazzi on Gradle 9+, set `separateOutputDirs.set(true)` to avoid task-input collisions.
+- **Watch ktlint vs Detekt length:** ktlint wrapping long named-argument calls easily pushes functions past Detekt's 80-line `LongMethod` limit; decompose sub-helpers early. On Gradle 9+, run `ktlintFormat` and `ktlintCheck` (or `check`) sequentially — passing both in one invocation can race check before format finishes. For Roborazzi on Gradle 9+, set `separateOutputDirs.set(true)` to avoid task-input collisions.
 - **CI runs `./gradlew check`** (compile with warnings as errors, tests, ktlint, detekt) as separate jobs or distinct steps; pass `--no-daemon` in containers and keep the Gradle cache warm.
 - **Pin the toolchain with mise or wrapper**: Gradle wrapper checked in, JDK version in `mise.toml` (see [repo-tooling-architect](../../tooling/repo-tooling-architect/SKILL.md)).
 - **`explicitApi()` and `-Xexplicit-api=strict`** for published libraries; consumers should never need reflection to discover the public surface.
