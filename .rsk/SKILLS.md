@@ -192,7 +192,7 @@ Invoke the full skill when: writing or reviewing TypeScript outside a framework,
 
 Full guide: invoke the typescript-architect skill.
 
-## seo-reviewer v1.0.2
+## seo-reviewer v1.1.1
 
 SEO audit of static and marketing sites on the built dist plus live probes: head metadata, canonical, Open Graph, structured data, robots.txt, sitemap, h1 text and alts; ranked report with sources.
 ### Always-on rules
@@ -200,11 +200,12 @@ SEO audit of static and marketing sites on the built dist plus live probes: head
 - Audit the built dist, not the source; never audit a stale build.
 - Character windows are pixel proxies: long title/description are warnings, not defects.
 - Placeholder URLs (example, .test, localhost) in canonical or og tags are defects.
-- The four required Open Graph properties: og:title, og:type, og:image, og:url.
-- A 5xx on robots.txt pauses crawling of the whole site; an SPA fallback returning HTML for /robots.txt shadows the real file.
-- Check live `X-Robots-Tag` for `noindex` leaks and verify `og:image` follows redirects to `content-type: image/*`.
-- Sitemaps list canonical, indexable URLs only; 50,000 URLs and 50MB per file.
-- Check build scripts before reporting a gap: sitemaps and canonicals are often deploy-time generated.
+- The four required Open Graph properties: og:title, og:type, og:image, og:url, once each (duplicate `og:image` tags break unfurlers that pick the first one); flag `og:image` host mismatch vs `canonical`.
+- A 5xx on origin-root robots.txt pauses crawling of the whole site (even for subpath deployments); verify `User-agent:` and `Sitemap:` exist (bare Cloudflare Content Signals omits both); an SPA fallback returning HTML shadows the real file.
+- Check live `X-Robots-Tag` for `noindex` leaks, probe every `og:image` from live HTML through redirects to `content-type: image/*`, and check alias domains `301` to canonical.
+- Sitemaps list unique, canonical, indexable URLs only (exact match incl. trailing slash); 50,000 URLs and 50MB per file.
+- Respect intentional `noindex` subpages (no canonical/OG expected) and flag `<meta http-equiv="refresh">` stubs.
+- Check build scripts before reporting a gap: sitemaps and canonicals are often deploy-time (`SITE_URL`) generated; compare against live HTML.
 - Say what was not checked.
 ### Hard constraints
 - Never judge rendering from source alone; rendering claims come from the live host or a browser.
@@ -240,3 +241,23 @@ Purpose: one `docs/` tree where the folder is the doc type, frontmatter is the s
 
 Invoke the full skill when: setting up `docs/`, writing a plan/design/ADR/review, triaging a backlog, or reorganizing an existing docs folder.
 Full guide: invoke the docs-architect skill.
+
+## aeo-reviewer v1.0.0
+
+AEO and llms.txt audit of static and marketing sites on the built dist plus live probes: llms.txt/llms-full.txt spec checks, AI-crawler robots.txt policies, raw-HTML extractability, entity/provenance signals; ranked report with sources.
+### Always-on rules
+- Propose, never edit; every finding has evidence (script output, curl, or file:line).
+- Audit the built dist, not the source; never audit a stale build.
+- Separate specs from hype: Google Search ignores llms.txt, so absence is a gap (optional), never a defect. Never promise citations or rankings.
+- An SPA fallback serving HTML with 200 for /llms.txt, /llms-full.txt, or /robots.txt is a defect.
+- llms.txt format (llmstxt.org): one H1, blockquote summary, optional context, H2 sections with `- [Title](URL): description` bullets; absolute URLs, no placeholder hosts, no broken local links, keep concise (warn >50 KB).
+- AI-crawler policy is an owner decision: distinguish training (GPTBot, ClaudeBot), control tokens (Google-Extended, Applebot-Extended - do NOT opt out of AI Overviews or Siri/Spotlight), search indexing (OAI-SearchBot, Claude-SearchBot, PerplexityBot), and user fetch (ChatGPT-User, Claude-User, Perplexity-User).
+- Check raw-HTML extractability: many AI retrieval bots skip client JS, so indexable pages need core content in raw HTML plus clean headings and landmarks.
+- Check provenance: JSON-LD matching visible content, sameAs, author, datePublished/dateModified, and visible time[datetime].
+- Check markdown mirrors for text/markdown or text/plain content-type and make sure noindex/private routes stay out of llms.txt.
+- Say what was not checked.
+### Hard constraints
+- Never claim AI visibility gains or citation guarantees from llms.txt or schema alone.
+- Never edit the site during a review.
+Invoke the full skill when: asked to audit AEO, answer-engine readiness, AI-crawler access, or llms.txt.
+Full guide: invoke the aeo-reviewer skill.

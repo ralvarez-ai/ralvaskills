@@ -1,9 +1,10 @@
 version = 1
 tools = ["claude-code", "opencode", "antigravity"]
-pinned = ["rsk-guide", "token-economy", "commit-author", "repo-tooling-architect", "test-designer", "comment-hygiene", "typescript-architect", "seo-reviewer", "docs-architect"]
+pinned = ["rsk-guide", "token-economy", "commit-author", "repo-tooling-architect", "test-designer", "comment-hygiene", "typescript-architect", "seo-reviewer", "docs-architect", "aeo-reviewer"]
 
 [skills]
   adhd-mode = "*"
+  aeo-reviewer = "*"
   app-planner = "*"
   app-reviewer = "*"
   blast-radius-reviewer = "*"
