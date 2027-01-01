@@ -107,7 +107,7 @@ Skills are grouped by what they shape. Every folder with a `SKILL.md` is a skill
 - **`blast-radius-reviewer`** — Finds what a change could break beyond the diff and proves the one fact it is safe by running real code; proposes, never edits.
 - **`comment-hygiene`** — Audits and trims overlong comments and docstrings in Go, Python and TypeScript; reports first, edits after approval.
 - **`test-designer`** — Test suite design: separate logic tests from e2e tests, ban sleep waits, injectable clocks, readiness polling, redundancy pruning and flake triage.
-- **`app-reviewer`** — End-to-end audit of a running website, web or native app: real screens, top flows, layout, visual design, motion, platform conformance, accessibility, performance, SEO, security and structure.
+- **`app-reviewer`** — End-to-end live and source-first audit of websites, web apps and native mobile apps (Android Compose, iOS SwiftUI): captures, flows, screen/view consolidation and nested patterns (`WEB_UI.md`, `MOBILE.md`, `RECIPES.md`), CSS cascade traps, programmatic contrast math (`scripts/audit_web_source.py`), thumb/IME/edge-to-edge/200% font scale/TalkBack checks, accessibility, performance, SEO, security surface and structure. Propose-only.
 - **`seo-reviewer`** — Propose-only SEO audit on built static/marketing dist output: metadata, canonical, Open Graph/Twitter cards, structured data, `robots.txt`, sitemap, headings/alts, and live probes.
 
 ### `tooling/` — developer tooling

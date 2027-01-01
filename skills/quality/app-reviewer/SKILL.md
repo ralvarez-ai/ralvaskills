@@ -1,12 +1,20 @@
 ---
 name: app-reviewer
-version: 2.1.2
-description: End-to-end audit of an existing website, web app or native app - run it, capture real screens, walk the top flows, judge layout, visual design, motion, platform conformance, accessibility, performance, SEO, security and structure, then report ranked findings. Proposes, never edits. Use when asked to review, audit or critique a running site or web or native app; not for polishing one component or backend latency.
+version: 2.2.0
+description: End-to-end live and source-first audit of websites, web apps, and native mobile apps (Android Compose and iOS SwiftUI) - screen/view consolidation and nested patterns, captures, flows, layout, edge-to-edge/IME, accessibility, performance, SEO, security surface, and design-system/contrast parity. Proposes ranked findings, never edits. Use when asked to review, audit, or critique a site, web app, or mobile app's screens, UX, navigation, layout, or styling.
 ---
 
 # App Reviewer
 
-Reviews a running product, not only its code. The design rules it judges against live in [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md); this skill is the procedure and the report. Report format and measurement snippets in [RECIPES.md](RECIPES.md).
+Audits a product end to end - running captures, flows, and source-first UI/UX consolidation - across websites, web apps, and native mobile apps (Android Compose and iOS SwiftUI). Design rules live in [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md); this skill is the procedure and the report.
+
+## Audit guides - read the file that matches the surface
+
+| Work | File |
+|---|---|
+| Live web capture (`capture.py`), flows, measurements, stylesheet gate, design inventory, report rubric | [RECIPES.md](RECIPES.md) |
+| Source-first web UI/UX audit: parallel feature slices, view consolidation, nested per-entry patterns, routing/UX hazards, CSS cascade traps, raised-surface contrast math (`scripts/audit_web_source.py`) | [WEB_UI.md](WEB_UI.md) |
+| Native mobile audit (Android Compose and iOS SwiftUI): screen consolidation, nested mobile patterns, thumb/IME/optimistic-write UX, edge-to-edge insets, 200% font scale, TalkBack/VoiceOver, theme parity, Roborazzi/`adb`/`simctl` matrix, and source sweeps | [MOBILE.md](MOBILE.md) |
 
 ## 1. Ground rules
 
@@ -30,7 +38,7 @@ On a large app, review the top tasks and one screen per archetype, and list what
 
 Start the app on mock or demo data when it has it, write one manifest (routes, widths, themes, sign-in, a `ready` selector per route) and run [scripts/capture.py](scripts/capture.py). Capture **320, 390, 768 and 1440** for overflow checks (320 px catches header truncation and clipped chips that 390 px misses); add 1920 where wide layouts matter. Check that Storybook's default root attributes and token layer match production `index.html`, and verify persistent chrome controls stay anchored when toggling collapsible navigation. Manifest and options in [RECIPES §3](RECIPES.md#3-capture).
 
-For native apps, capture the same manifest from the simulator, emulator or device (Android `adb exec-out screencap -p`, iOS `xcrun simctl io booted screenshot`, desktop window capture), plus the platform's accessibility inspector and keyboard/pointer pass. Do not claim a native screen from source alone.
+For native apps, inspect committed snapshot baselines (e.g., Roborazzi) or capture live screens from the simulator, emulator, or device (`adb exec-out screencap -p`, `xcrun simctl io booted screenshot`, desktop window capture) using the matrix, source sweeps, and hardware-only checklist in [MOBILE.md](MOBILE.md). Do not claim a native screen renders cleanly from source alone.
 
 **Spend tokens in this order:**
 
@@ -73,7 +81,7 @@ Look at what the browser shows: secrets or keys in bundles and source maps, toke
 
 ## 11. Structure and code
 
-Run the stylesheet gate on the sources ([RECIPES §8](RECIPES.md#8-stylesheet-gate)) and triage each finding before reporting it ([RECIPES §9](RECIPES.md#9-triage-before-reporting)). Check the code against the framework's skill ([react](../../frameworks/react-architect/SKILL.md), [nextjs](../../frameworks/nextjs-architect/SKILL.md), [astro](../../frameworks/astro-architect/SKILL.md)): boundaries, data fetching, state placement, duplicated components that should be one, hand-written styles where a token exists, tests on the top flows. Report what makes the next change expensive. Dead code and duplication in depth: [codebase-hygiene-reviewer](../codebase-hygiene-reviewer/SKILL.md).
+Run the stylesheet gate on web sources ([RECIPES §8](RECIPES.md#8-stylesheet-gate)), run `scripts/audit_web_source.py` and the view-consolidation/CSS-cascade checks in [WEB_UI.md](WEB_UI.md) for source-first web audits, or run the Compose/SwiftUI sweeps and screen-consolidation checks in [MOBILE.md](MOBILE.md) for native mobile apps. Triage each finding before reporting it ([RECIPES §9](RECIPES.md#9-triage-before-reporting)). Check the code against the framework's skill ([react](../../frameworks/react-architect/SKILL.md), [nextjs](../../frameworks/nextjs-architect/SKILL.md), [astro](../../frameworks/astro-architect/SKILL.md), [android](../../frameworks/android-architect/SKILL.md)): boundaries, data fetching, state placement, duplicated components that should be one, hand-written styles where a token exists, tests on the top flows. Report what makes the next change expensive. Dead code and duplication in depth: [codebase-hygiene-reviewer](../codebase-hygiene-reviewer/SKILL.md).
 
 ## 12. Report
 
@@ -83,7 +91,7 @@ Format and severity rubric in [RECIPES §1](RECIPES.md#1-report-format). Rules:
 - **Group by root cause**: one finding for "no spacing scale", not forty.
 - **Each finding**: severity, area, where, evidence, effect, fix, rough effort.
 - **Include what works**, so a fix does not remove it.
-- **Order the fixes**: quick wins, then shared causes (tokens, components), then structural work.
+- **Order the fixes**: quick wins, then shared causes (tokens, components), then structural work. For consolidation and refactoring audits, group findings into **High Impact / Quick Wins** vs **Larger Refactors** with a consolidation matrix ([WEB_UI §6](WEB_UI.md#6-source-first-report-template), [MOBILE §8](MOBILE.md#8-report-format-and-hardware-only-checklist)), and triage against existing items in the project's backlog.
 - **Run the evaluator loop when iterating:** separate review from generation, grade each iteration against the written criteria, send detailed failing evidence to the change task, and re-capture after fixes ([AGENTIC_DESIGN](../../frontend/ui-ux-architect/AGENTIC_DESIGN.md)).
 
 ## 13. DOM, cascade, offline and PII checks (December 2026)
