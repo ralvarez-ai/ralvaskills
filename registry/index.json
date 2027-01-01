@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2026-12-31T21:24:15Z",
+  "generated_at": "2027-01-01T19:06:21Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -190,8 +190,8 @@
     },
     "app-reviewer": {
       "name": "app-reviewer",
-      "description": "End-to-end audit of an existing website, web app or native app - run it, capture real screens, walk the top flows, judge layout, visual design, motion, platform conformance, accessibility, performance, SEO, security and structure, then report ranked findings. Proposes, never edits. Use when asked to review, audit or critique a running site or web or native app; not for polishing one component or backend latency.",
-      "latest": "2.1.2",
+      "description": "End-to-end live and source-first audit of websites, web apps, and native mobile apps (Android Compose and iOS SwiftUI) - screen/view consolidation and nested patterns, captures, flows, layout, edge-to-edge/IME, accessibility, performance, SEO, security surface, and design-system/contrast parity. Proposes ranked findings, never edits. Use when asked to review, audit, or critique a site, web app, or mobile app's screens, UX, navigation, layout, or styling.",
+      "latest": "2.2.0",
       "versions": {
         "2.0.0": {
           "version": "2.0.0",
@@ -217,6 +217,11 @@
           "version": "2.1.2",
           "published_at": "2026-12-31T06:19:45Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/app-reviewer@v2.1.2/app-reviewer-v2.1.2.tar.gz"
+        },
+        "2.2.0": {
+          "version": "2.2.0",
+          "published_at": "2027-01-01T19:06:21Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/app-reviewer@v2.2.0/app-reviewer-v2.2.0.tar.gz"
         }
       }
     },
