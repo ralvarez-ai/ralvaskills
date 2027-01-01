@@ -128,7 +128,7 @@ func printResolution(out io.Writer, res *resolve.Result) {
 	}
 }
 
-func registerResolveCommand() {
-	rootCmd.AddCommand(resolveCmd)
+func registerResolveCommand(root *cobra.Command) {
+	root.AddCommand(resolveCmd)
 	term.MarkTableView(resolveCmd)
 }

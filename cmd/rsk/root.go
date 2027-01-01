@@ -39,11 +39,7 @@ var rootGroups = []*cobra.Group{
 	{ID: groupOther, Title: "Other:"},
 }
 
-var rootCmd = cli.NewRoot(cli.RootConfig{
-	Use:   "rsk",
-	Short: "Manage ralvaskills: install, update, and check AI skill bundles.",
-	Long:  "rsk manages your local and official AI skills for Claude Code and OpenCode.",
-})
+var rootCmd = newRootCmd()
 
 // rootRunE is a bare `rsk`: the interactive session on a TTY, the banner and
 // help otherwise.
@@ -94,47 +90,54 @@ func printHome(cmd *cobra.Command, notice string) error {
 	return cmd.Help()
 }
 
-//nolint:gochecknoinits // init() used for root command setup
-func init() {
-	rootCmd.RunE = rootRunE
+func newRootCmd() *cobra.Command {
+	cmd := cli.NewRoot(cli.RootConfig{
+		Use:   "rsk",
+		Short: "Manage ralvaskills: install, update, and check AI skill bundles.",
+		Long:  "rsk manages your local and official AI skills for Claude Code and OpenCode.",
+	})
+	cmd.RunE = rootRunE
 
-	pf := rootCmd.PersistentFlags()
+	pf := cmd.PersistentFlags()
 	pf.Bool("no-color", false, "disable color output")
 	pf.String("config", "", "rsk config directory (default: $RSK_CONFIG_HOME or ~/.config/rsk)")
 	pf.BoolP("verbose", "v", false, "print diagnostic detail")
 	pf.BoolP("quiet", "q", false, "suppress informational output")
 	pf.Bool(flagOffline, false, "answer from cached source indexes and never contact a git remote")
 
-	rootCmd.PersistentPreRunE = func(cmd *cobra.Command, _ []string) error {
-		noColor, err := cmd.Flags().GetBool("no-color")
-		if err != nil {
-			return err
-		}
-		ui.SetNoColor(noColor)
+	cmd.PersistentPreRunE = rootPersistentPreRunE
+	cli.SetupVersion(cmd, "rsk")
+	setupCommands(cmd)
+	return cmd
+}
 
-		if dir, dirErr := cmd.Flags().GetString("config"); dirErr != nil {
-			return dirErr
-		} else if dir != "" {
-			config.SetConfigHome(dir)
-		}
-
-		quiet, err := cmd.Flags().GetBool("quiet")
-		if err != nil {
-			return err
-		}
-		ui.SetQuiet(quiet)
-
-		verbose, err := cmd.Flags().GetBool("verbose")
-		if err != nil {
-			return err
-		}
-		ui.SetVerbose(verbose)
-		ui.Debug(cmd.ErrOrStderr(), "config dir "+config.DefaultConfigFolderPath())
-
-		return nil
+func rootPersistentPreRunE(cmd *cobra.Command, _ []string) error {
+	noColor, err := cmd.Flags().GetBool("no-color")
+	if err != nil {
+		return err
 	}
-	cli.SetupVersion(rootCmd, "rsk")
-	setupCommands()
+	ui.SetNoColor(noColor)
+
+	if dir, dirErr := cmd.Flags().GetString("config"); dirErr != nil {
+		return dirErr
+	} else if dir != "" {
+		config.SetConfigHome(dir)
+	}
+
+	quiet, err := cmd.Flags().GetBool("quiet")
+	if err != nil {
+		return err
+	}
+	ui.SetQuiet(quiet)
+
+	verbose, err := cmd.Flags().GetBool("verbose")
+	if err != nil {
+		return err
+	}
+	ui.SetVerbose(verbose)
+	ui.Debug(cmd.ErrOrStderr(), "config dir "+config.DefaultConfigFolderPath())
+
+	return nil
 }
 
 // Execute runs the root command and exits with its code. A caught

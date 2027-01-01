@@ -13,20 +13,20 @@ import (
 )
 
 // setupCommands registers all subcommands and their flags with the root command.
-func setupCommands() {
-	rootCmd.AddGroup(rootGroups...)
+func setupCommands(root *cobra.Command) {
+	root.AddGroup(rootGroups...)
 
 	// Cobra's built-in help/completion commands would otherwise land in an
 	// untitled block; devtrack and finance file theirs under a group too.
-	rootCmd.SetHelpCommandGroupID(groupOther)
-	rootCmd.SetCompletionCommandGroupID(groupOther)
+	root.SetHelpCommandGroupID(groupOther)
+	root.SetCompletionCommandGroupID(groupOther)
 
-	registerCatalogCommands()
-	registerToolsAndSources()
-	registerLifecycleCommands()
-	registerInstallCommands()
-	registerViewCommands()
-	registerStateCommands()
+	registerCatalogCommands(root)
+	registerToolsAndSources(root)
+	registerLifecycleCommands(root)
+	registerInstallCommands(root)
+	registerViewCommands(root)
+	registerStateCommands(root)
 	registerRowActions()
 
 	markDestructive()
@@ -34,11 +34,11 @@ func setupCommands() {
 }
 
 // registerCatalogCommands registers the catalog tree and its flags.
-func registerCatalogCommands() {
+func registerCatalogCommands(root *cobra.Command) {
 	// catalog command tree: catalog (all skills), catalog bundles, and
 	// catalog bundle <name>. The bundles view used to hide behind a bare
 	// --bundle; it is its own subcommand now.
-	rootCmd.AddCommand(catalogCmd)
+	root.AddCommand(catalogCmd)
 	term.MarkTableView(catalogCmd)
 	f := catalogCmd.Flags()
 	cmdx.RegisterInclude(catalogCmd, "Include extra skills in the output", cmdx.IncludePersonal, cmdx.IncludePrivate)
@@ -65,32 +65,32 @@ func registerCatalogCommands() {
 }
 
 // registerToolsAndSources registers the tools, source and resolve commands.
-func registerToolsAndSources() {
+func registerToolsAndSources(root *cobra.Command) {
 	// tools command (canonical) and the hidden legacy `claude tools` path,
 	// both built by the same factory.
-	rootCmd.AddCommand(canonicalTools.root)
+	root.AddCommand(canonicalTools.root)
 	term.MarkTableView(canonicalTools.list)
 
-	registerSourceCommands()
-	registerResolveCommand()
+	registerSourceCommands(root)
+	registerResolveCommand(root)
 }
 
 // registerLifecycleCommands registers destroy and init.
-func registerLifecycleCommands() {
+func registerLifecycleCommands(root *cobra.Command) {
 	// destroy command
-	rootCmd.AddCommand(destroyCmd)
+	root.AddCommand(destroyCmd)
 	destroyCmd.Flags().BoolP(cmdx.FlagYes, "y", false, "Skip the confirmation prompt")
 
 	// init command
-	rootCmd.AddCommand(initCmd)
+	root.AddCommand(initCmd)
 	f := initCmd.Flags()
 	f.Bool(cmdx.FlagForce, false, "Overwrite the existing machine config if present")
 }
 
 // registerInstallCommands registers install and the commands that share its flags.
-func registerInstallCommands() {
+func registerInstallCommands(root *cobra.Command) {
 	// install command
-	rootCmd.AddCommand(installCmd)
+	root.AddCommand(installCmd)
 	f := installCmd.Flags()
 	f.Bool(cmdx.FlagGlobal, false, "Install to the configured global skills dir(s)")
 	f.String(cmdx.FlagFor, "", forFlagUsage("With --global, scope to a single tool: "))
@@ -123,7 +123,7 @@ func registerInstallCommands() {
 	)
 	registerForCompletion(installCmd, false)
 
-	rootCmd.AddCommand(syncCmd)
+	root.AddCommand(syncCmd)
 	syncCmd.Flags().Bool(flagMCP, false, "Also register the rsk MCP server")
 	syncCmd.Flags().Bool(cmdx.FlagDryRun, false, "Preview changes without applying them")
 	syncCmd.Flags().BoolP(cmdx.FlagYes, "y", false, "Skip the confirmation prompt")
@@ -132,9 +132,9 @@ func registerInstallCommands() {
 }
 
 // registerViewCommands registers list, new and pin.
-func registerViewCommands() {
+func registerViewCommands(root *cobra.Command) {
 	// list command
-	rootCmd.AddCommand(listCmd)
+	root.AddCommand(listCmd)
 	term.MarkTableView(listCmd)
 	f := listCmd.Flags()
 	f.Bool(cmdx.FlagGlobal, false, "List global skills")
@@ -144,7 +144,7 @@ func registerViewCommands() {
 	registerForCompletion(listCmd, false)
 
 	// new command
-	rootCmd.AddCommand(newCmd)
+	root.AddCommand(newCmd)
 	f = newCmd.Flags()
 	f.String(cmdx.FlagFor, "", forFlagUsage("Tools to configure: "))
 	f.Bool(flagMCP, false, "Register the rsk MCP server in the project's client config")
@@ -152,16 +152,16 @@ func registerViewCommands() {
 	registerForCompletion(newCmd, true)
 
 	// pin and unpin commands
-	rootCmd.AddCommand(pinCmd)
+	root.AddCommand(pinCmd)
 	pinCmd.Flags().Bool(cmdx.FlagRemove, false, "Unpin the skill instead of pinning it")
 	pinCmd.Flags().Bool(flagShared, false, "Move a private source's skill into the committed rsk files, on purpose")
 	pinCmd.Flags().BoolP(cmdx.FlagYes, "y", false, "Accept the digest of a remote skill after showing it")
 }
 
 // registerStateCommands registers status, uninstall, update and mcp.
-func registerStateCommands() {
+func registerStateCommands(root *cobra.Command) {
 	// status command
-	rootCmd.AddCommand(statusCmd)
+	root.AddCommand(statusCmd)
 	term.MarkTableView(statusCmd)
 	f := statusCmd.Flags()
 	f.Bool(cmdx.FlagGlobal, false, "Show global skills only")
@@ -174,7 +174,7 @@ func registerStateCommands() {
 	registerForCompletion(statusCmd, false)
 
 	// uninstall command
-	rootCmd.AddCommand(uninstallCmd)
+	root.AddCommand(uninstallCmd)
 	f = uninstallCmd.Flags()
 	f.Bool(cmdx.FlagGlobal, false, "Uninstall from the configured global skills dir(s)")
 	f.String(cmdx.FlagFor, "", forFlagUsage("With --global, scope to a single tool: "))
@@ -184,7 +184,7 @@ func registerStateCommands() {
 	registerForCompletion(uninstallCmd, false)
 
 	// update command
-	rootCmd.AddCommand(updateCmd)
+	root.AddCommand(updateCmd)
 	f = updateCmd.Flags()
 	f.Bool(cmdx.FlagGlobal, false, "Update global skills")
 	f.String(cmdx.FlagFor, "", forFlagUsage("Scope --global to a single tool: "))
@@ -202,7 +202,7 @@ func registerStateCommands() {
 	registerForCompletion(updateCmd, false)
 
 	// mcp command
-	rootCmd.AddCommand(mcpCmd)
+	root.AddCommand(mcpCmd)
 	mcpCmd.Flags().Bool("read-only", false, "Expose only read-only MCP tools")
 }
 

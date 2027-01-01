@@ -95,7 +95,7 @@ func runSync(cmd *cobra.Command, _ []string) error {
 	if cmdx.Bool(cmd, cmdx.FlagDryRun) {
 		return nil
 	}
-	if !term.Confirm(cmd, cmdx.Bool(cmd, cmdx.FlagYes), term.StdioIsTerminal(), "Proceed?") {
+	if !term.Confirm(cmd, cmdx.Bool(cmd, cmdx.FlagYes), term.StdioIsTerminal(), promptProceed) {
 		fmt.Fprintln(out, messageAborted)
 		return nil
 	}

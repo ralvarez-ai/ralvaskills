@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -105,7 +106,7 @@ func runUpdateLocal(cmd *cobra.Command, args []string, cfg config.Config, opts u
 		return nil
 	}
 
-	if !term.Confirm(cmd, opts.yes, term.StdioIsTerminal(), "Proceed?") {
+	if !term.Confirm(cmd, opts.yes, term.StdioIsTerminal(), promptProceed) {
 		fmt.Fprintln(out, messageAborted)
 		return nil
 	}
@@ -234,19 +235,9 @@ func runUpdateRegistry(cmd *cobra.Command, args []string, cfg config.Config, opt
 		return err
 	}
 
-	chain, err := cfg.Sources()
+	reg, index, err := fetchRegistryIndex(ctx, out, cfg)
 	if err != nil {
 		return err
-	}
-	reg, ok := chain.Registry()
-	if !ok {
-		return errors.New("no hosted registry is configured")
-	}
-
-	ui.Info(out, fmt.Sprintf("Fetching index from %s …", cfg.EffectiveRegistryURL()))
-	index, err := reg.Index(ctx)
-	if err != nil {
-		return fmt.Errorf("fetch registry index: %w", err)
 	}
 
 	applyRenames(cmd, cfg, reg, index, targets, opts, out, errOut)
@@ -284,7 +275,7 @@ func runUpdateRegistry(cmd *cobra.Command, args []string, cfg config.Config, opt
 		saveUpdateCache(out, cfg, updatecheck.Names(toUpdate))
 		return nil
 	}
-	if !term.Confirm(cmd, opts.yes, term.StdioIsTerminal(), "Proceed?") {
+	if !term.Confirm(cmd, opts.yes, term.StdioIsTerminal(), promptProceed) {
 		fmt.Fprintln(out, messageAborted)
 		saveUpdateCache(out, cfg, updatecheck.Names(toUpdate))
 		return nil
@@ -314,6 +305,25 @@ func runUpdateRegistry(cmd *cobra.Command, args []string, cfg config.Config, opt
 	fmt.Fprintln(out)
 	ui.Success(out, "Update complete.")
 	return nil
+}
+
+// fetchRegistryIndex resolves the configured hosted registry source and fetches its index.
+func fetchRegistryIndex(ctx context.Context, out io.Writer, cfg config.Config) (*source.Registry, source.Index, error) {
+	chain, err := cfg.Sources()
+	if err != nil {
+		return nil, source.Index{}, err
+	}
+	reg, ok := chain.Registry()
+	if !ok {
+		return nil, source.Index{}, errors.New("no hosted registry is configured")
+	}
+
+	ui.Info(out, fmt.Sprintf("Fetching index from %s …", cfg.EffectiveRegistryURL()))
+	index, err := reg.Index(ctx)
+	if err != nil {
+		return nil, source.Index{}, fmt.Errorf("fetch registry index: %w", err)
+	}
+	return reg, index, nil
 }
 
 // registryNamesToCheck resolves args to skill names when given, or otherwise

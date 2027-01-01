@@ -82,6 +82,53 @@ Examples:
   rsk source list`,
 	}
 
+	add := newSourceAddCmd()
+
+	list := &cobra.Command{
+		Use:   "list",
+		Short: "List the sources rsk knows about and whether each is trusted.",
+		Args:  cobra.NoArgs,
+		RunE:  runSourceList,
+	}
+	addOutputFlag(list)
+
+	remove := &cobra.Command{
+		Use:   "remove <id>",
+		Short: "Remove a declared source and its trust grant.",
+		Args:  cobra.ExactArgs(1),
+		RunE:  runSourceRemove,
+	}
+	remove.Flags().Bool(cmdx.FlagDryRun, false, "Show what would be removed without doing it")
+	remove.Flags().BoolP(cmdx.FlagYes, "y", false, "Skip the confirmation prompt")
+	addOutputFlag(remove)
+
+	test := &cobra.Command{
+		Use:   "test <id>",
+		Short: "Check that a source is trusted and reachable.",
+		Long: `Check a source without installing anything. A git source must be trusted first;
+the check then asks the remote for its branch with 'git ls-remote'.`,
+		Args: cobra.ExactArgs(1),
+		RunE: runSourceTest,
+	}
+	addOutputFlag(test)
+
+	scan := newSourceScanCmd()
+	trustCmd := newSourceTrustCmd()
+
+	untrust := &cobra.Command{
+		Use:   "untrust <id>",
+		Short: "Withdraw the trust granted to a source.",
+		Args:  cobra.ExactArgs(1),
+		RunE:  runSourceUntrust,
+	}
+
+	root.AddCommand(add, list, remove, test, scan, trustCmd, untrust)
+	return sourceCmds{
+		root: root, add: add, list: list, remove: remove, test: test, scan: scan, trust: trustCmd, untrust: untrust,
+	}
+}
+
+func newSourceAddCmd() *cobra.Command {
 	add := &cobra.Command{
 		Use:   "add <@owner/repo | git-url | path>",
 		Short: "Declare a skill source (registered untrusted).",
@@ -116,35 +163,10 @@ Examples:
 	f.Bool(cmdx.FlagDryRun, false, "Show what would be added without doing it")
 	f.BoolP(cmdx.FlagYes, "y", false, "Skip the confirmation prompt")
 	addOutputFlag(add)
+	return add
+}
 
-	list := &cobra.Command{
-		Use:   "list",
-		Short: "List the sources rsk knows about and whether each is trusted.",
-		Args:  cobra.NoArgs,
-		RunE:  runSourceList,
-	}
-	addOutputFlag(list)
-
-	remove := &cobra.Command{
-		Use:   "remove <id>",
-		Short: "Remove a declared source and its trust grant.",
-		Args:  cobra.ExactArgs(1),
-		RunE:  runSourceRemove,
-	}
-	remove.Flags().Bool(cmdx.FlagDryRun, false, "Show what would be removed without doing it")
-	remove.Flags().BoolP(cmdx.FlagYes, "y", false, "Skip the confirmation prompt")
-	addOutputFlag(remove)
-
-	test := &cobra.Command{
-		Use:   "test <id>",
-		Short: "Check that a source is trusted and reachable.",
-		Long: `Check a source without installing anything. A git source must be trusted first;
-the check then asks the remote for its branch with 'git ls-remote'.`,
-		Args: cobra.ExactArgs(1),
-		RunE: runSourceTest,
-	}
-	addOutputFlag(test)
-
+func newSourceScanCmd() *cobra.Command {
 	scan := &cobra.Command{
 		Use:   "scan <directory | @owner/repo>",
 		Short: "Show what a source would provide, and what is wrong with it.",
@@ -163,8 +185,11 @@ Examples:
 		RunE: runSourceScan,
 	}
 	addOutputFlag(scan)
+	return scan
+}
 
-	trustCmd := &cobra.Command{
+func newSourceTrustCmd() *cobra.Command {
+	return &cobra.Command{
 		Use:   "trust <id>",
 		Short: "Allow rsk to contact a declared git source (needs a terminal).",
 		Long: `Record that you trust a declared git source. From then on rsk may let git
@@ -176,18 +201,6 @@ that runs shell commands is refused and told to hand the command back to you.
 The grant covers the identity at its current URL; changing the URL revokes it.`,
 		Args: cobra.ExactArgs(1),
 		RunE: runSourceTrust,
-	}
-
-	untrust := &cobra.Command{
-		Use:   "untrust <id>",
-		Short: "Withdraw the trust granted to a source.",
-		Args:  cobra.ExactArgs(1),
-		RunE:  runSourceUntrust,
-	}
-
-	root.AddCommand(add, list, remove, test, scan, trustCmd, untrust)
-	return sourceCmds{
-		root: root, add: add, list: list, remove: remove, test: test, scan: scan, trust: trustCmd, untrust: untrust,
 	}
 }
 
@@ -285,7 +298,7 @@ func applySourceChange(cmd *cobra.Command, change sourceChange, apply func() err
 		ui.Info(out, "dry run: nothing changed")
 		return nil
 	}
-	if !term.Confirm(cmd, cmdx.Bool(cmd, cmdx.FlagYes), term.StdioIsTerminal(), "Proceed?") {
+	if !term.Confirm(cmd, cmdx.Bool(cmd, cmdx.FlagYes), term.StdioIsTerminal(), promptProceed) {
 		fmt.Fprintln(out, messageAborted)
 		return nil
 	}
@@ -409,8 +422,8 @@ func runSourceUntrust(cmd *cobra.Command, args []string) error {
 }
 
 // registerSourceCommands adds the `rsk source` tree to the root command.
-func registerSourceCommands() {
-	rootCmd.AddCommand(canonicalSource.root)
+func registerSourceCommands(root *cobra.Command) {
+	root.AddCommand(canonicalSource.root)
 	term.MarkTableView(canonicalSource.list)
 	for _, c := range []*cobra.Command{canonicalSource.add, canonicalSource.remove} {
 		term.MarkDestructive(c)

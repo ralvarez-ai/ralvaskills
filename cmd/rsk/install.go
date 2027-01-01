@@ -231,7 +231,7 @@ func runInstallGlobal(
 	if opts.dryRun {
 		return nil
 	}
-	if !term.Confirm(cmd, opts.yes, term.StdioIsTerminal(), "Proceed?") {
+	if !term.Confirm(cmd, opts.yes, term.StdioIsTerminal(), promptProceed) {
 		fmt.Fprintln(out, messageAborted)
 		return nil
 	}
@@ -321,7 +321,7 @@ func previewAndConfirm(
 	if dryRun {
 		return false
 	}
-	if !term.Confirm(cmd, yes, term.StdioIsTerminal(), "Proceed?") {
+	if !term.Confirm(cmd, yes, term.StdioIsTerminal(), promptProceed) {
 		fmt.Fprintln(out, messageAborted)
 		return false
 	}

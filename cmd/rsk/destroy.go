@@ -57,7 +57,7 @@ func runDestroy(cmd *cobra.Command, _ []string) error {
 
 	printDestroyPlan(out, rskDir, cwd, tools, len(installedNames) > 0)
 
-	if !term.Confirm(cmd, cmdx.Bool(cmd, cmdx.FlagYes), term.StdioIsTerminal(), "Proceed?") {
+	if !term.Confirm(cmd, cmdx.Bool(cmd, cmdx.FlagYes), term.StdioIsTerminal(), promptProceed) {
 		fmt.Fprintln(out, messageAborted)
 		return nil
 	}

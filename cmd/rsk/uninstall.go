@@ -120,7 +120,7 @@ func runUninstall(cmd *cobra.Command, opts uninstallOpts, args []string) error {
 	if opts.dryRun {
 		return nil
 	}
-	if !term.Confirm(cmd, opts.yes, term.StdioIsTerminal(), "Proceed?") {
+	if !term.Confirm(cmd, opts.yes, term.StdioIsTerminal(), promptProceed) {
 		fmt.Fprintln(out, messageAborted)
 		return nil
 	}

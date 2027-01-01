@@ -4,7 +4,6 @@ import (
 	"archive/tar"
 	"compress/gzip"
 	"context"
-	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -125,8 +124,8 @@ func (r *Registry) Index(ctx context.Context) (Index, error) {
 		return Index{}, fmt.Errorf("fetch index: HTTP %d from %s", resp.StatusCode, url)
 	}
 
-	var idx registryIndex
-	if err = json.NewDecoder(resp.Body).Decode(&idx); err != nil {
+	idx, err := decodeRegistryIndex(resp.Body)
+	if err != nil {
 		return Index{}, fmt.Errorf("decode index: %w", err)
 	}
 	return Index{Skills: idx.Skills, Aliases: idx.Aliases}, nil
