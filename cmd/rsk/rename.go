@@ -1,11 +1,12 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"io"
 	"path/filepath"
-	"sort"
+	"slices"
 
 	"github.com/spf13/cobra"
 
@@ -147,8 +148,8 @@ func mergeRenames(mod, lock []manifest.Rename) []manifest.Rename {
 			merged = append(merged, r)
 		}
 	}
-	sort.Slice(merged, func(i, j int) bool {
-		return merged[i].Old < merged[j].Old
+	slices.SortFunc(merged, func(a, b manifest.Rename) int {
+		return cmp.Compare(a.Old, b.Old)
 	})
 	return merged
 }

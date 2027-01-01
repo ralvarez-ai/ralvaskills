@@ -5,12 +5,13 @@
 package digest
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -196,7 +197,7 @@ func Measure(projectDir string, pinned []string) Size {
 	for _, e := range entries {
 		size.Largest = append(size.Largest, EntrySize{Name: e.Name, Tokens: EstimateTokens(e.Body)})
 	}
-	sort.SliceStable(size.Largest, func(i, j int) bool { return size.Largest[i].Tokens > size.Largest[j].Tokens })
+	slices.SortStableFunc(size.Largest, func(a, b EntrySize) int { return cmp.Compare(b.Tokens, a.Tokens) })
 	return size
 }
 

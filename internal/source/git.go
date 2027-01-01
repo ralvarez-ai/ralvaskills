@@ -2,6 +2,7 @@ package source
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -12,7 +13,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
-	"sort"
 	"strings"
 	"time"
 
@@ -403,8 +403,8 @@ func (g *Git) buildSkills(
 		return nil, nil, nil, err
 	}
 	skipped = append(skipped, more...)
-	sort.Slice(skills, func(i, j int) bool { return skills[i].Name < skills[j].Name })
-	sort.Slice(skipped, func(i, j int) bool { return skipped[i].Path < skipped[j].Path })
+	slices.SortFunc(skills, func(a, b gitSkill) int { return cmp.Compare(a.Name, b.Name) })
+	slices.SortFunc(skipped, func(a, b skippedPath) int { return cmp.Compare(a.Path, b.Path) })
 	return skills, skipped, clashes, nil
 }
 
@@ -439,7 +439,7 @@ func (g *Git) findSkillDirs(entries []git.TreeEntry) skillDirs {
 		}
 	}
 
-	sort.Strings(found.sorted)
+	slices.Sort(found.sorted)
 	for _, dir := range found.sorted {
 		nested := false
 		for p := path.Dir(dir); p != "."; p = path.Dir(p) {

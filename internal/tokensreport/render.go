@@ -2,9 +2,10 @@ package tokensreport
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"fmt"
-	"sort"
+	"slices"
 	"strings"
 	"time"
 )
@@ -75,8 +76,8 @@ func computeRenderTotals(skills []skill, bundles []bundle) renderTotals {
 	for c := range catMap {
 		catNames = append(catNames, c)
 	}
-	sort.Slice(catNames, func(i, j int) bool {
-		return catMap[catNames[i]].bodyTokens > catMap[catNames[j]].bodyTokens
+	slices.SortFunc(catNames, func(a, b string) int {
+		return cmp.Compare(catMap[b].bodyTokens, catMap[a].bodyTokens)
 	})
 
 	bundledNames := make(map[string]struct{})
@@ -107,8 +108,8 @@ func computeRenderTotals(skills []skill, bundles []bundle) renderTotals {
 			unbundledSkills = append(unbundledSkills, s)
 		}
 	}
-	sort.Slice(unbundledSkills, func(i, j int) bool {
-		return unbundledSkills[i].descTokens > unbundledSkills[j].descTokens
+	slices.SortFunc(unbundledSkills, func(a, b skill) int {
+		return cmp.Compare(b.descTokens, a.descTokens)
 	})
 
 	return renderTotals{
@@ -224,7 +225,7 @@ func writeSessionProfilesSection(buf *bytes.Buffer, bundles []bundle, t renderTo
 		}
 		rows = append(rows, bundleRow{name: b.Name, t: t.bundleTotalsMap[b.Name]})
 	}
-	sort.Slice(rows, func(i, j int) bool { return rows[i].t.descTokens < rows[j].t.descTokens })
+	slices.SortFunc(rows, func(a, b bundleRow) int { return cmp.Compare(a.t.descTokens, b.t.descTokens) })
 	for _, r := range rows {
 		sessionTotal := t.globalTotals.descTokens + r.t.descTokens
 		status := descBudgetStatus(sessionTotal, sessionDescBudget)
@@ -324,8 +325,8 @@ func writeTopicFilesSection(buf *bytes.Buffer, skills []skill) {
 		return
 	}
 
-	sort.Slice(withOther, func(i, j int) bool {
-		return withOther[i].otherTokens > withOther[j].otherTokens
+	slices.SortFunc(withOther, func(a, b skill) int {
+		return cmp.Compare(b.otherTokens, a.otherTokens)
 	})
 	buf.WriteString("## Topic files\n\n")
 	buf.WriteString("Side files in a skill directory other than `STACK.md` and `RECIPES.md` — " +
@@ -334,7 +335,7 @@ func writeTopicFilesSection(buf *bytes.Buffer, skills []skill) {
 		"and are loaded only when the parent skill chooses to read them.\n\n")
 	for _, s := range withOther {
 		files := append([]otherFile(nil), s.otherFiles...)
-		sort.Slice(files, func(i, j int) bool { return files[i].tokens > files[j].tokens })
+		slices.SortFunc(files, func(a, b otherFile) int { return cmp.Compare(b.tokens, a.tokens) })
 		fmt.Fprintf(buf, "- `%s` (~%d tokens total):\n", s.name, s.otherTokens)
 		for _, f := range files {
 			fmt.Fprintf(buf, "  - `%s` — ~%d tokens\n", f.name, f.tokens)
@@ -351,7 +352,7 @@ func writeTrimmingCandidatesSection(buf *bytes.Buffer, skills []skill) {
 		}
 	}
 	byDesc := append([]skill(nil), skills...)
-	sort.Slice(byDesc, func(i, j int) bool { return byDesc[i].descTokens > byDesc[j].descTokens })
+	slices.SortFunc(byDesc, func(a, b skill) int { return cmp.Compare(b.descTokens, a.descTokens) })
 	if len(byDesc) > topDescCount {
 		byDesc = byDesc[:topDescCount]
 	}
@@ -362,7 +363,7 @@ func writeTrimmingCandidatesSection(buf *bytes.Buffer, skills []skill) {
 			buf, "Body > %d tokens — consider moving examples to `RECIPES.md` or topic files:\n\n",
 			bodyThreshold,
 		)
-		sort.Slice(heavyBody, func(i, j int) bool { return heavyBody[i].bodyTokens > heavyBody[j].bodyTokens })
+		slices.SortFunc(heavyBody, func(a, b skill) int { return cmp.Compare(b.bodyTokens, a.bodyTokens) })
 		for _, s := range heavyBody {
 			fmt.Fprintf(buf, "- `%s` (~%d body tokens)\n", s.name, s.bodyTokens)
 		}

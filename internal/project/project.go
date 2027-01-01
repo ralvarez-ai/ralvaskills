@@ -32,6 +32,20 @@ const (
 	Success
 )
 
+// String returns the human-readable level name.
+func (l Level) String() string {
+	switch l {
+	case Info:
+		return "info"
+	case Warn:
+		return "warn"
+	case Success:
+		return "success"
+	default:
+		return fmt.Sprintf("level_%d", l)
+	}
+}
+
 // Notice is one message for the user, in the order it was produced.
 type Notice struct {
 	Level Level

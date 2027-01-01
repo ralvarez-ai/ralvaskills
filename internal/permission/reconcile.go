@@ -26,6 +26,20 @@ const (
 	ModeSkip
 )
 
+// String returns the human-readable permission mode name.
+func (m Mode) String() string {
+	switch m {
+	case ModeAsk:
+		return "ask"
+	case ModeApply:
+		return "apply"
+	case ModeSkip:
+		return "skip"
+	default:
+		return fmt.Sprintf("mode_%d", m)
+	}
+}
+
 // Options configures Reconcile.
 type Options struct {
 	ProjectRoot string

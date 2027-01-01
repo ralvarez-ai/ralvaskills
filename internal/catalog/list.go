@@ -1,9 +1,10 @@
 package catalog
 
 import (
+	"cmp"
 	"context"
 	"fmt"
-	"sort"
+	"slices"
 
 	"go.ralva.dev/ralvaskills/v3/internal/config"
 	"go.ralva.dev/ralvaskills/v3/internal/skill"
@@ -51,11 +52,8 @@ func List(ctx context.Context, chain source.Chain, opts ListOptions) (ListResult
 		res.Skills = keep(res.Skills, func(s skill.Skill) bool { return !s.IsPersonal })
 	}
 
-	sort.Slice(res.Skills, func(i, j int) bool {
-		if res.Skills[i].Source != res.Skills[j].Source {
-			return res.Skills[i].Source < res.Skills[j].Source
-		}
-		return res.Skills[i].Name < res.Skills[j].Name
+	slices.SortFunc(res.Skills, func(a, b skill.Skill) int {
+		return cmp.Or(cmp.Compare(a.Source, b.Source), cmp.Compare(a.Name, b.Name))
 	})
 	return res, nil
 }
@@ -163,6 +161,6 @@ func BundleRows(isLinked func(name string) bool) (rows []BundleRow, warnings []s
 		}
 		rows = append(rows, BundleRow{Bundle: b, Linked: linked, Total: len(b.Skills)})
 	}
-	sort.Slice(rows, func(i, j int) bool { return rows[i].Name < rows[j].Name })
+	slices.SortFunc(rows, func(a, b BundleRow) int { return cmp.Compare(a.Name, b.Name) })
 	return rows, warnings
 }

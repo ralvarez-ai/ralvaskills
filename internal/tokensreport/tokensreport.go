@@ -4,12 +4,13 @@
 package tokensreport
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strings"
 
 	"github.com/pelletier/go-toml/v2"
@@ -156,17 +157,14 @@ func Run(format, sortBy string) (string, error) {
 func sortSkills(skills []skill, sortBy string) error {
 	switch sortBy {
 	case "body":
-		sort.Slice(skills, func(i, j int) bool { return skills[i].bodyTokens > skills[j].bodyTokens })
+		slices.SortFunc(skills, func(a, b skill) int { return cmp.Compare(b.bodyTokens, a.bodyTokens) })
 	case "desc":
-		sort.Slice(skills, func(i, j int) bool { return skills[i].descTokens > skills[j].descTokens })
+		slices.SortFunc(skills, func(a, b skill) int { return cmp.Compare(b.descTokens, a.descTokens) })
 	case "name":
-		sort.Slice(skills, func(i, j int) bool { return skills[i].name < skills[j].name })
+		slices.SortFunc(skills, func(a, b skill) int { return cmp.Compare(a.name, b.name) })
 	case "category":
-		sort.Slice(skills, func(i, j int) bool {
-			if skills[i].category != skills[j].category {
-				return skills[i].category < skills[j].category
-			}
-			return skills[i].name < skills[j].name
+		slices.SortFunc(skills, func(a, b skill) int {
+			return cmp.Or(cmp.Compare(a.category, b.category), cmp.Compare(a.name, b.name))
 		})
 	default:
 		return fmt.Errorf("unknown sort %q: use body, desc, name, or category", sortBy)

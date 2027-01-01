@@ -1,11 +1,12 @@
 package main
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 
 	"github.com/spf13/cobra"
 
@@ -111,7 +112,7 @@ func runListProject(cmd *cobra.Command, opts listOpts) error {
 	for n := range m.Skills {
 		names = append(names, n)
 	}
-	sort.Strings(names)
+	slices.Sort(names)
 
 	rows := make([]listedSkill, 0, len(names))
 	for _, name := range names {
@@ -226,11 +227,8 @@ func runListGlobal(cmd *cobra.Command, opts listOpts) error {
 		return nil
 	}
 
-	sort.Slice(rows, func(i, j int) bool {
-		if rows[i].Tool != rows[j].Tool {
-			return rows[i].Tool < rows[j].Tool
-		}
-		return rows[i].Name < rows[j].Name
+	slices.SortFunc(rows, func(a, b listedSkill) int {
+		return cmp.Or(cmp.Compare(a.Tool, b.Tool), cmp.Compare(a.Name, b.Name))
 	})
 
 	header := []string{headerSource, "Tool", headerName, headerVersion}

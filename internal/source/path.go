@@ -1,6 +1,7 @@
 package source
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"io"
@@ -9,7 +10,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
-	"sort"
+	"slices"
 	"strings"
 
 	"go.ralva.dev/ralvaskills/v3/internal/git"
@@ -139,8 +140,8 @@ func (p *Path) scan() (scanState, error) {
 			return scanState{}, fmt.Errorf("source %s: %w", p.spec.ID, err)
 		}
 	}
-	sort.Slice(st.skills, func(i, j int) bool { return st.skills[i].Name < st.skills[j].Name })
-	sort.Slice(st.skipped, func(i, j int) bool { return st.skipped[i].Path < st.skipped[j].Path })
+	slices.SortFunc(st.skills, func(a, b skill.Skill) int { return cmp.Compare(a.Name, b.Name) })
+	slices.SortFunc(st.skipped, func(a, b Skipped) int { return cmp.Compare(a.Path, b.Path) })
 	return st, nil
 }
 

@@ -1,10 +1,11 @@
 package source
 
 import (
+	"cmp"
 	"fmt"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 
 	"go.ralva.dev/ralvaskills/v3/internal/skill"
 )
@@ -63,7 +64,7 @@ func clashesOf(paths map[string][]string) []Clash {
 			out = append(out, Clash{Name: name, Paths: dirs})
 		}
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	slices.SortFunc(out, func(a, b Clash) int { return cmp.Compare(a.Name, b.Name) })
 	return out
 }
 
