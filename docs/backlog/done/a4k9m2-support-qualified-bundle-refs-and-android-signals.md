@@ -6,10 +6,9 @@ topics:
     - rsk
     - sources
     - landing
-related:
-    - docs/designs/2026-12-31-external-skill-sources-and-bundles.md
-    - docs/adr/0003-source-chain-and-reference-grammar.md
 ---
+References: `docs/designs/2026-12-31-external-skill-sources-and-bundles.md`, `docs/adr/0003-source-chain-and-reference-grammar.md`.
+
 Implemented the in-repo half of the external skill sources design (`2026-12-31-external-skill-sources-and-bundles.md`):
 
 - `internal/config/bundles.go`: decode TOML bundle `source` strings via `skill.SourceFromIdentity` (accepts `@owner/repo` and aliases while keeping `skill.Source.UnmarshalText` strict).
