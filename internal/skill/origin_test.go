@@ -49,6 +49,14 @@ func TestDetectSource(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("registry mode unknown path reports SourcePath", func(t *testing.T) {
+		t.Parallel()
+		got := DetectSource(filepath.FromSlash("/some/from/dir/my-skill"), "", official, registry)
+		if got != SourcePath {
+			t.Errorf("DetectSource(--from in registry mode) = %v, want %v", got, SourcePath)
+		}
+	})
 }
 
 func TestParseGitLink(t *testing.T) {

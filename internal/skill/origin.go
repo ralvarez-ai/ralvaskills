@@ -10,8 +10,9 @@ import (
 const gitLinkParts = 4
 
 // DetectSource determines the origin of a linked skill by matching its path
-// against the known cache roots. It falls back to SourceRegistry in registry
-// mode (repoPath == "") and SourceLocal in local-clone mode.
+// against the known cache roots. It falls back to SourcePath when no known
+// root matches (e.g. a link installed with --from) in registry mode
+// (repoPath == ""), and SourceLocal in local-clone mode.
 func DetectSource(skillPath, repoPath, officialCachePath, registryCachePath string) Source {
 	sp := filepath.ToSlash(filepath.Clean(skillPath))
 	if repoPath != "" && strings.HasPrefix(sp, filepath.ToSlash(filepath.Clean(repoPath))+"/") {
@@ -24,7 +25,7 @@ func DetectSource(skillPath, repoPath, officialCachePath, registryCachePath stri
 		return SourceOfficial
 	}
 	if repoPath == "" {
-		return SourceRegistry
+		return SourcePath
 	}
 	return SourceLocal
 }
