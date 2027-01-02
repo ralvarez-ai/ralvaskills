@@ -1,12 +1,13 @@
 {
   "version": 2,
-  "generated_at": "2027-01-02T01:44:07Z",
+  "generated_at": "2027-01-02T01:51:16Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
     "explainer-architect": "explainer-designer",
     "hexagonal-arch": "hexagonal-architecture",
     "ml-conference-paper-architect": "ml-paper-format",
+    "mockup-architect": "mockup-kit",
     "narration-architect": "narration-writer",
     "web-app-planner": "app-planner",
     "web-app-reviewer": "app-reviewer",
@@ -67,10 +68,22 @@
         }
       }
     },
+    "ai-ux-designer": {
+      "name": "ai-ux-designer",
+      "description": "Agentic AI product UX: supervision over chat, Ask/Plan/Agent/Debug modes, autonomy dial, risk-tiered HITL approvals, untrusted model-output rendering, live tool traces, streaming scroll, mid-stream steering, turn rewind, and context chips. Use when designing AI agent interfaces.",
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "version": "1.0.0",
+          "published_at": "2027-01-02T01:51:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ai-ux-designer@v1.0.0/ai-ux-designer-v1.0.0.tar.gz"
+        }
+      }
+    },
     "android-architect": {
       "name": "android-architect",
       "description": "Native Android and Jetpack Compose standards - AGP 9 built-in Kotlin, Compose BOM and SDK pairing, core library desugaring, KMP-ready day-one library choices and platform boundaries, Room with SQLCipher and schema export, Keystore AES-GCM and Tink (no EncryptedSharedPreferences), OIDC PKCE and Credential Manager passkeys, WorkManager, Glance widgets, Play Vitals and GlitchTip, Roborazzi matrix and TalkBack accessibility. Use when scaffolding, writing, or reviewing native Android Kotlin apps.",
-      "latest": "1.9.0",
+      "latest": "1.9.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -131,6 +144,11 @@
           "version": "1.9.0",
           "published_at": "2027-01-02T01:44:07Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/android-architect@v1.9.0/android-architect-v1.9.0.tar.gz"
+        },
+        "1.9.1": {
+          "version": "1.9.1",
+          "published_at": "2027-01-02T01:51:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/android-architect@v1.9.1/android-architect-v1.9.1.tar.gz"
         }
       }
     },
@@ -184,7 +202,7 @@
     "app-planner": {
       "name": "app-planner",
       "description": "Plan a website, web app or native app before building it - requirements, top flows, screen map and URL map, target platform and form-factor matrix, layouts, static vs SSR vs SPA, framework choice, boundaries, data and state, auth, quality budgets, delivery order, agentic design loop. Use when starting a new site, web or native app, or adding a new set of screens to one. One feature is feature-planner; a portfolio concept is website-concept-designer.",
-      "latest": "2.2.0",
+      "latest": "2.2.1",
       "versions": {
         "2.0.0": {
           "version": "2.0.0",
@@ -205,6 +223,11 @@
           "version": "2.2.0",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/app-planner@v2.2.0/app-planner-v2.2.0.tar.gz"
+        },
+        "2.2.1": {
+          "version": "2.2.1",
+          "published_at": "2027-01-02T01:51:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/app-planner@v2.2.1/app-planner-v2.2.1.tar.gz"
         }
       }
     },
@@ -369,7 +392,7 @@
     "brand-identity-designer": {
       "name": "brand-identity-designer",
       "description": "Visual identity and logo system design in dated proposal rounds - audit legacy assets, define palette, type and shape tokens, iterate lockups and short marks at small sizes, test contrast, clear space and rights, export vector masters and record ADRs. Use when auditing a brand, creating or refining a logo, choosing tokens or writing usage rules.",
-      "latest": "1.1.0",
+      "latest": "1.1.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -390,6 +413,11 @@
           "version": "1.1.0",
           "published_at": "2027-01-02T01:44:07Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/brand-identity-designer@v1.1.0/brand-identity-designer-v1.1.0.tar.gz"
+        },
+        "1.1.1": {
+          "version": "1.1.1",
+          "published_at": "2027-01-02T01:51:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/brand-identity-designer@v1.1.1/brand-identity-designer-v1.1.1.tar.gz"
         }
       }
     },
@@ -1796,6 +1824,18 @@
         }
       }
     },
+    "ide-ui-designer": {
+      "name": "ide-ui-designer",
+      "description": "Accessible, responsive browser IDE and code-editor UI craft: CodeMirror 6 vs Monaco, multi-pane shell, mode separation, Tab focus-trap escape, optimistic merge, inline diffs, forced-colors contrast. Use when designing or reviewing web IDEs, editors, or developer workspaces.",
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "version": "1.0.0",
+          "published_at": "2027-01-02T01:51:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ide-ui-designer@v1.0.0/ide-ui-designer-v1.0.0.tar.gz"
+        }
+      }
+    },
     "improve-codebase-architecture": {
       "name": "improve-codebase-architecture",
       "description": "Find deepening and consolidation opportunities in a codebase, informed by CONTEXT.md and docs/adr/. Use when asked to improve architecture, make code more testable or AI-navigable.",
@@ -1873,7 +1913,7 @@
     "kotlin-architect": {
       "name": "kotlin-architect",
       "description": "Kotlin 2.5 language and toolchain standards - K2 compiler, explicit API and null safety, sealed errors, structured concurrency and Flow, kotlinx.serialization, Gradle Kotlin DSL and version catalogs, KSP, ktlint and detekt, KMP-ready day-one library choices and seams. Use when writing, reviewing or scaffolding Kotlin JVM or multiplatform code.",
-      "latest": "1.5.0",
+      "latest": "1.5.1",
       "versions": {
         "1.1.0": {
           "version": "1.1.0",
@@ -1909,6 +1949,11 @@
           "version": "1.5.0",
           "published_at": "2027-01-02T01:44:07Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/kotlin-architect@v1.5.0/kotlin-architect-v1.5.0.tar.gz"
+        },
+        "1.5.1": {
+          "version": "1.5.1",
+          "published_at": "2027-01-02T01:51:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/kotlin-architect@v1.5.1/kotlin-architect-v1.5.1.tar.gz"
         }
       }
     },
@@ -1972,7 +2017,7 @@
     "latex-architect": {
       "name": "latex-architect",
       "description": "LaTeX document standards on TeX Live 2026 - latexmk-only builds, preamble and package-order discipline, biblatex + biber bibliographies, semantic cross-references (zref-clever, siunitx, booktabs), float and math conventions, chktex/latexindent gates. Use when writing, building, structuring, or reviewing LaTeX documents, papers, reports, or theses.",
-      "latest": "1.3.0",
+      "latest": "1.3.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2008,6 +2053,11 @@
           "version": "1.3.0",
           "published_at": "2027-01-02T01:44:07Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/latex-architect@v1.3.0/latex-architect-v1.3.0.tar.gz"
+        },
+        "1.3.1": {
+          "version": "1.3.1",
+          "published_at": "2027-01-02T01:51:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/latex-architect@v1.3.1/latex-architect-v1.3.1.tar.gz"
         }
       }
     },
@@ -2046,7 +2096,7 @@
     "manim-architect": {
       "name": "manim-architect",
       "description": "Manim Community 0.22 explainer scenes for formal objects that change shape (graphs, formulas, tables, traces) - LaTeX scaling, narration-timed base class and sections file, ordered cue checks, flow scenes, legibility budgets, teaching helpers, per-scene audio muxing, 1080p review renders, and key traps. Use when writing, structuring, rendering, or reviewing Manim scenes, standalone or inside Remotion.",
-      "latest": "1.3.4",
+      "latest": "1.3.5",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2087,6 +2137,11 @@
           "version": "1.3.4",
           "published_at": "2027-01-02T01:44:07Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/manim-architect@v1.3.4/manim-architect-v1.3.4.tar.gz"
+        },
+        "1.3.5": {
+          "version": "1.3.5",
+          "published_at": "2027-01-02T01:51:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/manim-architect@v1.3.5/manim-architect-v1.3.5.tar.gz"
         }
       }
     },
@@ -2233,7 +2288,7 @@
     "ml-paper-format": {
       "name": "ml-paper-format",
       "description": "ML conference paper formatting for NeurIPS, ICML, ICLR, and AAAI - official style-file usage, anonymization and camera-ready toggles, page-limit accounting, natbib citations, standard paper skeleton, reproducibility checklists, appendix and supplementary rules, desk-reject checks. Use when writing, formatting, or submitting a machine-learning conference paper.",
-      "latest": "2.1.1",
+      "latest": "2.1.2",
       "versions": {
         "2.0.0": {
           "version": "2.0.0",
@@ -2259,12 +2314,18 @@
           "version": "2.1.1",
           "published_at": "2027-01-02T01:44:07Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ml-paper-format@v2.1.1/ml-paper-format-v2.1.1.tar.gz"
+        },
+        "2.1.2": {
+          "version": "2.1.2",
+          "published_at": "2027-01-02T01:51:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ml-paper-format@v2.1.2/ml-paper-format-v2.1.2.tar.gz"
         }
       }
     },
     "mockup-architect": {
       "name": "mockup-architect",
       "description": "Standards for self-contained HTML UI mockups - dated folders, shared asset library, CSS tokens, pv-bar variant switcher, lifecycle rules, lo-fi wireframes, native screenshot baselines and static verification (check_mockups.py, snapshot.py). Use when wireframing, drawing, comparing, retrofitting or cleaning up UI mockups and proposals.",
+      "deprecated": true,
       "latest": "1.9.2",
       "versions": {
         "1.0.0": {
@@ -2344,10 +2405,22 @@
         }
       }
     },
+    "mockup-kit": {
+      "name": "mockup-kit",
+      "description": "Standards for self-contained HTML UI mockups - dated folders, shared asset library, CSS tokens, pv-bar variant switcher, lifecycle rules, lo-fi wireframes, native screenshot baselines and static verification (check_mockups.py, snapshot.py). Use when wireframing, drawing, comparing, retrofitting or cleaning up UI mockups and proposals.",
+      "latest": "2.0.0",
+      "versions": {
+        "2.0.0": {
+          "version": "2.0.0",
+          "published_at": "2027-01-02T01:51:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/mockup-kit@v2.0.0/mockup-kit-v2.0.0.tar.gz"
+        }
+      }
+    },
     "motion-designer": {
       "name": "motion-designer",
       "description": "Cross-surface motion systems and web animation design - surface-to-tooling matrix (CSS/WAAPI, Canvas 2D, motion/react, anime.js, GSAP, Remotion, Manim), motion tokens, compositor budgets, SVG/scroll choreography, View Transitions and WCAG 2.2 reduced-motion gates. Use when choosing a motion stack, designing tokens or sandboxes, or reviewing motion accessibility.",
-      "latest": "1.4.0",
+      "latest": "1.4.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2373,6 +2446,11 @@
           "version": "1.4.0",
           "published_at": "2027-01-02T01:44:07Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/motion-designer@v1.4.0/motion-designer-v1.4.0.tar.gz"
+        },
+        "1.4.1": {
+          "version": "1.4.1",
+          "published_at": "2027-01-02T01:51:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/motion-designer@v1.4.1/motion-designer-v1.4.1.tar.gz"
         }
       }
     },
@@ -2548,7 +2626,7 @@
     "notebook-source-writer": {
       "name": "notebook-source-writer",
       "description": "Turn a repository into grounded Markdown sources for Gemini Notebook (NotebookLM) video and audio overviews - one idea per doc, pipelines, code and design ideas with path:line citations, provenance labels, glossary, narrative arc, prompt pack and a stdlib validator. Use when asked to build NotebookLM or Gemini Notebook source docs, explain a repo's pipelines or code for learning, or create a repo-to-video source pack.",
-      "latest": "1.4.0",
+      "latest": "1.4.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2584,6 +2662,11 @@
           "version": "1.4.0",
           "published_at": "2027-01-02T01:44:07Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/notebook-source-writer@v1.4.0/notebook-source-writer-v1.4.0.tar.gz"
+        },
+        "1.4.1": {
+          "version": "1.4.1",
+          "published_at": "2027-01-02T01:51:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/notebook-source-writer@v1.4.1/notebook-source-writer-v1.4.1.tar.gz"
         }
       }
     },
@@ -2916,7 +2999,7 @@
     "remotion-architect": {
       "name": "remotion-architect",
       "description": "Remotion 4.0.542 programmatic video - compositions, frame-deterministic animation (interpolate, spring), Sequence/Series/TransitionSeries timing, assets and fonts, Zod props and calculateMetadata, Studio, CLI/SSR/Lambda rendering, licensing. Includes a guide for explainer videos (scene kinds, A/B variants, flow scenes drawn with SVG, a legibility floor, embedding a Manim clip). Use when building, structuring, rendering, or reviewing a Remotion video project.",
-      "latest": "1.3.1",
+      "latest": "1.3.2",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2947,6 +3030,11 @@
           "version": "1.3.1",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/remotion-architect@v1.3.1/remotion-architect-v1.3.1.tar.gz"
+        },
+        "1.3.2": {
+          "version": "1.3.2",
+          "published_at": "2027-01-02T01:51:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/remotion-architect@v1.3.2/remotion-architect-v1.3.2.tar.gz"
         }
       }
     },
@@ -3172,7 +3260,7 @@
     "reveal-js-architect": {
       "name": "reveal-js-architect",
       "description": "reveal.js 6.0.1 presentation architecture - section/fragment structure, HTML vs Markdown-mode authoring, theming, plugin config, Reveal.initialize() options, vanilla setup, React extension via @revealjs/react 0.2.1. Use when building, structuring, or reviewing a reveal.js deck.",
-      "latest": "1.1.2",
+      "latest": "1.1.3",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -3203,6 +3291,11 @@
           "version": "1.1.2",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/reveal-js-architect@v1.1.2/reveal-js-architect-v1.1.2.tar.gz"
+        },
+        "1.1.3": {
+          "version": "1.1.3",
+          "published_at": "2027-01-02T01:51:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/reveal-js-architect@v1.1.3/reveal-js-architect-v1.1.3.tar.gz"
         }
       }
     },
@@ -3246,7 +3339,7 @@
     "rsk-guide": {
       "name": "rsk-guide",
       "description": "Operator's guide to the rsk CLI: .rsk/ manifests (new, install, pin, update, sync), sources and trust, tool permissions, bundles, global installs, and rsk mcp. Use when mentioning rsk, installing or pinning skills, configuring sources, or starting a project.",
-      "latest": "0.8.0",
+      "latest": "0.8.1",
       "versions": {
         "0.3.0": {
           "version": "0.3.0",
@@ -3322,6 +3415,11 @@
           "version": "0.8.0",
           "published_at": "2027-01-02T01:44:07Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/rsk-guide@v0.8.0/rsk-guide-v0.8.0.tar.gz"
+        },
+        "0.8.1": {
+          "version": "0.8.1",
+          "published_at": "2027-01-02T01:51:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/rsk-guide@v0.8.1/rsk-guide-v0.8.1.tar.gz"
         }
       }
     },
@@ -3501,7 +3599,7 @@
     "social-post-designer": {
       "name": "social-post-designer",
       "description": "Spec-driven social media posts, carousels, stories and reels at volume - safe-zone rules, series rhythm, YAML/JSON specs rendered by HTML/CSS tokens, automated checks, critique rubric, captions, alt text and approval queue. Use when designing social templates, planning a feed or rendering posts from catalog data; not for brand identity or Remotion video.",
-      "latest": "1.2.0",
+      "latest": "1.2.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -3517,6 +3615,11 @@
           "version": "1.2.0",
           "published_at": "2027-01-02T01:44:07Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/social-post-designer@v1.2.0/social-post-designer-v1.2.0.tar.gz"
+        },
+        "1.2.1": {
+          "version": "1.2.1",
+          "published_at": "2027-01-02T01:51:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/social-post-designer@v1.2.1/social-post-designer-v1.2.1.tar.gz"
         }
       }
     },
@@ -3570,7 +3673,7 @@
     "storybook-architect": {
       "name": "storybook-architect",
       "description": "Storybook 11 standards - CSF3 stories, decorator and toolbar layers, play-function interaction tests, Vitest and a11y addons, MSW fixtures, visual regression, CI, and the agent skill/MCP surface. Use when writing or reviewing stories, configuring .storybook/, or deciding where UI proposals live.",
-      "latest": "0.6.1",
+      "latest": "0.6.2",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -3611,6 +3714,11 @@
           "version": "0.6.1",
           "published_at": "2027-01-02T01:44:07Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/storybook-architect@v0.6.1/storybook-architect-v0.6.1.tar.gz"
+        },
+        "0.6.2": {
+          "version": "0.6.2",
+          "published_at": "2027-01-02T01:51:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/storybook-architect@v0.6.2/storybook-architect-v0.6.2.tar.gz"
         }
       }
     },
@@ -3654,7 +3762,7 @@
     "svg-designer": {
       "name": "svg-designer",
       "description": "Pure-vector SVG craft for brand marks, icons and diagrams - integer viewBox geometry, font-to-path outlining, evenodd cutouts, circular-crop avatar math, light/dark/mono variants, sanitized delivery, PNG export and stdlib SVG linting. Use when authoring, auditing, optimizing or exporting SVG logos, icons, badges or technical diagrams.",
-      "latest": "1.1.1",
+      "latest": "1.1.2",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -3670,6 +3778,11 @@
           "version": "1.1.1",
           "published_at": "2027-01-02T01:44:07Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/svg-designer@v1.1.1/svg-designer-v1.1.1.tar.gz"
+        },
+        "1.1.2": {
+          "version": "1.1.2",
+          "published_at": "2027-01-02T01:51:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/svg-designer@v1.1.2/svg-designer-v1.1.2.tar.gz"
         }
       }
     },
@@ -3871,7 +3984,7 @@
     "ui-ux-architect": {
       "name": "ui-ux-architect",
       "description": "UI/UX standards for web, mobile and desktop - layout, visual hierarchy, flows, motion, WCAG 2.2 AA, design tokens, four states, adaptive platforms, mobile craft, agentic AI UX and browser IDEs. Use when designing, building or reviewing screens, flows, components or cross-platform design systems. Audit running apps with app-reviewer.",
-      "latest": "1.14.1",
+      "latest": "1.15.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -3937,6 +4050,11 @@
           "version": "1.14.1",
           "published_at": "2027-01-02T01:44:07Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.14.1/ui-ux-architect-v1.14.1.tar.gz"
+        },
+        "1.15.0": {
+          "version": "1.15.0",
+          "published_at": "2027-01-02T01:51:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.15.0/ui-ux-architect-v1.15.0.tar.gz"
         },
         "1.2.0": {
           "version": "1.2.0",
@@ -4101,7 +4219,7 @@
     "website-concept-designer": {
       "name": "website-concept-designer",
       "description": "Pre-code website concept design - interactively walk six stages (purpose, audience, content, tone, visual direction, synthesis) to output 2-3 distinct concept directions with a URL-level sitemap and an 80-column ASCII homepage wireframe. Use when planning a new personal site, portfolio or landing page before code; apps use app-planner.",
-      "latest": "2.1.1",
+      "latest": "2.1.2",
       "versions": {
         "2.0.0": {
           "version": "2.0.0",
@@ -4132,6 +4250,11 @@
           "version": "2.1.1",
           "published_at": "2027-01-02T01:44:07Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/website-concept-designer@v2.1.1/website-concept-designer-v2.1.1.tar.gz"
+        },
+        "2.1.2": {
+          "version": "2.1.2",
+          "published_at": "2027-01-02T01:51:16Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/website-concept-designer@v2.1.2/website-concept-designer-v2.1.2.tar.gz"
         }
       }
     }
