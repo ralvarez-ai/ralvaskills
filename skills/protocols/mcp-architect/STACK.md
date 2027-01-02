@@ -12,7 +12,7 @@ This skill pins **protocol-level** spec revisions and the **Python + Go** SDK ru
 | Python - `mcp` | ≥2.0.0 (first PyPI release targeting 2026-07-28; verify exact minor against the package changelog before pinning) | Official Python SDK (PyPI `mcp`); ships FastMCP server, stdio + Streamable HTTP, OAuth helpers. FastMCP 4.0 adds first-class stateless interactivity (MRTR) and the Tasks extension |
 | Python - `pydantic` | 2.x | Tool input/output schema + validation; matches [python-architect](../../languages/python-architect/STACK.md). Schemas now support full JSON Schema 2020-12 (`oneOf`/`anyOf`/`allOf`, `$ref`) per spec 2026-07-28 |
 | Python - `httpx` | 0.28+ | Client HTTP for tools that call upstream APIs |
-| Python - `pytest` + `pytest-asyncio` | 9.x / 0.24+ | Test framework |
+| Python - `pytest` + `pytest-asyncio` | 9.x / 1.5 | Test framework (matches [python-architect](../../languages/python-architect/STACK.md)) |
 | Go - `github.com/modelcontextprotocol/go-sdk` | ≥1.7.0 (first tag targeting 2026-07-28; latest is v1.8.0 - the module stayed on the v1 major, **there is no v2**) | Official Go SDK (maintained with Google); Tier-1 SDK for spec 2026-07-28; packages: `mcp`, `jsonrpc`, `auth`, `oauthex` |
 | Go - `github.com/atombender/go-jsonschema` | ≥0.24.0 | Generates Go types from JSON Schema (the `jsonschemagen` tool, invoked as the module root, not `cmd/jsonschemagen`). For servers with >10 tools - see [RECIPES §12](RECIPES.md#12-schema-driven-tool-contracts-go) |
 | Go runtime | 1.27 | Matches [go-architect](../../languages/go-architect/STACK.md) |

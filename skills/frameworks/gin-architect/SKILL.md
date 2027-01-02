@@ -1,6 +1,6 @@
 ---
 name: gin-architect
-version: 1.3.1
+version: 1.3.2
 description: Framework-specific delta on rest-api-architect - Gin 1.12 on Go 1.27. Feature layout, struct-tag validation, RFC 9457 errors, in-house JWT or external IdP, route groups for URL-prefix versioning, OpenAPI. Read rest-api-architect first for the cross-cutting REST conventions. Use when scaffolding or reviewing a Gin service.
 ---
 
@@ -82,12 +82,12 @@ A central `problem` package emits `application/problem+json` (per [rest-api-arch
 
 Outermost first; order matters.
 
-Skeleton (`gin.New()` + `RequestID`, `SLog`, `Recovery`, `CORS`, `gzip`) in [RECIPES.md](RECIPES.md#middleware-order).
+Skeleton (`gin.New()` + `RequestID`, `SLog`, `CORS`, `CustomRecovery`, `gzip`) in [RECIPES.md](RECIPES.md#middleware-order).
 
 - **Never `gin.Default()`** in production - call `gin.SetMode(gin.ReleaseMode)`, start from `gin.New()`, and wire `slog` + `gin.CustomRecovery(problemRecovery)` instead (its default logger writes unstructured text synchronously to stdout, and default `Recovery()` returns an empty 500).
 - **Lock down trusted proxies:** Gin trusts all proxies by default, allowing `X-Forwarded-For` spoofing. Call `r.SetTrustedProxies([]string{...})` explicitly (or `nil` when not behind a proxy).
 - **Keep global middleware lean:** attach auth, rate-limiting, and body limits to the `r.Group()` routes that need them.
-- **Recovery before CORS** - a panic that bypasses CORS handler returns no headers; the browser shows a misleading CORS error.
+- **CORS outside Recovery** - CORS must wrap `CustomRecovery` so a recovered panic still returns CORS headers; otherwise the browser drops the 500 response and shows a misleading CORS error.
 
 ## 10. Concurrency, not "background tasks"
 

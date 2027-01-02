@@ -18,7 +18,7 @@
 | stretchr/testify | 1.11 | Assertions, mocks, suites |
 | testcontainers/testcontainers-go | 0.42 | Docker-backed integration tests (real Postgres/Redis/Kafka/etc.) |
 | uber-go/fx | 1.24 | DI graph wiring |
-| golang-migrate/migrate | 4.19 | SQL migrations (versioned up/down) |
+| golang-migrate/migrate | 4.19 | SQL migrations (forward-only; legacy up/down when explicitly required) |
 | buf | 1.73 | Proto toolchain (linter, breaking-change detector) |
 | golangci-lint | 2.15 | Aggregated linter (staticcheck + govet + revive + goimports + dozens more); v2 config schema |
 | moby/moby/client | 0.6 | Docker Engine API client (`ContainerInspect`, `ContainerStats`, `ContainerLogs`, `NetworkList`, `ServerVersion`) |

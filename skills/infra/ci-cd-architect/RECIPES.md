@@ -225,7 +225,7 @@ AWS trust policy on the role (`gha-deploy`):
         "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
       },
       "StringLike": {
-        "token.actions.githubusercontent.com:sub": "repo:ralvarezdev/ralvaskills:ref:refs/heads/main"
+        "token.actions.githubusercontent.com:sub": "repo:org/repo:ref:refs/heads/main"
       }
     }
   }]
@@ -357,7 +357,7 @@ Consume from another repo:
 ```yaml
 jobs:
   ci:
-    uses: ralvarezdev/ci-workflows/.github/workflows/reusable-go-ci.yaml@<sha>
+    uses: org/ci-workflows/.github/workflows/reusable-go-ci.yaml@<sha>
 ```
 
 ---

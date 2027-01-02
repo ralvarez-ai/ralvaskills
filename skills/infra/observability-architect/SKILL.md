@@ -1,6 +1,6 @@
 ---
 name: observability-architect
-version: 1.2.1
+version: 1.2.2
 description: Application-side observability - structured logs, Prometheus metrics, OTel traces, signal correlation, sampling (head vs Collector tail sampling), PII discipline, RED+USE. Use when instrumenting code, naming metrics, or auditing what a service emits.
 ---
 
@@ -136,9 +136,9 @@ What to measure for *every* service.
 ### SLOs
 
 - **One SLO per critical user journey.** Not per endpoint - per *journey*. "User can place an order in < 500ms 99% of the time."
-- **Error budget** = `1 - SLO`. Track burn rate; alert on fast burn.
+- **Error budget** = `1 - SLO` (where `SLO` is a fraction like `0.999`, not `99.9`). Track burn rate; alert on fast burn.
 - **Don't write more than 3-5 SLOs per service.** More and no one watches any of them.
-- **Multi-window, multi-burn-rate alerts** (Google SRE Workbook Ch. 5; see [grafana-architect §5](../grafana-architect/SKILL.md#5-alerting---grafana-unified-alerting)): page on `(1h > 14.4x AND 5m > 14.4x) OR (6h > 6x AND 30m > 6x)`; ticket on `(3d > 1x AND 6h > 1x)`. Avoids both alert noise and slow detection.
+- **Multi-window, multi-burn-rate alerts** (Google SRE Workbook Ch. 5): canonical thresholds, zero-traffic `NaN` guards, and Unified Alerting YAML live in [grafana-architect §5](../grafana-architect/SKILL.md#5-alerting---grafana-unified-alerting). Avoids both alert noise and slow detection.
 
 ## 9. Language wiring
 

@@ -549,7 +549,7 @@ tasks:
   release:android:aab:
     vars:
       KEYDIR:
-        sh: echo "${SECRETS_DIR:-$HOME/Secrets}/android"
+        sh: echo "${SECRETS_DIR:-$HOME/.local/share/secrets}/android"
     preconditions:
       - sh: test -f "{{.KEYDIR}}/upload-keystore.p12"
         msg: "no upload keystore at {{.KEYDIR}}"

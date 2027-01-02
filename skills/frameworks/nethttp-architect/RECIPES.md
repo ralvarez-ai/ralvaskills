@@ -103,7 +103,7 @@ func RequestID(next http.Handler) http.Handler {
 }
 
 handler := Chain(mux,
-    RequestID, SLog, Recover, CORS(cfg.CORS), GZip,
+    RequestID, SLog, CORS(cfg.CORS), Recover, GZip,
 )
 ```
 

@@ -1,7 +1,7 @@
 ---
 name: svg-designer
-version: 1.1.0
-description: Pure-vector SVG craft for brand marks, icons and diagrams - integer viewBox geometry, font-to-path outlining, fill-rule evenodd cutouts, circular-crop avatar math, light/dark/mono variants, accessible and sanitized delivery, PNG raster export and stdlib SVG linting. Use when authoring, auditing, optimizing or exporting SVG logos, icons, badges or technical diagrams; not for full brand strategy (brand-identity-designer) or animation choreography (motion-designer).
+version: 1.1.1
+description: Pure-vector SVG craft for brand marks, icons and diagrams - integer viewBox geometry, font-to-path outlining, evenodd cutouts, circular-crop avatar math, light/dark/mono variants, sanitized delivery, PNG export and stdlib SVG linting. Use when authoring, auditing, optimizing or exporting SVG logos, icons, badges or technical diagrams.
 ---
 
 # SVG designer

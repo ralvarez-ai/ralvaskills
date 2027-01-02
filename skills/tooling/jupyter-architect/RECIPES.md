@@ -6,7 +6,7 @@ Reference skeletons for [SKILL.md](SKILL.md). Names use a housing regression exe
 
 ```text
 <repo>/
-├── ej3.ipynb               # the only notebook
+├── analysis.ipynb          # the only notebook
 ├── src/housing/
 │   ├── __init__.py
 │   ├── config.py           # constants, paths, StrEnum axes, dataclasses
@@ -215,7 +215,7 @@ tasks:
 
   nb:run:
     desc: Execute the notebook headless into a temp dir, replace atomically only if sources are unchanged
-    cmd: uv run python scripts/run_notebook.py {{.NB | default "ej3.ipynb"}}
+    cmd: uv run python scripts/run_notebook.py {{.NB | default "analysis.ipynb"}}
 
   nb:cache:clear:
     desc: Delete fit caches (keeps tuned models unless ALL=1)

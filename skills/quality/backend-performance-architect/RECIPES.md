@@ -273,6 +273,19 @@ Pair it with a queue-depth or pool-saturation signal so the limit reflects press
 
 ## 5. Go transport choices
 
+| Need | Choice |
+|---|---|
+| Unary internal RPC between services | Connect or gRPC unary over one pooled channel; HTTP/2 where available |
+| Browser and mixed clients | REST or Connect - native gRPC needs a gRPC-Web proxy |
+| Interactive, both sides push (telemetry, collaborative, long jobs with client steering) | Native gRPC bidi (`h2c`) or Connect bidi over HTTP/2 |
+| One-way progress or subscription | Server-stream; or a message bus if the consumer may be offline |
+| Maximum raw throughput on one narrow, HTTP/1.1-only endpoint | `fasthttp` on an isolated listener, measured against the baseline |
+
+Two honest notes that save weeks:
+
+- **Bidi does not reduce request/response count.** Every request still needs a response. It buys session semantics - server-initiated messages, cancellation, one connection with backpressure - not fewer round trips. If the goal is "fewer calls", batch or cache.
+- **`fasthttp` is a narrow tool.** It wins on trivial handlers (roughly 1.5x-4x in microbenchmarks) and loses the `net/http` ecosystem: middleware, request-context cancellation, HTTP/2, streaming, `httptest`. Without cancellation, an abandoned request still burns CPU - a real problem for deliberately expensive work such as password hashing. Never migrate the main API; isolate a single hot endpoint on its own listener and benchmark it against the baseline before believing the number.
+
 **Reuse one channel per target.**
 
 ```go

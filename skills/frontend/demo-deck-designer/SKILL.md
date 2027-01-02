@@ -1,6 +1,6 @@
 ---
 name: demo-deck-designer
-version: 2.0.3
+version: 2.0.4
 description: Design slide-deck specifications - slide budget, narrative arc, splitting rule, takeaway-led titles, body word budgets, per-slide layout from a fixed catalog. Outputs one `.md` slide-by-slide; never HTML/PDF/PPTX. Always interviews for language + core info first. Use when authoring presentation specs.
 ---
 
@@ -11,7 +11,7 @@ Design and refine **slide-deck specifications** as a markdown document. Each sli
 ## 1. Scope boundaries
 
 - **Output is always one `.md` file.** No HTML, PDF, PPTX, image generation, or styling code. If the user asks for a rendered deck, refuse and offer the `.md` instead.
-- **Pairs with - but is distinct from - [[demo-script-designer]].** This skill defines what the audience *sees on each slide*; the script skill defines what the presenter *says*. Both can be produced for the same demo, but they are separate deliverables.
+- **Pairs with - but is distinct from - [demo-script-designer](../demo-script-designer/SKILL.md).** This skill defines what the audience *sees on each slide*; the script skill defines what the presenter *says*. Both can be produced for the same demo, but they are separate deliverables.
 - **Visual exemplar.** If the user supplies a reference HTML deck, it shows how the layouts look when rendered. The skill never reproduces or regenerates that HTML - it only mines layout *shapes* from it. The full layout catalog and design conventions live in [LAYOUTS.md](LAYOUTS.md).
 
 ## 2. Interview-first protocol
@@ -99,7 +99,7 @@ Each layout has a word-budget sweet spot (e.g. `cover`/`quote` ≤40, `title-bul
 
 ### 5.6 Speaker notes scope
 
-Notes capture the *why* and timing cues ("pause here", "answer the question they'll have"). Notes never restate slide text. Keep them ≤40 words per slide. For full narration, hand off to [[demo-script-designer]].
+Notes capture the *why* and timing cues ("pause here", "answer the question they'll have"). Notes never restate slide text. Keep them ≤40 words per slide. For full narration, hand off to [demo-script-designer](../demo-script-designer/SKILL.md).
 
 ## 6. Per-slide specification format
 

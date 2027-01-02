@@ -1,6 +1,6 @@
 ---
 name: improve-codebase-architecture
-version: 1.2.4
+version: 1.2.5
 description: Find deepening and consolidation opportunities in a codebase, informed by CONTEXT.md and docs/adr/. Use when asked to improve architecture, make code more testable or AI-navigable.
 ---
 
@@ -54,7 +54,7 @@ Apply the **deletion test** to anything you suspect is shallow: imagine deleting
 
 ### 2. Present candidates as an HTML report
 
-Write a self-contained HTML file to the OS temp directory so nothing lands in the repo. Resolve the temp dir from `$TMPDIR`, falling back to `/tmp` (or `%TEMP%` on Windows), and write to `<tmpdir>/architecture-review-<timestamp>.html` so each run gets a fresh file. Open it for the user - `xdg-open <path>` on Linux, `open <path>` on macOS, `start <path>` on Windows - and tell them the absolute path.
+For a throwaway non-persisted review, write a self-contained HTML file to an explicit `--out` path or `$TMPDIR` (falling back to `/tmp`, or `%TEMP%` on Windows) as `<tmpdir>/architecture-review-<timestamp>.html` so nothing lands in the repo. Open it for the user (`xdg-open <path>` on Linux, `open <path>` on macOS, `start <path>` on Windows) and tell them the absolute path. Persisted review findings belong in `docs/reviews/` of the owning repo (matching [docs-architect](../../workflows/docs-architect/SKILL.md)), never committed from `/tmp`.
 
 The report uses **Tailwind via CDN** and **Mermaid via CDN**; mix Mermaid (graph-shaped relationships: call graphs, dependencies, sequences) with hand-built divs/SVG (editorial visuals: mass diagrams, cross-sections, collapse animations). Each candidate gets a **before/after visualisation**. Be visual.
 

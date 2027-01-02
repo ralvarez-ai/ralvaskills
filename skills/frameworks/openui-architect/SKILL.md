@@ -1,6 +1,6 @@
 ---
 name: openui-architect
-version: 0.2.0
+version: 0.2.1
 description: OpenUI 1.x Generative UI - Zod component libraries, generated system prompts, streamed OpenUI Lang rendering, agent-side vs UI-side tools, typed actions, and trust boundaries. Use when adding an agentic chat that renders generated UI to an app, designing an OpenUI component library, or reviewing an OpenUI integration.
 ---
 
@@ -61,20 +61,9 @@ upstream docs at [openui.com/docs](https://openui.com/docs).
   accuracy. Start at 5-12 components; add one only when a real answer cannot be expressed.
 - **Nesting and state.** Containers accept arrays of `.ref` or unions and render children with
   `renderNode(props.children)`. Interactive props use `action()` and `useTriggerAction()`;
-  editable bindings use `reactive()` and `useStateField()` only where needed.
-
-```tsx
-const MetricCard = defineComponent({
-  name: "MetricCard",
-  description: "One labelled money or count metric.",
-  props: z.object({
-    label: z.string().describe("Short metric name"),
-    amount: z.string().describe("Decimal string, formatted by the card"),
-    currency: z.string().describe("ISO 4217 code"),
-  }),
-  component: ({ props }) => <Stat label={props.label} value={formatMoney(props.amount, props.currency)} />,
-});
-```
+  editable bindings use `reactive()` and `useStateField()` only where needed. See the
+  `MetricCard` skeleton (and compact `<Stat>`/`formatMoney` variant) in
+  [RECIPES.md § 1](RECIPES.md#1-component-library-over-the-app-design-system).
 
 - **Library functions are pure.** `defineFunction` covers display math such as percentages or
   deltas. Never hide I/O, authorization or network calls inside a library function.

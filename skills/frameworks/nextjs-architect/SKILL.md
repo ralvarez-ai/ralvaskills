@@ -1,6 +1,6 @@
 ---
 name: nextjs-architect
-version: 1.3.1
+version: 1.3.2
 description: Next.js 16 standards - App Router only, server components by default with explicit `"use client"` boundaries, server actions for mutations, streaming Suspense, edge vs node runtime, Image/Font/Metadata APIs. Pairs with react-architect. Use when scaffolding or reviewing a Next.js app or auditing server/client boundaries.
 ---
 
@@ -72,7 +72,7 @@ Server actions are the canonical mutation pattern. No client-side fetch, no manu
 - **`"use server"`** at the top of a file marks every export as a server action - accessible from client components via `import`.
 - **Always re-authenticate inside the action.** Don't trust the calling context; verify the session.
 - **Validate with Zod** at the boundary - same discipline as REST handlers per [rest-api-architect §7](../../protocols/rest-api-architect/SKILL.md#7-error-contracts---rfc-9457-problem-details).
-- **`updateTag(tag)` in Server Actions** for immediate read-your-own-writes expiry (blocks the next render for fresh data); **`revalidateTag(tag, profile)`** (e.g. `revalidateTag("products", "max")`) for stale-while-revalidate background updates (Route Handlers/webhooks). Single-argument `revalidateTag(tag)` is deprecated in Next 16. Use `revalidatePath` when invalidating by route path.
+- **Cache invalidation:** call `updateTag(tag)` in Server Actions for immediate read-your-own-writes expiry, or `revalidateTag(tag, profile)` for SWR background updates (details in [§9](#9-caching)). Use `revalidatePath` when invalidating by route path.
 - **Return discriminated unions** (`{ok: true, ...} | {ok: false, ...}`) so the client renders success vs. errors based on the field.
 
 Skeleton: [RECIPES § Server action with Zod validation + form binding](RECIPES.md#server-action-with-zod-validation--form-binding).
@@ -154,7 +154,7 @@ Key rules:
 
 - **Enable `cacheComponents: true` and mark cached functions/components with `"use cache"`**, setting lifetime via `cacheLife(...)` and tags via `cacheTag(...)` from `next/cache`. **`unstable_cache` is deprecated in Next.js 16.**
 - **Don't cache user-specific data globally.** Read `cookies()` / `headers()` outside cached scopes (or pass user/tenant identifiers carefully without leaking across users).
-- **`updateTag(tag)` vs `revalidateTag(tag, profile)`:** call `updateTag(tag)` inside Server Actions for immediate read-your-own-writes; call `revalidateTag(tag, "max")` for SWR background updates (Route Handlers/webhooks).
+- **`updateTag(tag)` vs `revalidateTag(tag, profile)`:** call `updateTag(tag)` inside Server Actions for immediate read-your-own-writes (blocks the next render for fresh data); call `revalidateTag(tag, "max")` for SWR background updates (Route Handlers/webhooks). Single-argument `revalidateTag(tag)` is deprecated in Next 16.
 - **Most apps don't need cache surgery** - keep reads dynamic until profiling justifies caching.
 
 ## 10. Testing

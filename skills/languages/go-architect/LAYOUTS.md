@@ -12,6 +12,33 @@ catalogue to **review per project** and to revisit when the project changes. [SK
 3. Record the choice and its reason in the repo (an ADR or the repo's `AGENTS.md`).
 4. Re-review when contexts, binaries or teams change.
 
+## Package & workspace rules (from SKILL.md §10, §16, §17)
+
+### Package naming, boundaries & generated code (§10)
+
+- **Naming:** Short, lowercase, single-word, and named for what it *provides*, not what it contains. `util`, `common`, `helpers`, `shared`, `types`, `model` and `core` are catch-alls: [Go's package-name guidance](https://go.dev/blog/package-names) and the Google style guide call them uninformative, and the name becomes a permanent prefix at every call site (`jwt.Sign`, not `util.Sign`). A helper used once stays unexported next to its caller; promote it only when a second package needs it, and split a growing bucket by concept.
+- **Cross-context vocabulary (single-module repo):** when several contexts genuinely share value types or pure rules, give them one top-level package named for the vocabulary it provides - `money` (`money.Currency`), `permission` (`permission.EntryRead`), or the domain word itself (`finance.Money`, `finance.Action`). DDD's `kernel`/`domain` are acceptable but generic; `shared`/`common` are not. Prefer the focused name when the domain word is already a context. Keep it to value objects and pure functions - no DB, no identity, no behaviour one context would want to change alone - and split it when it holds unrelated clusters. `pkg/` stays vocabulary-free and technology-shaped, and exists only when an external module imports it - otherwise the code is `internal/`; do not mix the two.
+- **No `port/`, `adapter/`, or `adapters/` folders.** The interfaces a context declares belong in its root package (`ledger/sale` declares `Sales` in `inbound.go` and `Repository` in `port.go`), where implementations already import the domain types. A separate port package survives only when a cycle or cross-context contract forces it, and then it is named for the contract (`coreapi`, not `port`). Same rule rejects `adapter/` and `adapters/`: name every implementation package for what it adapts (`postgres/`, `artifactstore`, `jobstore`, `workerio`, `client/<protocol>/`, `<protocol>/`).
+- **Directory = package.** Splitting a package to hit a file count changes the import path, package name, and exported surface - split on a real seam, not on size. Many well-named files in one package is normal (`net/http`, `go/types`); navigability, not count, is the trigger. See [code-design-refactor §4](../../refactoring/code-design-refactor/SKILL.md#4-extract).
+- **Generated contract code lives in `gen/` beside its consumer.** Split mixed packages: hand-written code stays in the parent (`internal/api/client/`), generated code moves to `gen/` (`internal/api/gen/client/`). `gen/` is the directory name, not the package name (`apigen`, `wire`, `schemas`). Generated packages are leaves: hand-written code imports them, never the reverse.
+
+### Multi-module workspaces (`go.work`, §16)
+
+For repos where `go.work` ties together independently-versioned modules - one per bounded context, plus shared libraries - rather than a single `go.mod`.
+
+- **Module boundary is the real privacy/reuse unit.** Once something is its own module (own `go.mod`), nesting it under `internal/` adds nothing extra - Go's `internal/` restriction is single-module-tree enforcement. Treat directory placement under `internal/` as organizational labeling only; if a service module needs an internal-only boundary inside itself, nest `internal/` *inside* that module (e.g. `services/order/internal/wire/` or `internal/order/internal/wire/`).
+- **`pkg/*`:** each subdirectory its own module, only for code genuinely shared by 2+ service modules (validation, observability, RFC 9457 problem mapper). Don't create `pkg/` speculatively.
+- **Root-level `domain`:** only for value objects/types genuinely shared *across* bounded contexts (deliberate Shared Kernel per [ddd-architect](../../design/ddd-architect/PATTERNS.md#1-context-mapping-patterns)).
+- **One bounded context = one service module** (e.g. `services/<service>` or `internal/<service>` when using `internal/` for organizational grouping). Never add an `adapters/` bucket: place implementations as sibling packages named by role and protocol (`postgres/`, `client/<protocol>/`, inbound `<protocol>/` such as `rest/`, `grpc/`, `mcp/`). For domain-heavy modules, pair `domain/` and `usecase/` with those sibling packages; keep the composition root in `bootstrap/` (or `internal/wire/`) inside the service module, not a root `app/` bucket. "Service" here means the deployable module, not DDD's Domain/Application Service (which live inside `usecase/`).
+- **`cmd/<service>` vs the service module:** keep them distinct. `cmd/<service>/main.go` stays minimal (flags/env, `signal.NotifyContext`, call into the service module, exit code); the service module owns the composition root (DI graph, adapter wiring, server lifecycle).
+- **Cross-context calls** never reach into another context's `domain/` or sibling implementation packages (`postgres/`, `client/<proto>/`, `<proto>/`). They go through its public API (HTTP/gRPC), and the calling context defines its own ports (`OrderCreator`, not `order.Repository`).
+- **`use` paths are relative** (`use ./services/order`), never absolute machine paths.
+- **Never an empty `go.work` or a single `use .`** - delete it and keep the module's own `go.mod`.
+- **A module is a bounded context, a client, or a contract - never a package or a binary.**
+- **Never vendor a first-party sibling repo under `third-party/`.** Depend on it as a module (`use` locally, versioned `require` otherwise).
+- **No hyphens in new module paths or in any `cmd/<name>` directory.** Lowercase letters and digits (`cmd/registrygen`, not `cmd/generate-registry`); existing hyphenated module paths are grandfathered. Check: [`assets/check-no-dash-names.sh`](assets/check-no-dash-names.sh) (`--modules` for new modules).
+- **Worked example:** order + checkout workspace in [RECIPES.md](RECIPES.md).
+
 ## Selector
 
 | Project shape | Layout |
@@ -78,14 +105,11 @@ indifferent to grouping.
 module (`<ctx>-<tech>`) so `go.mod` - not a test - forbids the import. Extract a group once it
 passes ~8-10 contexts or gets its own team. See SKILL.md §16.
 
-### 7. Layer-first
+### 7. Layer-first (discouraged / legacy exception)
 ```
 core/<ctx>/  services/<ctx>/  adapters/<ctx>/  contracts/  pkg/  cmd/  internal/
 ```
-Makes one rank rule trivial to enforce for tightly interdependent contexts owned by one team.
-Costs: a context lives in three trees and cannot be lifted out as a module or deployable;
-shared layers attract catch-all packages; it cuts against §10. If contexts are not really
-separate units, redraw the contexts before choosing this.
+Cuts against SKILL.md §10's no-layer-bucket and no-`adapters/` rules: keep only for tightly interdependent legacy contexts owned by one team in a single binary. Trades context extractability for a single trivial rank rule; a context lives in three trees and cannot be lifted out as a module or deployable, and shared layers attract catch-all packages. If contexts are not really separate units, redraw the contexts before choosing this.
 
 ## Module count and versioning
 

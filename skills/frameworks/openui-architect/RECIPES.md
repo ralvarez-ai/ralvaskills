@@ -93,6 +93,9 @@ Rules for the schema:
   changes).
 - `.describe()` text is prompt guidance for the model.
 - Renderers format money, dates and percentages; the model passes decimal strings and codes.
+- Minimal single-stat alternative for `MetricCard`:
+  `component: ({ props }) => <Stat label={props.label} value={formatMoney(props.amount, props.currency)} />`
+  (when wrapping a dedicated `<Stat>` primitive instead of `<Card>` + `<Money>`).
 - Containers use `.ref` or unions so nesting is type-checked.
 
 ## 2. Export the spec and generate the prompt

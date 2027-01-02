@@ -1,6 +1,6 @@
 ---
 name: codebase-hygiene-reviewer
-version: 1.2.3
+version: 1.2.4
 description: Evidence-based declutter audit - dead code, unused exports, duplication, oversized files/functions, modularization candidates; shared libraries with several consumers. Proposes, never edits. Use when cleaning up a repo or library, hunting dead code, or sizing a split.
 ---
 
@@ -14,7 +14,7 @@ Audits a repo (or a library and its consumers) for clutter and reports **evidenc
 - Before a release of a shared library, to find API nobody uses.
 - As the evidence-gathering pass ahead of [improve-codebase-architecture](../../refactoring/improve-codebase-architecture/SKILL.md).
 
-Not for expression-level polish ([logic-cleaner](../../refactoring/logic-cleaner/SKILL.md)) or for executing a split ([code-design-refactor](../../refactoring/code-design-refactor/SKILL.md)).
+Not for expression-level polish ([logic-cleaner](../../refactoring/logic-cleaner/SKILL.md)), comment length/separator audits ([comment-hygiene](../comment-hygiene/SKILL.md)), or executing a split ([code-design-refactor](../../refactoring/code-design-refactor/SKILL.md)).
 
 ## 2. Scope first
 
@@ -60,7 +60,7 @@ Report LOC, files per package, files over ~400 lines, functions over ~60 lines, 
 
 ## 7. Output
 
-One report per run, written to the OS temp dir (`$TMPDIR` or `/tmp`) as `hygiene-report-<timestamp>.md`, not into the repo unless asked. Sections (repo table through **do not touch** and a `now / later / won't do` priority split) are in the template: [RECIPES § 6](RECIPES.md#6-report-template).
+One report per run. Persisted audit reports belong in `docs/reviews/` of the owning repo (matching [docs-architect](../../workflows/docs-architect/SKILL.md)); throwaway non-persisted reports go to an explicit `--out` path or `$TMPDIR` (falling back to the OS temp dir) as `hygiene-report-<timestamp>.md` with the absolute path reported to the user - never commit reports written to `/tmp`. Sections (repo table through **do not touch** and a `now / later / won't do` priority split) are in the template: [RECIPES § 6](RECIPES.md#6-report-template).
 
 ## 8. Guardrails
 
@@ -70,6 +70,7 @@ One report per run, written to the OS temp dir (`$TMPDIR` or `/tmp`) as `hygiene
 
 ## 9. Cross-skill ties
 
+- [comment-hygiene](../comment-hygiene/SKILL.md) - overlong comments, docstrings, and separator decoration.
 - [logic-cleaner](../../refactoring/logic-cleaner/SKILL.md) - expression-level duplication inside a function.
 - [go-architect](../../languages/go-architect/SKILL.md), [react-architect](../../frameworks/react-architect/SKILL.md) - language standards the findings are judged against.
 - [performance-reviewer](../performance-reviewer/SKILL.md) - sibling reviewer; same "no finding without evidence" rule.

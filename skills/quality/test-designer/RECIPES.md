@@ -206,3 +206,47 @@ The runner's defaults are rarely the fast path. Measure first (the runner's own 
 - Pin inferred types with type tests (`expectTypeOf` from Vitest) before optimising a generic type: they catch a quiet `{ a: string }` to `{ a?: string }`.
 - Type-check cost is type instantiations, not seconds: profile with `tsc --generateTrace` before rewriting a type, then compare the instantiation count.
 - Pick the Vitest `pool` honestly: `pool: "vmThreads"` does **not** reuse one environment across files - it creates a new Node `vm.Context` per file (ignoring `isolate: false`), leaks memory heavily with `jsdom` unless `memoryLimit` recycles workers, and causes cross-realm `instanceof` failures (`Error`, `Uint8Array`). Use `pool: "threads"` or `pool: "forks"` for `jsdom` suites; reserve `pool: "threads"` with `isolate: false` strictly for stateless pure-logic projects with no mutable module globals.
+
+## 10. Resource limits
+
+Several agents share one machine. A suite that is fine alone becomes an OOM
+when four run at once, so every test command carries its own ceiling.
+
+**Check the load first.** Read `uptime` (load average), `free -h` and how many
+agent sessions are running, then pick the cap: a profile is a starting point,
+not a mandate. Under load go lower; on an idle box a heavy suite may go higher,
+but never above what you measured it needs.
+
+Starting profiles by repo shape:
+
+| profile | shape | MemoryMax | CPUQuota | workers |
+|---|---|---|---|---|
+| light | docs/skills repo, one small package | 1G | 100% | 2 |
+| standard | one-language service or CLI, unit plus some integration tests | 4G | 200% | 4 |
+| heavy | simulator, ROS, ML deps, browser e2e, multi-language monorepo | 8G | 400% | 4, heavy tests serial |
+
+A repo can add its own profiles: the three above are starting points, not a
+closed list. A repo with a simulator sweep or a browser lane declares a named
+profile next to its test task (a `PROFILE` argument, or separate
+`test:<lane>` tasks), each with its own ceiling. Whatever the mechanism, the
+DEFAULT invocation is capped and any increase is an explicit argument
+(`task test:capped PROFILE=heavy MEM=8G`), never whatever the machine happens
+to offer.
+
+- **Cap workers per invocation, not per machine.** `pytest -n ${TEST_WORKERS:-4}`
+  (never `-n auto` in a repo agents run in: auto reads the host's cores and N
+  agents each take them all), `go test -p 2 -parallel 2`, `GOMAXPROCS=2`.
+- **Cap memory, not just CPU.** Run the suite in a scope with a hard limit:
+  `systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=1G -p CPUQuota=200% -- task test`.
+  Without it the kernel OOM-killer picks a victim (often the editor or another
+  agent), or the machine thrashes on swap and freezes.
+- **A timeout per test and per tier.** `pytest-timeout --timeout=120`,
+  `go test -timeout 5m`, `timeout 10m` around the whole command. A hung test
+  holds its memory forever.
+- **Serialise the heavy ones.** A marker with `-m "not heavy"` in the fast lane
+  and a single-worker lane for the rest (`@pytest.mark.serial`, `-n0`). A test
+  that starts its own pool inside an already-parallel suite multiplies workers
+  twice.
+- **Measure once, then cap above it.** `/usr/bin/time -v task test` or the CI
+  memory graph gives peak RSS; a cap with no measurement is a guess. Re-measure
+  when the suite grows.

@@ -184,8 +184,8 @@ _ = r.SetTrustedProxies(cfg.TrustedProxies) // explicit proxy CIDRs, or nil when
 r.Use(
     middleware.RequestID(),                    // 1. assign correlation_id
     middleware.SLog(),                         // 2. structured access log
-    gin.CustomRecovery(problemRecovery),       // 3. convert panics -> 500 RFC 9457 problem
-    middleware.CORS(cfg.CORS),                 // 4. preflight handling
+    middleware.CORS(cfg.CORS),                 // 3. preflight + CORS headers on panics too
+    gin.CustomRecovery(problemRecovery),       // 4. convert panics -> 500 RFC 9457 problem
     gzip.Gzip(gzip.DefaultCompression),        // 5. response compression
 )
 ```

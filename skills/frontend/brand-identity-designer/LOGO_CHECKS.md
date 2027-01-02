@@ -1,6 +1,6 @@
 # Logo and identity checks
 
-Detailed checks for [brand-identity-designer](../SKILL.md). Use these after the first round of
+Detailed checks for [brand-identity-designer](SKILL.md). Use these after the first round of
 proposals and before any identity decision is recorded.
 
 ## 1. Evidence audit
@@ -90,13 +90,13 @@ colour alone to distinguish two states.
 - Lint every SVG master with `python3 ../svg-designer/scripts/check_svg.py <path>` before
   approval to reject `<text>`, rasters, external references and active/XSS payloads.
 - Export PNG sizes from the master at exact target pixels. Never upscale a raster export.
-  Give `apple-touch-icon` (180x180) and PWA icons an opaque background with 12-16% optical
-  padding, give Android maskable icons an opaque background with the mark inside the central 80%
-  safe zone, give SVG favicons a 16-unit integer optical cut and a
-  `@media (prefers-color-scheme: dark)` variant or rounded plate for dark browser tabs, and ship
-  `ic_launcher_monochrome.xml` for Android 13+. Wire `<head>` with `/favicon.svg`, PNG/`.ico`
-  fallback, `apple-touch-icon`, `manifest`, matching light/dark `theme-color` tags, `og.png`, and
-  external `/theme-init.js`.
+- **Favicons, PWA icons and `<head>` wiring:**
+  - `apple-touch-icon` (180x180): opaque background (iOS fills transparent corners black).
+  - Non-maskable home-screen and PWA icons: 12-16% optical padding so corner masks do not clip flush strokes.
+  - Android maskable icons: opaque background with the mark inside the central 80% safe zone.
+  - SVG favicons: add a separate 16-unit integer optical cut for crisp 16/32 px rendering (avoid fractional coordinates that blur on rasterization) and handle dark browser tabs via `@media (prefers-color-scheme: dark)` ink switching or a high-contrast rounded plate.
+  - Android 13+ themed icons: ship `ic_launcher_monochrome.xml`.
+  - `<head>` links: wire `/favicon.svg`, PNG/`.ico` fallback, `apple-touch-icon`, `manifest`, separate light/dark `theme-color` media queries, consistent `og.png`, and a CSP-safe external `/theme-init.js` rather than inline scripts or data-URI favicons.
 - Keep the editable master in the canonical logo folder. Review copies belong in the dated
   proposal round.
 

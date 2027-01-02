@@ -1,8 +1,11 @@
-# MCP Recipes (Python + Go)
+# MCP Recipes - Index & Language-Neutral Reference
 
-Reference implementations for [SKILL.md](SKILL.md). Python uses the official `mcp` package's FastMCP server; Go uses `github.com/modelcontextprotocol/go-sdk`.
+Reference implementations for [SKILL.md](SKILL.md), split by language to keep loads lean:
 
-Section index - for skinnier loads, open only the sections you need:
+- **Python (`mcp` / FastMCP):** [RECIPES_PY.md](RECIPES_PY.md)
+- **Go (`github.com/modelcontextprotocol/go-sdk`):** [RECIPES_GO.md](RECIPES_GO.md)
+
+Section index (preserving original section anchors):
 
 1. [Tool - Python (FastMCP)](#1-tool---python-fastmcp)
 2. [Tool - Go (official SDK)](#2-tool---go-official-sdk)
@@ -23,122 +26,17 @@ Section index - for skinnier loads, open only the sections you need:
 
 ## 1. Tool - Python (FastMCP)
 
-```python
-# server.py
-from mcp.server.fastmcp import FastMCP
-from pydantic import BaseModel, Field
-
-mcp = FastMCP("acme-shop", instructions="Operations on the Acme shop catalog.")
-
-
-class SearchProductsArgs(BaseModel):
-    query: str = Field(..., min_length=1, description="Free-text search over product titles")
-    limit: int = Field(20, ge=1, le=100, description="Max results")
-
-
-@mcp.tool(
-    title="Search products",
-    annotations={"readOnlyHint": True, "openWorldHint": False, "idempotentHint": True},
-)
-async def search_products(args: SearchProductsArgs) -> list[dict]:
-    """Search the product catalog by title. Read-only; safe to call repeatedly."""
-    # ... call into your service layer ...
-    return [{"id": "sku-1", "title": "Widget", "price_cents": 1999}]
-```
-
-Notes:
-
-- The function docstring becomes the tool `description` - the most important field for model selection.
-- `annotations` map to the MCP spec's `ToolAnnotations`. Set them explicitly.
-- Returning a list/dict auto-serializes to a JSON `content[]` block. For structured output, see [§3](#3-structured-tool-output).
-- Pydantic models for args give you free JSON-Schema generation and validation. Validation errors auto-convert to tool errors with `isError: true`.
-
----
+See [RECIPES_PY.md](RECIPES_PY.md#tool---python-fastmcp).
 
 ## 2. Tool - Go (official SDK)
 
-```go
-// server.go
-package main
-
-import (
-    "context"
-    "github.com/modelcontextprotocol/go-sdk/mcp"
-)
-
-type SearchProductsArgs struct {
-    Query string `json:"query" jsonschema:"required,minLength=1,description=Free-text search over product titles"`
-    Limit int    `json:"limit,omitempty" jsonschema:"minimum=1,maximum=100,default=20"`
-}
-
-type Product struct {
-    ID         string `json:"id"`
-    Title      string `json:"title"`
-    PriceCents int    `json:"price_cents"`
-}
-
-func searchProducts(ctx context.Context, req *mcp.CallToolRequest, args SearchProductsArgs) (
-    *mcp.CallToolResult, []Product, error,
-) {
-    // Business logic - return (result, structuredOutput, err)
-    products := []Product{{ID: "sku-1", Title: "Widget", PriceCents: 1999}}
-    return nil, products, nil
-}
-
-func register(s *mcp.Server) {
-    mcp.AddTool(s, &mcp.Tool{
-        Name:        "search_products",
-        Title:       "Search products",
-        Description: "Search the product catalog by title. Read-only; safe to call repeatedly.",
-        Annotations: &mcp.ToolAnnotations{
-            ReadOnlyHint:   true,
-            IdempotentHint: true,
-            OpenWorldHint:  new(false), // Go 1.26+; or func boolPtr(b bool) *bool { return &b }
-        },
-    }, searchProducts)
-}
-```
-
-Notes:
-
-- `mcp.AddTool[In, Out]` is the generic registration entrypoint - it derives the input JSON schema from `In` (struct tags) and the structured-output schema from `Out`. No hand-written schemas.
-- Returning `(nil, structuredValue, nil)` produces a tool result with `structuredContent` populated; the SDK also emits a `content[]` text fallback automatically.
-- For tool-level failures (bad input, downstream 404), return `(&mcp.CallToolResult{IsError: true, Content: [...]}, zeroOut, nil)`. The `error` return is reserved for *protocol* failures.
-
----
+See [RECIPES_GO.md](RECIPES_GO.md#tool---go-official-sdk).
 
 ## 3. Structured tool output
 
-Two channels coexist on every result: unstructured `content[]` (always populated; what the model reads) and `structuredContent` (populated when `outputSchema` is declared; what the client app parses). See [SKILL.md §3a](SKILL.md#3a-tool-output---unstructured-content-vs-structuredcontent).
-
-### Structured + auto fallback (Python)
-
-```python
-from pydantic import BaseModel
-
-class Product(BaseModel):
-    id: str
-    title: str
-    price_cents: int
-
-@mcp.tool(title="Search products")
-async def search_products(query: str, limit: int = 20) -> list[Product]:
-    # Returning Pydantic models populates structuredContent and emits a JSON
-    # fallback in content[] automatically - both channels in one return.
-    return [Product(id="sku-1", title="Widget", price_cents=1999)]
-```
-
-### Structured + auto fallback (Go)
-
-```go
-// The `Out` type parameter in mcp.AddTool[In, Out] drives outputSchema.
-// Returning (nil, structuredValue, nil) populates structuredContent and the
-// SDK emits a JSON content[] fallback automatically. See §2.
-```
+Two channels coexist on every result: unstructured `content[]` (always populated; what the model reads) and `structuredContent` (populated when `outputSchema` is declared; what the client app parses). See [SKILL.md §3a](SKILL.md#3a-tool-output---unstructured-content-vs-structuredcontent), [RECIPES_PY.md](RECIPES_PY.md#structured-tool-output---python), and [RECIPES_GO.md](RECIPES_GO.md#tool---go-official-sdk).
 
 ### Content block types
-
-An ordered list of content blocks the model reads directly into its context:
 
 | Type | Use for | Notes |
 |---|---|---|
@@ -148,195 +46,28 @@ An ordered list of content blocks the model reads directly into its context:
 | `resource_link` | Pointer to a resource by URI (no body) | Client decides whether to follow and fetch via `resources/read`. Cheaper than embedding |
 | `embedded_resource` | Full resource contents inlined (`uri` + `mimeType` + `text`/`blob`) | When the model needs the content *right now* without a round trip |
 
-### Mixed unstructured blocks - hand-rolled `content[]`
-
-When you need image/audio/resource_link blocks alongside text - no `outputSchema`, just `content[]`.
-
-```python
-from mcp.types import (
-    TextContent, ImageContent, EmbeddedResource, ResourceLink,
-    CallToolResult, TextResourceContents,
-)
-
-@mcp.tool(title="Render chart")
-async def render_chart(query: str) -> CallToolResult:
-    png_b64 = await render_to_png(query)
-    return CallToolResult(content=[
-        TextContent(type="text", text=f"Rendered {query}: 7-day trend ↑12%."),
-        ImageContent(type="image", data=png_b64, mimeType="image/png"),
-        ResourceLink(type="resource_link", uri="acme://reports/weekly-2026-W21",
-                     name="Full weekly report", mimeType="text/markdown"),
-        EmbeddedResource(type="resource", resource=TextResourceContents(
-            uri="acme://queries/chart.sql",
-            mimeType="text/x-sql",
-            text="SELECT date, value FROM metrics WHERE ...",
-        )),
-    ])
-```
-
 ### When to declare `outputSchema` (and when not to)
 
 - **Declare it** when the client app or downstream agent code will programmatically parse the result.
 - **Skip it** for free-form prose tools (summarizers, explainers) - one `TextContent` block is the right answer.
-- **Always emit a `text` fallback** in `content[]` even when `structuredContent` is set. Most 2026 chat clients still render only `content[]`; without a text block they show nothing. Both Python and Go SDKs do this automatically when you return typed values - only worry about it when you build `CallToolResult` by hand.
-- **In Go, hand-write the schema rather than deriving it from the output type.** The SDK will happily infer one from `Out`, but that schema describes the Go struct - which may not match the wire. See [§12](#12-schema-driven-tool-contracts-go) for the three cases where they diverge (money-as-string aliases, re-wrapped envelopes, `omitempty` fields).
-
----
+- **Always emit a `text` fallback** in `content[]` even when `structuredContent` is set.
+- **In Go, hand-write the output schema rather than deriving it from the output type** when wire keys differ - see [RECIPES_GO.md](RECIPES_GO.md#schema-driven-tool-contracts-go).
 
 ## 4. Resource + template + subscription
 
-**Python:**
-
-```python
-from mcp.server.fastmcp import FastMCP
-
-mcp = FastMCP("acme-shop")
-
-@mcp.resource("acme://catalog/categories", mime_type="application/json")
-async def categories() -> dict:
-    return {"categories": ["widgets", "gizmos"]}
-
-# Template - clients can read acme://catalog/product/{sku}
-@mcp.resource("acme://catalog/product/{sku}", mime_type="application/json")
-async def product(sku: str) -> dict:
-    p = await load_product(sku)
-    if p is None:
-        raise FileNotFoundError(sku)   # → JSON-RPC -32602 Resource not found (moved off -32002 in spec 2026-07-28)
-    return p.model_dump()
-```
-
-Subscriptions are managed by FastMCP automatically when you enable them in the server constructor; emit changes via `mcp.send_resource_updated(uri)`.
-
-**Go:**
-
-```go
-s.AddResource(&mcp.Resource{
-    URI:      "acme://catalog/categories",
-    Name:     "Categories",
-    MIMEType: "application/json",
-}, func(ctx context.Context, req *mcp.ReadResourceRequest) (*mcp.ReadResourceResult, error) {
-    raw, err := json.Marshal(map[string]any{"categories": []string{"widgets", "gizmos"}})
-    if err != nil {
-        return nil, err
-    }
-    return &mcp.ReadResourceResult{
-        Contents: []*mcp.ResourceContents{{
-            URI:      req.Params.URI,
-            MIMEType: "application/json",
-            Text:     string(raw),
-        }},
-    }, nil
-})
-
-s.AddResourceTemplate(&mcp.ResourceTemplate{
-    URITemplate: "acme://catalog/product/{sku}",
-    Name:        "Product",
-    MIMEType:    "application/json",
-}, readProduct)
-```
-
----
+See [RECIPES_PY.md](RECIPES_PY.md#resource--template--subscription---python) and [RECIPES_GO.md](RECIPES_GO.md#resource--template---go).
 
 ## 5. Streamable HTTP server - Python
 
-```python
-# main.py - `python main.py` listens on :8000
-import uvicorn
-from mcp.server.fastmcp import FastMCP
-
-mcp = FastMCP("acme-shop")  # spec 2026-07-28: always stateless - no session flag to set
-# ... register tools / resources / prompts ...
-
-# FastMCP exposes a Starlette app at .streamable_http_app()
-app = mcp.streamable_http_app()  # mounts /mcp endpoint (POST only - no session GET/DELETE)
-
-if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8000)
-```
-
-Every request is independent and can be routed to any replica by a plain round-robin load balancer - no sticky sessions, no shared session store. `Mcp-Method` and `Mcp-Name` request headers and `MCP-Protocol-Version` are handled by the SDK; you don't set them by hand server-side.
-
-Need state across calls? Use the explicit-handle pattern ([SKILL.md §8](SKILL.md#8-request-model---the-stateless-core)): a tool returns an ID, the model passes it back as an argument on later calls. For "push something to the client mid-call" (confirmation, missing param), return an `InputRequiredResult` instead of completing - see [SKILL.md §8](SKILL.md#8-request-model---the-stateless-core) for the MRTR shape. Resource subscriptions register via `resources/subscribe` as before, but updates now arrive over `subscriptions/listen` rather than a held-open per-connection stream.
-
----
+See [RECIPES_PY.md](RECIPES_PY.md#streamable-http-server---python).
 
 ## 6. Streamable HTTP server - Go
 
-```go
-package main
-
-import (
-    "log/slog"
-    "net/http"
-    "time"
-
-    "github.com/modelcontextprotocol/go-sdk/mcp"
-)
-
-func main() {
-    // Build the server graph once at startup (keep handlers stateless and concurrency-safe).
-    s := mcp.NewServer(&mcp.Implementation{
-        Name:    "acme-shop",
-        Version: "1.0.0",
-    }, nil)
-    register(s) // see §2
-
-    // Spec 2026-07-28 requires Stateless: true. Passing nil leaves Stateless: false,
-    // which rejects 2026-07-28 requests in go-sdk v1.9+.
-    handler := mcp.NewStreamableHTTPHandler(
-        func(*http.Request) *mcp.Server { return s },
-        &mcp.StreamableHTTPOptions{
-            Stateless: true,
-            // Set JSONResponse: true if clients do not need SSE event streams.
-        },
-    )
-
-    mux := http.NewServeMux()
-    mux.Handle("/mcp", handler) // POST only; GET/DELETE return 405 in Stateless mode
-
-    srv := &http.Server{
-        Addr:              ":8000",
-        Handler:           mux,
-        ReadHeaderTimeout: 5 * time.Second,
-        ReadTimeout:       30 * time.Second,
-        IdleTimeout:       120 * time.Second,
-        WriteTimeout:      0, // keep 0 for SSE responses; set 30s if JSONResponse: true
-    }
-    slog.Info("listening", "addr", srv.Addr)
-    _ = srv.ListenAndServe()
-}
-```
-
-Share the pre-built `*mcp.Server` across requests (matching [SKILL.md §3c](SKILL.md#3c-tool-surface-economy---the-loaded-cost-of-a-tool-list) and [§14.7](#147-go-skeleton---catalog-groups-paths)); `Stateless: true` creates a temporary session per request. Only construct a server per request inside `getServer` when the exposed tool set genuinely varies per request. Need cross-call state? Return an explicit handle from a tool and have the model pass it back - see [SKILL.md §8](SKILL.md#8-request-model---the-stateless-core).
-
----
+See [RECIPES_GO.md](RECIPES_GO.md#streamable-http-server---go).
 
 ## 7. stdio server (both languages)
 
-**Python:**
-
-```python
-# entrypoint declared as a console script in pyproject.toml
-from mcp.server.fastmcp import FastMCP
-
-mcp = FastMCP("acme-local")
-# ... register tools ...
-
-if __name__ == "__main__":
-    mcp.run()   # defaults to stdio transport
-```
-
-**Go:**
-
-```go
-s := mcp.NewServer(&mcp.Implementation{Name: "acme-local", Version: "1.0.0"}, nil)
-register(s)
-
-if err := s.Run(context.Background(), &mcp.StdioTransport{}); err != nil {
-    slog.Error("server exited", "err", err)
-    os.Exit(1)
-}
-```
+See [RECIPES_PY.md](RECIPES_PY.md#stdio-server---python) and [RECIPES_GO.md](RECIPES_GO.md#stdio-server---go).
 
 Stdio discipline:
 
@@ -357,9 +88,9 @@ Client config example (Claude Desktop `~/Library/Application Support/Claude/clau
 }
 ```
 
----
-
 ## 8. OAuth 2.1 remote server
+
+Policy: [AUTH.md](AUTH.md) and [rest-api-architect AUTH_PATTERNS.md](../rest-api-architect/AUTH_PATTERNS.md). Code: [RECIPES_PY.md](RECIPES_PY.md#oauth-21-middleware---python) and [RECIPES_GO.md](RECIPES_GO.md#oauth-21-verifier---go).
 
 **Discovery - `/.well-known/oauth-protected-resource`** (RFC 9728):
 
@@ -383,167 +114,9 @@ Client config example (Claude Desktop `~/Library/Application Support/Claude/clau
 6. Reject with 401 + WWW-Authenticate (RFC 6750) on failure.
 ```
 
-**Client onboarding (2026-07-28):** prefer Client ID Metadata Documents (CIMD) over Dynamic Client Registration - DCR (RFC 7591) is deprecated but still functions during its grace window. If you still register clients via DCR, require `application_type` on registration so `localhost` redirect URIs from desktop/CLI clients aren't rejected. On the authorization-code exchange, validate the `iss` parameter (RFC 9207) against the authorization server you initiated the flow with before redeeming the code - this closes an AS-mix-up hole where a code minted by one AS gets replayed against another.
-
-**Python - pure ASGI middleware (never `BaseHTTPMiddleware`, which breaks SSE streaming):**
-
-```python
-import asyncio
-import jwt
-from starlette.responses import JSONResponse
-
-
-class BearerAuthMiddleware:
-    def __init__(
-        self,
-        app,
-        *,
-        issuer: str,
-        audience: str,
-        jwks_client: jwt.PyJWKClient,
-        required_scope: str,
-        resource_metadata_url: str,
-    ):
-        self.app = app
-        self.issuer = issuer
-        self.audience = audience
-        self.jwks = jwks_client
-        self.required_scope = required_scope
-        self.www_auth = f'Bearer resource_metadata="{resource_metadata_url}"'
-
-    async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["path"] == "/.well-known/oauth-protected-resource":
-            await self.app(scope, receive, send)
-            return
-
-        headers = dict(scope.get("headers", ()))
-        raw_auth = headers.get(b"authorization", b"").decode("latin-1")
-        scheme, sep, token = raw_auth.partition(" ")
-        if scheme.lower() != "bearer" or not sep or not token:
-            resp = JSONResponse(
-                {"error": "invalid_token"},
-                status_code=401,
-                headers={"WWW-Authenticate": self.www_auth},
-            )
-            await resp(scope, receive, send)
-            return
-
-        try:
-            key = await asyncio.to_thread(self.jwks.get_signing_key_from_jwt, token)
-            claims = jwt.decode(
-                token,
-                key.key,
-                algorithms=["RS256"],
-                issuer=self.issuer,
-                audience=self.audience,  # RFC 8707 enforcement
-                options={"require": ["exp", "sub", "iss", "aud"]},
-            )
-        except jwt.PyJWTError:
-            resp = JSONResponse(
-                {"error": "invalid_token"},
-                status_code=401,
-                headers={"WWW-Authenticate": self.www_auth},
-            )
-            await resp(scope, receive, send)
-            return
-
-        scopes = set(str(claims.get("scope", "")).split())
-        if self.required_scope not in scopes:
-            resp = JSONResponse(
-                {"error": "insufficient_scope"},
-                status_code=403,
-                headers={"WWW-Authenticate": f'{self.www_auth}, error="insufficient_scope"'},
-            )
-            await resp(scope, receive, send)
-            return
-
-        scope.setdefault("state", {})["user"] = claims["sub"]
-        await self.app(scope, receive, send)
-```
-
-**Go - use `auth` / `oauthex` packages from the SDK:**
-
-```go
-import (
-    "context"
-    "fmt"
-    "net/http"
-
-    "github.com/modelcontextprotocol/go-sdk/auth"
-    "github.com/modelcontextprotocol/go-sdk/oauthex"
-)
-
-var verifier auth.TokenVerifier = func(ctx context.Context, token string, req *http.Request) (*auth.TokenInfo, error) {
-    // Delegate to a hardened JWT/JWKS verifier checking signature, exp, nbf, iss, and aud.
-    // Wrap verification errors with auth.ErrInvalidToken so RequireBearerToken returns 401.
-    claims, err := verifyJWT(ctx, token, "https://auth.example.com", "https://mcp.example.com")
-    if err != nil {
-        return nil, fmt.Errorf("%w: %v", auth.ErrInvalidToken, err)
-    }
-    return &auth.TokenInfo{
-        UserID:     claims.Subject,
-        Scopes:     claims.Scopes,
-        Expiration: claims.ExpiresAt,
-    }, nil
-}
-
-meta := &oauthex.ProtectedResourceMetadata{
-    Resource:             "https://mcp.example.com",
-    AuthorizationServers: []string{"https://auth.example.com"},
-    ScopesSupported:      []string{"acme.read", "acme.write"},
-}
-
-mux.Handle("/mcp", auth.RequireBearerToken(verifier, &auth.RequireBearerTokenOptions{
-    ResourceMetadataURL: "https://mcp.example.com/.well-known/oauth-protected-resource",
-    Scopes:              []string{"acme.read"},
-})(handler))
-mux.Handle("/.well-known/oauth-protected-resource", auth.ProtectedResourceMetadataHandler(meta))
-```
-
-Don't hand-roll token parsing. Use the SDK's `auth`/`oauthex` packages (Go) or a hardened JWT lib like `PyJWT` with `audience=` enforced (Python) - the audience check is the load-bearing step.
-
----
-
 ## 9. Testing - in-process + MCP Inspector
 
-**Python - in-process via `mcp.shared.memory`:**
-
-```python
-import pytest
-from mcp.shared.memory import create_connected_server_and_client_session
-from server import mcp
-
-@pytest.mark.asyncio
-async def test_search_products():
-    async with create_connected_server_and_client_session(mcp._mcp_server) as (client, _):
-        result = await client.call_tool("search_products", {"query": "widget", "limit": 5})
-        assert not result.isError
-        assert len(result.structuredContent) >= 1
-```
-
-**Go - in-process via `mcp.NewInMemoryTransports`:**
-
-```go
-func TestSearchProducts(t *testing.T) {
-    clientT, serverT := mcp.NewInMemoryTransports()
-
-    server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "test"}, nil)
-    register(server)
-    go func() { _ = server.Run(t.Context(), serverT) }()
-
-    client := mcp.NewClient(&mcp.Implementation{Name: "test-client", Version: "test"}, nil)
-    sess, err := client.Connect(t.Context(), clientT, nil)
-    require.NoError(t, err)
-    t.Cleanup(func() { _ = sess.Close() })
-
-    res, err := sess.CallTool(t.Context(), &mcp.CallToolParams{
-        Name:      "search_products",
-        Arguments: map[string]any{"query": "widget", "limit": 5},
-    })
-    require.NoError(t, err)
-    require.False(t, res.IsError)
-}
-```
+In-process skeletons: [RECIPES_PY.md](RECIPES_PY.md#testing---in-process-python) and [RECIPES_GO.md](RECIPES_GO.md#testing---in-process-go).
 
 **MCP Inspector - interactive:**
 
@@ -562,41 +135,11 @@ npx @modelcontextprotocol/inspector --cli uvx acme-mcp-server \
     --method tools/call --tool-name search_products --tool-arg query=widget
 ```
 
-Pin Inspector to `≥0.10` in your `package.json` devDeps to dodge CVE-2025-49596.
-
----
+Pin Inspector to `>=0.10` in your `package.json` devDeps to dodge CVE-2025-49596.
 
 ## 10. Client quick reference
 
-You'll rarely build a client from scratch - but useful for integration tests, agents, or thin wrappers.
-
-**Python:**
-
-```python
-from mcp.client.streamable_http import streamablehttp_client
-from mcp import ClientSession
-
-async with streamablehttp_client("https://mcp.example.com/mcp",
-                                  headers={"Authorization": f"Bearer {token}"}) as (read, write, _):
-    async with ClientSession(read, write) as session:
-        # No session.initialize() handshake - spec 2026-07-28 is stateless.
-        # Client identity/capabilities ride in _meta on every call; the SDK sets this.
-        tools = await session.list_tools()
-        result = await session.call_tool("search_products", {"query": "widget"})
-```
-
-**Go:**
-
-```go
-transport := &mcp.StreamableClientTransport{
-    Endpoint:   "https://mcp.example.com/mcp",
-    HTTPClient: oauthClient, // *http.Client carrying Bearer token (RFC 8707 audience)
-}
-
-client := mcp.NewClient(&mcp.Implementation{Name: "agent", Version: "1.0.0"}, nil)
-sess, err := client.Connect(ctx, transport, nil)
-// ... sess.ListTools, sess.CallTool, sess.ReadResource ...
-```
+See [RECIPES_PY.md](RECIPES_PY.md#client-quick-reference---python) and [RECIPES_GO.md](RECIPES_GO.md#client-quick-reference---go).
 
 ### Wire example (Streamable HTTP POST)
 
@@ -612,349 +155,28 @@ Content-Type: application/json
  "_meta":{"io.modelcontextprotocol/clientInfo":{"name":"my-app","version":"1.0"}}}}
 ```
 
-Client responsibilities the spec puts on you (2026-07-28):
+Client responsibilities (2026-07-28):
 
-- Send `Mcp-Method` and `Mcp-Name` headers plus `MCP-Protocol-Version` on every Streamable HTTP request (SDKs handle this - don't hand-roll requests without them).
-- Include `resource=<canonical URI>` in OAuth `/authorize` and `/token` requests (RFC 8707), and validate the `iss` parameter on the authorization response before redeeming a code (RFC 9207).
-- If a call returns `InputRequiredResult`, resolve every entry in `inputRequests` and re-issue the *same* call with `inputResponses` plus the echoed `requestState` - don't start a new call.
-- There is no `initialize`/`notifications/initialized` exchange and no `Mcp-Session-Id` to carry - a client written against 2025-11-25 will not interoperate with a 2026-07-28 server without an SDK upgrade.
-
----
+- Send `Mcp-Method` and `Mcp-Name` headers plus `MCP-Protocol-Version` on every Streamable HTTP request.
+- Include `resource=<canonical URI>` in OAuth `/authorize` and `/token` requests (RFC 8707), and validate `iss` before redeeming a code (RFC 9207).
+- If a call returns `InputRequiredResult`, resolve every entry in `inputRequests` and re-issue the *same* call with `inputResponses` plus the echoed `requestState`.
+- No `initialize`/`notifications/initialized` exchange and no `Mcp-Session-Id`.
 
 ## 11. SSRF guard for URL-taking tools
 
-Any tool that takes a URL or fetches an LLM-derived host needs this. Drop into your fetch path, **disable automatic redirects** (`follow_redirects=False` or re-validate every `301`/`302`/`303`/`307`/`308` hop with `assert_safe_url`), and pin the validated IP at connect/dial time to close DNS-rebinding TOCTOU windows.
-
-```python
-import ipaddress
-import socket
-from urllib.parse import urlparse
-
-
-def assert_safe_url(url: str, *, allowed_hosts: set[str] | None = None) -> list[str]:
-    parsed = urlparse(url)
-    if parsed.scheme not in {"http", "https"}:
-        raise ValueError(f"scheme not allowed: {parsed.scheme}")
-    host = (parsed.hostname or "").strip()
-    if not host:
-        raise ValueError("missing host")
-    if allowed_hosts is not None and host.lower() not in {h.lower() for h in allowed_hosts}:
-        raise ValueError(f"host not in allowlist: {host}")
-
-    resolved: list[str] = []
-    for family in (socket.AF_INET, socket.AF_INET6):
-        try:
-            infos = socket.getaddrinfo(host, None, family, type=socket.SOCK_STREAM)
-        except socket.gaierror:
-            continue
-        for *_, sockaddr in infos:
-            addr = ipaddress.ip_address(sockaddr[0])
-            if isinstance(addr, ipaddress.IPv6Address) and addr.ipv4_mapped is not None:
-                addr = addr.ipv4_mapped  # block ::ffff:127.0.0.1, ::ffff:169.254.169.254
-            if not addr.is_global:
-                # Rejects 0.0.0.0/8, 100.64.0.0/10, RFC 1918, loopback, link-local/IMDS, ::/128, fc00::/7, fe80::/10
-                raise ValueError(f"host resolves to non-global range: {addr}")
-            resolved.append(str(addr))
-    if not resolved:
-        raise ValueError(f"host failed to resolve: {host}")
-    return resolved
-```
-
-Same shape in Go: parse with `net/url`, resolve with `net.DefaultResolver.LookupNetIP`, unwrap with `addr.Unmap()`, and reject `!addr.IsGlobalUnicast() || addr.IsPrivate() || addr.IsLoopback() || addr.IsLinkLocalUnicast() || addr.IsUnspecified()`. Use a dedicated `*http.Client` with `CheckRedirect` re-validating every hop (or returning `http.ErrUseLastResponse`) and `Transport.DialContext` that validates the dialed IP at connect time (defense against DNS rebinding).
-
----
+See [RECIPES_PY.md](RECIPES_PY.md#ssrf-guard---python) and [RECIPES_GO.md](RECIPES_GO.md#ssrf-guard---go).
 
 ## 12. Schema-driven tool contracts (Go)
 
-The Go SDK derives `inputSchema` from the `In` struct by reflection and the structured-output
-schema from `Out`. That is the right default for a handful of tools. Past ~10, hand-written
-structs drift from each other and from the API they wrap, and nothing catches it. This is the
-pipeline that fixes that: JSON Schema as the source, Go types generated, tool bodies
-hand-written.
-
-Worked example: `orders-api`, 40+ tools - arguments, outputs, and shared enums authored as JSON Schemas.
-
-### Decide first: authored or derived
-
-**Author the schemas when the tool surface is not the API surface.** An MCP tool is a curated view
-for a model, not an endpoint. In `orders-api`, `tenant_id` does not exist in the client types at all -
-it lives in the URL path and the tool resolves it from the caller's session. `list_orders`
-omits the API's `sort` and `include_archived`. A tool that mirrors its endpoint exactly has nothing to
-curate.
-
-**Derive them when the tool is a thin pass-through** - same fields, same names, nothing added or
-dropped. Then generation is right and you should not hand-maintain a parallel spec.
-
-**Do not share MCP enums with API enums.** An MCP enum is the set a tool *accepts*; an API enum is
-the domain's. `create_order` takes 2 of the 9 order types the API knows. One schema listing
-nine values of which six error is worse than useless - the model reads it as available. Author
-both and let them differ.
-
-The failure mode to watch: reaching for the API's enum to avoid duplication, then shipping a tool
-whose schema advertises nine values it cannot use.
-
-### Layout
-
-Keep schemas at the repo root beside the OpenAPI tree, with generated Go under the module:
-
-```
-openapi/contexts/*.yaml    -> backend/internal/api/handler/*.gen.go
-schema/mcpserver/*/*.json  -> backend/internal/mcpserver/schemas/*.gen.go
-```
-
-Putting `schema/` inside the module inverts the repo's own convention - no other schema tree lives
-there.
-
-### Arguments
-
-`github.com/atombender/go-jsonschema` generates the Go struct. Pin the version (never `@latest`). These flags are load-bearing:
-
-```
-go run github.com/atombender/go-jsonschema@v0.24.0 \
-  -p order -o list.gen.go \
-  --disable-omitzero \                  # drop the omitzero tag
-  --capitalization ID \                 # tenant_id -> TenantID, not TenantId
-  --struct-name-from-title \            # title -> struct name, not the filename
-  --tags json                           # drop yaml/mapstructure
-```
-
-Add `--only-models` only when nothing deserializes these types outside the SDK - see below.
-
-- **`--struct-name-from-title` is not optional.** Without it the type is named after the *file*:
-  `list.json` gives `ListJson`, `list_arguments.json` gives `ListArgumentsJson`. The schema's
-  `title` is what names the type, so every schema needs one.
-- The generated file says `DO NOT EDIT`. Commit it (same as the OpenAPI's generated types) so a
-  plain `go build` works without the generator, and add a check task that regenerates and diffs.
-
-#### `--only-models`: decide by who deserializes the struct
-
-The default emits a custom `UnmarshalJSON` per enum. It is **not** redundant - it is the only
-validation these types get when unmarshaled outside the SDK. It enforces `required`, `minimum`,
-and the enum set:
-
-```go
-func (j *Req) UnmarshalJSON(value []byte) error {
-    if _, ok := raw["name"]; raw != nil && !ok {
-        return fmt.Errorf("field name in Req: required")
-    }
-    ...
-    if plain.N != nil && 5 > *plain.N {
-        return fmt.Errorf("field %s: must be >= %v", "n", 5)
-    }
-```
-
-`--only-models` removes all of it: a `n: 3` against `minimum: 5` then deserializes cleanly. The
-choice is not "duplicate types or clean types":
-
-| Who unmarshals the struct | Flag | Why |
-|---|---|---|
-| Only `mcp.AddTool` | `--only-models` | The SDK already validates the input against the `inputSchema` it derived from this same schema. The rest is dead code. |
-| Also a CLI, a test, a config loader | omit it | There it is the only validation, and dropping it silently accepts bad data. |
-
-Ask who consumes the types before choosing - it is not knowable from the tool code.
-
-The flag also removes a duplicate type. Without it, a shared enum referenced from a consumer file
-yields a *third* type named after that consumer's filename (`usea.json` -> `UseADialect`) carrying
-the same values as the shared one. If you cannot use `--only-models`, give each enum its own file
-so the derived name cannot collide.
-
-### Outputs
-
-Do **not** generate Go for outputs. Declare the schema and hand it to the SDK:
-
-```go
-mcp.AddTool(server, &mcp.Tool{
-    Name:         "get_order",
-    OutputSchema: outputs["OrderOutputSchema"],
-}, handler)
-```
-
-The SDK validates the result against it before it reaches the wire (`mcp/server.go`, "validating
-tool output"), so a wrong shape fails at the call instead of confusing the model.
-
-**Describe the wire, not the Go type.** Three cases where they differ, each of which had to be
-fixed in the reference implementation:
-
-- **Money as string.** `Decimal` was `type Decimal = string` - a deliberate alias so no float
-  rounding enters. A `"type": "number"` schema makes the server reject its own output.
-- **The re-wrapped envelope.** `list_orders` returns `orders`, not the API envelope's `data`,
-  because the HTTP client re-wraps after decoding.
-- **`omitempty` fields are optional.** The paging meta serializes with `omitempty`, so a first
-  empty page omits every counter. Declaring them `required` rejects the server's own empty
-  response.
-
-Read the actual type and its JSON tags; do not assume the Go field name is the wire key
-(`per_page` is `perPage`).
-
-### Three things that will bite you
-
-**1. The SDK resolves `OutputSchema` with no loader.** A `$ref` to another document panics at
-`AddTool` - this is startup, not a validation error:
-
-```go
-panic: AddTool "list_orders": output schema: loading ./x.json:
-  cannot resolve remote schemas: no loader passed to Schema.Resolve
-```
-
-Inline every `$ref` at generation time; the resolver then only ever sees one self-contained
-document.
-
-**2. `go-jsonschema` does not follow `$ref` at all.** A referenced property silently becomes
-`interface{}` - the type and enum gone, with no error:
-
-```go
-Type interface{} `json:"type"`   // was {"type":"string","enum":["standard","rush"]}
-```
-
-Same fix, different reason. Both paths should share one inliner so there is a single definition
-of "resolved".
-
-**3. `go-jsonschema` does not descend into `allOf`.** Relevant only when you use `allOf` to
-*override* a shared definition's constraint - flatten the single-element wrapper before
-generating, or the property degrades to `interface{}` like any unresolved ref.
-
-Note what is **not** a trap: a `$ref` with a sibling `description` needs no wrapper. In draft
-2020-12 `go-jsonschema` reads it directly and keeps the comment on the generated field.
-
-### Sharing
-
-Three strategies, chosen by how many tools share the vocabulary and whether a generator sits
-between the schema and the code:
-
-1. **One shared `$defs` file** - a single `shared/enums.json` every tool `$ref`s. Best when several
-   tools share the vocabulary and JSON Schema is the source of truth. Detailed below.
-2. **One file per enum** - spread each enum into its own file. The workaround when you cannot use
-   `--only-models`: a shared enum referenced from a consumer file otherwise yields a *third* type
-   named after that consumer (`usea.json` -> `UseADialect`) carrying the same values.
-3. **No shared schema files** - define each tool's input as a Go struct with `json` tags and let the
-   SDK derive the schema (for smaller internal servers). No `$ref`, no resolved copies, no generator. The
-   accepted set lives as typed Go constants checked in a `switch`; the model learns the values only
-   if the tool `Description` spells them out, so keep them there.
-
-The rest of this section details strategy 1.
-
-Put reusable definitions in one file and reference them:
-
-```
-schema/mcpserver/shared/enums.json
-  $defs: order_type_input, order_type_output, currency, decimal, date
-
-schema/mcpserver/order/create_arguments.json
-  "type": { "$ref": "../shared/enums.json#/$defs/order_type_input" }
-```
-
-Commit both the sources (with refs) and the resolved copies - the sources so a reader sees the
-sharing, the resolved ones because that is what the generators read. Resolve relative refs against
-the containing file's directory per RFC 3986, not the schema root.
-
-Every `$defs` entry needs a `description`: it is inlined into every schema that references it, so
-it is the only text the model reads about those values.
-
-On nullability: `anyOf: [{$ref}, {type: null}]` degrades to `interface{}` like any other
-indirection. Keep optional properties a plain `$ref` and let `null` live in the definition when the
-field is genuinely nullable - then cover it with a test, because an explicit `null` against an enum
-that does not list `null` is exactly what your optional fields will hit.
-
-### Verify
-
-Test both directions, and prove the rejection tests are not vacuous - mutate the schema and watch
-the test fail:
-
-```go
-func TestOutputSchemaRejectsNumericAmount(t *testing.T) {
-    // amount: "42.50" passes; amount: 42.5 must be refused
-    // flipping the schema's amount to "number" makes this test fail
-}
-```
-
-Also assert the schema is an object with `additionalProperties: false`, that every property has a
-description, and that a cross-file `$ref` was inlined rather than left dangling. A schema linter
-over the source tree catches malformed JSON before generation does - go-jsonschema is lenient and
-will happily emit Go from a broken schema.
-
-Expect existing tests to need conforming fixtures. A fake response missing a field the schema
-requires is exactly the bug the schema exists to catch.
-
----
+See [RECIPES_GO.md](RECIPES_GO.md#schema-driven-tool-contracts-go).
 
 ## 13. MCP Apps panel (Go)
 
-A tool linked to a panel that is an addition to a complete text result ([SKILL §3b](SKILL.md#3b-mcp-apps-panels---an-addition-never-the-only-path)).
-
-```go
-const (
-	extensionID = "io.modelcontextprotocol/ui"
-	panelMIME   = "text/html;profile=mcp-app"
-	panelURI    = "ui://gateway/report"
-)
-
-// The panel: HTML built to one file and embedded, served with the MCP Apps content type.
-//
-//go:embed panel/report.html
-var reportHTML string
-
-srv.AddResource(&mcp.Resource{URI: panelURI, Name: "report", MIMEType: panelMIME},
-	func(_ context.Context, req *mcp.ReadResourceRequest) (*mcp.ReadResourceResult, error) {
-		return &mcp.ReadResourceResult{Contents: []*mcp.ResourceContents{
-			{URI: req.Params.URI, MIMEType: panelMIME, Text: reportHTML},
-		}}, nil
-	})
-
-// The tool: _meta.ui.resourceUri points at it, set unconditionally. The handler returns the same text and
-// structured output whoever calls.
-mcp.AddTool(srv, &mcp.Tool{
-	Name: "get_report",
-	Meta: mcp.Meta{"ui": map[string]any{"resourceUri": panelURI}},
-}, getReport)
-
-// A poll only the panel needs: hidden from the model.
-mcp.AddTool(srv, &mcp.Tool{
-	Name: "poll_report",
-	Meta: mcp.Meta{"ui": map[string]any{"resourceUri": panelURI, "visibility": []string{"app"}}},
-}, pollReport)
-```
-
-Detecting a host, for a log line or a decision that is not the result: read the request's capabilities, not the session's.
-
-```go
-func hostRendersPanels[P mcp.Params](req *mcp.ServerRequest[P]) bool {
-	caps := req.ClientCapabilities() // per request on 2026-07-28; the session's initialize params before
-	if caps == nil {
-		return false
-	}
-	settings, _ := caps.Extensions[extensionID].(map[string]any)
-	types, _ := settings["mimeTypes"].([]any)
-	return slices.Contains(types, any(panelMIME))
-}
-```
-
-Test with and without the capability over the in-memory pair:
-
-```go
-func connect(t *testing.T, srv *mcp.Server, caps *mcp.ClientCapabilities) *mcp.ClientSession {
-	st, ct := mcp.NewInMemoryTransports()
-	_, _ = srv.Connect(t.Context(), st, nil)
-	cs, err := mcp.NewClient(&mcp.Implementation{Name: "c", Version: "0"},
-		&mcp.ClientOptions{Capabilities: caps}).Connect(t.Context(), ct, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return cs
-}
-
-with := &mcp.ClientCapabilities{}
-with.AddExtension(extensionID, map[string]any{"mimeTypes": []string{panelMIME}})
-
-plain := callGetReport(t, connect(t, srv, &mcp.ClientCapabilities{}))
-rich := callGetReport(t, connect(t, srv, with))
-// assert: plain has non-empty text and structuredContent, and plain and rich carry the same content.
-```
-
-Also assert that no tool the model needs is `visibility: ["app"]`, that the panel resource reads with the MCP Apps MIME, and that its size stays under a budget.
+See [RECIPES_GO.md](RECIPES_GO.md#mcp-apps-panel-go) and [MCP_APPS.md](MCP_APPS.md).
 
 ## 14. Tool surface audit
 
-Run this when a server's tool list has grown, before adding a family, or when an agent's context is dominated by tool schemas.
+Run this when a server's tool list has grown, before adding a family, or when an agent's context is dominated by tool schemas. Go skeletons (catalog, groups, paths, output-schema trims, byte budget test): [RECIPES_GO.md](RECIPES_GO.md#tool-surface-audit-skeletons-go).
 
 ### 14.1 Measure
 
@@ -999,7 +221,7 @@ Rules of thumb: **~1k tokens per tool** with real schemas (bytes / 3.6), **~50-8
 - Grouped registration: `Register(server, deps, groups...)`, so an endpoint is a list, not a fork.
 - Endpoint split: one server graph per domain, one binary, one auth chain, one shared caller-keyed state store.
 - Shared `$defs` for entity schemas copied across contexts.
-- Output schemas without prose, and a large repeated type listed as `object` with a server-side check ([14.9](#149-output-schema-trims-and-a-byte-budget-go)).
+- Output schemas without prose, and a large repeated type listed as `object` with a server-side check.
 - Per-surface instructions and prompts; each names only its own tools.
 - Tool descriptions: move repeated caution text into instructions, once.
 
@@ -1019,167 +241,11 @@ Rules of thumb: **~1k tokens per tool** with real schemas (bytes / 3.6), **~50-8
 5. Remaining families; apply the design-changing folds when each family is designed, never as a retrofit.
 6. Measure each surface; take a union read tool only if the thresholds hold, else close it with the number.
 
-### 14.7 Go skeleton - catalog, groups, paths
+### 14.7 Thresholds
 
-```go
-type Group string
-
-const (
-	GroupCore     Group = "core"
-	GroupPlanning Group = "planning"
-)
-
-// catalog is the single source of truth: tests compare it to what was registered,
-// and docs quote it instead of a hand-written count.
-var catalog = map[Group][]string{
-	GroupCore:     {"list_entries", "get_entry", "create_entry"},
-	GroupPlanning: {"list_plans", "create_plan"},
-}
-
-// Register adds the groups it is given. Every group is a list, not a fork of the
-// registration code.
-func Register(s *mcp.Server, deps Deps, groups ...Group) error {
-	for _, g := range groups {
-		for _, name := range catalog[g] {
-			if err := registerOne(s, deps, name); err != nil {
-				return fmt.Errorf("register %s: %w", name, err)
-			}
-		}
-	}
-	return nil
-}
-
-// build constructs the whole server graph once, at startup.
-func build(deps Deps, enabled []Group) map[string]*mcp.Server {
-	paths := map[Group]string{GroupCore: "/mcp", GroupPlanning: "/mcp/planning"}
-	out := make(map[string]*mcp.Server, len(enabled))
-	for _, g := range enabled {
-		s := mcp.NewServer(&mcp.Implementation{Name: "svc-" + string(g), Version: "1"}, nil)
-		if err := Register(s, deps, g); err != nil {
-			panic(err) // startup only
-		}
-		out[paths[g]] = s
-	}
-	return out
-}
-
-// routes selects a server by path. The auth chain wraps the whole mux.
-func routes(servers map[string]*mcp.Server) http.Handler {
-	mux := http.NewServeMux()
-	for path, s := range servers {
-		h := mcp.NewStreamableHTTPHandler(
-			func(*http.Request) *mcp.Server { return s },
-			&mcp.StreamableHTTPOptions{Stateless: true},
-		)
-		mux.Handle(path, h)
-	}
-	return mux
-}
-```
-
-Invariant test: connect a client, call `tools/list`, compare to `catalog[group]` as a set, assert groups are pairwise disjoint and every tool has `readOnlyHint` or `destructiveHint` set. Python: build one `FastMCP` per domain and mount them on one ASGI router; the same catalog test reads `list_tools()`.
-
-### 14.8 Thresholds
-
-- More than ~20 tools → catalog + invariant tests.
-- More than ~30 tools or ~35k tokens on one surface → split.
-- A new analytic request → aggregate/report key first.
-- A new CRUD on a tiny ordered list → replace-all first.
-- A new "read one" → does the list with an `id` filter suffice?
-- A new second source for `diff`/`apply` → one argument first.
-
-### 14.9 Output-schema trims and a byte budget (Go)
-
-Measured on one server (7 tools): 179 KB with every referenced file inlined at each use, 57 KB after hoisting into `$defs` and stripping output prose, 25 KB after listing the one large shared type (a 7 KB entity in 6 output schemas) as `object`. Apply in that order and stop when the list is under budget.
-
-```go
-// bare drops the annotations of an output schema; every constraint stays.
-// Keys under properties/$defs/patternProperties are names, not keywords.
-func bare(node any) any {
-	switch v := node.(type) {
-	case map[string]any:
-		for _, k := range []string{"description", "title", "examples", "$comment"} {
-			delete(v, k)
-		}
-		for k, child := range v {
-			if m, ok := child.(map[string]any); ok && slices.Contains(named, k) {
-				for name, sub := range m {
-					m[name] = bare(sub)
-				}
-				continue
-			}
-			v[k] = bare(child)
-		}
-	case []any:
-		for i, child := range v {
-			v[i] = bare(child)
-		}
-	}
-	return node
-}
-
-var named = []string{"properties", "patternProperties", "$defs", "dependentSchemas"}
-
-// opaque lists the large shared types as plain objects, then drops every $defs
-// entry nothing references any more.
-func opaque(doc map[string]any, keys ...string) map[string]any {
-	defs, _ := doc["$defs"].(map[string]any)
-	for _, k := range keys {
-		if _, ok := defs[k]; ok {
-			defs[k] = map[string]any{"type": "object"}
-		}
-	}
-	pruneUnreferenced(doc, defs) // walk $ref from the root, delete the rest
-	return doc
-}
-
-// checked holds every successful answer to the full contract: the SDK only
-// sees the short schema. An answer that breaks it is logged and becomes an
-// isError result; what the call already wrote stays written.
-func checked[In, Out any](name string, full *jsonschema.Resolved, log *slog.Logger,
-	h mcp.ToolHandlerFor[In, Out]) mcp.ToolHandlerFor[In, Out] {
-	return func(ctx context.Context, req *mcp.CallToolRequest, in In) (*mcp.CallToolResult, Out, error) {
-		res, out, err := h(ctx, req, in)
-		if err != nil || (res != nil && res.IsError) {
-			return res, out, err
-		}
-		raw, _ := json.Marshal(out)
-		var v any
-		_ = json.Unmarshal(raw, &v)
-		if verr := full.Validate(v); verr != nil {
-			log.Error("answer breaks its output contract", "tool", name, "err", verr)
-			var zero Out
-			return &mcp.CallToolResult{IsError: true, Content: []mcp.Content{
-				&mcp.TextContent{Text: "internal error: the answer did not match its contract"}}}, zero, nil
-		}
-		return res, out, nil
-	}
-}
-```
-
-Resolve each tool's full contract once at startup (`jsonschema.Schema.Resolve`), not per request. Register with `OutputSchema: opaque(bare(doc), "entity")` and the handler wrapped in `checked`.
-
-Budget test:
-
-```go
-const toolListBudget = 30_000 // bytes; a raise is a decision, note why here
-
-func TestTheToolListStaysWithinItsBudget(t *testing.T) {
-	session := connect(t) // in-process client, RECIPES §9
-	listed, err := session.ListTools(t.Context(), nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	raw, _ := json.Marshal(listed.Tools)
-	if len(raw) > toolListBudget {
-		for _, tool := range listed.Tools {
-			in, _ := json.Marshal(tool.InputSchema)
-			out, _ := json.Marshal(tool.OutputSchema)
-			t.Logf("%s: input %d, output %d bytes", tool.Name, len(in), len(out))
-		}
-		t.Fatalf("tool list %d bytes, budget %d", len(raw), toolListBudget)
-	}
-}
-```
-
-Keep a test that validates every answer the client receives against the full contract too, so a regression fails in CI before it is logged in production.
+- More than ~20 tools -> catalog + invariant tests.
+- More than ~30 tools or ~35k tokens on one surface -> split.
+- A new analytic request -> aggregate/report key first.
+- A new CRUD on a tiny ordered list -> replace-all first.
+- A new "read one" -> does the list with an `id` filter suffice?
+- A new second source for `diff`/`apply` -> one argument first.

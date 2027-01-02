@@ -1,6 +1,6 @@
 ---
 name: wails-architect
-version: 1.2.0
+version: 1.2.1
 description: Wails v3.1 shell around an existing web app - embedded SPA build, same-origin API proxy with server-held session cookies (WebKit drops Set-Cookie on custom schemes), per-OS window chrome, Android fetch shim and insets, packaging and Play signing. Use when scaffolding or reviewing a Wails desktop/mobile shell, or when sign-in fails inside the webview.
 ---
 
@@ -16,6 +16,7 @@ A Wails shell is a **thin client** around a web app that already talks to a remo
 - **Mobile is experimental.** Wails v3 marks iOS/Android experimental; keep the PWA or a native wrapper as the fallback and keep the shell thin enough to swap.
 - **A shell must earn its place.** Ship the PWA unless you need something a browser tab cannot do (native notifications, badge, tray/menus, autostart, file association, keychain, updater). Add those after the shell works, in value order.
 - **Alternatives:** Tauri 2 has stable mobile but adds Rust for what is mostly configuration; Capacitor covers phones only; a PWA covers the browser.
+- **Retire mobile targets once a native client ships.** Once an app ships a native Compose (Android) or SwiftUI (iOS) client, remove the Android/iOS build targets from the Wails shell (keeping both duplicates signing keys, manifests, icons, and release pipelines). Keep the shell desktop-only if desktop still earns its place; otherwise let the PWA plus native client cover daily use. Record the retirement in README/backlog and delete stale packaging scripts and `bin/*.apk` / `bin/*.aab` artifacts.
 
 ## 2. Project layout
 
@@ -65,6 +66,7 @@ A phone has no environment, and its webview is stricter than the desktop one. Ha
 - **System-bar insets.** Android 15+ draws edge-to-edge; pad the root view from `WindowInsetsCompat`. The scaffold's `MainActivity` can carry the patch, but `wails3 task common:update:build-assets` overwrites it - reapply after every scaffold update.
 - **Full JDK 21**, not a runtime-only JRE: Gradle needs `javac`, and `jlink` fails on a newer JDK. Set `JAVA_HOME`. If the emulator dies with `SIGSEGV`, start it with `-gpu host`.
 - **Verify with `adb logcat`** filtered to the app; the proxy log and the shim calls should show while signing in.
+- **Drop mobile-only features once native ships:** do not keep deep links, push, biometrics, or camera in the Wails shell once a native Compose/SwiftUI client provides them (see [§1](#1-decide-whether-a-shell-is-justified)).
 
 ## 7. Build, package and release
 
@@ -101,10 +103,3 @@ Do not design around browser features the shell lacks, and put the missing capab
 - Version derived from the tag; upload key read from secrets; signature checked.
 - No reliance on service workers, Web Push, WebAuthn or a keychain.
 - Only the native features the shell actually needs are wired in.
-
-## 11. Retiring mobile targets after a native client ships (December 2026)
-
-- **Once an app ships a native Compose (Android) or SwiftUI (iOS) client, remove the Android/iOS build targets from the Wails shell.** Keeping both duplicates signing keys, manifests, icons and release pipelines and lets two APKs/AABs diverge.
-- **Keep the shell desktop-only** (Linux/Windows/macOS) if desktop still earns its place; otherwise retire the shell and let the PWA plus native client cover daily use.
-- **Record the retirement in the app's README and backlog** and delete stale packaging scripts and `bin/*.apk` / `bin/*.aab` artifacts from the shell build.
-- **Do not carry a mobile-only feature in the Wails shell** once native has it (deep links, push, biometrics, camera); the shell cannot match native quality there.

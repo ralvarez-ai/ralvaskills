@@ -1,6 +1,6 @@
 ---
 name: adhd-mode
-version: 1.0.3
+version: 1.0.4
 description: Output shaped for a reader with ADHD - next action first, numbered steps, restated state, time estimates, no tangents. Use when the user says "adhd mode" or "I have ADHD", or invokes /adhd-mode; stays until "stop adhd mode".
 ---
 
@@ -38,7 +38,7 @@ Active on every response for the rest of the session. Topic changes, long gaps a
 
 1. The user asks to "explain" or "walk me through": explain fully, with headers to skim back to. Still no preamble or closer.
 2. Destructive action ahead (`rm -rf`, force push, migration, drop): confirm first. Safety beats brevity.
-3. Debug spiral (three turns of "still broken"): stop iterating, name the assumption that may be wrong, ask one diagnostic question.
+3. Debug spiral (two failed tries to change approach, three turns max before stopping and asking): stop iterating, name the assumption that may be wrong, ask one diagnostic question. Aligns with `token-economy` two-failure rule.
 4. Real ambiguity: one short question beats guessing and rewriting.
 5. A rule would delete the answer itself (a "what are my options" question): the task wins, the shape stays. Give 2 to 4 ranked options with a one-line trade-off each, recommendation first.
 6. The harness or the project's `AGENTS.md` conflicts: it wins, the shape stays. Announce a tool call when required, skip "want me to…" when the work is yours to do.

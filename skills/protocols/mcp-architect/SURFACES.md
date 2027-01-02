@@ -1,6 +1,29 @@
 # MCP surface layouts
 
-Companion to [§3c](SKILL.md#3c-tool-surface-economy---the-loaded-cost-of-a-tool-list). The tool list is a budget, and there is more than one shape to spend it on. Pick the shape by four numbers: how many operations you have, how large the responses are, how often the agent chains steps, and what your hosts can render. Then read the Code Mode section below if the first three are large.
+Companion to [SKILL.md §3c](SKILL.md#3c-tool-surface-economy---the-loaded-cost-of-a-tool-list) and [§3d](SKILL.md#3d-code-mode---search--execute-instead-of-a-long-tool-list). The tool list is a budget, and there is more than one shape to spend it on. Pick the shape by four numbers: how many operations you have, how large the responses are, how often the agent chains steps, and what your hosts can render.
+
+## Tool surface economy rules (§3c)
+
+Every tool definition - name, description, input schema, output schema, annotations - is sent to the client and sits in the model's context before it calls anything. Treat the tool list as a budget, not an API mirror.
+
+- **Cost model:** a tool with real schemas costs roughly 1k tokens (3.5-4 KB of JSON); a resource listing costs 50-80 and its content is paid only when read. Eighty tools spend ~80k tokens before the agent's first action, and selection accuracy falls as near-identical `list_*`/`get_*` names accumulate.
+- **Budgets:** past ~20 tools, add the catalog and invariants below. Past ~30 tools or ~35k tokens on one surface, split it into separate endpoints. If a handful of tools pass ~1k tokens each, the schemas are the problem, not the count: share `$defs`.
+- **Trim the output schemas:** the model reads a result's `content[]` text, not the `outputSchema`; only the client validates against it. Strip `description`, `title` and `examples` from output schemas (constraints stay), and hoist every referenced file once into the tool's `$defs` instead of inlining it per use. A large type repeated across many output schemas may be listed as `{"type": "object"}` if the server checks each answer against the full contract before sending it (a client generating types from `outputSchema` loses that type's fields). Input schemas and tool descriptions keep their prose: they are what the model reads to call correctly.
+- **Budget the bytes in a test:** connect a client, `tools/list`, marshal, fail past a byte cap set just above today's size; on failure log input and output bytes per tool. A raise is a decision, recorded next to the constant.
+- **Defer tools with `list_changed`:** a server may open with a minimal set and send `notifications/tools/list_changed` when a workflow adds more; clients re-fetch `tools/list`. Only pays off where the client re-lists - keep the tools a cold session needs always registered.
+- **Merge before you add:** a new tool is justified only if no existing tool answers it with an argument. Safe folds:
+  - a read another read already answers -> drop it and add an `id` filter to the list;
+  - CRUD over a tiny ordered config list -> one replace-all tool;
+  - analytics over stored rows -> an aggregate/report key, not a tool;
+  - a sub-resource of a parent the client already fetches -> a field on the parent;
+  - a lifecycle pair (`set`/`clear`) -> one call with an empty value;
+  - a second source for an existing `diff`/`apply` pair -> one argument, not a second family.
+- **Never merge** a read-only tool with a destructive one, two previews with different payloads, or per-entity CRUD into a generic `write(entity, op)`. The extra tools carry the per-action descriptions and hints that make selection safe.
+- **Resources are cheaper, not free:** they carry no JSON Schema, so they suit small, read-mostly, unfiltered collections; content is paid on read, and some hosts only surface resources the user attaches. Keep the list tool until the client is known to read resources.
+- **Splitting is additive (or strictly disjoint):** every tool belongs to one owner group in the catalog. When splitting an existing endpoint, keep its tools on the original path and put new domains on new endpoints. Share one caller-keyed state store so the active profile/context follows the agent across endpoints, and build the server graph once at startup rather than per request.
+- **Catalog and invariants:** one file names the tools per group. Tests assert group == catalog, groups are disjoint, every tool declares its hints, and each endpoint's instructions cite only its own tools. Docs quote the catalog, never a hand-written count.
+
+Audit procedure, merge checklist and Go skeleton: [RECIPES.md §14](RECIPES.md#14-tool-surface-audit) and [RECIPES_GO.md](RECIPES_GO.md#tool-surface-audit-skeletons-go).
 
 ## The shapes
 
@@ -72,11 +95,11 @@ Why it wins:
 
 ### The sandbox
 
-The script is untrusted input. The model wrote it, and earlier tool results may have steered it, so treat it with the same suspicion as a URL argument in [§11b](SKILL.md#b-ssrf-in-url-taking-tools).
+The script is untrusted input. The model wrote it, and earlier tool results may have steered it, so treat it with the same suspicion as a URL argument in [SECURITY.md](SECURITY.md#b-ssrf-in-url-taking-tools).
 
 - **No ambient anything.** No network, no filesystem, no environment variables, no child processes. The only capability is the injected binding.
 - **Hard limits.** Wall time, CPU, memory, output bytes and proxied calls per execution. Enforced by the parent process, not only by the runtime's flags.
-- **Fresh instance per call.** Nothing survives into the next execution; cross-call state uses the explicit-handle pattern ([§8](SKILL.md#8-request-model---the-stateless-core)).
+- **Fresh instance per call.** Nothing survives into the next execution; cross-call state uses the explicit-handle pattern ([TRANSPORT.md](TRANSPORT.md#8-request-model---the-stateless-core)).
 - **No credentials in the sandbox.** The binding is a proxy to your backend that enforces RBAC and scopes and audits every call. The script never sees a token, and cannot ask for more scope than the caller already had.
 - **Attribute everything.** Log the script source, the correlation ID, and every proxied call with its arguments summary. A code-execution tool without an audit trail is a blind spot.
 - **The proxy decides, not the script.** Content the script reads from one call may carry injected instructions for the next. The proxy checks each call against the caller's scopes regardless of what the script believes it is doing.

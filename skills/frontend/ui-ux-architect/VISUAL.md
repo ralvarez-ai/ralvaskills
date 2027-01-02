@@ -14,7 +14,7 @@ Hierarchy, type, color, depth, icons, imagery and consistency. Part of [SKILL.md
 
 - **Contrast creates order**: size, weight, color, space. Use two at once for the top level, not all four everywhere.
 - **Three levels of text** carry most screens: primary, secondary, tertiary. More levels stop being distinguishable.
-- **One primary action per view.** Secondary actions are outlined or quiet; destructive actions are not styled as the primary unless they are the point of the dialog.
+- **One primary action per view.** Lift the primary CTA into the page header instead of spending a full-width row or card on a single button. Secondary actions are outlined or quiet; destructive actions are not styled as the primary unless they are the point of the dialog.
 - **De-emphasize instead of enlarging.** Making the rest quieter works better than making one thing louder.
 
 ## 3. Typography
@@ -32,7 +32,7 @@ Hierarchy, type, color, depth, icons, imagery and consistency. Part of [SKILL.md
 - **Roles, not swatches**: background, surface, text, muted text, border, accent, focus, and status (success, warning, danger, info). Components never name a hue.
 - **Neutrals do most of the work.** The accent marks action and selection; if everything is accented, nothing is.
 - **Color is never the only signal** (WCAG 1.4.1): pair with text, icon or shape.
-- **Emphasize exceptions over defaults.** Keep routine settled statuses visually quiet and reserve strong emphasis for states that need attention or action.
+- **Emphasize exceptions over defaults.** Keep routine settled statuses visually quiet (plain muted text for `Confirmed`) and reserve badge weight and strong color for deltas, warnings and states that need attention (`Draft`, `Overdue`, `Offline`, `Error`). Keep neutral financial totals (Net Worth, Cash, Investments) in neutral ink, and avoid decorative colored top stripes on neutral cards.
 - **Dark mode is designed, not inverted**: elevation gets lighter surfaces, saturated colors are toned down, pure black and pure white are rare, shadows matter less than borders.
 - **Check every pair** in every theme, including disabled-looking text that is still meant to be read, placeholder, and text on accent fills.
 
@@ -61,6 +61,7 @@ Every interactive element defines: rest, hover, active (pressed), focus-visible,
 - **Buttons say the action** ("Delete project"), not "OK" or "Submit".
 - **Sentence case**, one term per concept, no filler ("Please", "successfully").
 - **Errors say what happened and what to do.** Dates, numbers and units are formatted by locale.
+- **Mask PII by default in operator consoles and audit logs.** Render emails as `o•••••@domain` (first character plus domain), names as initials or first name, and collapse repeated self references to `You`, with per-cell Reveal and Copy controls. Never expose raw addresses in table columns, filters, screenshots or audit details unless explicitly approved.
 
 ## Review checks
 
@@ -73,11 +74,3 @@ Every interactive element defines: rest, hover, active (pressed), focus-visible,
 | All themes pass contrast | axe in each theme, plus manual on images and gradients |
 | Same element looks the same everywhere | screenshot the buttons, inputs and cards of five routes together |
 | All states exist | tab through, hover, press, disable, load |
-
-## 9. Operator console restraint and PII (December 2026)
-
-- **Mask PII by default in operator consoles and audit logs**: render emails as `o•••••@domain` (first character plus domain), names as initials or first name, with per-cell Reveal and Copy controls and `You` for the signed-in actor. Never expose raw addresses in table columns, filters, screenshots or audit details unless explicitly approved.
-- **No decorative colored top stripes on cards.** Color belongs on deltas, status and exceptions, not as ornament on neutral cards.
-- **No full-width row or card spent on a single button.** Lift the primary CTA into the page header and keep the workspace row for content.
-- **Keep neutral financial totals neutral ink.** Reserve semantic green/red/amber for deltas, warnings and exceptions; bright semantic colors on Net Worth, Cash or Investments reduce trust and hierarchy.
-- **Quiet settled states, loud exceptions**: a `Confirmed` state can be plain muted text; only `Draft`, `Overdue`, `Offline` and `Error` earn badge weight.

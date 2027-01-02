@@ -13,7 +13,7 @@ Formatting and structure for NeurIPS, ICML, ICLR and AAAI submissions: style fil
 - Skeleton: abstract (under ~200 words), introduction ending in a contributions list, related work, method, experiments (setup, results, ablations), limitations, conclusion, broader impact, references, appendix.
 - Every abstract and intro claim maps to an experiment. Takeaway-led captions. Report variance and seed counts.
 - Reproducibility checklist answered honestly; report full setup and compute cost; anonymized code at submission.
-- AAAI is the outlier: `aaai2026.sty` defaults to non-anonymous camera-ready (pass `[submission]`), hard-errors on `hyperref`, bans Type 3 fonts, requires `aaai2026.bst`. Read its kit in full.
+- AAAI is the outlier: `aaai<year>.sty` (see STACK.md) defaults to non-anonymous camera-ready (pass `[submission]`), hard-errors on `hyperref`, bans Type 3 fonts, requires `aaai<year>.bst`. Read its kit in full.
 - Main text must stand alone; appendix goes after references, sections lettered A, B.
 
 ## Hard constraints

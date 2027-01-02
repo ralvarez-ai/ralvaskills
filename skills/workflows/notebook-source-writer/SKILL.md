@@ -1,6 +1,6 @@
 ---
 name: notebook-source-writer
-version: 1.3.2
+version: 1.4.0
 description: Turn a repository into grounded Markdown sources for Gemini Notebook (NotebookLM) video and audio overviews - one idea per doc, pipelines, code and design ideas with path:line citations, provenance labels, glossary, narrative arc, prompt pack and a stdlib validator. Use when asked to build NotebookLM or Gemini Notebook source docs, explain a repo's pipelines or code for learning, or create a repo-to-video source pack.
 ---
 
@@ -98,42 +98,12 @@ Every non-obvious claim carries one of these labels in prose or in a short tag:
 
 ## 7. Formats, styles and visual steering
 
-NotebookLM's video flow has three formats and a separate visual look control. Check the current flow before a run; Google changes these options.
+NotebookLM's video flow exposes **Cinematic** (story-led, no style selector; steering prompt is the only look lever), **Explainer** (Visual Style selector: Classic, Whiteboard, Watercolor, Retro Print, Heritage, Paper-craft, Kawaii, Anime, Auto-select, Custom), and **Short** (~60s, no style selector). Check the current flow before a run.
 
-| Format | What it is | Look control |
-|---|---|---|
-| **Cinematic** | An immersive, story-driven video with animation and rich visuals. It makes narrative, visual style and format decisions per source, so it leans toward generated scenes unless the steering prompt names a 2D diagram medium and forbids 3D and photoreal filler. | **No visual style selector.** The optional steering prompt is the only look lever. 18+, English only at launch. |
-| **Explainer** | Structured narrated video that connects the points across sources. | **Visual Style selector:** Classic, Whiteboard, Watercolor, Retro Print, Heritage, Paper-craft, Kawaii, Anime, Auto-select, or Custom with a text description. 18+ for styles. |
-| **Short** | A bite-sized overview of about 60 seconds. | No visual style selector. |
+- Keep **one visual world** (palette, background, line style) and map each content type to a 2D form: diagrams/flows for pipelines, schematics for state/mechanisms, 2D charts for doc numbers, at most a capped set of generated illustrations for the hook/analogies. Forbid `3D renders, photoreal people, exploded 3D cutaways, stock imagery, invented code or UI` in technical videos.
+- Never ask for data absent from the docs; edit the draft producer notes before rendering; check outputs against the visual error checkpoint (garbled labels, invented UI/code, style drift, 3D/photoreal filler, illustration overload, reversed diagram direction, ungrounded claims).
 
-- **Cinematic steering prompt steers the look; it does not pick a built-in style.** Write the visual world in plain language: medium, palette, lighting, era, motion, camera and on-screen text. Do not write `Style: Watercolor` and expect the Explainer style. To get a deterministic built-in style, generate an Explainer and choose it in the Visual Style selector (or choose Custom there and describe the look).
-- **One visual world, but choose the form per content type.** Keep one palette, background and line style across the video; vary the *form* with what each scene must show. Default to diagrams, charts and 2D drawings, and use a generated illustration only when a concept has no diagram form (usually the hook or one analogy). A list of clashing styles produces drift; one lush medium applied to everything produces AI images where diagrams belong.
-
-| Content | Preferred visual form | Avoid |
-|---|---|---|
-| Pipeline, flow, architecture, steps | Numbered block diagram or flow chart with labelled boxes and directional arrows | AI-generated or 3D scene standing in for the flow |
-| State machine, race, sequence, loop | 2D ring, column or swimlane schematic | Animated 3D object |
-| Numbers, comparison, distribution | Simple 2D bar or line chart from doc values | Generated chart image |
-| Mechanism, data structure, hardware | Flat 2D line drawing, cutaway or labelled schematic | Photoreal render |
-| Hook, analogy, mood | At most one generated illustration matching the palette | An illustration for every section |
-
-- **Map every mechanism to a form in the steering prompt.** Name the diagram, chart or 2D schematic for each main idea, state a cap on generated illustrations (for example, only the opening hook and at most two other scenes), and forbid `3D renders, photoreal people, exploded 3D cutaways, stock imagery, invented code or UI` in technical videos. A prompt that names only a cinematic medium gets cinematic AI images in every scene.
-- **Style is not a fact source.** The steering prompt sets focus, tone and look; every claim still comes from the corpus docs.
-- **Describe visuals in prose, never as a shot list.** A diagram, flow or comparison in a source doc needs a paragraph that walks it; the video decides how to draw it. Source docs still carry no scene plan.
-- **Steer each visual element with source prep plus a prompt sentence.** The steering prompt can ask for a kind of visual, but it does not guarantee layout, exact framing or pixel-level control. There is no per-scene image editor; regenerate with a revised prompt or source when a visual is wrong.
-
-| Element | Steer it with | Source-doc prep | Verify |
-|---|---|---|---|
-| Generated illustrations (sparingly) | Subject, 2D medium, mood and one clear visual per idea; cap the number of scenes | One concrete example or analogy for the hook | Invented objects or people, style drift, AI art replacing a diagram, 3D or photoreal filler |
-| Diagrams and flows | Name the flow and its direction; ask for numbered steps and arrows | ASCII or Mermaid flow plus a paragraph that walks it | Reversed arrows, missing or extra boxes, misspelled labels, a flow drawn as an AI scene |
-| On-screen text | Ask for short exact labels and title cards; list the exact strings | Short defined terms; avoid long sentences | Garbled or truncated text, extra copy |
-| Charts and graphs | Name the series, values and chart type; point to the table | Restate every number with unit and source in prose | Invented values, wrong axis or units, misleading scale |
-| Code and UI | Avoid unless the exact excerpt is in the source; prefer box labels | Short excerpt plus what to notice | Invented identifiers, menus or UI |
-
-- **Never ask a video for data the docs do not contain.** Every number in a chart or label must already exist in a source doc; the prompt forbids invented values.
-- **The producer notes are the review gate.** Before rendering, edit them for consistency of style, terms and arc, not just facts.
-- **Verify visuals as well as claims.** AI visuals can mangle labels, invent code or UI, drift style between scenes, misstate a diagram, and fill technical scenes with imagery where a diagram belongs. List these checks in `PROMPTS.md`.
-- **Visual error checkpoint:** wrong or garbled text, invented UI or code, style drift, 3D or photoreal filler where a diagram belongs, an illustration for every scene, wrong diagram direction, and any claim absent from the docs.
+Full format matrix, diagram-first table, Cinematic steering levers, element-steering table, example prompts, and error checkpoint: [VISUAL_STEERING.md](VISUAL_STEERING.md).
 
 ## 8. NotebookLM handoff
 

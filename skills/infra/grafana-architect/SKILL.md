@@ -1,6 +1,6 @@
 ---
 name: grafana-architect
-version: 1.2.1
+version: 1.2.2
 description: Grafana dashboards + alerts - dashboards-as-code (gcx, native provisioning, Terraform, Foundation SDK, Git Sync), per-service folders, one-question-per-panel, PromQL rate/histogram rules, unified alerting with routing/inhibition and runbooks, low-cardinality discipline. Use when designing dashboards, writing alert rules, or auditing.
 ---
 
@@ -101,7 +101,7 @@ Sprawl, unactionable alerts, raw-label dashboards, unit mixups, static threshold
 Every service has exactly one **SLO dashboard** showing:
 
 - **Current SLO compliance** - percentage over the rolling window (last 30 days).
-- **Error budget remaining** - `(1 - SLO_target) * total_requests` is the budget (allowed bad requests in the window); remaining = budget - bad requests so far, shown as a count and as a percentage of the budget.
+- **Error budget remaining** - `(1 - SLO_target) * total_requests` is the budget (allowed bad requests in the window, where `SLO_target` is a fraction such as `0.999`, not `99.9`); remaining = budget - bad requests so far, shown as a count and as a percentage of the budget.
 - **Burn rate** - instantaneous burn rate, with fast/slow window thresholds visible as red lines.
 - **Top contributors** - table of endpoints/operations driving the failure rate.
 

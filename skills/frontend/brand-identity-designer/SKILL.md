@@ -1,7 +1,7 @@
 ---
 name: brand-identity-designer
-version: 1.0.2
-description: Visual identity and logo system design in dated proposal rounds - audit legacy assets, define palette, type and shape tokens, iterate lockups and short marks at real small sizes, test contrast, clear space and rights, export vector masters and record ADRs. Use when auditing a brand, creating or refining a logo, lockup or short mark, choosing a brand palette or type system, or writing identity usage rules; not for app or site UI (ui-ux-architect) or landing pages (landing-page-designer).
+version: 1.1.0
+description: Visual identity and logo system design in dated proposal rounds - audit legacy assets, define palette, type and shape tokens, iterate lockups and short marks at small sizes, test contrast, clear space and rights, export vector masters and record ADRs. Use when auditing a brand, creating or refining a logo, choosing tokens or writing usage rules.
 ---
 
 # Brand identity designer
@@ -9,7 +9,7 @@ description: Visual identity and logo system design in dated proposal rounds - a
 Produces an identity system a human can compare and approve: evidence from existing assets,
 tokens, vector masters, usage rules and an ADR for decisions that are hard to reverse. Works
 with [mockup-architect](../mockup-architect/SKILL.md) for dated galleries. Companion skills:
-`frontend-design` for distinctive visual direction, [svg-designer](../svg-designer/SKILL.md)
+`frontend-design` (an official external skill, where installed) for distinctive visual direction, [svg-designer](../svg-designer/SKILL.md)
 for vector master hygiene, outlining and linting, [ui-ux-architect](../ui-ux-architect/SKILL.md)
 for accessibility and token implementation, [docs-architect](../../workflows/docs-architect/SKILL.md)
 for ADRs, and [social-post-designer](../social-post-designer/SKILL.md) for templates that use
@@ -86,28 +86,12 @@ the tokens.
   3:1 for large text (at least 24 px, or 18.66 px bold) and 3:1 for meaningful boundaries and
   icons. Logotype text is exempt from SC 1.4.3, but test it anyway because a mark nobody can
   read fails the brand. Run `python3 scripts/contrast.py --pair FG:BG[:large|:ui]` on every
-  documented pair; details are in [references/LOGO_CHECKS.md](references/LOGO_CHECKS.md).
+  documented pair; details are in [LOGO_CHECKS.md](LOGO_CHECKS.md).
 - **Small-size legibility.** Render at actual pixel size, not a zoomed mockup. The short mark
   must read at 32 px and the lockup must not be used below its documented minimum width.
 - **Clear space.** Equal to a named unit (wordmark bar height, mark stroke) on every side;
   show it once on the usage page.
-- **Vector masters.** SVG with a `viewBox`, outlined paths or pure geometry, no embedded
-  bitmap and no external font dependency in a delivered master. Remove stray ids and gradients
-  and include a one-colour variant using explicit semantic hex fills (reserve `currentColor`
-  for inline UI icons only, because `<img>`, favicons, CSS `background-image` and print tools
-  ignore parent `color`). Gate every master with
-  `python3 ../svg-designer/scripts/check_svg.py <path>` (see
-  [svg-designer](../svg-designer/SKILL.md)). For SVG favicons, handle dark tabs via
-  `@media (prefers-color-scheme: dark)` ink switching or a high-contrast plate. Export PNG
-  sizes from the master; never upscale a raster. Give `apple-touch-icon` (180x180) an opaque
-  background (iOS fills transparent corners black), give non-maskable home-screen and PWA icons
-  12-16% optical padding so corner masks do not clip flush strokes, and give Android maskable icons
-  an opaque background with the mark inside the central 80% safe zone. Add a separate 16-unit
-  integer optical cut for crisp 16/32 px favicons (avoid fractional coordinates that blur on
-  rasterization) and ship `ic_launcher_monochrome.xml` for Android 13+ themed icons. Wire the
-  `<head>` with `/favicon.svg`, PNG/`.ico` fallback, `apple-touch-icon`, `manifest`, separate
-  light/dark `theme-color` media queries, consistent `og.png`, and a CSP-safe external
-  `/theme-init.js` rather than inline scripts or data-URI favicons.
+- **Vector masters.** Follow [svg-designer](../svg-designer/SKILL.md) for `viewBox`, glyph outlining, standalone explicit hex fills (`currentColor` inline UI icons only) and `check_svg.py` gating. For SVG favicons, `apple-touch-icon` (180x180), PWA/maskable safe zones, 16-unit integer cuts, Android `ic_launcher_monochrome.xml` and CSP-safe `<head>` wiring (`/theme-init.js`), see [LOGO_CHECKS.md §6](LOGO_CHECKS.md#6-vector-master-checklist).
 - **Rights and retirements.** Check trademark, likeness, font and photo licences. List every
   retired file and the one folder exports come from. One lockup system stays in circulation.
 
@@ -132,7 +116,7 @@ used for text, a gradient or thin stroke that disappears in one colour, and a ra
 resized repeatedly instead of a vector master.
 
 Score candidates against the 8-line rubric in
-[references/LOGO_CHECKS.md](references/LOGO_CHECKS.md). A direction ships at 12/16 or more
+[LOGO_CHECKS.md](LOGO_CHECKS.md). A direction ships at 12/16 or more
 with no 0 on distinctiveness, small-size legibility, rights or vector quality.
 
 ## Cross-skill ties

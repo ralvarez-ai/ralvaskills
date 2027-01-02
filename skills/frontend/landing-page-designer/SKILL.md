@@ -1,12 +1,12 @@
 ---
 name: landing-page-designer
-version: 1.6.0
-description: Design and ship product and multi-project/portfolio landing pages grounded in code, real captures and brand - proposal rounds in self-contained HTML and production builds with interactive proof devices, tech-to-work provenance matrices, hero films, command-center catalogues, zero-runtime static budgets, and an accessibility verification bar (axe x8/x12, parser check, smoke test). Use when asked to draw, propose, build or improve a public/landing page, compare directions, or "make it more attractive / more dynamic". Upstream concept work is website-concept-designer; app screens are ui-ux-architect.
+version: 1.7.0
+description: Design and ship product and portfolio landing pages grounded in code, real captures and brand - proposal rounds in self-contained HTML and production builds with hero films, interactive proof devices, static JS budgets and an axe/parser/smoke verification bar. Use when proposing, building or improving a public landing page or comparing directions.
 ---
 
 # Landing page designer (proposal rounds)
 
-The method for proposing landing pages in rounds, what each decision rests on, and the checks a page must pass before anyone sees it. Upstream of this skill: [website-concept-designer](../website-concept-designer/SKILL.md) (what the site is). Downstream: [ui-ux-architect](../ui-ux-architect/SKILL.md) (porting into the app).
+The method for proposing landing pages in rounds, what each decision rests on, and the checks a page must pass before anyone sees it. Upstream of this skill: [website-concept-designer](../website-concept-designer/SKILL.md) (what the site is). Downstream: [ui-ux-architect](../ui-ux-architect/SKILL.md) (porting into the app). Proof archetypes live in [ARCHETYPES.md](ARCHETYPES.md), traps/ship bar/verification details in [REFERENCE.md](REFERENCE.md), and verification dependencies in [STACK.md](STACK.md).
 
 ## 0. The job, and what it is not
 
@@ -72,24 +72,16 @@ One choreographed sequence per product that tells the product in 4 to 8 seconds 
 - **Tell the truth in sequence.** Use real behaviour as the plot: request → rejected with the real error → resend → saved; three copies → one; queued → poll → sent. Do not fake a highlight the data does not support.
 - **Shared-element moves** (a total flying into the hero figure, tables flying into one database) make one scene instead of a list of reveals.
 - Accessible text: the visible typed layer is `aria-hidden`; the full sentence is in an `.sr` span once.
-
-- **Six proof archetypes worth building on shipped landing pages** (adapt to the product's domain, never clone layouts blindly):
-  1. *Living grid hero + scenario playground:* subtle orthogonal SVG blueprint traces (`pathLength="1"` in JSX, kept clear of fixed side rails, paused/hidden on reduced motion), a single-line desktop headline with an inline CTA/metrics strip so every step starts above the `1440x800` fold, a multi-scenario switcher propagating live into downstream manifest/code panels, and a single-line protocol/wire ticker.
-  2. *1-to-N fan-out visualizer:* an interactive schematic fanning cubic Bezier paths from one source of truth through hubs into clickable target/client nodes, paired with an `aria-live` spec ledger showing exact config paths, commands, and permission tiers.
-  3. *Measured cross-panel Bezier wires:* a `ResizeObserver`-backed SVG overlay connecting active table/list rows across split desktop gutters to matching code/JSON blocks (with optional `<animateMotion>` pulses; automatically hidden when stacked on mobile or under reduced motion/forced-colors).
-  4. *Instrument finish + magnetic controls:* cursor-tracking 1px specular border highlights (`mask-composite: exclude`, fine pointer only, zero text blur), restrained 3D tilt (`<= 2.5deg`), subtle magnetic CTA wrappers (`<= 4px` pull that leave child button transitions intact), and mechanical vertical-drum odometers for live integer counts (plain exact text on SSR and reduced motion).
-  5. *Command-center catalogue:* instant search with `/` keyboard shortcut and `Escape` clear, derived placeholder count, empty-state recovery, hover peer proximity highlighting (never dimming readable text with `opacity < 1`), an SVG area+bar sparkline with HTML-positioned crosshair/circular beacon paired with an accessible `<input type="range">` scrubber, and an `Escape`-closable detail inspector with a copyable command.
-  6. *Interactive capability matrix and coupled stage (multi-project and portfolio landings):* replace static badge walls and grey icon bento grids with a grouped domain-and-technology matrix where hovering or clicking a skill cross-highlights the real shipped projects, apps, or sites that use it (decoupled `hovered ?? selected` state; accent border/badge highlights, never `opacity < 1` text dimming), paired with category filter pills using scoped local View Transitions (`html[data-vt="local"]`) and interactive section controls that dispatch live pulse/trace events into embedded canvases or diagrams.
+- **Six proof archetypes for shipped landings** (living grid hero + scenario playground, 1-to-N fan-out visualizer, measured cross-panel Bezier wires, instrument finish + magnetic controls, command-center catalogue, interactive capability matrix + coupled stage): adapt to the product's domain instead of cloning layouts blindly. Full specs in [ARCHETYPES.md](ARCHETYPES.md).
 
 ## 6. Motion rules
 
-- **Gate:** content visible by default; a head script adds `html.anim` only when `prefers-reduced-motion` allows; every hide or animate rule sits under `.anim`.
-- **Opacity only in one-shot reveals** (IntersectionObserver, ends at 1). Scroll-linked effects (`animation-timeline: view()/scroll()`, sticky scrubbing) animate **transform, clip-path or stroke only**: a half-transparent text state fails contrast in axe.
-- Allowed: CSS scroll-driven animations with static fallback, View Transitions for the theme switch (circular wipe from the toggle), CSS `linear()` springs, variable-weight animation, count-ups that write the final text when motion is off.
-- **Motion library:** dependency-free CSS/WAAPI is the default. When one device genuinely needs a timeline, shared-element or scroll orchestration, allow **one** bundled library per page and count its bytes in the proposal budget (or lazy-load it outside the entry chunk on a React/Vite shipped site). For zero-build vanilla HTML proposals, use vanilla `motion` (`animate`/`scroll`/`inView`), GSAP (`ScrollTrigger`, `SplitText`, `Flip`, SVG morphing), or anime.js (lightweight vanilla/SVG/Canvas timelines); reserve `motion/react` (`MotionConfig reducedMotion="user"` + `LazyMotion` with async `domMax`) for React builds with a bundler (see [ui-ux-architect/MOTION.md](../ui-ux-architect/MOTION.md#9-motion-libraries)). No CDN; the page and its final state still work if the library fails to load, and the gate, opacity and transform rules above still apply.
-- **Tactile craft and interactive canvases:** pair `:active` button press detents (`scale(0.97)`) and `IntersectionObserver` scroll-step stage coupling (zero scroll-jacking) with [motion-designer](../motion-designer/SKILL.md) Canvas 2D lifecycle discipline (DPR <= 2, offscreen/hidden auto-pause, clamped `dt`, `?freeze=<t>` test seam, and Pause/Replay for motion > 5 s).
-- Auto-moving content (tickers, auto-play) needs a pause control and pauses on hover/focus.
-- Measure layout shift; reserve space for counters and typed text.
+Cross-surface motion tooling, tokens, compositor rules, Canvas 2D lifecycle, SVG/scroll choreography and reduced-motion gates live in [motion-designer](../motion-designer/SKILL.md) (with implementation details in [motion-designer/PATTERNS.md](../motion-designer/PATTERNS.md)). App responsiveness and smoothness budgets live in [ui-ux-architect/MOTION.md](../ui-ux-architect/MOTION.md).
+
+Landing-page rules enforced here:
+- **Final state first:** content visible by default under JS-off and reduced motion; gate animations behind `html.anim` and one-shot reveals (scroll-linked effects animate `transform`, `clip-path` or `stroke` only).
+- **One optional library, no CDN:** CSS/WAAPI is the default. In self-contained HTML proposals, count any bundled library inside the 200 KB budget; in React/Vite builds, lazy-load it outside the entry chunk.
+- **Pause and layout stability:** auto-moving content needs a Pause control and pauses on hover/focus; reserve space for counters and typed text.
 
 ## 7. Captures
 
@@ -101,18 +93,13 @@ One choreographed sequence per product that tells the product in 4 to 8 seconds 
 
 ## 8. Hard requirements and verification bar
 
-- Every page (proposal or shipped build):
-  - Proposal HTML stays self-contained with inline CSS/SVG, **no CDN**, only the product's fonts, under **200 KB** excluding captures. Shipped builds prerender final-state HTML, pin inline boot scripts by CSP SHA-256 hash in `_headers`, emit zero bundler chunk-size warnings, and pass CSS naming lint (see `repo-tooling-architect`).
-- Light and dark via `data-theme` with a toggle (stored preference, system default).
-- Landmarks, one `h1`, heading order without gaps, skip link, focus-visible, 44 px targets, forced-colors fallback.
+Proposals stay self-contained (`<= 200 KB`, no CDN, product fonts only); shipped builds prerender final-state HTML with CSP-hashed inline boot scripts, zero chunk-size warnings and CSS naming lint. Every page requires `data-theme` light/dark toggle, landmarks, one `h1`, skip link, focus-visible, 44 px targets and forced-colors fallback.
 
-Checks (all must pass before showing anyone):
-1. **Project-local verification script (e.g. `verify.js`, not bundled in this skill):** serve the proposal over a local HTTP server (not `file://`, which blocks cross-origin stylesheet reads) and run `axe-core` (current 4.14.x+ via Playwright or `@axe-core/playwright`) with tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22a`, `wcag22aa`, `best-practice` (`wcag21a` covers `label-content-name-mismatch`, WCAG 2.5.3) at **390x844 and 1440x800 × light/dark × motion/reduced = 8 runs, zero violations**. Scroll the full page first in both motion and reduced-motion runs so reveals fire and `loading="lazy"` images load. Also: no horizontal scroll; images blocked still readable; JS off still readable.
-2. **HTML parser check** for swallowed text: a raw `<token>` or `<no-reply@…>` in text becomes a tag and axe will not tell you. Escape as `&lt;`.
-3. **Smoke test** per page: click every control at 1440 and 390, fail on `pageerror`, run axe again in interactive end states (dialogs open, after apply).
-4. **Screenshots:** settled film and reduced motion, both themes, both widths. Look at them and iterate at least twice as a harsh art director.
-5. **Say what is not covered:** screen reader, Safari/Firefox, real devices, user testing of the five-second claim.
-6. **Ship bar:** the hero's final state, the LCP/CLS budgets, the mobile nav, share tags and link check, code-bound claims, one hue per product and numbering only real sequences are in [REFERENCE.md](REFERENCE.md#ship-bar-skillmd-section-8).
+Before showing any page, pass:
+- **Axe x8 over local HTTP** (`390x844` and `1440x800` × light/dark × motion/reduced, zero violations, scrolled first), **HTML parser check**, **smoke test** and **screenshots** reviewed in both themes and widths.
+- **Runtime animation & shared `verify-site` gates** (no idle `rAF`, no synchronous layout reads in `pointermove`, no animated blur filters, static 3D fallback, reproducible CI script) and **ship bar** (`LCP <= 1.5 s` for static landing pages vs `<= 2.5 s` for interactive apps, `CLS <= 0.1`, mobile nav, OG tags, link check).
+
+Full verification steps, performance gates and ship bar live in [REFERENCE.md](REFERENCE.md#verification-bar-and-performance-gates-skillmd-section-8) and [REFERENCE.md#ship-bar-skillmd-section-8](REFERENCE.md#ship-bar-skillmd-section-8); tool versions in [STACK.md](STACK.md).
 
 ## 9. Traps (each cost time once)
 
@@ -142,12 +129,3 @@ The suggested proposals file tree and project-local tool conventions are in [REF
 - [ ] 390 px designed (own crops, reflowed diagrams), not just stacked.
 - [ ] Project-local axe verifier ALL CLEAN (8 runs over local HTTP), parser check clean, smoke test clean, under 200 KB.
 - [ ] Looked at the screenshots, both themes, both widths, and changed something because of what you saw.
-
-## 13. Performance gates and shared verification (December 2026)
-
-- **No idle `requestAnimationFrame` loops**: pause or cancel rAF when the canvas/SVG is offscreen, hidden, or settled. Measure idle frames in the performance panel.
-- **No synchronous layout reads in `pointermove`**: cache `getBoundingClientRect()` and sizes; read once on resize/intersection.
-- **No CSS `filter: blur()` on animated canvas/SVG layers**; it forces expensive repaints each frame.
-- **Static fallback for 3D scenes**: when `prefers-reduced-motion` matches or WebGL is unavailable, render a composed static frame, not an empty box, and release GPU resources on unmount.
-- **Use the shared `verify-site` script** (harvested from `ralvarez.dev`) across every landing site: axe at mobile/tablet/desktop/wide viewports, JS-off check, font-weight coverage (a 700 face prevents faux-bold), `scroll-margin-top >= sticky header`, gzip size budget, metadata/canonical/OG checks.
-- **Make the verification reproducible** in `package.json` and CI rather than a one-off manual check.

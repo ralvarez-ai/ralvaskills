@@ -60,7 +60,7 @@ Users should never have to guess what the model can currently see.
 - **Removable pinned chips:** render `@`-mentioned files, records and attachments as removable (`x`) chips in or above the composer.
 - **Separate implicit from explicit context:** visually distinguish automatically attached context (active file, cursor line, selected runtime/environment) from items the user explicitly pinned.
 - **Scope and budget cue:** on long sessions, display a compact context-usage or compaction indicator so users know when older turns are being summarized.
-- **Explorer synchronization:** highlight files referenced, created (`A`), modified (`M`), or actively being written by the agent directly inside the project/file tree, with reduced-motion-safe status cues.
+- **Explorer synchronization:** highlight files referenced, created, modified or actively written by the agent inside the file tree using the badge vocabulary in [IDE.md §3](IDE.md#3-explorer-trees-tabs-and-safety-signaling), with reduced-motion-safe status cues.
 
 ## 7. Review checks
 

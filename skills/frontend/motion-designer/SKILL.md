@@ -1,7 +1,7 @@
 ---
 name: motion-designer
-version: 1.3.0
-description: Cross-surface motion systems and web animation design - surface-to-tooling decision matrix (static vs CSS/WAAPI vs Canvas 2D vs motion/react, anime.js, GSAP vs Remotion/Manim), motion tokens, compositor vs paint-only property budgets, SVG and scroll-driven choreography, tactile press detents, specular/magnetic/odometer craft, scoped and MPA View Transitions, pure-CSS motion sandboxes and WCAG 2.2 reduced-motion and pause gates. Use when choosing a motion stack, designing motion tokens or sandboxes, choreographing web/SVG/Canvas animation or reviewing motion accessibility; defer UI smoothness budgets to ui-ux-architect and video rendering to remotion-architect or manim-architect.
+version: 1.4.0
+description: Cross-surface motion systems and web animation design - surface-to-tooling matrix (CSS/WAAPI, Canvas 2D, motion/react, anime.js, GSAP, Remotion, Manim), motion tokens, compositor budgets, SVG/scroll choreography, View Transitions and WCAG 2.2 reduced-motion gates. Use when choosing a motion stack, designing tokens or sandboxes, or reviewing motion accessibility.
 ---
 
 # Motion designer
@@ -13,7 +13,7 @@ frame-deterministic video rendering to [remotion-architect](../../frameworks/rem
 and math/diagram clips to [manim-architect](../../frameworks/manim-architect/SKILL.md). Companion skills:
 [explainer-designer](../explainer-designer/SKILL.md), [svg-designer](../svg-designer/SKILL.md),
 [mockup-architect](../mockup-architect/SKILL.md) and [docs-architect](../../workflows/docs-architect/SKILL.md).
-CSS and ADR skeletons live in [RECIPES.md](RECIPES.md).
+CSS and ADR skeletons live in [RECIPES.md](RECIPES.md), detailed web/SVG/Canvas patterns in [PATTERNS.md](PATTERNS.md), and library baselines/licenses in [STACK.md](STACK.md).
 
 ## 1. Scope motion tooling by surface
 
@@ -24,7 +24,7 @@ video libraries never leak into static renderers and heavy engines stay out of s
 | --- | --- | --- |
 | Static posts, cards, PDFs | Zero animation libraries | Never animate; render deterministic stills only |
 | App UI states, dialogs, routes | CSS transitions, `@starting-style`, View Transitions API (with reduced-motion gate, see §6), WAAPI | Add `motion/react` only for coordinated exits, shared layout or drag gestures (`ui-ux-architect/MOTION.md`) |
-| Brand site SVG and hero timelines | CSS first | Pick at most one JS engine: `anime.js` (lightweight vanilla/SVG; v5 shipped Dec 2026 with breaking changes from v4, wait for it to settle before betting on it) or `GSAP` (bespoke ScrollTrigger/hero timelines; v3 stable, v4 beta), never both |
+| Brand site SVG and hero timelines | CSS first | Pick at most one JS engine: `anime.js` or `GSAP`, never both; see [STACK.md](STACK.md) for versions, licenses and stability notes |
 | Interactive Canvas 2D hero and diagram scenes | Native Canvas 2D + `requestAnimationFrame` | Cap DPR at 2, auto-pause via `IntersectionObserver` + `visibilitychange`, clamp `dt` on resume, expose deterministic `?freeze=<t>` render seam; move to WebGL/Three.js only for real 3D shaders or meshes |
 | Vertical social reels, animated stories | `remotion-architect` (React + TS) + `ffmpeg` | Use `ffmpeg` alone for simple push-ins and crossfades on stills |
 | Technical/math explainers | `manim-architect` offline clips inside Remotion | Keep Manim offline; do not ship Python runtimes in web pipelines |
@@ -67,34 +67,15 @@ video libraries never leak into static renderers and heavy engines stay out of s
   `scroll()`) must animate `transform`, `clip-path`, or `stroke` only, because mid-scroll
   translucent text fails WCAG contrast checks in axe.
 
-## 4. SVG and scroll-driven motion
+## 4. SVG, scroll-driven, View Transitions, Canvas 2D and polish patterns
 
-- **Normalize and guard SVG stroke draws.** Set `pathLength="1"` on `<path>` with a buffered
-  dash/offset (such as `1.05`, or `102` with `pathLength="100"`) so float rounding never leaves
-  a stray dot, and hide `round`/`square` caps while collapsed. Gate the hidden start state
-  behind a JS-ready class plus `@media (prefers-reduced-motion: no-preference)` so vectors stay
-  visible if JS fails or reduced motion is active.
-- **Anchor SVG transforms.** Always set `transform-box: fill-box; transform-origin: center;`
-  before scaling or rotating an inner SVG node, otherwise it pivots around the `<svg>` origin.
-- **Progressive scroll-driven CSS.** Wrap `animation-timeline: view()` or `scroll()` inside
-  `@supports (animation-timeline: view())` and `@media (prefers-reduced-motion: no-preference)`
-  so browsers without support show the settled end state cleanly. Animate `transform`,
-  `clip-path`, or `stroke` only (never `from { opacity: 0 }` on text, which fails contrast
-  mid-scroll). Declare `animation-timeline` and `animation-range` **after** the `animation`
-  shorthand (putting `animation` later resets `animation-timeline` to `auto` so it plays on
-  load). Choose an `animation-range` that completes within reachable max scroll (for example
-  `entry 0% entry 100%`), because a range such as `cover 28%` with `both` stalls
-  bottom-of-page elements before settling on short viewports.
-- **Scroll-step cross-coupling (editorial to stage).** Trigger live stage updates
-  (highlighting diagram nodes, pulsing signal paths, switching telemetry views) from scrolling
-  narrative bands via `IntersectionObserver` (`rootMargin`) instead of wheel listeners or
-  scroll-jacking.
-- **Never scroll-jack.** Do not hijack wheel velocity or lock page scrolling to drive timelines.
-- **Bundle-safe React motion & SSR:** wrap React apps in `<MotionConfig reducedMotion="user">` and `<LazyMotion features={loadFeatures} strict>` where `loadFeatures` dynamically imports `domMax` outside the entry chunk. Never pass `initial={{ opacity: 0 }}` on SSR-rendered `m.*` elements; keep the final state in HTML and gate dynamic motion behind a client-only `mounted && motionAllowed()` check.
-- **Scoped and MPA View Transitions:** when a page uses both a root circular theme wipe (`::view-transition-new(root)`) and local list/filter reflows, tag local updates with `html[data-vt="local"] { view-transition-name: none; }` so local transitions never hijack the root snapshot. For static multi-page sites, prefer native MPA cross-document View Transitions (`@view-transition { navigation: auto; }`) with `view-transition-name` continuity on shared titles and chips while shell chrome stays anchored, gated off under `prefers-reduced-motion: reduce`.
-- **Interactive Canvas 2D scene lifecycle:** cap `devicePixelRatio` at `2`, pause the `requestAnimationFrame` loop when offscreen (`IntersectionObserver`) or hidden (`visibilitychange`), clamp per-frame `dt` (e.g. `<= 0.05 s`) so tab resume never explodes velocities, render a single settled frame under reduced motion, expose a deterministic `?freeze=<t>` render hook for visual regression, and provide a visible Pause/Replay control whenever motion lasts longer than 5 s (WCAG 2.2.2).
-- **Native accordions & SVG pulse paths:** pair `<details>::details-content` with `interpolate-size: allow-keywords` and `transition-behavior: allow-discrete` for zero-JS height animations (disabled on `prefers-reduced-motion: reduce`). For cross-panel connectors, measure endpoints via `ResizeObserver` on a pixel-matched `viewBox`, skip curves when stacked on narrow viewports, and gate `<animateMotion>` pulse circles on reduced motion and `forced-colors`.
-- **Instrument polish (fine pointer only):** machined 1px specular border sheen via a `::before` pseudo-element using `mask-composite: exclude` (zero text blur) paired with optional restrained 3D tilt (`<= 2.5deg`), subtle magnetic CTA wrappers (`<= 4px` spring pull without altering child button CSS transitions), and mechanical vertical-drum odometers that render plain exact integers during SSR and reduced motion.
+Keep final states in HTML, never scroll-jack, and progressively enhance only where reduced motion allows. Full implementation rules live in [PATTERNS.md](PATTERNS.md):
+
+- **SVG and scroll-driven CSS:** `pathLength="1"` buffered stroke draws, `transform-box: fill-box; transform-origin: center;`, `animation-timeline`/`animation-range` after `animation` shorthand (`entry 0% entry 100%`, never text `opacity`), and `IntersectionObserver` scroll-step cross-coupling ([PATTERNS §1](PATTERNS.md#1-svg-and-scroll-driven-motion)).
+- **React SSR and `LazyMotion`:** `<MotionConfig reducedMotion="user">`, async `domMax` outside the entry chunk, no SSR `initial={{ opacity: 0 }}` ([PATTERNS §2](PATTERNS.md#2-bundle-safe-react-motion-and-ssr)).
+- **Scoped and MPA View Transitions:** isolate local updates with `html[data-vt="local"]` and use `@view-transition { navigation: auto; }` on static multi-page sites ([PATTERNS §3](PATTERNS.md#3-scoped-and-mpa-view-transitions)).
+- **Canvas 2D lifecycle:** DPR `<= 2`, offscreen/hidden auto-pause, clamped `dt <= 0.05 s`, reduced-motion static frame, `?freeze=<t>` seam, Pause/Replay when > 5 s ([PATTERNS §4](PATTERNS.md#4-interactive-canvas-2d-scene-lifecycle)).
+- **Native accordions, pulse paths and instrument polish:** `<details>::details-content` with `interpolate-size: allow-keywords`, `ResizeObserver`-measured connectors, and fine-pointer specular rims, `<= 2.5deg` tilt, `<= 4px` magnetic CTAs and SSR-plain odometers ([PATTERNS §5-6](PATTERNS.md#5-native-accordions-and-svg-pulse-paths)).
 
 ## 5. Pure-CSS motion sandboxes before dependencies
 

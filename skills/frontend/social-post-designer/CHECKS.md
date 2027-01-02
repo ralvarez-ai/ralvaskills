@@ -1,6 +1,6 @@
 # Pipeline checks
 
-Detailed rules for [social-post-designer](../SKILL.md). Run checks on every rendered output and
+Detailed rules for [social-post-designer](SKILL.md). Run checks on every rendered output and
 block on any `fail`; warnings are reviewed by a person. Keep the check code in the product repo,
 not pasted into each template.
 

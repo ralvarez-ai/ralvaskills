@@ -1,6 +1,6 @@
 ---
 name: event-driven-architect
-version: 1.2.1
+version: 1.2.2
 description: Event-driven architecture - event/command taxonomy, Protobuf schemas, topic naming, mandatory outbox, partitioning, idempotency, DLQs, schema evolution. Broker-agnostic (NATS/Kafka/RabbitMQ). Use when designing event flows or auditing consistency.
 ---
 
@@ -28,7 +28,7 @@ Per [protobuf-architect](../../encoding/protobuf-architect/SKILL.md): events are
 **Envelope contract** (every event):
 
 - `event_id` - UUID v7, sortable + unique. Subscribers dedupe on it.
-- `occurred_at` - RFC 3339 timestamp. Replay tools sort by this.
+- `occurred_at` - `google.protobuf.Timestamp` on the wire (RFC 3339 string in JSON envelopes). Replay tools sort by this.
 - `aggregate_id` - the entity the event is about. Drives partitioning.
 - `schema_version` - integer; bump on additive changes inside a topic version.
 
@@ -114,7 +114,7 @@ When the consumer can't keep up with the producer, the system needs to slow down
 - **Reject upstream** when persistently overloaded - return `503 Service Unavailable` with `Retry-After` per [rest-api-architect §3](../../protocols/rest-api-architect/SKILL.md#3-status-codes). Better than building a backlog you can't drain.
 - **No unbounded queues in memory.** A handler that reads from one topic and writes to another needs bounded size + a timeout.
 
-Per-broker tuning knobs in [RECIPES §6](RECIPES.md#8-backpressure-tuning-per-broker).
+Per-broker tuning knobs in [RECIPES §8](RECIPES.md#8-backpressure-tuning-per-broker).
 
 ## 9. Schema evolution
 
@@ -127,7 +127,7 @@ Per [protobuf-architect §4](../../encoding/protobuf-architect/SKILL.md#4-versio
 
 ## 10. Saga / orchestration / choreography
 
-For multi-step workflows that span services. Two opposing patterns - comparison table in [RECIPES § 6](RECIPES.md#6-choreography-vs-orchestration).
+For multi-step workflows that span services. Two opposing patterns - comparison table in [RECIPES §6](RECIPES.md#6-choreography-vs-orchestration).
 
 - **Start with choreography** - events flowing service-to-service, each subscriber reacts. Simpler.
 - **Promote to orchestration** (Temporal, Camunda, AWS Step Functions) when the flow is genuinely complex - 5+ services, branching, retries, compensation.
@@ -136,7 +136,7 @@ For multi-step workflows that span services. Two opposing patterns - comparison 
 
 ## 11. Broker selection - when each fits
 
-The pattern in §1-10 works on any modern broker. Per-broker defaults and the strengths/best-for table are in [RECIPES § 7](RECIPES.md#7-broker-selection-reference).
+The pattern in §1-10 works on any modern broker. Per-broker defaults and the strengths/best-for table are in [RECIPES §7](RECIPES.md#7-broker-selection-reference).
 
 Pick once per system; switching mid-flight is expensive.
 

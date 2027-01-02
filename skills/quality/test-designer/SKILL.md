@@ -1,6 +1,6 @@
 ---
 name: test-designer
-version: 1.9.0
+version: 1.10.0
 description: Test suite design - separate logic tests (fast, in-process, deterministic) from e2e tests (few, real boundaries), ban sleep-based waits, injectable clocks, readiness polling, redundancy pruning, CPU-cost control, resource caps for parallel agents, flake triage. Use when designing, splitting, reviewing or fixing a test suite, or when tests sleep, wait fixed times, flake, eat the CPU or freeze the machine when several agents run them.
 ---
 
@@ -103,33 +103,9 @@ Never "fix" by raising a timeout or adding a retry unless the diagnosis is that 
 
 ## 10. Audit an existing suite
 
-Measure before cutting. Run the scan in [RECIPES.md](RECIPES.md) section 7, then read the top offenders. A number points at a test; it does not condemn it.
+Measure before cutting. Run the scan in [RECIPES.md §7](RECIPES.md#7-audit-scan-signals-not-verdicts), then read only the top offenders. Full signal table (cases per tier, call-count asserts, own-module/framework mocks, repeated titles, sleeps, opt-in suites, snapshots, casts, copied fixtures, source-text lint tests) and the 7-step audit procedure live in [AUDIT.md](AUDIT.md).
 
-| Signal | Smell | Usual fix |
-|---|---|---|
-| Cases per tier (count cases, not files) | Browser or e2e cases outside the e2e lane, or a tier that rivals the logic count | Move the journey to e2e; keep the rule in logic |
-| Call-count asserts on a mocked collaborator (`expect(fetchX).toHaveBeenCalledWith`, `assert_called`, `AssertCalled`) | Breaks on refactor while behaviour is unchanged | Assert output or state; use a fake. Callback props (`expect(onRun).toHaveBeenCalledWith`) are the component's output: keep them |
-| Mocks of your own modules (`vi.mock('../lib/api')`, `jest.mock` of app code) | The mock sits inside the system under test | Mock at the network edge, or use the real module over a fake transport |
-| Framework mocks (router, query client) | Tests couple to framework internals | Render with the real in-memory router or provider |
-| Same title in several files (`has no accessibility violations` x36) | One rule re-proved per component | One table-driven test over the component list |
-| Sleeps or fixed waits | Hidden wait | Section 3 |
-| Skipped or opt-in suites (`skipIf`, env flag) | Dead weight unless a job runs them | Run on a schedule with an owner, or delete |
-| Snapshots nobody reviews | Mirror the output | Assert the fields that matter |
-| Casts standing in for a model (`as Job`, `as unknown as`, `# type: ignore`) | Hides missing fields and schema drift | One typed builder from the generated model; [LANGUAGES](LANGUAGES.md) section 1 |
-| Same helper or mock copied across files (`run`, `job`, `Layout` mock) | Each file reinvents the fixture; changes miss copies | Shared builder and shared mock module; [LANGUAGES](LANGUAGES.md) sections 1 and 3 |
-| Tests that scan source text for a pattern | Lint rules written as tests: slow, break on formatting | Move the rule into the linter; [LANGUAGES](LANGUAGES.md) section 4 |
-
-Thresholds are judgement. Thousands of distinct logic cases are not waste by count; the cost is in the coupling signals (call-count asserts, own-module and framework mocks, sleeps) and in browser tests living in the unit tier.
-
-Procedure:
-
-1. Map tiers by path and runner config; record the command and CI job for each tier, and the tier-to-task map in the repo's `AGENTS.md` so an agent runs only the tier a change needs (format: `repo-tooling-architect`). Test commands beyond the tiers get typed into the map by hand.
-2. Count cases per tier, not files.
-3. Run the signal scan (RECIPES section 7).
-4. For each top offender (at most 15 per signal), decide keep, merge, move tier, or delete.
-5. Delete mirror tests first (lowest risk), then move tiers, then merge duplicates.
-6. Measure again: case count, call-count asserts, slowest-tier runtime. Keep each change set green per file.
-7. Verify each change set with the project's own scripts ([RECIPES.md](RECIPES.md) section 8): the project's typecheck script (`tsc -b` or the repo's typecheck task, never a bare `tsc -p`), lint on the touched files, and the touched tests. A lint-level parse error can slip past a permissive typecheck. Full suite and full lint once at the end.
+Summary order: map tiers (and record the tier-to-task map in `AGENTS.md`) -> count cases per tier -> scan -> triage top <=15 offenders per signal -> delete mirrors, move tiers, merge duplicates -> re-measure -> verify with the repo's own typecheck, lint, and test scripts.
 
 ## 11. Review checklist
 
@@ -147,48 +123,7 @@ Procedure:
 
 ## 12. Resource limits
 
-Several agents share one machine. A suite that is fine alone becomes an OOM
-when four run at once, so every test command carries its own ceiling.
-
-**Check the load first.** Read `uptime` (load average), `free -h` and how many
-agent sessions are running, then pick the cap: a profile is a starting point,
-not a mandate. Under load go lower; on an idle box a heavy suite may go higher,
-but never above what you measured it needs.
-
-Profiles by repo shape (the active checkouts are 29 Go-only, 20 Python-only,
-13 TS-only, 6 Go+TS and 3 mixed Python):
-
-| profile | shape | MemoryMax | CPUQuota | workers |
-|---|---|---|---|---|
-| light | docs/skills repo, one small package | 1G | 100% | 2 |
-| standard | one-language service or CLI, unit plus some integration tests | 4G | 200% | 4 |
-| heavy | simulator, ROS, ML deps, browser e2e, multi-language monorepo | 8G | 400% | 4, heavy tests serial |
-
-A repo can add its own profiles: the three above are starting points, not a
-closed list. A repo with a simulator sweep or a browser lane declares a named
-profile next to its test task (a `PROFILE` argument, or separate
-`test:<lane>` tasks), each with its own ceiling. Whatever the mechanism, the
-DEFAULT invocation is capped and any increase is an explicit argument
-(`task test:capped PROFILE=heavy MEM=8G`), never whatever the machine happens
-to offer.
-
-- **Cap workers per invocation, not per machine.** `pytest -n ${TEST_WORKERS:-4}`
-  (never `-n auto` in a repo agents run in: auto reads the host's cores and N
-  agents each take them all), `go test -p 2 -parallel 2`, `GOMAXPROCS=2`.
-- **Cap memory, not just CPU.** Run the suite in a scope with a hard limit:
-  `systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=1G -p CPUQuota=200% -- task test`.
-  Without it the kernel OOM-killer picks a victim (often the editor or another
-  agent), or the machine thrashes on swap and freezes.
-- **A timeout per test and per tier.** `pytest-timeout --timeout=120`,
-  `go test -timeout 5m`, `timeout 10m` around the whole command. A hung test
-  holds its memory forever.
-- **Serialise the heavy ones.** A marker with `-m "not heavy"` in the fast lane
-  and a single-worker lane for the rest (`@pytest.mark.serial`, `-n0`). A test
-  that starts its own pool inside an already-parallel suite multiplies workers
-  twice.
-- **Measure once, then cap above it.** `/usr/bin/time -v task test` or the CI
-  memory graph gives peak RSS; a cap with no measurement is a guess. Re-measure
-  when the suite grows.
+Several agents share one machine, so every test command carries its own ceiling. Check load first (`uptime`, `free -h`, active sessions), pick a starting profile (`light`: 1G/100%/2 workers, `standard`: 4G/200%/4 workers, `heavy`: 8G/400%/4 serial), cap workers per invocation (never `-n auto`), cap memory via `systemd-run --user --scope`, set per-test and per-tier timeouts, serialise heavy tests, and measure peak RSS before raising caps. Full profile table, flags, and commands: [RECIPES.md §10](RECIPES.md#10-resource-limits).
 
 ## 13. Out of scope
 

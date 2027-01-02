@@ -69,7 +69,7 @@ Inspect committed snapshot baselines first; capture live screens when baselines 
 
 ## 7. Source sweeps (Android Compose and iOS SwiftUI)
 
-Treat every hit as a lead to verify in code and PNGs, never as an automatic defect:
+Step 3 of the [source-sweep entry order](SKILL.md#audit-guides---read-the-file-that-matches-the-surface) (native mobile equivalent of [RECIPES §6](RECIPES.md#6-source-sweeps) and [WEB_UI §5](WEB_UI.md#5-static-sweep-and-raised-surface-contrast-math)). Treat every hit as a lead to verify in code and PNGs, never as an automatic defect:
 
 ```bash
 # Android / Jetpack Compose: raw colors, alphas, Toasts, and unlocalized UI strings

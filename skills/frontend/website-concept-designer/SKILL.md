@@ -1,7 +1,7 @@
 ---
 name: website-concept-designer
-version: 2.1.0
-description: Walk the user through designing a website concept before any code - purpose, audience, content inventory, tone, visual archetype, structure - and output 2-3 distinct concept directions with a URL-level sitemap and an ASCII homepage wireframe. Use when planning a new personal site, portfolio, or landing/marketing page (upstream of landing-page-designer for product landing HTML proposals); an app is app-planner. Hands off to landing-page-designer / mockup-architect / ui-ux-architect / frontend-design.
+version: 2.1.1
+description: Pre-code website concept design - interactively walk six stages (purpose, audience, content, tone, visual direction, synthesis) to output 2-3 distinct concept directions with a URL-level sitemap and an 80-column ASCII homepage wireframe. Use when planning a new personal site, portfolio or landing page before code; apps use app-planner.
 ---
 
 # Website Concept Designer
@@ -131,14 +131,9 @@ If two of the three end up nearly identical, drop one and explain why.
 
 ### Sitemap
 
-The information architecture is navigation; the sitemap is URLs. For each concept, write one line per page:
+The information architecture is navigation; the sitemap is URLs. For each concept, write one line per page (`/path`, purpose, nav level 1/2, indexable or `noindex` + reason), state the slug convention once (lowercase, hyphenated, no dates unless dated content), record nav order plus footer links, and list 301 redirects/aliases.
 
-- `/path` - purpose in a few words, nav level (1 or 2), and indexable or `noindex` with the reason.
-- State the slug convention once: lowercase, hyphenated, no dates unless the page is dated content.
-- Record the top-level nav order, plus footer links that are not nav.
-- List redirects and aliases: old or alternate URLs that must 301 to one canonical page.
-
-Rules: every indexable URL appears exactly once and is reachable from nav or an internal link; `noindex` pages (search results, auth screens, internal tools) are listed but flagged; no invented pages - a `[deferred]` section gets a placeholder URL marked `[deferred]`, never content. This list is the input the build's sitemap generation consumes ([astro-architect](../../frameworks/astro-architect/SKILL.md), [hugo-architect](../../frameworks/hugo-architect/SKILL.md), [nextjs-architect](../../frameworks/nextjs-architect/SKILL.md)) and the checklist [seo-reviewer](../../quality/seo-reviewer/SKILL.md) audits the shipped `sitemap.xml` against.
+Every indexable URL appears once and is reachable; `[deferred]` sections get placeholder URLs only. For full app route/IA planning see [app-planner](../app-planner/SKILL.md); for framework `sitemap.xml` generation see [astro-architect](../../frameworks/astro-architect/SKILL.md), [hugo-architect](../../frameworks/hugo-architect/SKILL.md) or [nextjs-architect](../../frameworks/nextjs-architect/SKILL.md); post-build sitemap/`noindex`/metadata auditing belongs to [seo-reviewer](../../quality/seo-reviewer/SKILL.md).
 
 ## 9. ASCII homepage wireframe
 
@@ -163,7 +158,7 @@ Once the user picks one of the 2-3 concepts, the concept doc is the brief for:
 - [landing-page-designer](../landing-page-designer/SKILL.md) - for turning a product landing concept into self-contained HTML proposal rounds.
 - [mockup-architect](../mockup-architect/SKILL.md) - lo-fi wireframes for interior pages and multi-breakpoint screens, then high-fidelity rounds.
 - [ui-ux-architect](../ui-ux-architect/SKILL.md) - for tokens, components, accessibility, the four required states.
-- Built-in `frontend-design` skill - for the actual code if going production-grade.
+- Official external `frontend-design` skill (where installed) - for the actual code if going production-grade.
 
 The concept doc should be saved to the project repo (e.g. `docs/concept.md`) so it survives as the design rationale.
 

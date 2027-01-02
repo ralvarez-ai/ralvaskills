@@ -9,7 +9,7 @@ Smoothness is mostly not animation. An app that answers at once, never jumps and
 | Measure | Target (75th percentile of real users) |
 |---|---|
 | Interaction to Next Paint (INP) | 200 ms or less |
-| Largest Contentful Paint (LCP) | 2.5 s or less |
+| Largest Contentful Paint (LCP) | 2.5 s or less (interactive web apps; static landing pages target 1.5 s or less in [landing-page-designer](../landing-page-designer/REFERENCE.md#ship-bar-skillmd-section-8)) |
 | Cumulative Layout Shift (CLS) | 0.1 or less |
 | Frame time during animation and scroll | about 16 ms (60 fps) |
 | Main-thread tasks | none over 50 ms during interaction |
@@ -66,11 +66,8 @@ Animate to **explain a change**: where something came from, where it went, what 
 
 ## 7. Page and layout transitions
 
-- **View Transitions API** for route and list changes as progressive enhancement; the app works without it. When a page pairs a root circular theme wipe with local list/filter reflows, tag local updates (`html[data-vt="local"] { view-transition-name: none; }`) so local transitions do not hijack the root snapshot.
-- **Keep persistent elements still** (shell, header); move only what changes.
-- **Enter and hide** (`display: none`, popovers, dialogs) can use `@starting-style` with `transition-behavior: allow-discrete`. An element removed from the DOM needs its exit run before removal.
-- **Height to auto**: native `<details>::details-content` with `interpolate-size: allow-keywords` and `transition-behavior: allow-discrete` (disabled under reduced motion), or `grid-template-rows: 0fr` to `1fr` on small regions where broader fallback is needed.
-- **Live counters & instrument highlights:** mechanical vertical-drum odometers render plain exact integers during SSR and reduced motion; cursor-tracking 1px specular border highlights (`mask-composite: exclude`, zero text blur, optional `<= 2.5deg` tilt) run on fine pointers only and hide under `prefers-reduced-motion: reduce` and `forced-colors: active`.
+- Use View Transitions, `@starting-style`, native `<details>::details-content`, odometers and fine-pointer specular highlights as progressive enhancements that keep persistent shell chrome still.
+- Implementation rules (scoping local `data-vt="local"` updates, SSR safety, Canvas 2D lifecycle, reduced-motion gates and instrument polish) live in [motion-designer/PATTERNS.md](../motion-designer/PATTERNS.md).
 
 ## 8. Reduced motion
 
@@ -78,18 +75,7 @@ Animate to **explain a change**: where something came from, where it went, what 
 
 ## 9. Motion libraries
 
-Start with the browser: CSS transitions, keyframes, scroll-driven CSS, the View Transitions API and WAAPI cover state changes, reveals and simple shared-element moves. Reach for a JavaScript library only when you need a multi-step sequence, coordinated shared layout or exits, gestures, or scroll-linked storytelling. One motion library per project, never two for the same job.
-
-| Library | License | Excels at | Use for |
-|---|---|---|---|
-| **Motion** (`motion/react`) | MIT | First-class React 19: declarative `motion`/`m` components, `AnimatePresence` exits, `layout`/`layoutId` shared elements, gestures and drag, springs, `useScroll`/`useTransform`, `MotionConfig reducedMotion="user"`; also vanilla `animate()` and Vue. | Default for React sites and apps: item and list transitions, dialogs and sheets with enter/exit, shared-element moves, drag and layout changes. |
-| **GSAP** (`gsap`) | GreenSock standard no-charge license (free for commercial use, not OSI) | Imperative timeline sequencing, `ScrollTrigger` scroll choreography, `SplitText`, `Flip`, `MorphSVG`, `MotionPath`; framework-agnostic; `@gsap/react` provides `useGSAP()`. Stable v3 today; v4 is in beta. | Bespoke landing-page hero films, scroll-driven stories and SVG morphing where the timeline itself is the point. Not for ordinary app UI states. |
-| **anime.js** (`animejs`) | MIT | Lightweight vanilla engine with a small API: CSS/SVG/HTML/Canvas/WebGL/WebGPU, timelines, stagger, SVG drawing and a visual editor. No React layer. v5 shipped in December 2026 with breaking changes from v4. | Vanilla, SVG and creative demos or self-contained HTML when you can track the major. Wait for v5 to settle before betting on it. |
-
-- **Final state first:** the markup carries the settled state; motion enhances it. Gate every hide or animate rule behind a motion class or a `motionAllowed()` check. Never pass `initial={{ opacity: 0 }}` on SSR-rendered `m.*` elements; gate client-only motion behind `mounted && motionAllowed()`.
-- **Reduced motion:** honor `prefers-reduced-motion` with `MotionConfig reducedMotion="user"` or `useReducedMotion()`, `gsap.matchMedia()`, or an equivalent gate. Movement, zoom, parallax and autoplay go away; a short opacity change may stay.
-- **Load and cleanup:** lazy-load the library below the fold or per route and keep it out of the entry chunk and off the LCP element (in React/Vite, wrap with `<LazyMotion features={loadFeatures} strict>` and dynamically import `domMax` outside the entry bundle); tree-shake named imports; dispose on unmount (`useGSAP()`, effect cleanup); measure the added gzip bytes against the page budget.
-- **Behavior:** no scroll-jacking or altered wheel speed; animate `transform` and `opacity`; do not animate keyboard-driven actions that should feel instant.
+Start with CSS transitions, WAAPI and browser-native transitions before adding a package. Use at most one motion library per project, lazy-loaded off the entry chunk and gated behind reduced-motion checks. Surface-to-tool selection (`motion/react`, `GSAP`, `anime.js`), license notes, SSR rules and exact versions live in [motion-designer](../motion-designer/SKILL.md) and [motion-designer/STACK.md](../motion-designer/STACK.md).
 
 ## Review checks
 

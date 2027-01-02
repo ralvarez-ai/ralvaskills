@@ -1,7 +1,7 @@
 ---
 name: jupyter-architect
-version: 1.1.0
-description: Jupyter ML notebook standards: thin numbered notebook driven by a src/<pkg> package (constants, StrEnum variants, frozen dataclasses, model factories), joblib disk caches for fits and searches, run-all from an empty kernel, headless nbconvert, ranked results tables; scikit-learn 1.9, JupyterLab 4.6. Use when creating, refactoring, speeding up or reviewing a Jupyter notebook for ML coursework or experiments.
+version: 1.1.1
+description: "Jupyter ML notebook standards: thin numbered notebook driven by a src/<pkg> package (constants, StrEnum variants, frozen dataclasses, model factories), joblib disk caches for fits and searches, run-all from an empty kernel, headless nbconvert, ranked results tables; scikit-learn 1.9, JupyterLab 4.6. Use when creating, refactoring, speeding up or reviewing a Jupyter notebook for ML coursework or experiments."
 ---
 
 # Jupyter Architect
@@ -17,7 +17,7 @@ Package code follows [python-architect](../../languages/python-architect/SKILL.m
 
 ## 2. Repo layout
 
-- **One notebook at the repo root**, named after the exercise (`ej3.ipynb`). Several notebooks only when the assignment asks for several deliverables.
+- **One notebook at the repo root**, named after the analysis or deliverable (`analysis.ipynb` or `experiment.ipynb`). Several notebooks only when the assignment asks for several deliverables.
 - **Logic in `src/<pkg>/`**, named after the domain (`housing`, `fraud`, `fashion`, `titanic`), `src/` layout, installed editable by `uv sync`.
 - **`data/` and `results/` are gitignored.** `data/` holds downloads; `results/` holds caches, tuned models and logs. Nothing in either is hand-edited.
 - **Tests in `tests/`** cover the package, not the notebook (§10).

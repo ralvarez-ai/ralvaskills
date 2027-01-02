@@ -1,7 +1,7 @@
 ---
 name: guardrail-builder
-version: 1.1.0
-description: Find the mistakes agents keep repeating in a repo and make each one impossible, in order - architecture, types, a lint whose error names the fix, a test, docs last - and keep a rule-to-enforcer table in AGENTS.md. Use when the operator corrects you for the same thing twice, or asks to harden a repo against agent mistakes.
+version: 1.1.1
+description: "Turn repeated agent mistakes into repo guardrails in order: architecture, types, lint naming the fix, tests, docs last, plus a rule-to-enforcer table in AGENTS.md. Use after correcting the same mistake twice or hardening a repo."
 ---
 
 # Guardrail Builder

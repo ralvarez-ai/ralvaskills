@@ -1,12 +1,12 @@
 ---
 name: postgres-scaling-architect
-version: 1.0.0
-description: PostgreSQL and Go scaling playbook from thousands to millions of TPS - write-path tuning (batching, PgBouncer, write amplification, NVMe), Tier 2 decoupling (caches, read replicas, 202 async writes, analytics offload, partitioning) and Tier 3 horizontal sharding (app-level hashing, Citus/PgDog, workload isolation, load shedding). Use when a single primary nears its write ceiling, a workload needs replicas or sharding, or before adding a pooler, cache, queue or shard.
+version: 1.1.0
+description: "PostgreSQL scaling playbook from thousands to millions of TPS (Go/pgx examples): tier decision matrix, PgBouncer transaction-mode pooling, Tier 2 decoupling (caches, read replicas, 202 async writes, CDC analytics offload, partitioning), and Tier 3 horizontal sharding (app hashing, Citus/PgDog, workload isolation, load shedding). Use when a single primary nears its write ceiling or before adding replicas, queues or shards."
 ---
 
 # PostgreSQL Scaling - Thousands to Millions of TPS
 
-How to scale a Go + Postgres service one tier at a time. Each tier is an architectural shift, not a config tweak. Do not move up a tier until the current one is measured at its ceiling. Schema and query design live in [sql-architect](../sql-architect/SKILL.md), general backend order in [backend-performance-architect](../../quality/backend-performance-architect/SKILL.md), Go batching and pooler code in [go-architect](../../languages/go-architect/SKILL.md), event decoupling in [event-driven-architect](../../messaging/event-driven-architect/SKILL.md).
+How to scale a Postgres service (Go/`pgx` examples) one tier at a time. Each tier is an architectural shift, not a config tweak. Do not move up a tier until the current one is measured at its ceiling. Pinned/baseline dependencies live in [STACK.md](STACK.md); schema, query design, and engine-level write-path tuning live in [sql-architect](../sql-architect/SKILL.md) ([POSTGRES.md](../sql-architect/POSTGRES.md)); Go `pgx` pool/batch snippets live in [go-architect DB_AND_HTTP.md](../../languages/go-architect/DB_AND_HTTP.md); general backend order in [backend-performance-architect](../../quality/backend-performance-architect/SKILL.md); event decoupling in [event-driven-architect](../../messaging/event-driven-architect/SKILL.md).
 
 ## 1. Decide your tier
 
@@ -20,11 +20,9 @@ These are orders of magnitude, not benchmarks; measure your own fsync latency, w
 
 ## 2. Tier 1 - optimize Go + one primary
 
-- **Use pgx directly, not an ORM, on hot write paths**, and batch every write path. `pgx.Batch`/`SendBatch` pipelines heterogeneous statements; `UNNEST($1::t[], ...)` or multi-row `INSERT` handles batches needing upserts/`RETURNING`; `pgx.CopyFrom` (`COPY`) handles large appends (no `ON CONFLICT`/`WHERE`/`RETURNING`). One round trip and one transaction amortize network latency and WAL fsync across N rows. See [go-architect §18](../../languages/go-architect/SKILL.md#18-production-http-database-pools--transport).
-- **Put PgBouncer in transaction mode when app connections outgrow Postgres.** Go spawns goroutines cheaply, so a fleet opens thousands of connections; each idle backend costs 1.5-14.5 MB of RAM and extra backends cause CPU and lock contention. Size `default_pool_size` per DB/user for Postgres, not for Go. Choose one prepared-statement strategy (PgBouncer `max_prepared_statements > 0`, or pgx `DefaultQueryExecMode = pgx.QueryExecModeExec`); avoid session state.
-- **Cut write amplification.** Drop unused indexes (`pg_stat_user_indexes.idx_scan = 0`); every index adds WAL and CPU. Set `fillfactor` 70-85 on heavily updated tables for HOT updates (no indexed column may change). Enable `wal_compression = lz4|zstd`; raise `max_wal_size` and `checkpoint_timeout` to reduce full-page writes. Watch `n_tup_hot_upd / n_tup_upd` and dead tuples.
-- **Guardrail the server.** Database/role defaults for `idle_in_transaction_session_timeout = '30s'` (leaked transactions hold locks and block VACUUM), `statement_timeout` and `lock_timeout` (`2s` on DDL). App context deadlines are not enough.
-- **Use local NVMe for the WAL and data volume.** Write throughput is usually bound by WAL fsync latency; moving from network block storage (EBS) to local NVMe can raise single-primary write TPS by 4-5x. Do not disable `fsync` or `full_page_writes` on a durable primary.
+- **Go/pgx batching & pool bounds:** use `pgx` directly (no ORM) on hot write paths with `CopyFrom`/`UNNEST`/`pgx.Batch` and explicit pool bounds; see [go-architect DB_AND_HTTP.md](../../languages/go-architect/DB_AND_HTTP.md#3-database-pools-pgx-batching--pooler-rules).
+- **PgBouncer in transaction mode:** size `default_pool_size` per DB/user for Postgres (not Go goroutines; each idle backend costs 1.5-14.5 MB RAM). Choose one prepared-statement strategy (PgBouncer `max_prepared_statements > 0` or pgx `DefaultQueryExecMode = pgx.QueryExecModeExec`), and keep session state out.
+- **Engine tuning & server guardrails:** drop unused indexes (`idx_scan = 0`), tune `fillfactor` 70-85 for HOT, `wal_compression = lz4|zstd`, `max_wal_size`/`checkpoint_timeout`, local NVMe for WAL fsync latency (4-5x over network block storage; never disable `fsync`/`full_page_writes`), and DB/role defaults for `idle_in_transaction_session_timeout`, `statement_timeout`, and `lock_timeout`. Full details: [sql-architect POSTGRES.md](../sql-architect/POSTGRES.md#write-path-and-tuning).
 - **Measure before Tier 2.** Per-write latency, `pg_stat_statements`, wait events (`pg_stat_activity.wait_event`), checkpoint stats, pool saturation, `EXPLAIN (ANALYZE, BUFFERS)`. If the primary is not saturated, adding parts only adds failure modes.
 
 ## 3. Tier 2 - offload and decouple
@@ -61,8 +59,8 @@ These are orders of magnitude, not benchmarks; measure your own fsync latency, w
 
 ## 6. Cross-skill ties
 
-- [sql-architect](../sql-architect/SKILL.md) - schema, indexing, write amplification details, server guardrails.
+- [sql-architect](../sql-architect/SKILL.md) and [POSTGRES.md](../sql-architect/POSTGRES.md) - schema, indexing, write amplification, server guardrails.
 - [backend-performance-architect](../../quality/backend-performance-architect/SKILL.md) - impact ladder, caching and tail-latency controls.
-- [go-architect](../../languages/go-architect/SKILL.md) - pgx batching, pool bounds, pooler config.
+- [go-architect DB_AND_HTTP.md](../../languages/go-architect/DB_AND_HTTP.md) - pgx batching, pool bounds, pooler config.
 - [event-driven-architect](../../messaging/event-driven-architect/SKILL.md) - outbox, idempotency, partitioning, DLQ.
 - [observability-architect](../../infra/observability-architect/SKILL.md) - pool, replication lag and wait-event signals.

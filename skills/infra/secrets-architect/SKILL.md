@@ -1,6 +1,6 @@
 ---
 name: secrets-architect
-version: 1.3.0
+version: 1.4.0
 description: Secret-handling standards for one external store consumed by reference - consumer decision matrix (Compose secrets, *_FILE, systemd LoadCredential, plain bind mount, CI), permission/uid rules, at-rest encryption and rotation, trailing-newline safety, naming, migration workflow, live verification, pitfalls. Use when wiring a credential into a repo, container, systemd unit or CI job, migrating secrets out of .env or git, or auditing a secrets store.
 ---
 
@@ -8,13 +8,13 @@ description: Secret-handling standards for one external store consumed by refere
 
 **Every credential lives in one secrets store, outside every repo. Consumers read it by reference - never a copied value.** No secret value in git, in a `.env`, or in a container environment.
 
-Targets **`$SECRETS_DIR`** (default `~/Secrets`) as the portable external store. This skill covers layout, permissions, consumer wiring, at-rest protection, rotation, and verification.
+Targets **`$SECRETS_DIR`** (default `$HOME/.local/share/secrets` or `<secrets-dir>`) as the portable external store. This skill covers layout, permissions, consumer wiring, at-rest protection, rotation, and verification. Referenced tools and formats are catalogued in [STACK.md](STACK.md).
 
 ## 1. Principles
 
 - **One store, many consumers.** `$SECRETS_DIR` is the single source of truth; repos reference paths, never values.
 - **Match the mechanism to the consumer** (see §3). The consumer's shape - file reader, env app, oneshot, shell, writable state, CI - picks the mechanism.
-- **Paths have a default.** Build from `${SECRETS_DIR:-$HOME/Secrets}` so a stack works without a per-secret variable being defined.
+- **Paths have a default.** Build from `${SECRETS_DIR:-$HOME/.local/share/secrets}` so a stack works without a per-secret variable being defined.
 - **Least privilege, respecting the reader's UID/GID.** Default `0600` (or `0400`); avoid blanket `0644` for non-root containers.
 - **No trailing newlines in secret files.** Write with `printf '%s'` rather than `echo`, or trim on read.
 - **Verify against the running system, not just the source.** The deployed artifact can lag the repo.
@@ -56,8 +56,8 @@ $SECRETS_DIR/                  # 0700
 | Docker **build** reads a secret | Compose `build.secrets` → **`environment: VAR`** | **Never `file:` outside the build context** - BuildKit/Bake's `fs.read` sandbox refuses it on `docker compose build` (`additional privileges requested: pass --allow=fs.read=…`). Source from the environment. |
 | App reads env vars, supports `_FILE` | **`<VAR>_FILE`** | Read `<VAR>_FILE` → set `<VAR>`. Verify the *image* supports it. |
 | Postgres | `POSTGRES_PASSWORD_FILE` | Supported by the official / timescale image. |
-| systemd oneshot | **`LoadCredential=`** | `LoadCredential=id:%h/Secrets/…`; script reads `$CREDENTIALS_DIRECTORY/id`. tmpfs, `0400`, unit-only. |
-| Shell / go-task | `$SECRETS_DIR` path | go-task: `SECRETS_DIR: '{{.HOME}}/Secrets'`. |
+| systemd oneshot | **`LoadCredential=`** | `LoadCredential=id:%h/.local/share/secrets/…`; script reads `$CREDENTIALS_DIRECTORY/id`. tmpfs, `0400`, unit-only. |
+| Shell / go-task | `$SECRETS_DIR` path | go-task: `SECRETS_DIR: '{{.HOME}}/.local/share/secrets'`. |
 | Writable runtime state | **Plain writable bind mount** | Compose `secrets:` and `LoadCredential` are read-only. |
 | CI | Host repo secret | `docker/build-push-action` `secret-files:` / `--secret id=…,env=…`. |
 
@@ -78,13 +78,13 @@ secrets:
 
 **Build vs runtime secrets.** A `file:` secret works at *runtime* (the daemon bind-mounts the host file) but not as a *build* secret when the path is outside the build context - Bake refuses to read it. For `build.secrets`, use `environment: VAR` and have the caller export `VAR` (via your shell or secret-loader wrapper). Two scopes are usually needed: Go modules want `contents:read` (`GH_PRIVATE_MODULES_TOKEN`), npm `@scope/*` packages want `read:packages` (`NODE_AUTH_TOKEN`) - separate secrets.
 
-**Path preference:** put the default in the compose file (`${SECRETS_DIR}/...`) and keep `SECRETS_DIR=${SECRETS_DIR:-$HOME/Secrets}` once in the stack `.env` - then `.env` needs no per-secret variable. Nested defaults `${A:-${B:-C}}` work in Compose.
+**Path preference:** put the default in the compose file (`${SECRETS_DIR}/...`) and keep `SECRETS_DIR=${SECRETS_DIR:-$HOME/.local/share/secrets}` once in the stack `.env` - then `.env` needs no per-secret variable. Nested defaults `${A:-${B:-C}}` work in Compose.
 
 **systemd unit shape:**
 
 ```ini
 [Service]
-LoadCredential=ddns-token:%h/Secrets/cloudflare/dns/ddns
+LoadCredential=ddns-token:%h/.local/share/secrets/cloudflare/dns/ddns
 # script: TOKEN_FILE="${CREDENTIALS_DIRECTORY:-}/ddns-token" (fallback to $SECRETS_DIR for ad-hoc runs)
 ```
 
@@ -117,7 +117,7 @@ LoadCredential=ddns-token:%h/Secrets/cloudflare/dns/ddns
 
 1. **The deployed image can lag the repo.** `_FILE` support in the working tree but in no tag / published image means it isn't there. Check the artifact (`git tag --contains`, image symbols). If it lags, keep a transitional inline fallback and mark it for removal.
 2. **Compose `secrets:` on non-swarm is a bind mount.** The container reads the host file *directly* with its own uid; `mode:`/`uid:`/`gid:` are ignored - only the host file mode matters.
-3. **systemd `EnvironmentFile` does not expand variables.** `$SECRETS_DIR` stays literal - use `%h/Secrets/...`, or `LoadCredential`.
+3. **systemd `EnvironmentFile` does not expand variables.** `$SECRETS_DIR` stays literal - use `%h/.local/share/secrets/...`, or `LoadCredential`.
 4. **`LoadCredential` specifiers:** `%h` expands in a real unit but *not* via `systemd-run -p LoadCredential=...` ("Credential source is invalid").
 5. **Moving a bind-mounted file doesn't affect a running container** - it keeps the pinned inode until recreated, so "it still works" is not proof.
 6. **Don't blanket `chmod 0600` or blanket `chmod 0644`.** Blanket `0600` breaks non-root readers (e.g. UID `65532`); blanket `0644` exposes secrets host-wide and breaks strict apps (SSH keys, `.pgpass`, TLS keys, `acme.json`). Match UID/GID (`0400`/`0640` + `group_add`) or init-copy to `tmpfs`.

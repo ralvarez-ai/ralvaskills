@@ -1,7 +1,7 @@
 ---
 name: backend-performance-architect
-version: 1.2.0
-description: Backend latency and throughput design - an impact-ordered playbook: query and index shape, cache layers and invalidation, moving work off the hot path (queues, outbox, 202 async writes, precompute), fewer and parallel network hops, tail-latency controls (deadlines, retries, backpressure, load shedding, single-flight), then serialization and lock contention. Covers database read/write scaling - replicas, partitioning, workload isolation, sharding - and Go transport choices (unary RPC vs streaming/bidi gRPC, when a fasthttp server is worth it). Use whenever a service feels slow, an endpoint misses its p99, a load test is coming, or someone asks whether a faster transport, framework, replica or shard would help.
+version: 1.3.0
+description: "Backend latency and throughput design ordered by impact: remove work (cache, queues, outbox, precompute), query/index shape, network hops, tail controls (deadlines, retries, backpressure), DB scaling, and Go transport choices. Use when a service is slow, p99 misses, a load test is coming, or considering a faster framework, replica, or shard."
 ---
 
 # Backend Performance - Impact-Ordered Playbook
@@ -70,9 +70,7 @@ A tuned single Postgres primary sustains roughly 1,000-2,000 durable write TPS o
 - **Batch writes.** `COPY` / `UNNEST` / multi-row `INSERT` for bulk paths; one round trip beats N, and one transaction beats N commits.
 - **Cursor pagination, not `OFFSET`.** `OFFSET 100000` is O(N) by construction.
 - **Size the pool.** Too few connections queue requests; too many thrash the database. Budget from DB CPU/memory capacity (commonly starting near 2x-4x DB cores *total* across the fleet, never per-replica app vCPUs), divide across replicas, and put a transaction-mode pooler in front before the fleets multiply.
-- **Read replicas** when reads dominate and bounded staleness is acceptable. Route explicitly through a distinct read handle, never silently - a replica read that surprises a read-after-write test is a bug factory. Track replication lag and fall back to the primary when it exceeds the staleness budget; never send read-after-write paths to a replica.
-- **Partition before sharding.** Native declarative partitioning (by time or tenant) keeps the active index set in RAM and lets retention `DROP` a partition instead of mass `DELETE`. Shard only after a single-node measurement says the primary is the limit: a shard key (`tenant_id` or `user_id`) is hard to change later, and cross-shard joins and distributed transactions are expensive. See [postgres-scaling-architect](../../databases/postgres-scaling-architect/SKILL.md).
-- **Sharding options.** Application-level hashing in Go gives the most control and linear write scaling. A sharding proxy or extension (Citus, PgDog) moves routing into the data layer but still demands a clean shard key. Splitting by domain/service into separate Postgres clusters (workload isolation) is easier than full sharding and stops one hot table from starving everything else - it does not scale a single table past one node.
+- **Read replicas, partitioning, and sharding.** Once a single tuned primary nears its ceiling (~1k-2k durable write TPS on SSD; tens of thousands on local NVMe), scale in order: explicit read replicas (separate read handle, lag fallback, never read-after-write), declarative partitioning (keep active indexes in RAM; `DROP` instead of mass `DELETE`), then workload isolation or sharding (pick the shard key early; app-level hashing vs Citus/PgDog). For UNLOGGED staging, CDC analytics offload, replica lag, partitioning, and sharding details, see [postgres-scaling-architect](../../databases/postgres-scaling-architect/SKILL.md) and [sql-architect POSTGRES.md](../../databases/sql-architect/POSTGRES.md).
 - **Migrations are performance events.** `CREATE INDEX CONCURRENTLY`, no long `ACCESS EXCLUSIVE` locks on hot tables, backfills in batches.
 
 ## 5. Rung 3 - network hops and fan-out
@@ -99,20 +97,10 @@ p99 is set by the worst moments: a GC pause, a lock convoy, one slow dependency,
 
 ## 7. Rung 5 - transport and in-process
 
-Choose the transport for semantics and operability; expect little from it in latency. Details and snippets in [RECIPES §5](RECIPES.md#5-go-transport-choices).
+Choose the transport for semantics and operability; expect little from it in latency. Full decision table (unary RPC, browser/mixed clients, bidi, server-stream, `fasthttp`) and snippets are in [RECIPES §5](RECIPES.md#5-go-transport-choices).
 
-| Need | Choice |
-|---|---|
-| Unary internal RPC between services | Connect or gRPC unary over one pooled channel; HTTP/2 where available |
-| Browser and mixed clients | REST or Connect - native gRPC needs a gRPC-Web proxy |
-| Interactive, both sides push (telemetry, collaborative, long jobs with client steering) | Native gRPC bidi (`h2c`) or Connect bidi over HTTP/2 |
-| One-way progress or subscription | Server-stream; or a message bus if the consumer may be offline |
-| Maximum raw throughput on one narrow, HTTP/1.1-only endpoint | `fasthttp` on an isolated listener, measured against the baseline |
-
-Two honest notes that save weeks:
-
-- **Bidi does not reduce request/response count.** Every request still needs a response. It buys session semantics - server-initiated messages, cancellation, one connection with backpressure - not fewer round trips. If the goal is "fewer calls", batch or cache.
-- **`fasthttp` is a narrow tool.** It wins on trivial handlers (roughly 1.5x-4x in microbenchmarks) and loses the `net/http` ecosystem: middleware, request-context cancellation, HTTP/2, streaming, `httptest`. Without cancellation, an abandoned request still burns CPU - a real problem for deliberately expensive work such as password hashing. Never migrate the main API; isolate a single hot endpoint on its own listener and benchmark it against the baseline before believing the number.
+- **Bidi does not reduce request/response count.** It buys session semantics (server-initiated messages, cancellation, one connection with backpressure), not fewer round trips; batch or cache to cut calls.
+- **`fasthttp` is a narrow tool.** It trades the `net/http` ecosystem (middleware, context cancellation, HTTP/2, streaming, `httptest`) for ~1.5x-4x on trivial handlers. Never migrate the main API; isolate one measured hot endpoint on its own listener and benchmark against the baseline.
 
 In-process, in decreasing order of payoff: fewer allocations on hot paths (preallocate, `sync.Pool`, avoid reflection-heavy codecs), serialization that avoids encoding the same data twice (protobuf internally, JSON at the edge), less lock contention (sharded maps, atomics, per-worker state), and bounded goroutines per request. Then stop - this rung is the last 5%.
 

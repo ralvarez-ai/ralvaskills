@@ -1,6 +1,6 @@
 ---
 name: kotlin-architect
-version: 1.4.0
+version: 1.5.0
 description: Kotlin 2.5 language and toolchain standards - K2 compiler, explicit API and null safety, sealed errors, structured concurrency and Flow, kotlinx.serialization, Gradle Kotlin DSL and version catalogs, KSP, ktlint and detekt, KMP-ready day-one library choices and seams. Use when writing, reviewing or scaffolding Kotlin JVM or multiplatform code.
 ---
 
@@ -52,9 +52,7 @@ Language and toolchain conventions for Kotlin services, CLIs, libraries and mult
 - **Sealed polymorphism** uses a stable class discriminator (`@JsonClassDiscriminator`) and only sealed/object or registered subclasses. Avoid open polymorphism unless a custom module is required.
 - **No Gson, Jackson or Moshi in new Kotlin code** (reflection and null-platform leaks); keep them only for Java-interop modules already using them.
 - **Value classes need a serializer** when they appear in DTOs: `@Serializable @JvmInline value class` generates one and needs no `SerializersModule`, whereas unannotated domain value classes registered in a `SerializersModule` still fail compilation unless DTO fields use `@Contextual` (or `@UseContextualSerialization`). Keep one serializer per id type rather than unwrapping it across the boundary.
-- **OpenAPI Generator Kotlin clients:** guard `Serializer.kotlinxSerializationJsonConfiguration` with an `AtomicBoolean` (setting it twice throws `IllegalStateException`); pass `enumPropertyNaming = UPPERCASE` (prevents `"value"` colliding with `val value: String`) and map `AnyType -> JsonElement` (prevents serialization ICEs). Isolate generated code in its own module and disable `explicitApi` / `allWarningsAsErrors` strictly there if generator templates emit JDK deprecations (such as `URLAdapter.kt`).
-- **R8 keep rules for `kotlinx.serialization`:** keep `**$$serializer`, `Companion`, and `serializer(...)` for both generated DTOs and internal `@Serializable` cache/local-persistence models, or release builds silently break serialization.
-- **Escape tabular exports:** when writing CSV/TSV without a library, quote fields per RFC 4180 (commas, quotes, CR/LF) and share column headers as constants.
+- **OpenAPI Generator clients, R8 keep rules, and RFC 4180 CSV/TSV escaping:** see [RECIPES §1](RECIPES.md#1-serialization-edge-cases-4).
 
 ## 5. Structure and dependencies
 
@@ -73,11 +71,8 @@ Language and toolchain conventions for Kotlin services, CLIs, libraries and mult
 - **Repositories in `settings.gradle.kts`** under `dependencyResolutionManagement` with `FAIL_ON_PROJECT_REPOS`; plugin repositories in `pluginManagement`.
 - **Convention plugins in an included `build-logic` build** instead of `subprojects {}` or copy-pasted blocks. Keep modules small; share configuration, not source.
 - **KSP over KAPT.** KAPT is legacy; migrate annotation processors to KSP and version it independently of the Kotlin plugin (see [STACK.md](STACK.md)).
-- **Gradle 9 + codegen ordering:** OpenAPI Generator 7.28+ takes a `DirectoryProperty` for `outputDir`; wire `mustRunAfter(syncTask)` (or invoke codegen and `check` separately) so Gradle 9 does not fail on implicit input/output dependencies.
-- **Default-parameter visibility under `-Werror`:** when a public constructor parameter defaults to a type from an `implementation` dependency (for example `CookieJar.NO_COOKIES`), caller modules hit `-Werror` warnings unless the dependency is exposed as `api` or declared in callers.
-- **Turn on `allWarningsAsErrors = true`** and configuration cache; opt in to experimental compiler features per declaration with `@OptIn`, not with repo-wide `-opt-in`. Check R8/AGP compatibility before advancing Kotlin ahead of bundled R8 (newer Kotlin triggers R8 metadata warnings).
-- **Compose compiler is a Kotlin plugin** (`org.jetbrains.kotlin.plugin.compose`, 2.0+), not a separate compiler version; Android/Compose UI rules live in [android-architect](../../frameworks/android-architect/SKILL.md).
-- **Applications pin and verify dependencies** (`dependencyLocking` and/or Gradle verification metadata); libraries publish with explicit API and Dokka-generated docs.
+- **Turn on `allWarningsAsErrors = true`** and configuration cache; opt in to experimental compiler features per declaration with `@OptIn`, not with repo-wide `-opt-in`.
+- **Gradle 9 codegen ordering, default-param visibility under `-Werror`, R8/AGP compatibility, Compose plugin, and dependency locking:** see [RECIPES §2](RECIPES.md#2-gradle-9-build-recipes-6).
 
 ## 7. Testing
 
@@ -90,7 +85,7 @@ Language and toolchain conventions for Kotlin services, CLIs, libraries and mult
 ## 8. Tooling and gates
 
 - **Format with ktlint**, lint with detekt; both run in the editor and in CI, not in commit hooks. Commit the config files (`.editorconfig`, `detekt.yml`). On Kotlin 2.5 + Gradle 9, Detekt 2.x (`dev.detekt`) replaces 1.x: use `config.validation: true`, `LongMethod.allowedLines` (not `threshold`), drop the legacy `build:` block, and place `@file:Suppress("MatchingDeclarationName")` at file scope (class-level suppression is ignored).
-- **Watch ktlint vs Detekt length:** ktlint wrapping long named-argument calls easily pushes functions past Detekt's 80-line `LongMethod` limit; decompose sub-helpers early. On Gradle 9+, run `ktlintFormat` and `ktlintCheck` (or `check`) sequentially — passing both in one invocation can race check before format finishes. For Roborazzi on Gradle 9+, set `separateOutputDirs.set(true)` to avoid task-input collisions.
+- **Watch ktlint vs Detekt length:** ktlint wrapping long named-argument calls easily pushes functions past Detekt's 80-line `LongMethod` limit; decompose sub-helpers early. On Gradle 9+, run `ktlintFormat` and `ktlintCheck` (or `check`) sequentially - passing both in one invocation can race check before format finishes. For Roborazzi on Gradle 9+, set `separateOutputDirs.set(true)` to avoid task-input collisions.
 - **CI runs `./gradlew check`** (compile with warnings as errors, tests, ktlint, detekt) as separate jobs or distinct steps; pass `--no-daemon` in containers and keep the Gradle cache warm.
 - **Pin the toolchain with mise or wrapper**: Gradle wrapper checked in, JDK version in `mise.toml` (see [repo-tooling-architect](../../tooling/repo-tooling-architect/SKILL.md)).
 - **`explicitApi()` and `-Xexplicit-api=strict`** for published libraries; consumers should never need reflection to discover the public surface.
@@ -105,32 +100,17 @@ Language and toolchain conventions for Kotlin services, CLIs, libraries and mult
 
 ## 10. Kotlin Multiplatform
 
-- **Pick KMP-compatible libraries on day one, even in a single-target app.** It is cheap now and a rewrite later: Ktor over Retrofit/OkHttp for shared networking; `kotlinx.serialization` over Gson/Moshi; Koin or manual DI over Hilt/Dagger; Room with its KMP-compatible setup or SQLDelight over Android-only Room patterns; `kotlinx-datetime` over `java.time`/`java.util.Date`; `Long` minor units or a pure-Kotlin/KMP decimal library (for example `ionspin/bignum`) over `java.math.BigDecimal`; DataStore over `SharedPreferences`; AndroidX `ViewModel` over `AndroidViewModel`.
-- **Never pass `android.content.Context` into repositories, API clients or ViewModels.** Keep Android-only APIs (Keystore, BiometricPrompt, Glance, WorkManager) behind small interfaces implemented in the platform module so the domain and common code only see the port.
-- **Keep platform-only types at the edge.** If a hard JVM/Android requirement forces `java.time`, `BigDecimal`, an OkHttp-specific type or a platform storage API, wrap it in a domain-owned type or interface; `commonMain` must not import `java.*` or `android.*`.
-- **Refactor shape:** create `:shared` with `commonMain`, `androidMain` and `iosMain`; move models, networking, persistence ports, repositories and ViewModels into `commonMain`; implement platform interfaces in each platform source set. Keep Compose in the Android app for a SwiftUI iOS path, or move Compose screens into `commonMain` for Compose Multiplatform.
-- **Do not start multiplatform without a second real target.** Share a pure `commonMain` domain module first; keep platform code in `jvmMain`/`iosMain`/`androidMain`.
-- **`commonMain` uses Kotlin stdlib and `kotlinx` libraries only** (`kotlinx-coroutines`, `kotlinx-serialization`, `kotlinx-datetime`), not `java.*`.
-- **Prefer interfaces plus injected platform implementations over `expect`/`actual`.** Reserve `expect`/`actual` for thin platform bindings with no sensible common abstraction; keep them in `platform/` packages.
-- **Use the default hierarchy template** and declare only deltas per target. Kotlin 2.5 publishes libraries in the Kotlin Archive (KAR) format; consumers on older toolchains may need the compatibility publication until they upgrade.
-- **Swift export is Beta in 2.5**, not a default consumer contract; keep Objective-C/Swift interop behind a narrow facade.
+- **Pick KMP-compatible libraries on day one, even in a single-target app** (Ktor, `kotlinx.serialization`, Koin/manual DI, KMP Room/SQLDelight, `kotlinx-datetime`, `Long`/pure-Kotlin decimal, DataStore, AndroidX `ViewModel`). Full comparison table in [RECIPES §3](RECIPES.md#3-kotlin-multiplatform-migration--packaging-10).
+- **Never pass `android.content.Context` into repositories, API clients or ViewModels.** Keep platform-only APIs behind small edge interfaces; `commonMain` uses Kotlin stdlib and `kotlinx` libraries only, never `java.*` or `android.*`.
+- **Do not start multiplatform without a second real target.** Share a pure `commonMain` domain module first; prefer interfaces plus injected platform implementations over `expect`/`actual` (reserve `expect`/`actual` for thin `platform/` bindings).
+- **Refactor shape (`:shared`), default target hierarchy, KAR format, and Swift export Beta notes:** see [RECIPES §3](RECIPES.md#3-kotlin-multiplatform-migration--packaging-10).
 
 ## 11. UI mockups and redesign limits
 
-The design rules themselves (navigation, reach, gestures, surfaces, keyboard, mobile accessibility) are [ui-ux-architect MOBILE.md](../../frontend/ui-ux-architect/MOBILE.md); this section is only the mockup workflow and what a redesign may touch.
-
-- **Mockups use the HTML workflow** in [mockup-architect](../../frontend/mockup-architect/SKILL.md): dated round, self-contained pages with tokens, `pv-bar` axes for palette, corners, accent, type scale and theme, one question per page. The mockup never imports app code.
-- **Mirror Compose theme roles as tokens.** Map CSS variables to `MaterialTheme.colorScheme`, `typography`, `shapes` and density so the chosen option maps directly to Compose changes. Phone frames use 360dp Android and 390 iOS widths; desktop uses 1440px.
-- **Existing screens are captured, not redrawn.** `snapshot.py` expects a URL; for Android use an emulator/device screenshot (`adb exec-out screencap -p`), for Compose Desktop capture the window, for Compose for Web/Wasm use the URL flow. Modify only the structural changes on top of the baseline.
-- **Component catalogues use Compose previews**, `@Preview` plus Paparazzi or Roborazzi screenshot tests, not HTML. HTML decides the design; Compose previews prove implementation.
-- **Verify every variant** for WCAG 2.2 AA, light/dark, 200% font scaling, RTL, long strings, insets and gesture navigation before approval.
-- **Redesign room is layered:**
-  - App content drawn with Compose or Views: full control over layout, colour, typography, shape, spacing, motion and custom drawing. Prefer Compose over XML Views for substantial redesigns.
-  - Material 3 components: restyle through theme tokens or replace with Compose components; replacements must keep accessibility semantics, text scaling, RTL, focus and tests.
-  - System bars and splash: edge-to-edge and bar icon appearance only; Android 12+ restricts splash to icon, background and branding.
-  - Notifications, widgets, Quick Settings, share sheet and permission dialogs: OS templates and `RemoteViews` subsets, limited to supported fields and assets.
-  - Keyboard, system dialogs, gesture navigation chrome and launcher icon masking: fixed, adapt rather than redesign.
-  - Compose Multiplatform: full control inside Compose content; window chrome, status bar, keyboard and native pickers stay platform-owned. Kotlin/Native non-UI components have no visual mockup; use API and state specs instead.
+Out of scope for the language layer - see:
+- [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md) (and [MOBILE.md](../../frontend/ui-ux-architect/MOBILE.md)) for navigation, reach, gestures, surfaces, keyboard, and mobile accessibility.
+- [mockup-architect](../../frontend/mockup-architect/SKILL.md) for the dated HTML mockup workflow, tokens, `pv-bar` axes, and device frames (360dp Android / 390 iOS / 1440px desktop).
+- [android-architect](../../frameworks/android-architect/SKILL.md) for Jetpack Compose theme role mapping, `@Preview` + Paparazzi/Roborazzi catalogues, and OS redesign boundaries (system bars, splash, notifications, widgets, system chrome).
 
 ## 12. Out of scope
 

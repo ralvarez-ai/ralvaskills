@@ -1,6 +1,6 @@
 ---
 name: storybook-architect
-version: 0.6.0
+version: 0.6.1
 description: Storybook 11 standards - CSF3 stories, decorator and toolbar layers, play-function interaction tests, Vitest and a11y addons, MSW fixtures, visual regression, CI, and the agent skill/MCP surface. Use when writing or reviewing stories, configuring .storybook/, or deciding where UI proposals live.
 ---
 
@@ -11,7 +11,7 @@ Targets **Storybook 11** on **Node 22.12+** with TypeScript 5.9 or 6.x. Type-lev
 ## 1. Where Storybook belongs
 
 - **Library Storybook for every shared UI kit**, and an **app Storybook** for multi-route apps. The app one unifies kit primitives, domain components, states and live style/shell comparisons instead of proliferating HTML mockups ([mockup-architect](../mockup-architect/SKILL.md)).
-- Once an app adopts Storybook, **new UI proposals go there**, not into `mockups/`. Delete losing proposal stories after the decision lands; Git keeps history.
+- Once an app adopts Storybook, **new UI proposals go there**, not into `mockups/`. Cap temporary redesign lab files (`stories/labs/<round>/`): every lab kit or proposal file carries a backlog item that deletes the folder once the decision lands (prefer small per-proposal files over monoliths). Delete losing proposal stories after the decision lands; Git keeps history.
 - Keep permanent stories for **shipped components and required states** only. A story that exists to show a discarded direction is clutter.
 - Storybook is **dev tooling**: it never enters the production bundle, and its static output is never committed.
 
@@ -89,7 +89,7 @@ parameters: {
 ## 8. Accessibility
 
 - The a11y addon (axe) must be clean for every story. In CI set `parameters: { a11y: { test: "error" } }` so violations fail instead of warn.
-- Check contrast **per theme and palette variant**, not only the default toolbar state (`initialGlobals`). Use explicit override stories (`globals: { theme: "dark" }`), Chromatic `modes`, or a multi-mode Vitest project so non-default themes run in CI.
+- Check contrast **per theme, style, palette and locale variant**, not only the default toolbar state (`initialGlobals`). Use explicit override stories (`globals: { theme: "dark" }`), Chromatic `modes`, or scripts running axe/Vitest Storybook across `light`/`dark`, the style axis (`sharp`/`hybrid`/`soft`), and locales where copy changes. When a kit uses an injectable labels provider, add a non-English label story variant to prove layout survives longer copy.
 - Cover the keyboard path in a play function or document it in the story's `parameters.docs.description`.
 
 ## 9. Visual regression
@@ -120,9 +120,3 @@ parameters: {
 - Never ship Storybook packages in the production dependency graph; they are `devDependencies`.
 - Never use `sleep`, fixed timeouts or `fireEvent` in a play function.
 - Never let a story hit a real backend, a real clock or real randomness.
-
-## 12. Lab retirement and multi-axis runs (December 2026)
-
-- **Cap temporary redesign lab files** (`stories/labs/<round>/`): every lab kit or proposal file must carry a backlog item that deletes the folder when the decision lands. A 1,000-1,400-line `labKit`/`redesignKit`/`proposals.css` rots and floods style-lint warnings. Prefer small per-proposal files over one monolith.
-- **Test the full matrix, not one combination:** `initialGlobals` picks one theme/style/locale per run. Add scripts that run axe/Vitest Storybook across `light` and `dark`, the style axis (`sharp`/`hybrid`/`soft`), and both locales (`es`/`en`) where copy changes.
-- **Label provider in stories:** when the kit uses an injectable labels provider, add a story variant with a non-English label set to prove layout survives longer copy.

@@ -83,7 +83,7 @@ A project that already uses MSW forces these with its handlers instead. Requests
 
 ## 6. Source sweeps
 
-Leads to confirm in the browser, not findings by themselves.
+Step 1 of the [source-sweep entry order](SKILL.md#audit-guides---read-the-file-that-matches-the-surface): quick web CSS/HTML leads to confirm in the browser, not findings by themselves. Follow with [WEB_UI §5](WEB_UI.md#5-static-sweep-and-raised-surface-contrast-math) for source-first web audits or [MOBILE §7](MOBILE.md#7-source-sweeps-android-compose-and-ios-swiftui) for native mobile.
 
 ```bash
 rg -n '#[0-9a-fA-F]{3,8}\b|rgb\(' src        # colors outside tokens

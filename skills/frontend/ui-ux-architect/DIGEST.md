@@ -4,7 +4,7 @@ Accessible, responsive UI standards: WCAG 2.2 AA, Radix + Tailwind 4 + shadcn/ui
 
 ## Always-on rules
 - WCAG 2.2 AA: semantic HTML (`<button>`, not `<div onClick>`), keyboard-operable + visible focus, 4.5:1 text / 3:1 UI contrast, `<label htmlFor>`, ARIA only as needed (`aria-label`, `aria-hidden`).
-- Respect `prefers-reduced-motion`: functional 100-300 ms `transform`/`opacity` motion; CSS/WAAPI first, `motion/react` (`LazyMotion` async `domMax`, no SSR `initial={{ opacity: 0 }}`), GSAP for timelines; scoped View Transitions (`data-vt`), `::details-content` accordions; one lib, INP <= 200 ms, CLS <= 0.1.
+- Respect `prefers-reduced-motion`: 100-300 ms `transform`/`opacity` motion; INP <= 200 ms, LCP <= 2.5 s (apps), CLS <= 0.1; CSS/WAAPI first, one lib max (`motion-designer`).
 - Never patch a shared library from an app: classify as proposal (with count), app look, app bug, or contract question.
 - Radix + Tailwind 4 + shadcn/ui recipes (in-repo). Semantic OKLCH tokens, 4 px scale, one surface grammar per theme, shared control-height token (44 px coarse pointers).
 - Layout: one primary job/action/archetype per view; no duplicate shell/body titles, stacked dividers, or double card-table borders; `gap-*` over `space-y-*`; single mobile row padding owner; explicit mobile table layout; `relative overflow-x-auto` around `sr-only` captions; fold lone phone toggles; no 320 px page scroll.

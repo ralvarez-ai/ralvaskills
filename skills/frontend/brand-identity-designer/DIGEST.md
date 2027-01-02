@@ -18,7 +18,7 @@ Visual identity and logo systems: evidence first, tokens, dated logo rounds, vec
 - Never edit raster logos as source of truth or leave two competing logo systems live.
 
 ## Review
-8-line rubric in references/LOGO_CHECKS.md; ship at 12/16 or more with no 0 on distinctiveness, small-size legibility, rights or vector quality.
+8-line rubric in LOGO_CHECKS.md; ship at 12/16 or more with no 0 on distinctiveness, small-size legibility, rights or vector quality.
 
 Invoke the full skill when: auditing a brand, designing or refining a logo, lockup or short mark, choosing a palette or type system, or writing identity usage rules.
 

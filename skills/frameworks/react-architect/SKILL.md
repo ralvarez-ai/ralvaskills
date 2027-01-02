@@ -1,6 +1,6 @@
 ---
 name: react-architect
-version: 1.8.2
+version: 1.9.0
 description: React 19 standards - TypeScript strict, feature-based components, hooks-first composition, TanStack Query for server state, zustand for cross-tree client state, Suspense + ErrorBoundary at every async boundary, Radix for a11y. Use when writing or reviewing React components, hooks, or client-side state.
 ---
 
@@ -10,14 +10,7 @@ Targets **React 19** with **TypeScript strict**. Type-level, module and tooling 
 
 ## 1. TypeScript posture - strict, always
 
-`tsconfig.json` baseline in [RECIPES.md § `tsconfig.json` - strict baseline](RECIPES.md#tsconfigjson---strict-baseline).
-
-- **No `any`.** Use `unknown` for truly untyped boundaries, then narrow.
-- **No type assertions (`as`)** except at validated I/O boundaries (after a Zod parse, etc.).
-- **`noUncheckedIndexedAccess`** is on - `arr[0]` is `T | undefined`, you handle the undefined. Catches a whole class of runtime crashes.
-- **`exactOptionalPropertyTypes`** distinguishes `{x?: string}` from `{x: string | undefined}`. Pick the right one per use case.
-- **`erasableSyntaxOnly` and `isolatedModules`** stay on for type-stripping runtimes and single-file transforms (Vitest, SWC, Oxc); keep `noEmit: true` on standalone app configs, not on referenced `tsc -b` library projects.
-- **Discriminated unions over enum + cast.** `type Status = {kind: "loading"} | {kind: "ok"; data: T} | {kind: "err"; msg: string}`.
+Type-level strictness (`no any`, narrow `unknown`, `as` only after validated parse, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `erasableSyntaxOnly`, `isolatedModules`, discriminated unions) follows [typescript-architect](../../languages/typescript-architect/SKILL.md). Keep `noEmit: true` on standalone app configs, not on referenced `tsc -b` library projects. Baseline `tsconfig.json` in [RECIPES.md § `tsconfig.json` - strict baseline](RECIPES.md#tsconfigjson---strict-baseline).
 
 ## 2. Project structure - feature-based
 
@@ -97,6 +90,14 @@ Full table of when to use each (`useState`, `useReducer`, `useContext`, `useEffe
 - **Don't put server data in zustand.** Caching, dedup, and freshness already live in TanStack Query; duplicating them is a recipe for inconsistency.
 - **Keep query load errors separate from local mutation errors.** Combined action hooks should expose `loadError` (from `query.error`) separately so a local mutation failure or reset never shadows the load retry banner.
 
+### Offline-first TanStack Query & Workbox
+
+- **Persister `maxAge` must be `<= gcTime`.** TanStack Query's default `gcTime` is 5 minutes; a 24-hour IndexedDB persister silently evicts the cache unless `gcTime` is set to at least the same window.
+- **Never wipe IndexedDB/auth cache on network errors.** Distinguish a terminal HTTP `401` from a network `TypeError` during refresh: offline failures must keep the session and cache; only an authoritative `401` clears them.
+- **Use `networkMode: "offlineFirst"` for persisted reads** and handle paused queries (`isLoading: false` with `data: undefined`) in root auth guards instead of treating them as signed-out.
+- **Include `woff2` in Workbox `globPatterns`** so self-hosted fonts do not fail offline.
+- **Keep hydration synchronous and guarded**: read the cached auth user and a `hadSession` flag before the first query; do not redirect to sign-in while offline.
+
 ### Context for cross-tree static-ish state
 
 - **Auth context, theme context, locale context** - read by many components, changes rarely.
@@ -135,6 +136,13 @@ React 19's recommendation is: **every async boundary has a Suspense + ErrorBound
 
 Route components live in `src/routes/` (or framework-specific path); they orchestrate features but don't contain business logic - that's in feature folders.
 
+### TanStack Router conventions
+
+- **Route-level RBAC in `beforeLoad`** so unauthorized route renders never fire data queries; a `HomePage` mount must not trigger protected queries before the guard redirects.
+- **Use `<Link>` for internal navigation** rather than raw `<a href>` so in-memory tokens survive without a reload.
+- **Sync tabs and filters to URL search params** (`validateSearch`) so deep links, back/forward and refresh restore the exact view.
+- **Lazy route splitting with `createLazyFileRoute`** for every page that is not the landing view; check the built chunks rather than assuming Vite split them.
+
 ## 9. Styling
 
 - **Tailwind CSS** as the default - utility-first, no runtime cost, pairs with Radix primitives.
@@ -151,6 +159,7 @@ Route components live in `src/routes/` (or framework-specific path); they orches
 - **Test what users do**, not what implementation does. `screen.getByRole("button", { name: /submit/i })` over `container.querySelector("[data-testid=submit]")`.
 - **Static checks:** `tsc --noEmit` is the health gate. `knip` finds unused files, exports and dependencies; exclude generated output (`*.gen.ts`, `schema.d.ts`) in its config. Pair with a lightweight token-lint check (flagging hardcoded control heights or radii in production views/components) to prevent token drift. For a full audit, see [codebase-hygiene-reviewer](../../quality/codebase-hygiene-reviewer/SKILL.md).
 - **Native toolchain by default:** Biome for lint + format (one binary, replaces ESLint + Prettier), `oxlint` when a type-aware rule is genuinely needed, SWC or Oxc for transform and minify, Rspack or Rolldown for bundling, Lightning CSS for styles, and Tailwind 4 (the Oxide engine). `tsc --noEmit` is the type gate; TypeScript 7 is already the native compiler.
+- **Timezone-sensitive test gate:** run unit tests under both `TZ=UTC` and a representative non-UTC local timezone (for example `TZ=America/New_York`) whenever date, day-boundary, or month grouping logic exists. A single timezone hides off-by-one day bugs that users hit every evening.
 
 ## 11. Performance
 
@@ -162,13 +171,11 @@ Route components live in `src/routes/` (or framework-specific path); they orches
 
 ## 12. Motion
 
-Motion rules and budgets live in [ui-ux-architect MOTION](../../frontend/ui-ux-architect/MOTION.md), including the [library comparison](../../frontend/ui-ux-architect/MOTION.md#9-motion-libraries). In React:
+Budgets, CSS/WAAPI-first discipline, and library trade-offs live in [ui-ux-architect MOTION](../../frontend/ui-ux-architect/MOTION.md). React specifics:
 
-- **CSS/WAAPI first** for hover, press, toggles and simple reveals. Reach for a library only for orchestrated sequences, exits, shared layout, gestures or scroll-linked choreography.
-- **Motion (`motion/react`) is the default**: it excels at declarative React animations, `AnimatePresence` exits, `layout`/`layoutId` shared elements, drag and gestures, springs and `useScroll`/`useTransform`.
-- **Trim the bundle:** import `m` with `LazyMotion` + `domAnimation` when cost matters (or `motion/mini` when a lazy island only needs transform/opacity/interruptible motion), lazy-load below the fold or per route, keep it off the LCP element, and clean up effect-driven animations on unmount.
-- **Reduced motion:** `MotionConfig reducedMotion="user"` or `useReducedMotion()`, and the first paint or server render carries the final state.
-- **Other libraries:** GSAP (`@gsap/react` `useGSAP()`) only for a timeline-heavy landing set piece (ScrollTrigger, SplitText, Flip, SVG morphing); anime.js only for vanilla/SVG, not React UI. One motion system per project.
+- **Motion (`motion/react`)** is the default library for React animations (`AnimatePresence` exits, `layout`/`layoutId`, gestures, springs, `useScroll`/`useTransform`); import `m` with `LazyMotion` + `domAnimation` (or `motion/mini`) to trim the bundle, keep it off LCP, and clean up effect-driven animations on unmount.
+- **Reduced motion:** `MotionConfig reducedMotion="user"` or `useReducedMotion()`, with first paint/SSR carrying the final state.
+- **GSAP** (`@gsap/react` `useGSAP()`) only for timeline-heavy landing set pieces; one motion system per project.
 
 ## In an existing app
 
@@ -188,22 +195,3 @@ The rules above are the default for new code. In a codebase that already made ot
 - [fastapi-architect](../fastapi-architect/SKILL.md) / [gin-architect](../gin-architect/SKILL.md) / [nethttp-architect](../nethttp-architect/SKILL.md) - backend counterparts; feature-folder structure mirrors them.
 - [tdd](../../workflows/tdd/SKILL.md) - RTL "test through public interface" maps to TDD's "interface is the test surface".
 - [logic-cleaner](../../refactoring/logic-cleaner/SKILL.md) / [code-design-refactor](../../refactoring/code-design-refactor/SKILL.md) - apply to React the same way as any other code; React's structure doesn't exempt it.
-
-## 14. Offline-first TanStack Query and Workbox pitfalls (December 2026)
-
-- **Persister `maxAge` must be `<= gcTime`.** TanStack Query's default `gcTime` is 5 minutes; a 24-hour IndexedDB persister silently evicts the cache unless `gcTime` is set to at least the same window.
-- **Never wipe IndexedDB/auth cache on network errors.** Distinguish a terminal HTTP `401` from a network `TypeError` during refresh: offline failures must keep the session and cache; only an authoritative `401` clears them.
-- **Use `networkMode: "offlineFirst"` for persisted reads** and handle paused queries (`isLoading: false` with `data: undefined`) in root auth guards instead of treating them as signed-out.
-- **Include `woff2` in Workbox `globPatterns`** so self-hosted fonts do not fail offline.
-- **Keep hydration synchronous and guarded**: read the cached auth user and a `hadSession` flag before the first query; do not redirect to sign-in while offline.
-
-## 15. TanStack Router conventions (December 2026)
-
-- **Route-level RBAC in `beforeLoad`** so unauthorized route renders never fire data queries; a `HomePage` mount must not trigger protected queries before the guard redirects.
-- **Use `<Link>` for internal navigation** rather than raw `<a href>` so in-memory tokens survive without a reload.
-- **Sync tabs and filters to URL search params** (`validateSearch`) so deep links, back/forward and refresh restore the exact view.
-- **Lazy route splitting with `createLazyFileRoute`** for every page that is not the landing view; check the built chunks rather than assuming Vite split them.
-
-## 16. Timezone-sensitive test gate (December 2026)
-
-- **Run unit tests under both `TZ=UTC` and the product's local timezone** (for example `TZ=America/Caracas`) whenever date, day-boundary, or month grouping logic exists. A single timezone hides off-by-one day bugs that users hit every evening.

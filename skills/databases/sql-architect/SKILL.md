@@ -1,6 +1,6 @@
 ---
 name: sql-architect
-version: 1.4.0
+version: 1.4.1
 description: SQL standards - UUID v7 PKs, snake_case, soft delete, forward-only migrations, parameter binding, N+1 prevention, EXPLAIN-driven indexing, write amplification (fillfactor/HOT, WAL) and server guardrails. PostgreSQL 18 primary; MySQL 9 and SQLite 3.53 noted. Use when designing schemas, writing queries, or auditing a database layer.
 ---
 

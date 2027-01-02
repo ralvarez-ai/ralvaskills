@@ -16,7 +16,7 @@ Go stdlib net/http on Go 1.27: enhanced ServeMux, no router framework, feature l
 - Return DTOs, not domain types.
 - Explicit constructors; wire deps in main.go; hand-wired for small services, `uber-go/fx` for larger graphs.
 - Set `ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, `IdleTimeout` (clear per SSE/streaming route via `ResponseController.SetWriteDeadline`); shutdown via `signal.NotifyContext`.
-- Middleware chain RequestID -> SLog -> Recover -> CORS -> GZip (outermost first); implement `Unwrap() http.ResponseWriter` on wrappers; trust `X-Forwarded-*` only from explicit proxy CIDRs.
+- Middleware chain RequestID -> SLog -> CORS -> Recover -> GZip (outermost first; CORS outside Recover so panics keep CORS headers); implement `Unwrap() http.ResponseWriter` on wrappers; trust `X-Forwarded-*` only from explicit proxy CIDRs.
 - Auth per route (`strings.CutPrefix`, `WithExpirationRequired`, `WithIssuer`, `WithAudience`, `WWW-Authenticate`, store `scopes` in ctx); authorization via `RequireScope`.
 - Errors as RFC 9457 `problem+json` (`r.URL.Path`, marshal before `WriteHeader`); `Recover` re-panics `http.ErrAbortHandler` and guards against already-written headers.
 - Background work: `context.Background()` with timeout, bounded semaphore, `sync.WaitGroup` drained after `srv.Shutdown`.

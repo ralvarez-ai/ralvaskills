@@ -1,7 +1,7 @@
 ---
 name: ui-ux-architect
-version: 1.13.3
-description: UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, mobile app craft (navigation, gestures, reach, keyboards, offline), cross-platform token mapping, agentic AI interfaces, browser IDEs, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.
+version: 1.14.0
+description: UI/UX standards for web, mobile and desktop - layout, visual hierarchy, flows, motion, WCAG 2.2 AA, design tokens, four states, adaptive platforms, mobile craft, agentic AI UX and browser IDEs. Use when designing, building or reviewing screens, flows, components or cross-platform design systems. Audit running apps with app-reviewer.
 ---
 
 # UI / UX Architecture
@@ -35,7 +35,7 @@ Non-negotiable. Every shipped component meets WCAG 2.2 Level AA; AAA where reaso
 - **Semantic HTML first.** A `<button>` is a button; a `<div onClick>` is a bug. `<nav>`, `<main>`, `<article>`, `<aside>`, `<header>`, `<footer>` mark landmarks.
 - **Every interactive element is keyboard-operable.** `Tab` to focus, `Enter`/`Space` to activate, `Escape` to dismiss, arrow keys inside composite widgets. No mouse-only behavior.
 - **Visible focus indicator on every focusable element.** Don't `outline: none` without replacing it (in Tailwind v4, never use `outline-none` with a shadow ring; use `focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2` or `focus-visible:outline-2 focus-visible:outline-offset-2`).
-- **Color contrast** ≥ 4.5:1 for normal text, ≥ 3:1 for large text and UI components. Enforced by `axe-core` in CI; rejected at build.
+- **Color contrast** ≥ 4.5:1 for normal text, ≥ 3:1 for large text and UI components (WCAG 1.4.11). Check non-text contrast (control borders, focus rings) on raised surfaces (cards, elevated panels), not only the page background; a border passing on the page can fail at 2.73:1 on a dark card. Enforced by `axe-core` in CI; rejected at build.
 - **Form labels.** Every `<input>` has a `<label htmlFor>`; placeholder text is *not* a label.
 - **ARIA only when semantic HTML can't say it.** `aria-label` for icon-only buttons, `aria-describedby` for inline help, `role="alert"` for live announcements. Don't sprinkle `role="button"` - write `<button>`.
 - **`prefers-reduced-motion`** respected - Tailwind: `motion-safe:` / `motion-reduce:` variants. Disable parallax, autoplay, large transitions for users who request it.
@@ -62,6 +62,7 @@ Centralize every visual decision as a token. Components reference tokens; tokens
 - **Type scale** centralized in tokens too (`--text-sm`, `--text-base`).
 - **Control height token** shared across buttons, icon buttons, inputs and segmented tracks (matching outer track height to option height plus padding), so `@media (pointer: coarse)` can scale targets to 44 px without changing component classes. Avoid hardcoded fixed heights on interactive controls.
 - **One estate-level catalogue.** When several apps or surfaces share a library, keep a single registry of style layers, palettes and themes (name, selector, source path, status) beside the package. Apps layer only their domain roles; they never fork a shared layer or copy a palette between surfaces, and an override names the package gap it covers.
+- **Keep `:root` cascade clean.** Declare tokens on `:root` (and attribute selectors for themes/styles) only; never redefine `:root` tokens on `body` (a `body` override silently beats media queries and theme blocks). Place base `:root` defaults before `[data-theme="..."]` overrides so equal-specificity defaults never wipe a palette.
 
 Full `@theme` template in [RECIPES §2](RECIPES.md#2-tailwind-4-theme-inline-design-tokens).
 
@@ -78,7 +79,13 @@ wrong against the library, pick one route and write the evidence down:
   the contract; do not change either side silently.
 
 Never patch the library's files from an app, and never override a library role inside a component. Overrides of a
-library token live in one token file, once, with a comment.
+library token live in one token file, once, with a comment. Audit a shared kit before blaming an app: when two apps
+re-implement the same primitive (tab strip, filter drawer, theme toggle, outage notice), promote it to the kit instead
+of letting copies drift.
+
+Shared UI kits must expose injectable copy/labels (a provider such as `UiLabelsProvider` with per-key English defaults,
+or per-component props) for close buttons, pagination/row counts, bulk selection, undo toasts, filters and empty/error
+defaults. Hard-coded English copy forces localized consumers to fork the kit.
 
 ## 4. Responsive - mobile-first, container queries when shape matters
 
@@ -169,12 +176,3 @@ Where a project sits informs how much investment is justified. Five levels from 
 - [security-reviewer](../../quality/security-reviewer/SKILL.md) - security headers (CSP), no stack traces in error UI, no PII in URLs.
 - [observability-architect §5](../../infra/observability-architect/SKILL.md#5-correlation-rules) - correlation IDs visible in the UI so support can match logs.
 - [logic-cleaner](../../refactoring/logic-cleaner/SKILL.md) / [code-design-refactor](../../refactoring/code-design-refactor/SKILL.md) - same rules apply to component code as any other code.
-
-## 13. CSS cascade, focus and kit i18n traps (December 2026)
-
-- **Never redefine `:root` tokens on `body`.** A `body { --control-h: … }` override silently beats the root token on every media query and theme; declare tokens on `:root` (attribute selectors for themes/styles) only. A 44px mobile `--control-h` regressed to 40px this way.
-- **Put base `:root` defaults before `[data-theme="..."]` overrides.** A later `:root` block overrides an earlier theme attribute block at equal specificity and silently replaces a palette (five of ten palettes were wiped once).
-- **Check non-text contrast (`>= 3:1`, WCAG 1.4.11) on raised surfaces**, not only the page background: control borders and focus rings sit on cards and elevated panels. A border that passes on the page can fail at 2.73:1 on a dark card.
-- **Route-change focus on `main h1:focus`:** moving focus to `<main><h1>` on client navigation is right for screen readers, but suppress the visible outline on the non-interactive programmatic heading (`main h1:focus { outline: none }`) and keep `:focus-visible` on every interactive control.
-- **Shared UI kits must expose injectable copy/labels** (provider or per-component prop) for close buttons, pagination/row counts, bulk selection, undo toasts, filters and empty/error defaults. Hard-coded English copy forces localized consumers to fork the kit. A `UiLabelsProvider` with per-key English defaults is the reference shape.
-- **Audit a shared kit before blaming an app:** when two apps re-implement the same primitive (tab strip, filter drawer, theme toggle, outage notice), promote it to the kit instead of letting copies drift.

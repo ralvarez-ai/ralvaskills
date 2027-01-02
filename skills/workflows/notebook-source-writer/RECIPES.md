@@ -173,73 +173,7 @@ Before generating, read the draft producer notes and fix:
 
 ## 7. Formats, styles and visual steering
 
-NotebookLM's video overview flow exposes formats, a visual style selector and a steering prompt. Options change; confirm in the flow and in the official docs:
-[Generate Video Overviews](https://support.google.com/notebooklm/answer/16454555) and [Cinematic Video Overviews](https://blog.google/innovation-and-ai/products/notebooklm/generate-your-own-cinematic-video-overviews-in-notebooklm/).
-
-| Format | Summary | Visual look control |
-|---|---|---|
-| Cinematic | Immersive, story-driven video with animation and rich visuals; Gemini picks narrative, style and format per source, so technical videos need a 2D diagram medium and explicit bans to avoid generated 3D imagery | No style selector; steer the look in the steering prompt |
-| Explainer | Structured narrated overview across sources | Visual Style selector: Classic, Whiteboard, Watercolor, Retro Print, Heritage, Paper-craft, Kawaii, Anime, Auto-select, Custom |
-| Short | About 60 seconds, key concepts only | No style selector |
-
-Notes: Cinematic is 18+ and English only (at launch it was also limited to Google AI Ultra). Visual Style applies to Explainer only (18+), not Cinematic or Short. Custom is a short text description of the look, available with Explainer.
-
-### Cinematic steering recipes
-
-Prompt cannot reliably choose a built-in Explainer style in Cinematic; describe the visual world instead. One world per prompt, 1-3 sentences, concrete nouns. Note: naming `3D render`, `live action` or `cinematic` as the medium asks for that look in every scene; for technical corpora name a flat 2D diagram medium first.
-
-| Lever | What to name | Example fragment |
-|---|---|---|
-| Medium | Flat 2D diagram, technical blueprint, ink illustration, whiteboard linework, 2D vector animation; reserve 3D render and live action for narrative videos | "flat 2D technical blueprint drawings with thin white linework on dark navy" |
-| Palette | Two or three colors and what each marks | "navy ground, amber for the hot path, mint for cached data" |
-| Lighting and depth | Mood and depth cues - flat and even for diagrams | "flat even lighting, no shading; amber outline marks the hot path" |
-| Motion and camera | Gentle 2D pan, labelled callout, step highlight, static diagram; avoid orbit and exploded 3D views | "gentle 2D pans and step highlights over labelled block diagrams" |
-| On-screen text | Short, exact labels; forbid long copy | "label boxes with the exact package names from the docs; never invent labels" |
-| Avoid | Failure modes from the source domain | "avoid photoreal faces, 3D renders, generic server-rack stock art and garble" |
-
-Example steering prompt for a backend pipeline:
-
-```text
-Create a video overview of how <project> ingests and validates requests.
-Visual direction: a flat 2D technical blueprint world - dark navy background, thin cyan linework, amber highlight on the retry path. Labelled block diagrams, 2D cutaways and simple charts; gentle 2D pans. Use short on-screen labels copied from the docs. Avoid 3D renders, photoreal people, stock datacenter photos and invented UI.
-Prefer numbered diagrams, labelled boxes and 2D schematics for every mechanism; use generated illustrations only for the opening hook and at most two other scenes.
-Explain the pipeline in order, then the non-obvious details, then the design trade-offs. Every claim must cite a source doc; name gaps instead of guessing.
-```
-
-### Diagram-first worlds (default for pipelines, code and data)
-
-Technical corpora are mostly flows, mechanisms and numbers. Map each content type to a form in the steering prompt, then describe the palette. Ask for a diagram first; generated illustrations are the exception for the hook or an analogy.
-
-| Content | Form to ask for | Avoid |
-|---|---|---|
-| Pipeline, flow, architecture, steps | Numbered block diagram or flow chart with directional arrows and exact box labels | AI-generated or 3D scene standing in for the flow |
-| State machine, race, sequence, loop | 2D ring, column or swimlane schematic | Animated 3D object |
-| Numbers, comparison, distribution | Simple 2D bar or line chart from doc values | Generated chart image |
-| Mechanism, data structure, hardware | Flat 2D line drawing, cutaway or labelled schematic | Photoreal render |
-| Hook, analogy, mood | One generated illustration matching the palette | An illustration for every section |
-
-- **Cap generated illustrations** in the prompt (for example, only the opening hook and at most two other scenes) and name what to avoid: `3D renders, photoreal people, exploded 3D cutaways, stock imagery, invented code or UI`.
-- **Use Explainer for a repeatable 2D look.** If a Cinematic run still drifts to 3D or photoreal imagery, switch to Explainer with `Whiteboard`, `Classic` or `Custom` ("flat technical blueprint and labelled 2D diagrams") instead of fighting the prompt.
-
-### Steering individual visual elements
-
-Ask in the same steering prompt; make one concrete request per element and keep it short. The prompt is a request, not a per-scene switch: there is no image or diagram editor inside the flow, so a wrong visual means editing the prompt or source and regenerating.
-
-```text
-Visual elements:
-- Show the request flow as a three-step diagram (gateway, validator, store) with arrows in that order; label boxes with those exact words.
-- Show the latency numbers from 02-the-pipeline.md as a simple 2D bar chart; use only the values in that doc.
-- Prefer diagrams and 2D schematics for every mechanism; use a generated illustration only for the opening hook and at most two other scenes.
-- Use short on-screen labels copied from the docs; no paragraphs of text, no invented code or UI, no 3D renders or photoreal imagery.
-```
-
-| Element | Prompt asks for | Source prep that makes it work | Common failure |
-|---|---|---|---|
-| Generated illustrations (sparingly) | One subject per idea, flat 2D medium, capped scene count | Concrete example in prose; label ILLUSTRATION examples | Stock filler, wrong object, style drift, AI art replacing a diagram, 3D or photoreal filler |
-| Diagrams | Flow name, node order, direction, exact box labels | ASCII or Mermaid diagram plus a walking paragraph | Reversed arrows, merged or extra steps, a flow drawn as an AI scene |
-| On-screen text | Title cards and short labels, exact strings | One canonical short name per concept in the glossary | Misspelled or garbled labels, walls of text |
-| Charts | Series, unit, values, chart type, 2D | Numbers restated in prose with unit and source | Invented data, wrong axis, misleading scale |
-| Code or UI | Usually avoid; use a box label and narration | At most 15 lines excerpt plus explanation | Hallucinated identifiers, fake interfaces |
+The canonical format matrix, diagram-first form table, Cinematic steering levers, example steering prompt, element-steering table, and visual error checkpoint moved to [VISUAL_STEERING.md](VISUAL_STEERING.md) to avoid duplication with [SKILL.md §7](SKILL.md#7-formats-styles-and-visual-steering).
 
 ## 8. Validator reference
 

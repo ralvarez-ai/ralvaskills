@@ -1,6 +1,6 @@
 ---
 name: ml-paper-format
-version: 2.1.0
+version: 2.1.1
 description: ML conference paper formatting for NeurIPS, ICML, ICLR, and AAAI - official style-file usage, anonymization and camera-ready toggles, page-limit accounting, natbib citations, standard paper skeleton, reproducibility checklists, appendix and supplementary rules, desk-reject checks. Use when writing, formatting, or submitting a machine-learning conference paper.
 ---
 
@@ -39,7 +39,7 @@ Verify rows against the current CFP ([§1](#1-the-one-rule-that-overrides-everyt
 | Preprint mode | `\usepackage[preprint]{neurips_<year>}` | `\usepackage[preprint]{icml<year>}` | - | - |
 | Mandatory checklist | Paper Checklist (excluded) | Impact statement (excluded) | Reproducibility statement (verify CFP) | Reproducibility checklist (excluded) |
 
-**AAAI is the outlier.** Its style file (`aaai2026.sty`, 4-digit year) defaults to **non-anonymous camera-ready** - omitting `\usepackage[submission]{aaai2026}` leaks author identities (desk reject). It still **hard-errors on `hyperref`** (as well as `geometry`, `fullpage`, `authblk`, and `navigator`), forbids Type 3 bitmap fonts, mandates embedded Type 1 fonts, a `\pdfinfo` block, and `aaai2026.bst`, and runs an automated format checker that rejects on violation. Read AAAI's author kit in full; do not assume NeurIPS habits transfer.
+**AAAI is the outlier.** Its style file (`aaai<year>.sty`, 4-digit year; current baseline in [STACK.md](STACK.md)) defaults to **non-anonymous camera-ready** - omitting `\usepackage[submission]{aaai<year>}` leaks author identities (desk reject). It still **hard-errors on `hyperref`** (as well as `geometry`, `fullpage`, `authblk`, and `navigator`), forbids Type 3 bitmap fonts, mandates embedded Type 1 fonts, a `\pdfinfo` block, and the matching `aaai<year>.bst`, and runs an automated format checker that rejects on violation. Read AAAI's author kit in full; do not assume NeurIPS habits transfer.
 
 ## 4. Anonymization
 

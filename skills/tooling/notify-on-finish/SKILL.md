@@ -1,6 +1,6 @@
 ---
 name: notify-on-finish
-version: 0.1.2
+version: 0.1.3
 allowed-tools:
   - Bash(${CLAUDE_SKILL_DIR}/scripts/notify-on-finish *)
   - Bash(notify-on-finish *)
@@ -77,10 +77,10 @@ Report back as: outcome, duration, the one line that matters (last error line on
 ```bash
 # BAD - blocks the turn, loses `code`, dies with the process group, and the
 # notification only fires if the sound device works.
-sleep 5 && pw-play complete.oga && notify-send "Prueba" "Terminó"
+sleep 5 && pw-play complete.oga && notify-send "Test" "Done"
 
 # GOOD
-notify-on-finish --label "prueba: sleep 5" -- sleep 5
+notify-on-finish --label "test: sleep 5" -- sleep 5
 ```
 
 ```bash

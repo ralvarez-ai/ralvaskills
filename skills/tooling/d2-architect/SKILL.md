@@ -1,7 +1,7 @@
 ---
 name: d2-architect
-version: 1.2.0
-description: Diagrams-as-code standards: D2 0.12 .d2 sources rendered to committed SVG or PNG (ELK/dagre layout, frames, classes) for standalone or complex diagrams; inline Mermaid fences for Markdown, where GitHub renders fences in place and .mmd file views natively. Use when creating, rendering, or reviewing .d2, .mmd or Mermaid diagrams or diagram render tasks.
+version: 1.2.1
+description: "Diagrams-as-code standards: D2 0.12 .d2 sources rendered to committed SVG or PNG (ELK/dagre layout, frames, classes) for standalone or complex diagrams; inline Mermaid fences for Markdown, where GitHub renders fences in place and .mmd file views natively. Use when creating, rendering, or reviewing .d2, .mmd or Mermaid diagrams or diagram render tasks."
 ---
 
 # D2 Architect

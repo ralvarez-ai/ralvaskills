@@ -18,7 +18,7 @@ Gin 1.12 on Go 1.27: feature layout, validation, RFC 9457 errors, JWT/IdP auth, 
 - Auth: `golang-jwt/jwt/v5` (`WithExpirationRequired`, `WithIssuer`, `WithAudience`, `strings.CutPrefix`) or cached JWKS; send `WWW-Authenticate` on `401`.
 - Authorization per route via `RequireScope` (safe `c.Get`, no `MustGet`) alongside `AuthRequired` (sets `scopes`).
 - Errors: `problem.Render` (`c.Abort()`, `URL.Path`); `gin.CustomRecovery` emits RFC 9457 `500`.
-- Middleware: `ReleaseMode`, `gin.New()`, explicit `SetTrustedProxies` (CIDRs or `nil`), RequestID, SLog, CustomRecovery, CORS, gzip.
+- Middleware: `ReleaseMode`, `gin.New()`, explicit `SetTrustedProxies` (CIDRs or `nil`), RequestID, SLog, CORS, CustomRecovery, gzip.
 - Background work: `context.Background()` + timeout, bounded semaphore, `sync.WaitGroup` drained after `srv.Shutdown`.
 - Tests: `httptest.NewRecorder` + rolled-back tx per test.
 - OpenAPI 3.1: `kin-openapi` / `huma` / `oapi-codegen` / `ogen` (not `swaggo/swag` v1 Swagger 2.0); snapshot in CI.
@@ -27,6 +27,6 @@ Gin 1.12 on Go 1.27: feature layout, validation, RFC 9457 errors, JWT/IdP auth, 
 ## Hard constraints
 - Never `c.MustBindWith`, `gin.Default()`, or `r.Run()` in prod.
 - Never global auth middleware; never `c.JSON(204, nil)`; never reuse domain structs as DTOs.
-- CustomRecovery before CORS; retryable/scheduled work goes to a task queue.
+- CORS outside CustomRecovery (so recovered panics still carry CORS headers); retryable/scheduled work goes to a task queue.
 
 Full guide: invoke the gin-architect skill.

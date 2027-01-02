@@ -23,7 +23,7 @@ How a person gets from intent to done: information architecture, navigation, tas
 - **Links navigate, buttons act.** A link works with middle click and "open in new tab".
 - **Back does what the user expects**: it leaves the page or closes a full-screen layer, and restores scroll and filters on return.
 - **Do not trap**: no redirect loops, no history spam from every filter keystroke (replace, do not push).
-- **Move focus and announce** on client-side route changes; update `document.title`.
+- **Move focus and announce** on client-side route changes; update `document.title`. Suppress the visible outline on the non-interactive programmatic heading (`main h1:focus { outline: none }`) while preserving screen-reader focus, and keep `:focus-visible` on every interactive control.
 
 ## 4. Choosing the surface
 
@@ -70,7 +70,8 @@ Never stack modals. Every layer closes with Escape and returns focus to its trig
 - **Confirm only the irreversible**, naming the object and the consequence; require typing the name for large destruction.
 - **Every error has a way forward**: retry, edit, contact, or go back. Preserve input.
 - **Expired session**: re-authenticate in place and resume the action.
-- **Offline or flaky network**: say so, keep what is shown, queue or disable with a reason.
+- **Offline or flaky network**: follow [MOBILE.md §6](MOBILE.md#6-lists-and-states) for honest cache-age vs pending-outbox banners, disabled non-queued writes and a single status location.
+- **Aggregate outage errors**: surface a first-error-per-message scope (`ErrorScope` / `ErrorBoundary`) so one shared outage never stacks duplicate error cards on a dashboard.
 - **A disabled control explains itself**, or stays enabled and explains on use.
 - **Filter peer pickers to valid pairs.** When an action links two records that must share a constraint (e.g. active, matching currency or scope), filter source and destination pickers to compatible options, reset the dependent selection when the source changes, and disable the action when no valid pair exists.
 
@@ -94,11 +95,3 @@ Walk each top task in a browser, keyboard only for one pass and on a phone for a
 | Double submit is harmless | click twice, press Enter twice |
 | Focus lands somewhere sensible after every action | keyboard pass |
 | Empty and first-run states lead to an action | use a fresh account or empty data |
-
-## 9. Offline PWA feedback and focus hygiene (December 2026)
-
-- **Distinguish offline read-only cache from offline write outbox** in banners: say `Offline · cached 4m ago` vs `2 pending · Tap to review`, never an ambiguous "Offline" only.
-- **Disable non-queued mutations with an explanation** while offline instead of spinning a pending state forever; queued mutations show pending count and a review path.
-- **Do not duplicate the same offline status** in both a top bar and a banner; pick one location.
-- **Suppress the programmatic `main h1:focus` outline** on route changes while preserving screen-reader focus, and keep `:focus-visible` for interactive elements.
-- **Surface a first-error-per-message scope** (`ErrorScope`/`ErrorBoundary`) so one outage does not announce four identical error cards on a dashboard.

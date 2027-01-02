@@ -1,6 +1,6 @@
 ---
 name: nethttp-architect
-version: 1.2.1
+version: 1.3.0
 description: Framework-specific delta on rest-api-architect - Go stdlib net/http (Go 1.22+ ServeMux, no router) on Go 1.27. Feature layout, struct-tag validation, RFC 9457 errors, JWT or IdP auth, graceful shutdown, OpenAPI via kin-openapi. Read rest-api-architect first for the cross-cutting REST conventions. Use when scaffolding or reviewing a stdlib net/http service.
 ---
 
@@ -22,26 +22,18 @@ Same shape as `gin-architect` and `fastapi-architect`: one folder per bounded co
 The stdlib `ServeMux` supports method matching, path wildcards (`{id}`), and host matching. No third-party router needed. Registration skeleton in [RECIPES.md](RECIPES.md).
 
 - **Method patterns:** `"GET /v1/users/{id}"` - method + path in one string. Mismatched methods auto-return `405 Method Not Allowed`. Note `ServeMux`'s default `404`/`405` emit `text/plain` rather than RFC 9457 `application/problem+json`: register a catch-all `"/"` handler for `404` and wrap the mux (intercepting status `405`) if strict RFC 9457 errors are required on unmatched routes/methods.
-- **Path variables:** `id := r.PathValue("user_id")` - typed parsing happens in your handler.
+- **Path variables:** `id := r.PathValue("id")` (matching `{id}` in the route pattern) - typed parsing happens in your handler.
 - **Trailing slash:** `"GET /v1/users/"` matches everything under the prefix; `"GET /v1/users/{$}"` matches only the exact path. Be explicit.
 - **No "group" abstraction in stdlib** - write the prefix per route or use a small helper. Don't reach for a router framework just for syntactic sugar.
 
 ## 3. Request validation
 
-`go-playground/validator` (canonical per [go-architect](../../languages/go-architect/SKILL.md#11-dependencies--logging)) - bind via `json.NewDecoder(r.Body).Decode(&req)` then `validate.Struct(&req)`.
+Shared `go-playground/validator` rules (tags, `DisallowUnknownFields`, `413` body cap, `400` vs `422` split, `Optional[T]` PATCH nullability) match [gin-architect §3](../gin-architect/SKILL.md#3-request-validation). Stdlib `net/http` deltas:
 
-```go
-type CreateUserReq struct {
-    Email    string `json:"email"    validate:"required,email"`
-    Password string `json:"password" validate:"required,min=12"`
-}
-```
-
-- **`json.Decoder.DisallowUnknownFields()`** at decoder construction - equivalent of Pydantic's `extra="forbid"`. Reject unknown fields rather than silently dropping them.
+- Bind via `dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20))`, call `dec.DisallowUnknownFields()`, and decode into `&req`.
 - **Reject trailing JSON tokens:** `Decode(&req)` stops at the first value, so call a second `dec.Decode(&struct{}{})` and verify `errors.Is(err, io.EOF)`.
-- **Split decode & validation errors:** map `*http.MaxBytesError` to `413 Content Too Large`, JSON syntax/type/unknown-field/trailing-token errors to `400 Bad Request`, and `validator.ValidationErrors` to `422 Unprocessable Entity` with RFC 9457 `errors[]`.
 - **One shared `*validator.Validate`** stored on the handler, not per-request - instantiation is expensive.
-- **Limit body size:** wrap `r.Body` with `http.MaxBytesReader(w, r.Body, 1<<20)` before decode - prevents memory exhaustion from oversized payloads.
+- Map `*http.MaxBytesError` -> `413`, decode/syntax/unknown-field/trailing-token errors -> `400`, and `validator.ValidationErrors` -> `422` with RFC 9457 `errors[]`.
 
 ## 4. Response shaping
 
@@ -74,14 +66,14 @@ Explicit constructors. Dependencies wired in `main.go`; `*Deps` is passed where 
 
 ## 6. Lifespan & graceful shutdown
 
-Same as gin-architect §6; the server is `http.Server`, not `*gin.Engine`. `signal.NotifyContext` for shutdown trigger; the cause records which signal (Go 1.26). All four timeouts (`ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, `IdleTimeout`) are **mandatory in production** - defaults are "unlimited," which is a DoS vector. For SSE/streaming routes, a flat `WriteTimeout` kills active streams: clear or extend the deadline per route via `http.NewResponseController(w).SetWriteDeadline(time.Time{})` (or leave `WriteTimeout: 0` on streaming servers and set per-handler deadlines). Full skeleton in [RECIPES.md](RECIPES.md).
+Same `http.Server` timeouts and `signal.NotifyContext` shutdown as [gin-architect §6](../gin-architect/SKILL.md#6-lifespan--graceful-shutdown) (all four timeouts mandatory; clear/extend SSE deadlines per route via `http.NewResponseController(w).SetWriteDeadline(time.Time{})`). Full skeleton in [RECIPES.md](RECIPES.md).
 
 ## 7. Middleware - function wrapping
 
 stdlib has no middleware abstraction. The standard pattern: a function that takes `http.Handler` and returns `http.Handler`. Compose with a tiny `Chain` helper (in [RECIPES.md](RECIPES.md)).
 
-- **Outermost first** in `Chain` - request id first so every response and log line carries it; logger outside Recover so panics are logged as 500s.
-- **Standard chain order:** RequestID -> SLog -> Recover -> CORS -> GZip.
+- **Outermost first** in `Chain` - request id first so every response and log line carries it; logger outside `Recover` so panics are logged as 500s; **`CORS` outside `Recover`** so recovered panics still carry CORS headers (otherwise browsers report a misleading CORS error instead of the 500).
+- **Standard chain order:** RequestID -> SLog -> CORS -> Recover -> GZip.
 - **Implement `Unwrap() http.ResponseWriter`** on `SLog`/`GZip` response-writer wrappers - without it, `http.ResponseController` (flush, write deadlines, hijack) and SSE streaming break.
 - **Trusted proxies:** never trust arbitrary `X-Forwarded-For` / `X-Forwarded-Proto` headers (per [rest-api-architect §10](../../protocols/rest-api-architect/SKILL.md#10-auth--security-headers)). Only honor them when `r.RemoteAddr` falls inside an explicit allow-listed proxy CIDR set; otherwise use `r.RemoteAddr` and `r.TLS`.
 - **Auth is per-route, not global** - apply `AuthRequired` only where needed (see §8).
@@ -89,15 +81,11 @@ stdlib has no middleware abstraction. The standard pattern: a function that take
 
 ## 8. Authentication & authorization
 
-**Patterns** live in [rest-api-architect/AUTH_PATTERNS.md](../../protocols/rest-api-architect/AUTH_PATTERNS.md). stdlib specifics:
-
-- **Pattern A - in-house JWT** via `golang-jwt/jwt/v5` + `argon2`. Middleware skeleton in [RECIPES.md](RECIPES.md).
-- **Pattern B - external IdP**: `jwt.ParseWithClaims` with a `Keyfunc` that resolves keys via cached JWKS. Verify `aud` and `iss` explicitly.
-- **Authorization per route, never global** - `RequireScope` middleware composed with `AuthRequired` (see [RECIPES.md](RECIPES.md)). When the wrap chain gets ugly, build a small helper that takes multiple `Middleware`s and the final handler.
+Follow [rest-api-architect/AUTH_PATTERNS.md](../../protocols/rest-api-architect/AUTH_PATTERNS.md) and the JWT/JWKS + per-route `RequireScope` discipline in [gin-architect §7](../gin-architect/SKILL.md#7-authentication--authorization). stdlib `net/http` middlewares take/return `http.Handler` (skeletons in [RECIPES.md](RECIPES.md)); store user/scopes in `r.Context()` with unexported key types.
 
 ## 9. Error handling - RFC 9457
 
-Same `problem` package shape as `gin-architect`. Helpers take `http.ResponseWriter` + `*http.Request` instead of `*gin.Context`. Writer skeleton in [RECIPES.md](RECIPES.md). The `Recover` middleware catches panics (re-panicking `http.ErrAbortHandler` verbatim to preserve stdlib abort semantics) and, only if response headers have not yet been written, emits a 500 problem with the correlation id - never a stack trace.
+RFC 9457 `application/problem+json` contract lives in [rest-api-architect §7](../../protocols/rest-api-architect/SKILL.md#7-error-contracts---rfc-9457-problem-details). `problem.Write(w, r, p)` mirrors `gin-architect`'s `problem.Render` (skeleton in [RECIPES.md](RECIPES.md)). stdlib `Recover` delta: re-panic `http.ErrAbortHandler` verbatim to preserve abort semantics and only write a 500 problem (with `correlation_id`, never a stack trace) if headers have not been written.
 
 ## 10. Concurrency, not "background tasks"
 

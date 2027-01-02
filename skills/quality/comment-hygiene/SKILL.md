@@ -1,6 +1,6 @@
 ---
 name: comment-hygiene
-version: 0.4.3
+version: 0.4.4
 description: Audit and trim overlong comments and docstrings in Go, Python and TypeScript - single-line walls, long runs, block comments, decorative separator runs, and docstrings that became design docs. Use when comments grew into essays, before a review, or when asked to audit comment length, remove separator comments or clean up noisy documentation.
 ---
 
@@ -67,14 +67,14 @@ fine. A 6-line comment above `i++` is not. Read the preview before reporting a f
 4. Never move a contract. `Args`/`Returns`/`Raises`, a Go package doc's invariants, and any docstring
    a tool prints (`argparse(description=__doc__)`, a CLI's `--help`) stay at the call site. Move the
    rationale around them, not the contract. Check the caller before moving a module docstring.
-4. Do not break a doc comment into a ladder of 3-word lines to fit a width. Reflow to the project's
+5. Do not break a doc comment into a ladder of 3-word lines to fit a width. Reflow to the project's
    width (Go: 100, Python: 88 or 100, TypeScript: 100 or 120).
-5. Keep the exported-symbol contract: Go doc comments start with the name, Python docstrings keep
+6. Keep the exported-symbol contract: Go doc comments start with the name, Python docstrings keep
    the PEP 257 summary line, TypeScript JSDoc keeps `@param` and `@returns`.
-6. Never edit inside a license header, a directive, or a fenced example.
-7. If the comment documents a decision that is still true, leave it. Length alone is not a reason to
+7. Never edit inside a license header, a directive, or a fenced example.
+8. If the comment documents a decision that is still true, leave it. Length alone is not a reason to
    delete context the next reader cannot recover from git history.
-8. Decoration is not content. A run of `-`, `=`, `*`, `#` or box-drawing characters around a label
+9. Decoration is not content. A run of `-`, `=`, `*`, `#` or box-drawing characters around a label
    is visual noise: keep the label, drop the run (`# -- recording ----` becomes `# recording`), and
    delete the line when it held nothing else. `scripts/strip_separators.py` reports them and
    `--fix` rewrites them; it never touches directives, license headers, code lines or ASCII art.
@@ -88,11 +88,14 @@ fine. A 6-line comment above `i++` is not. Read the preview before reporting a f
    (`--write-baseline .rsk/comment-baseline.txt --baseline-min severe`), commit the file, and gate
    CI with `--baseline`: only new comments fail. `--baseline-min` keeps warnings out of the file. Fingerprints ignore line numbers, so edits above a comment do not
    resurrect it, and a reworded comment is a new finding on purpose.
-3. **Triage.** Drop directives, license headers, generated code and fenced examples. The script
+4. **Triage.** Drop directives, license headers, generated code and fenced examples. The script
    already filters most of them; confirm the rest by reading the preview.
-4. **Group.** Per file, then per symbol. Three long comments in one function is one finding.
-5. **Report** to the OS temp dir, never into the repo unless asked. Rank severe first.
-6. **Fix** only after approval, one file per change, tests green between files. Re-run the scan and
+5. **Group.** Per file, then per symbol. Three long comments in one function is one finding.
+6. **Report.** Persisted audit reports go in `docs/reviews/` of the owning repo (matching
+   [docs-architect](../../workflows/docs-architect/SKILL.md)). Throwaway ephemeral reports go to an
+   explicit `--out` path or `$TMPDIR` (tell the user the path), never committed to the repo or left
+   in `/tmp`. Rank severe first.
+7. **Fix** only after approval, one file per change, tests green between files. Re-run the scan and
    report the delta.
 
 Report shape:

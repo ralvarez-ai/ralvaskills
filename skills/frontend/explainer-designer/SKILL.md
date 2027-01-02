@@ -1,7 +1,7 @@
 ---
 name: explainer-designer
-version: 2.2.1
-description: Engine-independent design of teaching videos (explainers for a mechanism, formula, protocol or data structure) - the drawing teaches and the formula sits beside it, one idea per scene, drawings cued to narration phrases, every scene marked as source, textbook, derived, real run or illustration, facts held in a content file with sources, words defined before they are used, a scene shaped to its idea (a flow is drawn moving, a list is a table), maturity tags for parts that are built, untested or only designed, v1/v2 and A/B versions that never overwrite a render, and a contact-sheet look check before handoff. Use when planning, storyboarding or reviewing an explainer video, whatever draws it (Remotion, Manim or another tool).
+version: 2.3.0
+description: Engine-independent design of teaching videos (explainers for mechanisms, formulas, protocols or data structures) - visual-first scenes, phrase-cued drawings, provenance chips, maturity tags, source-backed content files, non-destructive v1/v2 versions and contact-sheet checks. Use when planning, storyboarding or reviewing an explainer video in Remotion, Manim or similar.
 ---
 
 # Explainer Designer
@@ -22,9 +22,9 @@ Ask in order and wait for each answer: who watches and what they know already; t
 ## 3. The scene rule
 
 1. **Draw in the order the narration says it.** If the voice says A and then B, A appears first. Reorder the words before you reorder the animation.
-2. **Cue drawings to phrases, not to seconds.** Keep the narration as data; an item (a row, a card, a step) carries the phrase at which it appears, and its time is the place of the phrase in the text times the measured length of the voice, minus a short lead so the item is on screen as it is named. The cue must fail the build when its phrase is no longer in the narration. A time typed by hand is only the fallback for a scene with no audio.
+2. **Cue drawings to phrases, not to seconds.** Keep narration as data; each visual item carries the phrase at which it appears (scaled to measured audio duration minus a short lead), and the build fails if that phrase disappears. Cue-phrase authoring and re-check rules live in [narration-writer §4](../narration-writer/SKILL.md#4-narrating-for-video).
    - **A recorded clip (a rendered animation) is cued the same way:** cut the voice into one narration per part of the clip and start each audio when its part starts (the clip records where its parts start). One audio for a long clip drifts: in one video the voice ran 13 s ahead of the picture and said "this is a bounded model" over a different drawing.
-3. **Scene length comes from the audio.** When the audio exists, a scene lasts `voice + lead-in + tail + a short hold`, read from the measured length of each file (record it in the audio manifest); a scene with no audio keeps a planned length from `max(animation time, words / rate + lead-in + tail)` with the measured rate (narration-writer, section 4). Hand-set seconds leave 30% to 60% of a video silent, and change with every voice. Count spoken words (after pronunciation forms) when you estimate.
+3. **Scene length comes from the audio.** When audio exists, size scenes to `voice + lead-in + tail + hold` from the audio manifest; before audio exists, use `max(animation time, words / rate + lead-in + tail)` with the measured speech rate owned by [narration-writer §4](../narration-writer/SKILL.md#4-narrating-for-video). Hand-set seconds leave 30% to 60% of a video silent.
 4. **Leave silence.** A new drawing gets a second or two before the voice talks over it, and dense text is never read at the same time as it appears.
 5. **End on a stable frame.** The last frame of a scene is the finished drawing, not half an animation.
 6. **Do not draw twice what is said once.** If a number is on screen, the voice gives its meaning.
@@ -51,7 +51,7 @@ Every scene carries a small chip with the origin of its content:
 
 Tags: `BUILT` (built and tested, even if little used), `STILL TO BATTLE TEST` (built, not yet in a scored run or against the real dependency), `DESIGNED, NOT BUILT`, and `NOT BUILT` (the diagram shows something that does not exist; name what stands in for it).
 
-- Name the stand-in in the words and on screen: "a checker confirms it" is false when only a test double answers.
+- Tag the part on screen and match the spoken wording for stand-ins and unbuilt parts ([narration-writer §4](../narration-writer/SKILL.md#4-narrating-for-video)).
 - A figure from one task is shown as one task, with its source, and says whether it was re-run here.
 - When the subject is a system under construction, one scene may sort its parts into these columns. It is not the last scene.
 

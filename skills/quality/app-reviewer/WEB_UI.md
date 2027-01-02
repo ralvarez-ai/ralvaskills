@@ -75,7 +75,7 @@ Check every route and interactive flow for silent failures and friction:
 
 ## 5. Static sweep and raised-surface contrast math
 
-Run the bundled stdlib script against the web source root and token stylesheet (zero external dependencies):
+Step 2 of the [source-sweep entry order](SKILL.md#audit-guides---read-the-file-that-matches-the-surface) (after quick web leads in [RECIPES §6](RECIPES.md#6-source-sweeps); for native apps use [MOBILE §7](MOBILE.md#7-source-sweeps-android-compose-and-ios-swiftui)). Run the bundled stdlib script against the web source root and token stylesheet (zero external dependencies):
 
 ```sh
 python3 scripts/audit_web_source.py <path/to/src> \

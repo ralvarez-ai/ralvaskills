@@ -1,7 +1,7 @@
 ---
 name: social-post-designer
-version: 1.1.0
-description: Spec-driven social media posts (Instagram and similar), carousels, stories and reels at volume - format and safe-zone rules, series rhythm, YAML or JSON specs rendered by HTML and CSS tokens, automated checks, critique rubric, captions, alt text and an approval queue. Use when designing social templates or a content system, planning or reviewing a feed, rendering posts, carousels, stories or reels, or turning catalog data into posts; not for brand identity (brand-identity-designer) or frame-accurate motion design (remotion-architect).
+version: 1.2.0
+description: Spec-driven social media posts, carousels, stories and reels at volume - safe-zone rules, series rhythm, YAML/JSON specs rendered by HTML/CSS tokens, automated checks, critique rubric, captions, alt text and approval queue. Use when designing social templates, planning a feed or rendering posts from catalog data; not for brand identity or Remotion video.
 ---
 
 # Social post designer
@@ -101,7 +101,7 @@ HTTP (or an automation frame API for manual `file://` inspection), never `conten
 ## 5. Automatic checks before a person reviews
 
 Run these on every rendered variant; a failure blocks publishing and exits non-zero. Full rules
-and formulas are in [references/CHECKS.md](references/CHECKS.md).
+and formulas are in [CHECKS.md](CHECKS.md).
 
 - Output dimensions, aspect ratio, format and JPEG colour mode.
 - Spelling and accents in the post language with a real dictionary; if the dictionary is
@@ -119,7 +119,7 @@ and formulas are in [references/CHECKS.md](references/CHECKS.md).
 
 1. **Render** the specs.
 2. **Check** automatically; do not review a failed render.
-3. **Critique** with the 10-line rubric in [references/RUBRIC.md](references/RUBRIC.md). A post
+3. **Critique** with the 10-line rubric in [RUBRIC.md](RUBRIC.md). A post
    ships at 14/20 or more with no 0 on stop power, honesty or rights. Propose at most three
    changes per round and write the scores to a dated review doc.
 4. **Decide** in a dated mockup gallery; owner feedback becomes a token or template change and a
@@ -153,9 +153,9 @@ and formulas are in [references/CHECKS.md](references/CHECKS.md).
     per-slide `alt_text` on child image containers, never on the parent), poll every child until
     `FINISHED`, create the parent `CAROUSEL` container with `children` and `caption`, poll the
     parent until `FINISHED`, then call `media_publish`.
-- The Meta docs checked in December 2026 list up to 20 carousel slides and 100 API publishes per
-  rolling 24 hours, where a carousel counts as one. Verify current limits for the API version in
-  use; older docs and clients listed 10 carousel slides.
+- Current Meta Platform Content Publishing docs allow up to 20 carousel slides and 100 API
+  publishes per rolling 24 hours, where a carousel counts as one. Verify current limits for the
+  API version in use; older docs and clients listed 10 carousel slides.
 - The API has no scheduling. Run a local queue: `queue/<date>/` holds the approved spec, JPEG or
   MP4, caption, alt text, hashtags and publish time; publish at the time, archive the result and
   pull insights weekly. Keep credentials out of the repo.

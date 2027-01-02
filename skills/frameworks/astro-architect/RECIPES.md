@@ -173,7 +173,7 @@ status: active
 category: tooling
 tags: [go, cli, ai-tooling, skills]
 updated: 2026-09-30
-github: https://github.com/ralvarezdev/ralvaskills
+github: https://github.com/example/project
 demo: https://skills.ralva.dev
 focus: Registry caching and version pinning across machines.
 pinned: true
