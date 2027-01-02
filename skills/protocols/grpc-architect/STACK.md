@@ -12,6 +12,7 @@ This skill pins **protocol-level** versions (gRPC spec, codes) and **Go-specific
 | buf.build/go/protovalidate (Go) | 1.2 | Server-side request validation engine |
 | github.com/grpc-ecosystem/go-grpc-middleware/v2 | 2.x | Interceptors (`interceptors/protovalidate`, `recovery`, `logging`) |
 | grpcurl | 1.9 | Command-line client for ad-hoc requests + reflection debugging |
+| buf CLI | 1.76.0 | Schema lint/breaking/codegen per [protobuf-architect](../../encoding/protobuf-architect/STACK.md) |
 | grpc-health-protocol | v1 | `grpc.health.v1.Health` service - always on |
 
 ## Notes
@@ -22,5 +23,5 @@ This skill pins **protocol-level** versions (gRPC spec, codes) and **Go-specific
 - **REST is a separate OpenAPI surface, not generated from proto.** `grpc-gateway` is out of scope; use Connect-RPC when browser or gRPC-Web callers need to speak the `.proto` contract directly (see [connectrpc-architect](../connectrpc-architect/SKILL.md)).
 - **Per-language runtimes** (Python `grpcio`, Java `grpc-java`, Rust `tonic`) follow the same protocol conventions; pin those in the consuming project's `pyproject.toml` / `pom.xml` / `Cargo.toml`.
 
-_Last reviewed: 2026-05-21_
-_Skill version at last review: 1.0.0_
+_Last reviewed: 2027-01-01_
+_Skill version at last review: 1.4.0_

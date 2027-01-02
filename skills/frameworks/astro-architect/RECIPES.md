@@ -54,7 +54,7 @@ const count = 3;
 
 ```astro
 ---
-const projectId = 'ralvaskills';
+const projectId = 'example-project';
 ---
 <button id="open">Open</button>
 <script define:vars={{ projectId }}>
@@ -161,9 +161,9 @@ export const collections = { projects };
 ```
 
 ```yaml
-# src/content/projects/ralvaskills.md
+# src/content/projects/my-docs.md
 ---
-name: ralvaskills
+name: my-docs
 cli: rsk
 lang: Go
 summary: >-
@@ -174,7 +174,7 @@ category: tooling
 tags: [go, cli, ai-tooling, skills]
 updated: 2026-09-30
 github: https://github.com/example/project
-demo: https://skills.ralva.dev
+demo: https://example.com
 focus: Registry caching and version pinning across machines.
 pinned: true
 ---

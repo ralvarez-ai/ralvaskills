@@ -1,12 +1,12 @@
 ---
 name: tdd
-version: 1.2.0
+version: 1.2.1
 description: Test-driven development with red-green-refactor loop. Use when user wants to build features or fix bugs using TDD, mentions "red-green-refactor", wants integration tests, or asks for test-first development.
 ---
 
 # Test-Driven Development
 
-_Methodology is **language-agnostic**. Examples in this file and in the supporting references (TESTS.md, MOCKING.md, etc.) are shown in TypeScript, but the principles apply equally to Go, Python, Rust, or any other language._
+_Methodology is **language-agnostic**. Examples in the companion files are shown in TypeScript, but the principles apply equally to Go, Python, Rust, or any other language._
 
 ## Philosophy
 

@@ -1,6 +1,6 @@
 ---
 name: app-reviewer
-version: 2.3.0
+version: 2.3.1
 description: End-to-end live and source-first audit of websites, web apps, and native mobile apps (Android Compose and iOS SwiftUI) - screen/view consolidation and nested patterns, captures, flows, layout, edge-to-edge/IME, accessibility, performance, SEO, security surface, and design-system/contrast parity. Proposes ranked findings, never edits. Use when asked to review, audit, or critique a site, web app, or mobile app's screens, UX, navigation, layout, or styling.
 ---
 

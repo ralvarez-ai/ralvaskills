@@ -1,6 +1,6 @@
 ---
 name: traefik-architect
-version: 1.2.0
+version: 1.3.0
 description: Traefik v3 standards - host-based routing from Docker labels, one proxy per machine on a shared network, BASE_DOMAIN per machine, *.localhost / sslip.io / wildcard DNS naming, DNS-challenge HTTPS, private-interface binding, socket proxy, and the fixed-port convention for the TCP/UDP services a proxy cannot cover. Use when publishing web services behind a proxy, fixing host port collisions, or setting up local, lab and homelab stacks.
 ---
 
@@ -36,7 +36,7 @@ One Traefik per machine replaces per-service published ports for everything that
 - **Service names stay identical everywhere**: `grafana.localhost` on the laptop, `grafana.<server-base>` on the server.
 - **Never hard-code a domain** in a tracked compose file.
 - **Environments on one machine share the base and differ in the name**: `<service>.<base>` for prod, `<service>-dev.<base>` for dev, with router names `<container>-dev`. Keep the suffix in the same label (`-dev`, not `.dev.`), so one wildcard record and one wildcard certificate cover every environment.
-- **Dev labels live in an opt-in override** (`compose.proxy.yml` with `ports: !reset []`), so the default dev flow keeps working without a proxy.
+- **Dev labels live in an opt-in override** (`compose.proxy.yaml` with `ports: !reset []`), so the default dev flow keeps working without a proxy.
 - **Different machines get different bases**, never different service names.
 
 ## 5. Name schemes (no DNS work to start)
@@ -64,11 +64,16 @@ One Traefik per machine replaces per-service published ports for everything that
 - **Enforce TLS 1.2+ (`minVersion: VersionTLS12`)** in dynamic TLS options (prefer TLS 1.3; disable TLS 1.0/1.1).
 - **Attach a security headers middleware** (`stsSeconds`, `contentTypeNosniff`, `frameDeny` or CSP `frame-ancestors`, `referrerPolicy`) on public routers.
 - **Redirect `web` to `websecure`** once the certificate works. Until then plain HTTP is acceptable for internal-only services.
+- **HTTP/3 (optional):** enable `--entrypoints.websecure.http3=true` and publish `443/udp` alongside `443/tcp` (plus matching firewall rule) so Traefik advertises `Alt-Svc`. Skip on UDP-blocked networks or tunnels that terminate HTTP/3 upstream.
 
 ## 7. Binding and exposure
 
 - **Bind the proxy to the private interface**, for example `10.0.0.5:80:80` or `127.0.0.1:80:80`. Never `0.0.0.0` on a machine with a public interface unless the service is meant to be public.
 - **Trust forwarded headers explicitly.** Behind a tunnel, CDN, or load balancer, set `--entrypoints.websecure.forwardedHeaders.trustedIPs=<cidr>,...` - never `forwardedHeaders.insecure=true`, which allows clients to spoof `X-Forwarded-For` and `X-Forwarded-Proto`.
+- **Middleware defaults for exposed routers:**
+  - **`ipAllowList`** (renamed from deprecated `ipWhiteList` in Traefik v3) restricts admin/internal routes via `sourceRange`. When behind a proxy/tunnel, set `ipStrategy.excludedIPs` or `depth` so Traefik evaluates the real client IP instead of the proxy address.
+  - **`rateLimit`** (average + burst per source) protects public or expensive routes from spikes; pair with app-level per-caller limits where identity matters.
+  - **`retry`** (`attempts`, `initialInterval`) only on idempotent reads/safe endpoints - never attach blindly to mutating `POST` routes.
 - **Harden proxy containers** with `security_opt: [no-new-privileges:true]` (and `read_only: true` + `tmpfs: [/tmp]` where supported) on both Traefik and `socket-proxy`.
 - **Public exposure is opt-in per hostname** (a tunnel route or a firewall rule). Internal names are never added to a tunnel.
 - **Do not mount the Docker socket directly into Traefik on a shared or exposed host.** Put a socket proxy in front with `POST=0` and an `internal: true` network. **Caveat:** `CONTAINERS=1` exposes Docker's list/inspect response - including **every container's `Env` array host-wide** - so a compromised proxy can exfiltrate env secrets from other stacks. Never put secrets in container env vars (use `*_FILE` / Compose `secrets:` per [secrets-architect](../secrets-architect/SKILL.md)). Skeleton in [RECIPES.md](RECIPES.md).
@@ -76,14 +81,11 @@ One Traefik per machine replaces per-service published ports for everything that
 
 ## 8. Fixed ports for what a proxy cannot cover
 
-General publishing rules (loopback, dynamic ports and ranges, the ephemeral range, no published databases) live in [docker-architect](../docker-architect/SKILL.md) section 13. With a proxy in place they reduce to:
+General publishing rules (loopback, dynamic ports, ephemeral range, no published databases, and the full host-port matrix) live in [docker-architect §13](../docker-architect/SKILL.md#13-publishing-ports). Traefik adds one rule:
 
 | Service | Host port |
 |---|---|
 | HTTP(S), and gRPC over TLS (`loadbalancer.server.scheme=h2c` for plaintext HTTP/2 backends) | none, a hostname |
-| Reached only by other containers | none |
-| Dependency of a backend run on the host | fixed in a reserved range, or dynamic |
-| External non-HTTP client | fixed, listed |
 
 - **Allocate the fixed ones flat, from one list per machine.** One record of `machine, port, protocol, service`. A port is claimed when the record is committed. Routed hostnames are not recorded there.
 - **Uniqueness is per `(machine, port, protocol)`.** Ignore the bind address; a `127.0.0.1` versus `0.0.0.0` overlap is a safe false positive.

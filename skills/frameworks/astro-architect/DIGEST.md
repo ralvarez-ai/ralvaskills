@@ -14,7 +14,7 @@ Astro 6/7+ standards: zero-JS default, content collections, scripts, routing, fo
 - Theme flash guard: `is:inline` plain JS in `<head>`. Prefer native MPA `@view-transition { navigation: auto; }` (zero JS, reduced-motion gated) ahead of `<ClientRouter />`; with `<ClientRouter />`, re-apply theme in `astro:after-swap` and rebind listeners in `astro:page-load`.
 - Canvas 2D/SVG stages: use `IntersectionObserver`-gated `<script>` tags (+ reduced-motion fallback) before islands.
 - Server Islands: `server:defer` applies to `.astro` components only (wrap framework islands inside).
-- Hybrid mode (Astro 5/6): `output: 'static'` + adapter + `export const prerender = false` on dynamic routes (`server` + `prerender = true` only when mostly dynamic).
+- Hybrid mode (Astro 6/7+): `output: 'static'` + adapter + `export const prerender = false` on dynamic routes (`server` + `prerender = true` only when mostly dynamic).
 - Actions: `action={actions.<name>}`, throw `ActionError` on auth/domain errors, narrow field errors with `isInputError()`.
 - TS 7 baseline (or 5/6 if Astro/`@astrojs/check` peers require): strict + `erasableSyntaxOnly` + `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes`.
 - Scoped `<style>` by default; theme switching via `[data-theme]` custom properties, no hydrated picker.

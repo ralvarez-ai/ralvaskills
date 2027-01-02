@@ -1,12 +1,12 @@
 ---
 name: fastapi-architect
-version: 1.2.1
+version: 1.3.0
 description: Framework-specific delta on rest-api-architect - FastAPI 0.136 on Python 3.14. Feature layout, Pydantic v2 request/response separation, async DI with lifespan, URL-prefix versioning, RFC 9457 errors, in-house OAuth2+JWT or external IdP. Read rest-api-architect first for the cross-cutting REST conventions. Use when scaffolding or reviewing a FastAPI service.
 ---
 
 # FastAPI Architecture
 
-Targets **FastAPI 0.136** on **Python 3.14**. Companion to [python-architect](../../languages/python-architect/SKILL.md) and [sql-architect](../../databases/sql-architect/SKILL.md) (data access via `psycopg + .sql files`). Implementation skeletons in [RECIPES.md](RECIPES.md); pinned deps in [STACK.md](STACK.md).
+Targets **FastAPI 0.136** on **Python 3.14**. **No ORM by default:** data access goes through `psycopg 3` + `.sql` files loaded via `importlib.resources` (see [sql-architect](../../databases/sql-architect/SKILL.md)). Companion to [python-architect](../../languages/python-architect/SKILL.md). Implementation skeletons in [RECIPES.md](RECIPES.md); pinned deps in [STACK.md](STACK.md).
 
 ## 1. Project structure - feature-based
 
@@ -91,7 +91,7 @@ Production `uvicorn`: pass `--proxy-headers --forwarded-allow-ips <proxy-cidr>` 
 - **`httpx.AsyncClient` with `ASGITransport`** wrapped in `asgi-lifespan`'s `LifespanManager(app)` for async tests (`ASGITransport` does not run `lifespan` on its own).
 - **Override dependencies in tests** via `app.dependency_overrides[get_db] = ...`. Reset after the test.
 - **DB fixtures:** run migrations into a per-test schema, or wrap each test in a rolled-back transaction (faster).
-- **Snapshot the OpenAPI spec** in CI: `assert app.openapi() == json.load(open("tests/openapi.snapshot.json"))`. Catches accidental contract changes.
+- **Snapshot the OpenAPI spec** in CI: `with Path("tests/openapi.snapshot.json").open(encoding="utf-8") as f: assert app.openapi() == json.load(f)`. Catches accidental contract changes.
 
 ## 11. OpenAPI & docs
 
@@ -108,3 +108,9 @@ Production `uvicorn`: pass `--proxy-headers --forwarded-allow-ips <proxy-cidr>` 
 - **Connection pooling:** open the DB pool once in `lifespan` (see §5); never `psycopg.connect()` per request.
 - **`response_model_exclude_unset=True`** when returning a large model with many optional fields - avoids serialising defaults.
 - **Pagination** at the API layer mirrors the SQL pattern (see [sql-architect §4](../../databases/sql-architect/SKILL.md)): cursor over offset.
+
+## 13. Streaming (SSE & WebSockets) & edge hardening
+
+- **SSE & WebSockets lifecycle:** authenticate before `await ws.accept()` (reject with close code `1008` / HTTP `401`), wrap loops in `try` / `finally` to release subscriptions and DB connections on `WebSocketDisconnect` or client disconnect (`await request.is_disconnected()`), and emit periodic heartbeats so idle proxies do not drop streams. Do not wrap streaming routes in `BaseHTTPMiddleware` (see §8).
+- **Rate limiting:** follow [rest-api-architect §14](../../protocols/rest-api-architect/SKILL.md#14-rate-limiting) (`429`, `RateLimit-Policy`/`RateLimit`, `Retry-After`, limit per caller not IP). Enforce at the gateway when available; otherwise add `slowapi` (see [STACK.md](STACK.md)).
+- **Security headers:** apply `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Content-Security-Policy` (when serving HTML), and `Referrer-Policy` per [rest-api-architect §10](../../protocols/rest-api-architect/SKILL.md#10-auth--security-headers) - at the reverse proxy or via a pure ASGI middleware.

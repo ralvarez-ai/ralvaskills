@@ -41,3 +41,13 @@ End with a one-sentence summary: *"3 Critical, 2 High, 5 Medium; not safe to shi
 
 - Run in CI, **not** in pre-commit hooks (most are too slow). `gitleaks` is the exception - fast enough for pre-commit.
 - Per [repo-tooling-architect §5](../../tooling/repo-tooling-architect/SKILL.md#5-pre-commit-hooks---minimal-opt-in).
+
+## 4. Extended review checks
+
+| Area | Fail pattern | Pass pattern |
+|---|---|---|
+| OAuth2 / OIDC | Missing `code_challenge`, static/missing `state`, wildcard or prefix `redirect_uri` check | PKCE (`S256`), single-use session-bound `state`, exact `redirect_uri` allow-list match |
+| Supply chain | `uses: org/action@v2` for third-party actions, unsigned release artifacts | Full 40-char commit SHA pin (`# v2.x`), SLSA provenance / Sigstore Cosign verification, SBOM attached |
+| JS prototype pollution | Unchecked recursive merge / `obj[k] = v` from query, JSON, or form payloads | Reject `__proto__`, `constructor`, `prototype`; prefer `Map` or `Object.create(null)` for dynamic keys |
+| GraphQL abuse | Unbounded nested queries, unlimited aliases/batching, prod introspection open | Max depth + complexity cost cap, alias/batch limits, disable introspection on private prod schemas |
+| AI / LLM tool safety | Untrusted text concatenated into system prompt, unvalidated tool args, shell/SQL exec of model output | Data/instruction boundary, strict server-side arg validation, human confirmation on destructive tools, outbound/exfil limits |

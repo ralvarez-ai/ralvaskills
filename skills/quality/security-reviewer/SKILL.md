@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-version: 1.4.1
+version: 1.5.0
 description: Cross-language security review - injection, auth/authz, secrets, insecure defaults, deserialization, CSRF/SSRF/IDOR, dep vulns. Emits a Critical/High/Medium/Low report with file:line + fixes. Use when auditing a PR or pre-release.
 ---
 
@@ -47,6 +47,7 @@ Two passes:
 - **No tenant-id from request body**; derive from authenticated context. `customer_id` in a JSON payload is a take-over vector.
 - **Authorization checked per endpoint**, not assumed by middleware. Per [fastapi-architect §6](../../frameworks/fastapi-architect/SKILL.md#6-authentication--authorization) / [gin-architect §7](../../frameworks/gin-architect/SKILL.md#7-authentication--authorization) / [nethttp-architect §8](../../frameworks/nethttp-architect/SKILL.md#8-authentication--authorization): scopes/roles enforced per-route.
 - **Constant-time secret comparison.** Flag `==` / `bytes.Equal` on webhook HMAC signatures, API keys, and static bearer tokens; require `crypto/subtle.ConstantTimeCompare` (Go) or `hmac.compare_digest` (Python).
+- **OAuth2 / OIDC flows.** Require PKCE (`S256`) for authorization-code flows (public and confidential clients), an unpredictable single-use `state` parameter bound to the browser session (CSRF protection), and exact redirect-URI allow-list matching (no wildcards, prefix matches, or open-redirect bounce targets).
 
 ### Secrets
 
@@ -54,7 +55,7 @@ Two passes:
 - **No secrets in env files committed to git.** Only `.env.local` (gitignored) holds secrets.
 - **No secrets in Dockerfile layers.** Per [docker-architect §4](../../infra/docker-architect/SKILL.md#4-image-security): build-time secrets via `--mount=type=secret`; runtime via orchestrator.
 - **No secrets in logs.** Per [observability-architect §7](../../infra/observability-architect/SKILL.md#7-what-not-to-emit): redaction filters configured.
-- **Rotation.** If a secret was ever committed, rotate it - even if "we removed it later". Git history is forever.
+- **Rotation.** If a secret was ever committed, rotate it - even if "we removed it later". Git history is forever. Store and consume credentials by reference per [secrets-architect](../../infra/secrets-architect/SKILL.md).
 
 ### Insecure defaults
 
@@ -78,6 +79,7 @@ Two passes:
 - **No `yaml.load(s)` - use `yaml.safe_load(s)`.**
 - **JSON: strict** - `json.NewDecoder(r.Body).DisallowUnknownFields()` (Go), `model_config = ConfigDict(extra="forbid")` (Pydantic).
 - **XML: disable external entities** (XXE) - `defusedxml` (Python) or `xml.disable_external_entities` style config.
+- **JS prototype pollution.** Flag recursive object merges, deep-clone helpers, or dynamic bracket writes (`target[key] = val`) on untrusted JSON/query input without rejecting `__proto__`, `constructor`, and `prototype` keys (or using `Object.create(null)` / `Map`).
 
 ### CSRF, SSRF, IDOR
 
@@ -92,12 +94,20 @@ Two passes:
 - **Login endpoints rate-limited aggressively** to prevent credential stuffing using dual IP and account buckets with progressive backoff. Avoid hard account lockouts (they enable unauthenticated DoS against known users/admins and leak account existence if the response differs). Audit failures.
 - **Account enumeration:** signup/login error messages don't disclose whether a user exists. "Invalid credentials" - not "user not found".
 - **Body size limits & unbounded reads (DoS/OOM):** flag HTTP handlers missing request body caps (`MaxBytesHandler` / `MaxBytesReader`) and outbound `io.ReadAll(resp.Body)` calls missing `io.LimitReader`.
+- **GraphQL depth/complexity limits:** flag GraphQL servers missing max query depth, query-complexity/cost scoring, alias/batch caps, and introspection disabled in production where not public.
+
+### AI / LLM prompt-injection & tool safety
+
+- **Untrusted input isolation.** Treat web pages, files, emails, tool outputs, and DB rows as data, never instructions; separate system policy from untrusted context.
+- **Tool safety & least privilege.** Restrict agent/LLM tool schemas to minimal scopes, validate arguments server-side before execution, gate destructive or external-side-effect actions behind human confirmation, and never pass raw model output into shell, SQL, or HTML sinks.
+- **Exfiltration controls.** Constrain outbound network/file access from tool handlers and avoid putting secrets or cross-tenant data into prompts or retrieved context.
 
 ### Dependency hygiene
 
 - **`trivy image` + `trivy fs`** in CI per [docker-architect §10](../../infra/docker-architect/SKILL.md#10-vulnerability-scanning---trivy). Fail on HIGH/CRITICAL.
-- **Ecosystem CVE scanners** per [repo-tooling-architect §7](../../tooling/repo-tooling-architect/SKILL.md#7-dependency-updates---renovate-default-dependabot-acceptable): `osv-scanner` (`scan:deps`, all lockfiles), `govulncheck` (`scan:go`, reachable Go CVEs), `uv audit --frozen` (or `pip-audit` if not uv-managed), and `pnpm audit` (or `npm audit`).
-- **Renovate-managed updates** per [repo-tooling-architect §7](../../tooling/repo-tooling-architect/SKILL.md#7-dependency-updates---renovate-default-dependabot-acceptable). Security updates land immediately.
+- **Ecosystem CVE scanners** per [repo-tooling-architect §7](../../tooling/repo-tooling-architect/SKILL.md#7-dependency-updates-and-scanning): `osv-scanner` (`scan:deps`, all lockfiles), `govulncheck` (`scan:go`, reachable Go CVEs), `uv audit --frozen` (or `pip-audit` if not uv-managed), and `pnpm audit` (or `npm audit`).
+- **Renovate-managed updates** per [repo-tooling-architect §7](../../tooling/repo-tooling-architect/SKILL.md#7-dependency-updates-and-scanning). Security updates land immediately.
+- **Supply-chain pinning.** Pin third-party GitHub Actions to full commit SHAs (never mutable tags), verify SLSA build provenance / Sigstore Cosign signatures on release artifacts and base images where available, and generate SBOMs in CI.
 - **Lockfiles committed.** `go.sum`, `uv.lock`, `package-lock.json` - never edit by hand.
 - **No `:latest` tags** in Dockerfiles. Digest-pin in production.
 
@@ -119,5 +129,6 @@ This skill stops at code- and configuration-level findings. Findings that imply 
 - [sql-architect §4 & §8](../../databases/sql-architect/SKILL.md#4-query-patterns) - parameter binding, RLS for multi-tenancy.
 - [docker-architect §4 & §10](../../infra/docker-architect/SKILL.md#4-image-security) - image security baseline + Trivy scanning.
 - [observability-architect §7](../../infra/observability-architect/SKILL.md#7-what-not-to-emit) - PII / secret redaction in signals.
+- [secrets-architect](../../infra/secrets-architect/SKILL.md) - external secret store, least-privilege permissions, rotation, and no-newline handling.
 - [repo-tooling-architect §5 & §7](../../tooling/repo-tooling-architect/SKILL.md#5-pre-commit-hooks---minimal-opt-in) - gitleaks in pre-commit, Renovate for security updates.
 - [commit-author](../../workflows/commit-author/SKILL.md) - security fix commits use `fix(scope): ...` with `BREAKING CHANGE` footer if API behavior changes.

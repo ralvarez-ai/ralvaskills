@@ -4,8 +4,8 @@
 
 | Dependency | Version | Purpose |
 | --- | --- | --- |
-| `axe-core` | 4.14.x+ | WCAG 2.2 AA accessibility rule checks served over local HTTP |
-| `@axe-core/playwright` | latest compatible with `axe-core` 4.14.x+ | Playwright runner integration for `verify.js` / `verify-site` checks |
+| `axe-core` | 4.14.1 | WCAG 2.2 AA accessibility rule checks served over local HTTP |
+| `@axe-core/playwright` | latest compatible with `axe-core` 4.14.1 | Playwright runner integration for `verify.js` / `verify-site` checks |
 | Playwright / `playwright-core` | project-managed | Headless Chromium verification, JS-off checks, smoke tests and screenshots |
 
 ## Notes
@@ -14,5 +14,5 @@
 - Run `axe-core` with tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22a`, `wcag22aa`, `best-practice` (`wcag21a` covers `label-content-name-mismatch`, WCAG 2.5.3).
 - No motion library ships with this skill; see [motion-designer/STACK.md](../motion-designer/STACK.md) when adding one optional engine.
 
-_Last reviewed: 2026-12-25_
-_Skill version at last review: 1.7.0_
+_Last reviewed: 2027-01-01_
+_Skill version at last review: 1.7.1_

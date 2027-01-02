@@ -4,7 +4,7 @@
 
 | Dependency | Version | Purpose |
 |---|---|---|
-| tailwindcss | 4.3 | Utility-first CSS, native CSS variable theme system, container queries |
+| tailwindcss | 4.3.5 | Utility-first CSS, native CSS variable theme system, container queries |
 | radix-ui | 1.x (unified package) | Headless accessible primitives (Dialog, Dropdown, Combobox, etc.); replaces per-primitive `@radix-ui/react-*` |
 | tw-animate-css | latest stable | Tailwind v4 CSS-first animation utilities (`animate-in`, `fade-in-0`) for Radix/shadcn state transitions |
 | shadcn/ui | recipe-based (no version) | Copy-paste component layer over Radix + Tailwind; lives in your repo |
@@ -28,5 +28,5 @@
 - **Motion:** CSS and WAAPI first. If a library is needed, Motion (`motion/react`) is the React default, GSAP only for timeline-heavy set pieces (ScrollTrigger, SplitText, Flip, SVG), anime.js only for vanilla/SVG once stable. Keep the library lazy, honor reduced motion, one motion system per project. See [MOTION.md](MOTION.md#9-motion-libraries).
 - **Inherits the `react-architect` stack** for client patterns.
 
-_Last reviewed: 2026-12-20_
-_Skill version at last review: 1.8.0_
+_Last reviewed: 2027-01-01_
+_Skill version at last review: 1.14.1_

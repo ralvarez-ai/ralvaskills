@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # notify-on-finish - run a command detached and notify when it ends.
-# Prototype v0.1.0 - POSIX-ish, no deps beyond a notification daemon.
 set -u
 
 PROG=${0##*/}
@@ -8,19 +7,38 @@ SELF=$(readlink -f -- "${BASH_SOURCE[0]}" 2>/dev/null || printf '%s' "${BASH_SOU
 STATE_DIR=${NOTIFY_ON_FINISH_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/notify-on-finish}
 APP=notify-on-finish
 
-# ---------- helpers ----------
+# helpers
 
-kv() { sed -n "s/^$1=//p" "$2" 2>/dev/null | head -n1; }
+kv() { sed -n "s/^$1=//p" "$2" 2>/dev/null | head -n1 | tr -d '\r'; }
+
+clean_val() {
+  printf '%s' "$1" | tr '\r\n\t' '   ' | tr -d '\000-\010\013\014\016-\037\177'
+}
 
 fmt_dur() {
   s=${1:-0}
+  case $s in
+  '' | *[!0-9]*) s=0 ;;
+  esac
   if [ "$s" -lt 60 ]; then printf '%ds' "$s"
   elif [ "$s" -lt 3600 ]; then printf '%dm %02ds' $((s / 60)) $((s % 60))
   else printf '%dh %02dm' $((s / 3600)) $((s % 3600 / 60)); fi
 }
 
 trunc() {
-  printf '%s' "$1" | tr '\n\t' '  ' | cut -c1-${2:-110}
+  local s max
+  s=$(clean_val "$1")
+  max=${2:-110}
+  case $max in
+  '' | *[!0-9]*) max=110 ;;
+  esac
+  if (LC_ALL=C.UTF-8 true) 2>/dev/null; then
+    LC_ALL=C.UTF-8 bash -c 'printf "%s" "${1:0:$2}"' _ "$s" "$max"
+  elif command -v python3 >/dev/null 2>&1; then
+    python3 -c 'import sys; sys.stdout.write(sys.argv[1][:int(sys.argv[2])])' "$s" "$max"
+  else
+    printf '%s' "$s" | cut -c1-"$max"
+  fi
 }
 
 json_esc() {
@@ -49,14 +67,30 @@ json_esc() {
   ' <<<"$1"
 }
 
+meta_pid() { # meta_pid <meta>
+  local pid pidfile
+  pid=$(kv pid "$1")
+  case ${pid:-} in
+  '' | '-' | *[!0-9]*)
+    pidfile="${1%.meta}.pid"
+    if [ -f "$pidfile" ]; then
+      pid=$(head -n1 "$pidfile" 2>/dev/null | tr -d '[:space:]')
+    fi
+    ;;
+  esac
+  case ${pid:-} in
+  '' | '-' | *[!0-9]*) printf '%s' "" ;;
+  *) printf '%s' "$pid" ;;
+  esac
+}
+
 effective_state() { # effective_state <meta>
   st=$(kv state "$1")
   if [ "$st" = running ]; then
-    pid=$(kv pid "$1")
-    case ${pid:-} in
-    '' | '-' | *[!0-9]*) ;;
-    *) kill -0 "$pid" 2>/dev/null || st=stale ;;
-    esac
+    pid=$(meta_pid "$1")
+    if [ -n "$pid" ]; then
+      kill -0 "$pid" 2>/dev/null || st=stale
+    fi
   fi
   printf '%s' "${st:-?}"
 }
@@ -67,7 +101,53 @@ write_meta() { # write_meta <file>  (reads k=v pairs from stdin, atomic replace)
   cat >"$tmp" && mv -f "$tmp" "$meta"
 }
 
-# ---------- notification backends ----------
+write_pid() { # write_pid <meta> <pid>
+  local pidfile tmp
+  pidfile="${1%.meta}.pid"
+  tmp="$pidfile.tmp.$$"
+  printf '%s\n' "$2" >"$tmp" && mv -f "$tmp" "$pidfile"
+}
+
+safe_state_dir() { # validate STATE_DIR before pruning old files
+  local resolved home_resolved
+  [ -n "${STATE_DIR:-}" ] || return 1
+  resolved=$(readlink -f -- "$STATE_DIR" 2>/dev/null || printf '%s' "$STATE_DIR")
+  home_resolved=$(readlink -f -- "${HOME:-}" 2>/dev/null || printf '%s' "${HOME:-}")
+  case $resolved in
+  '' | '/' | '/tmp' | '/var' | '/var/tmp' | '/etc' | '/usr' | '/home' | '/root' | '/opt' | '/run')
+    return 1
+    ;;
+  esac
+  if [ -n "$home_resolved" ] && [ "$resolved" = "$home_resolved" ]; then
+    return 1
+  fi
+  [ -d "$resolved" ] || return 1
+  return 0
+}
+
+prune_old_state() {
+  safe_state_dir || return 0
+  local f base age_file
+  while IFS= read -r -d '' f; do
+    [ "$(effective_state "$f")" = running ] && continue
+    base=${f%.meta}
+    rm -f -- "$f" "$base.log" "$base.launch" "$base.pid"
+  done < <(find "$STATE_DIR" -maxdepth 1 -type f -name '*.meta' -mtime +30 -print0 2>/dev/null)
+  while IFS= read -r -d '' age_file; do
+    case $age_file in
+    *.log) base=${age_file%.log} ;;
+    *.launch) base=${age_file%.launch} ;;
+    *.pid) base=${age_file%.pid} ;;
+    *) continue ;;
+    esac
+    if [ -e "$base.meta" ]; then
+      continue
+    fi
+    rm -f -- "$age_file"
+  done < <(find "$STATE_DIR" -maxdepth 1 -type f \( -name '*.log' -o -name '*.launch' -o -name '*.pid' \) -mtime +30 -print0 2>/dev/null)
+}
+
+# notification backends
 
 notify() { # notify <title> <body> <urgency> <icon>
   if command -v notify-send >/dev/null 2>&1; then
@@ -105,7 +185,7 @@ chime() { # chime ok|fail  - best effort, never fatal
   return 1
 }
 
-# ---------- worker (detached child) ----------
+# worker (detached child or --wait subshell)
 
 __run() {
   meta=$1
@@ -113,19 +193,25 @@ __run() {
   [ "${1:-}" = "--" ] && shift
   [ $# -gt 0 ] || exit 2
 
-  label=$(kv label "$meta")
-  log=$(kv log "$meta")
+  worker_pid=${BASHPID:-$$}
+  id=$(clean_val "$(kv id "$meta")")
+  label=$(clean_val "$(kv label "$meta")")
+  cmd_str=$(clean_val "$(kv cmd "$meta")")
+  log=$(clean_val "$(kv log "$meta")")
   start=$(kv start "$meta")
+  case ${start:-} in '' | *[!0-9]*) start=$(date +%s) ;; esac
   log=${log:-$STATE_DIR/${meta##*/}.log}
 
-  # publish the pid early so `--status` can show it while running
+  # Publish the worker pid early (uses BASHPID under --wait subshells).
+  write_pid "$meta" "$worker_pid"
   printf 'id=%s\nlabel=%s\ncmd=%s\nstate=running\ncode=-\nstart=%s\nend=-\nduration=-\nlog=%s\npid=%s\n' \
-    "$(kv id "$meta")" "$label" "$(kv cmd "$meta")" "$start" "$log" "$$" | write_meta "$meta"
+    "$id" "$(trunc "$label" 200)" "$(trunc "$cmd_str" 300)" "$start" "$log" "$worker_pid" | write_meta "$meta"
 
   "$@" >"$log" 2>&1
   code=$?
   end=$(date +%s)
   dur=$((end - start))
+  [ "$dur" -lt 0 ] && dur=0
 
   if [ "$code" -eq 0 ]; then
     state=done
@@ -135,12 +221,9 @@ __run() {
     state=failed
   fi
 
-  # keep the last useful log line for the failure body
-  last=$(grep -v '^[[:space:]]*$' "$log" 2>/dev/null | tail -n1)
-
   printf 'id=%s\nlabel=%s\ncmd=%s\nstate=%s\ncode=%s\nstart=%s\nend=%s\nduration=%s\nlog=%s\npid=%s\n' \
-    "$(kv id "$meta")" "$(trunc "$label" 200)" "$(kv cmd "$meta")" "$state" "$code" \
-    "$start" "$end" "$dur" "$log" "$$" | write_meta "$meta"
+    "$id" "$(trunc "$label" 200)" "$(trunc "$cmd_str" 300)" "$state" "$code" \
+    "$start" "$end" "$dur" "$log" "$worker_pid" | write_meta "$meta"
 
   [ "${NOTIFY_ON_FINISH_SILENT:-0}" = 1 ] && exit "$code"
 
@@ -148,21 +231,24 @@ __run() {
   case $state in
   done)
     title="$label"
-    body="✔ OK · $d"
+    body="OK · $d"
     urgency=normal
     icon=process-completed
     ;;
   failed)
     title="$label"
-    body="✘ FAILED (exit $code) · $d"
-    [ -n "$last" ] && body="$body · $(trunc "$last" 90)"
+    body="FAILED (exit $code) · $d"
+    if [ "${NOTIFY_ON_FINISH_INCLUDE_LOG:-0}" = 1 ]; then
+      last=$(grep -v '^[[:space:]]*$' "$log" 2>/dev/null | tail -n1)
+      [ -n "$last" ] && body="$body · $(trunc "$last" 90)"
+    fi
     urgency=critical
     icon=dialog-error
     ;;
   *)
     title="$label"
     sig=$((code - 128))
-    body="✘ killed (signal $sig) · $d"
+    body="killed (signal $sig) · $d"
     urgency=critical
     icon=dialog-error
     ;;
@@ -178,7 +264,7 @@ __run() {
   exit "$code"
 }
 
-# ---------- status ----------
+# status
 
 status_table() {
   printf 'STATE\tCODE\tDURATION\tLABEL\tLOG\n'
@@ -187,14 +273,16 @@ status_table() {
   for f in "$STATE_DIR"/*.meta; do
     [ -e "$f" ] || continue
     st=$(effective_state "$f")
-    code=$(kv code "$f")
+    code=$(clean_val "$(kv code "$f")")
     dur=$(kv duration "$f")
-    label=$(kv label "$f")
-    log=$(kv log "$f")
+    label=$(clean_val "$(kv label "$f")")
+    log=$(clean_val "$(kv log "$f")")
     start=$(kv start "$f")
     case ${start:-} in '' | '-' | *[!0-9]*) start=0 ;; esac
     if [ "$st" = running ]; then
-      dur=$(fmt_dur $((now - start)))
+      dur=$((now - start))
+      [ "$dur" -lt 0 ] && dur=0
+      dur=$(fmt_dur "$dur")
     elif [ "$st" = stale ]; then
       dur=-
     else
@@ -225,6 +313,7 @@ status_json() {
       case ${start:-} in '' | '-' | *[!0-9]*) start=0 ;; esac
       if [ "$st" = running ]; then
         dur=$((now - start))
+        [ "$dur" -lt 0 ] && dur=0
       elif [ "$st" = stale ]; then
         dur=0
       else
@@ -233,7 +322,7 @@ status_json() {
       case ${code:-} in '' | '-') code=null ;; *) code=${code//[!0-9]/}; [ -n "$code" ] || code=null ;; esac
       printf '%s\t{"state":"%s","code":%s,"duration":%s,"label":"%s","log":"%s"}\n' \
         "$start" "$(json_esc "$st")" "$code" "$dur" \
-        "$(json_esc "$(kv label "$f")")" "$(json_esc "$(kv log "$f")")"
+        "$(json_esc "$(clean_val "$(kv label "$f")")")" "$(json_esc "$(clean_val "$(kv log "$f")")")"
     done | sort -t $'\t' -k1,1nr
   )
   printf ']\n'
@@ -261,29 +350,30 @@ doctor() {
   fi
 }
 
-# ---------- launcher ----------
+# launcher
 
 usage() {
   cat <<EOF
 $PROG - run a command detached, notify when it ends
 
   $PROG --label "go test ./..." -- go test ./...
-  $PROG --label build --quiet -- task build      # no sound
-  $PROG --label build --silent -- task build     # log only
-  $PROG --wait --label short -- cmd              # foreground, same exit code
-  $PROG --status                                 # TSV: state code duration label log
+  $PROG --label build --quiet -- task build            # no sound
+  $PROG --label build --silent -- task build           # log only
+  $PROG --label build --include-log-tail -- task build # append last log line on failure
+  $PROG --wait --label short -- cmd                    # foreground, same exit code
+  $PROG --status                                       # TSV: state code duration label log
   $PROG --status --json
-  $PROG --clean                                  # drop finished runs
-  $PROG --doctor                                 # which backends exist here
+  $PROG --clean                                        # drop finished runs
+  $PROG --doctor                                       # which backends exist here
 
-Env: XDG_STATE_HOME, NOTIFY_ON_FINISH_DIR
+Env: XDG_STATE_HOME, NOTIFY_ON_FINISH_DIR, NOTIFY_ON_FINISH_INCLUDE_LOG
 State: $STATE_DIR
 EOF
 }
 
 launch() {
   mkdir -p "$STATE_DIR" || exit 1
-  find "$STATE_DIR" -type f -mtime +30 -delete 2>/dev/null
+  prune_old_state
 
   id=$(date -u +%Y%m%dT%H%M%S)-$$
   meta=$STATE_DIR/$id.meta
@@ -293,14 +383,14 @@ launch() {
   cmdline=${cmdline% }
 
   printf 'id=%s\nlabel=%s\ncmd=%s\nstate=running\ncode=-\nstart=%s\nend=-\nduration=-\nlog=%s\npid=-\n' \
-    "$id" "$(trunc "$LABEL" 200)" "$(trunc "$cmdline" 300)" "$start" "$log" | write_meta "$meta"
+    "$id" "$(trunc "$LABEL" 200)" "$(trunc "$cmdline" 300)" "$start" "$(clean_val "$log")" | write_meta "$meta"
 
-  export NOTIFY_ON_FINISH_QUIET NOTIFY_ON_FINISH_SILENT NOTIFY_ON_FINISH_NO_NOTIFY
+  export NOTIFY_ON_FINISH_QUIET NOTIFY_ON_FINISH_SILENT NOTIFY_ON_FINISH_NO_NOTIFY NOTIFY_ON_FINISH_INCLUDE_LOG
 
   if [ "$WAIT" = 1 ]; then
     ( __run "$meta" -- "$@" ) </dev/null
     code=$?
-    printf '%s · %s · %s\n' "$LABEL" "$([ "$code" -eq 0 ] && echo OK || echo "exit $code")" \
+    printf '%s · %s · %s\n' "$(clean_val "$LABEL")" "$([ "$code" -eq 0 ] && echo OK || echo "exit $code")" \
       "$(fmt_dur $(( $(date +%s) - start )))" >&2
     printf '%s\n' "$log"
     exit "$code"
@@ -311,12 +401,15 @@ launch() {
   else
     nohup "$SELF" __run "$meta" -- "$@" </dev/null >"$STATE_DIR/$id.launch" 2>&1 &
   fi
-  disown "$!" 2>/dev/null || true
+  child_pid=$!
+  # Record worker PID in sidecar before exiting without racing against fast completions on $meta.
+  write_pid "$meta" "$child_pid"
+  disown "$child_pid" 2>/dev/null || true
 
   printf '%s\n' "$id"
 }
 
-# ---------- main ----------
+# main
 
 WAIT=0
 LABEL=""
@@ -329,6 +422,7 @@ while [ $# -gt 0 ]; do
   --quiet | -q) export NOTIFY_ON_FINISH_QUIET=1; shift ;;
   --silent | -s) export NOTIFY_ON_FINISH_SILENT=1; shift ;;
   --no-notify) export NOTIFY_ON_FINISH_NO_NOTIFY=1; shift ;;
+  --include-log-tail) export NOTIFY_ON_FINISH_INCLUDE_LOG=1; shift ;;
   --wait | -w) WAIT=1; shift ;;
   --status) MODE=status; shift ;;
   --json) JSON=1; shift ;;
@@ -357,14 +451,14 @@ clean)
   for f in "$STATE_DIR"/*.meta; do
     [ -e "$f" ] || continue
     [ "$(effective_state "$f")" = running ] && continue
-    rm -f "$f" "${f%.meta}.log" "${f%.meta}.launch"
+    rm -f -- "$f" "${f%.meta}.log" "${f%.meta}.launch" "${f%.meta}.pid"
     n=$((n + 1))
   done
   echo "removed $n finished run(s)"
   ;;
 run)
   [ $# -gt 0 ] || { usage >&2; exit 2; }
-  [ -n "$LABEL" ] || LABEL=$(printf '%s ' "$@" | cut -c1-60)
+  [ -n "$LABEL" ] || LABEL=$(trunc "$(printf '%s ' "$@")" 60)
   launch "$@"
   ;;
 esac

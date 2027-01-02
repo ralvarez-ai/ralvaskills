@@ -138,6 +138,20 @@ Commit `.latexmkrc`, `.chktexrc`, `.latexindent.yaml`, `refs.bib`, and everythin
 
 While drafting, add `\usepackage[l2tabu, orthodox]{nag}` at the very top and remove it before submission.
 
+For tagged/accessible PDFs on TeX Live 2026, place `\DocumentMetadata` **before** `\documentclass` in `main.tex`:
+
+```latex
+\DocumentMetadata{
+  tagging=on,
+  lang=en,
+  pdfversion=2.0,
+  pdfstandard=ua-2
+}
+\documentclass[11pt,a4paper]{article}
+```
+
+Use `\includegraphics[alt={Concise figure description}]{loss}` for figure alt text and verify package compatibility before enabling on venue templates.
+
 `preamble/macros.tex` - semantic only:
 
 ```latex
@@ -274,3 +288,15 @@ Side-by-side figures with `subcaption`:
 ```
 
 Reference with `\zcref{fig:loss,fig:acc}`, which renders as "Figures 1a and 1b" without you writing either word.
+
+`TikZ`/`pgfplots` externalization (requires `-shell-escape`, or pre-compile standalone `.tex` files to `figures/*.pdf`):
+
+```latex
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{external}
+\tikzexternalize[prefix=build/tikz/]
+```
+
+Set `build/tikz/` creation in your build task or pre-create it before invoking `latexmk`. For shell-escape-free builds, prefer `memoize` or standalone compiled figure PDFs committed in `figures/`.

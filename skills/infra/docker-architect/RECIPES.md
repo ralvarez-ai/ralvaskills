@@ -118,6 +118,8 @@ For Debian 13 distroless Node runtimes, swap the final stage to `gcr.io/distrole
 docker buildx create --use --name multiarch
 docker buildx build \
   --platform linux/amd64,linux/arm64 \
+  --provenance=mode=max \
+  --sbom=true \
   --tag ghcr.io/org/app:1.2.3 \
   --push \
   .

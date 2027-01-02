@@ -15,18 +15,18 @@
 | pyjwt | 2.12 | JWT issuance + verification (auth pattern A) |
 | argon2-cffi | 25.1 | Password hashing - Argon2id, OWASP default |
 | python-multipart | 0.0 | OAuth2 password-flow form parsing |
-| pytest | 9.0 | Test runner |
-| pytest-asyncio | 1.3 | Async test support |
+| pytest | 9.2.0 | Test runner |
+| pytest-asyncio | 1.5.0 | Async test support |
 | asgi-lifespan | 2.1 | Runs FastAPI `lifespan` in `httpx.ASGITransport` async tests |
 
 ## Notes
 
-- **Inherits the `python-architect` stack.** This file pins what is *specific* or *additionally required* for FastAPI services. For language/tooling pins (`mypy`, `ruff`, `uv`, etc.), see [python-architect/STACK.md](../../languages/python-architect/STACK.md).
+- **Inherits the `python-architect` stack.** This file pins what is *specific* or *additionally required* for FastAPI services. For language/tooling pins (`mypy`, `ruff`, `uv` `0.14.0`, etc.), see [python-architect/STACK.md](../../languages/python-architect/STACK.md).
 - **No ORM by default.** Data access goes through `psycopg 3` + `.sql` files via `importlib.resources` - see [sql-architect](../../databases/sql-architect/SKILL.md).
 - **Auth library choice depends on the pattern** ([§6](SKILL.md)):
   - Pattern A (in-house OAuth2 + JWT): `pyjwt` + `argon2-cffi` + `python-multipart`
   - Pattern B (external IdP): only `pyjwt` for JWKS verification; password / multipart not needed
 - **Rate limiting / DOS protection:** add `slowapi` (0.1.9) or front with a gateway. Not pinned here because it's deployment-shape-dependent.
 
-_Last reviewed: 2026-05-20_
-_Skill version at last review: 1.0.0_
+_Last reviewed: 2027-01-01_
+_Skill version at last review: 1.3.0_

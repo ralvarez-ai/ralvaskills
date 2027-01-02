@@ -1,6 +1,6 @@
 ---
 name: docker-architect
-version: 1.8.0
+version: 1.9.0
 description: Docker standards - multi-stage builds, per-language base defaults (distroless Go, slim Python/Node), BuildKit cache mounts, non-root, multi-arch amd64+arm64, digest-pinned bases, Trivy scanning, Compose v2, port publishing (loopback, dynamic, ephemeral range), Docker Sandboxes (sbx) for isolated coding agents. Use when writing or reviewing Dockerfiles or Compose files, or running an agent in a sandbox.
 ---
 
@@ -42,10 +42,11 @@ BuildKit is the default builder in Docker 29 - use **cache mounts** (survive lay
 - **Prevent privilege escalation** with `--security-opt=no-new-privileges:true` (Compose: `security_opt: [no-new-privileges:true]`) so setuid/setgid binaries inside the container cannot gain extra privileges.
 - **Read-only root filesystem** for stateless services (`--read-only` + tmpfs for `/tmp`).
 - **Scan every image in CI** (see §10).
+- **Rootless Docker / Podman:** prefer rootless mode on dev workstations and shared hosts so a container escape stays inside an unprivileged user namespace (`subuid`/`subgid`, socket at `$XDG_RUNTIME_DIR/docker.sock` or `podman.sock`). Caveats: ports `<1024` need `net.ipv4.ip_unprivileged_port_start` or a proxy above 1024, and bind-mounted host UIDs map differently.
 
 ## 5. Multi-arch builds
 
-Always build `linux/amd64` + `linux/arm64`. Cloud is largely arm64-friendly now (Graviton, Ampere); local dev on Apple Silicon is arm64-native. `docker buildx build --platform linux/amd64,linux/arm64 ...` - full command + cache options in [RECIPES.md](RECIPES.md).
+Always build `linux/amd64` + `linux/arm64`. Cloud is largely arm64-friendly now (Graviton, Ampere); local dev on Apple Silicon is arm64-native. Pass `--provenance=mode=max --sbom=true` on `docker buildx build` so BuildKit attaches SLSA provenance and SPDX SBOM attestations to the pushed manifest - full command + cache options in [RECIPES.md](RECIPES.md#multi-arch-build).
 
 ## 6. Compose patterns (v2)
 
@@ -70,7 +71,7 @@ Always build `linux/amd64` + `linux/arm64`. Cloud is largely arm64-friendly now 
 ## 8. Dev vs prod
 
 - `compose.yaml` - production-shaped baseline (images by digest, no source bind mounts, prod env defaults).
-- `compose.override.yaml` - dev-only additions: bind-mount source for hot reload, expose ports for debuggers, pull secrets from `.env.local`.
+- `compose.override.yaml` - dev-only additions: bind-mount source for hot reload (or prefer Compose `develop.watch` with `sync`, `sync+restart`, and `rebuild` actions for cleaner cross-platform file syncing without host `node_modules`/`.venv` collisions), expose ports for debuggers, pull secrets from `.env.local`.
 - Compose loads both automatically with `docker compose up`. To run *prod-only*, use `docker compose -f compose.yaml up` (skip the override).
 - **Never bake dev conveniences into the main file.** That's how mounting `./` into prod ships.
 
@@ -79,14 +80,14 @@ Always build `linux/amd64` + `linux/arm64`. Cloud is largely arm64-friendly now 
 - **Production deploys reference image digests** (`@sha256:...`), not tags. Tags are for humans; digests are for machines.
 - **Human-facing tags follow semver** (`1.2.3`) plus a moving `latest` and `1.2` major/minor aliases for local convenience.
 - **CI also pushes `:<short-sha>`** for traceability - easy to roll back to a specific commit.
-- **Sign images** with Cosign for prod-bound registries. Verify on pull in the deployment platform.
+- **Sign images** with Cosign for prod-bound registries. Verify on pull in the deployment platform. For CI wiring of Cosign OIDC signing, Buildx attestations, and Trivy publishing, see [ci-cd-architect §9](../ci-cd-architect/SKILL.md#9-build--artifact-publishing).
 
 ## 10. Vulnerability scanning - Trivy
 
 - **Default scanner: `aquasecurity/trivy`.** Open-source, fast, scans images + filesystems + IaC.
 - **CI step on every push** (`trivy image --severity HIGH,CRITICAL --exit-code 1 ...`) - full command in [RECIPES.md](RECIPES.md).
 - **Ignore file** (`.trivyignore`) for documented, accepted exceptions - never silent allowlists.
-- **SBOM:** `trivy image --format spdx-json --output sbom.json ...` - attach to releases. Required for supply-chain compliance.
+- **SBOM:** emit at build time with Buildx `--sbom=true` (see §5) or scan built images with `trivy image --format spdx-json --output sbom.json ...` and attach to releases (CI publishing flow in [ci-cd-architect §9](../ci-cd-architect/SKILL.md#9-build--artifact-publishing)). Required for supply-chain compliance.
 
 ## 11. Language-specific recipes
 

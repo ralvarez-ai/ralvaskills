@@ -24,5 +24,6 @@ This skill pins **CLI-specific additions** beyond the core language stacks. Core
 - **Output formats:** every list/get subcommand supports `--output text|json|yaml` (`-o` short form); add `--output jsonl` for streaming large lists.
 - **Color & TTY:** auto-detect TTY per stream (`stdout` vs `stderr`); respect non-empty `NO_COLOR` and `FORCE_COLOR` env vars; expose `--color=auto|always|never` flag to override env vars.
 - **Distribution:** ship multi-arch static binaries (linux/macOS/windows × amd64/arm64) - `goreleaser` for Go, `uv tool install` for Python.
+
 _Last reviewed: 2026-05-21_
 _Skill version at last review: 1.0.0_

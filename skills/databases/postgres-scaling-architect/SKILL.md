@@ -1,6 +1,6 @@
 ---
 name: postgres-scaling-architect
-version: 1.1.0
+version: 1.1.1
 description: "PostgreSQL scaling playbook from thousands to millions of TPS (Go/pgx examples): tier decision matrix, PgBouncer transaction-mode pooling, Tier 2 decoupling (caches, read replicas, 202 async writes, CDC analytics offload, partitioning), and Tier 3 horizontal sharding (app hashing, Citus/PgDog, workload isolation, load shedding). Use when a single primary nears its write ceiling or before adding replicas, queues or shards."
 ---
 

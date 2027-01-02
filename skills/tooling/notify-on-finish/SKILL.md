@@ -1,6 +1,6 @@
 ---
 name: notify-on-finish
-version: 0.1.3
+version: 0.1.4
 allowed-tools:
   - Bash(${CLAUDE_SKILL_DIR}/scripts/notify-on-finish *)
   - Bash(notify-on-finish *)

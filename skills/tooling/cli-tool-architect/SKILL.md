@@ -1,6 +1,6 @@
 ---
 name: cli-tool-architect
-version: 1.3.1
+version: 1.3.2
 description: Cross-language CLI standards - subcommand structure, flag/env/config/default precedence, TOML in XDG, stdout-data/stderr-logs split, --output json|yaml, exit codes, NO_COLOR, completions. Go (cobra+pflag+viper) and Python (typer) recipes. Use when designing or reviewing a CLI.
 ---
 
@@ -161,4 +161,4 @@ Tell the user what failed, why, and what to try next. Three-line format + struct
 
 ## 16. Language-specific recipes
 
-Implementation skeletons for **Go (cobra + pflag + viper)** and **Python (typer + rich)** live in [RECIPES.md](RECIPES.md). Canonical per [go-architect §11](../../languages/go-architect/SKILL.md#11-dependencies--logging) and [python-architect §10](../../languages/python-architect/SKILL.md#11-tooling).
+Implementation skeletons for **Go (cobra + pflag + viper)** and **Python (typer + rich)** live in [RECIPES.md](RECIPES.md). Canonical per [go-architect §11](../../languages/go-architect/SKILL.md#11-dependencies--logging) and [python-architect §11](../../languages/python-architect/SKILL.md#11-tooling).

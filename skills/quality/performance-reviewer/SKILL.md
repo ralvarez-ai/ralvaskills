@@ -1,6 +1,6 @@
 ---
 name: performance-reviewer
-version: 1.3.1
+version: 1.3.2
 description: Cross-language perf review - N+1, missing indexes, blocking I/O in async, allocation hot paths, unbounded memory, slow algorithms. Findings grounded in EXPLAIN / pprof / py-spy / metrics. Use when reviewing for perf or investigating a slow endpoint.
 ---
 
@@ -50,7 +50,7 @@ The Python async equivalent of N+1.
 - **Sync DB driver (`psycopg2`) inside `async def`** - blocking. Use `psycopg 3` async.
 - **Detection:** Enable asyncio debug mode in dev (`asyncio.run(..., debug=True)`, `PYTHONASYNCIODEBUG=1`, or `loop.set_debug(True)`), then tune threshold via `asyncio.get_running_loop().slow_callback_duration = 0.1` inside a running coroutine or lifespan (`0.1` s is already the default, and slow-callback logging is a no-op without debug mode).
 - **`asyncio.to_thread(blocking_fn, args)`** when you genuinely must call a sync API.
-- **`asyncio.TaskGroup`**, not bare `asyncio.gather` - handles cancellation and exception aggregation properly per [python-architect §4](../../languages/python-architect/SKILL.md#5-concurrency--resources).
+- **`asyncio.TaskGroup`**, not bare `asyncio.gather` - handles cancellation and exception aggregation properly per [python-architect §5](../../languages/python-architect/SKILL.md#5-concurrency--resources).
 
 ### Go - goroutine and allocation issues
 

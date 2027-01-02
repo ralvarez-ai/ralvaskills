@@ -5,7 +5,7 @@ AEO and llms.txt audit of static and marketing sites on the built dist plus live
 - Audit the built dist, not the source; never audit a stale build.
 - Separate specs from hype: Google Search ignores llms.txt, so absence is a gap (optional), never a defect. Never promise citations or rankings.
 - An SPA fallback serving HTML with 200 for /llms.txt, /llms-full.txt, or /robots.txt is a defect.
-- llms.txt format (llmstxt.org): one H1, blockquote summary, optional context, H2 sections with `- [Title](URL): description` bullets; serve with `Content-Type: text/plain; charset=utf-8` (bare `text/plain` garbles accents/dashes in browsers); absolute URLs, no placeholder hosts, no broken local links, keep concise (warn >50 KB).
+- llms.txt format (llmstxt.org): one H1, blockquote summary, optional context, H2 sections with - `[Title](URL)`: description bullets; serve with `Content-Type: text/plain; charset=utf-8` (bare `text/plain` garbles accents/dashes in browsers); absolute URLs, no placeholder hosts, no broken local links, keep concise (warn >50 KB).
 - AI-crawler policy is an owner decision: distinguish training (GPTBot, ClaudeBot), control tokens (Google-Extended, Applebot-Extended - do NOT opt out of AI Overviews or Siri/Spotlight), search indexing (OAI-SearchBot, Claude-SearchBot, PerplexityBot), and user fetch (ChatGPT-User, Claude-User, Perplexity-User).
 - Check raw-HTML extractability: many AI retrieval bots skip client JS, so indexable pages need core content in raw HTML plus clean headings and landmarks.
 - Check provenance: JSON-LD matching visible content, sameAs, author, datePublished/dateModified, and visible time[datetime].

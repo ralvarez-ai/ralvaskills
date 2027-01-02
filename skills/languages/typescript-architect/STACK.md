@@ -5,9 +5,9 @@
 | Dependency | Version | Purpose |
 |---|---|---|
 | typescript | 7.0.2 | Compiler and language server (the native Go port) |
-| node | 26.15.0 | Runtime |
+| node | 26.15.1 | Runtime (LTS, Lithium) |
 | @biomejs/biome | 2.6.9 | Lint + format |
 | vitest | 5.1.2 | Unit and type tests |
 
-_Last reviewed: 2026-12-17_
-_Skill version at last review: 1.0.0_
+_Last reviewed: 2027-01-01_
+_Skill version at last review: 1.2.0_

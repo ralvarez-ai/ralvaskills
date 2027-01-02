@@ -19,7 +19,7 @@
 | testcontainers/testcontainers-go | 0.42 | Docker-backed integration tests (real Postgres/Redis/Kafka/etc.) |
 | uber-go/fx | 1.24 | DI graph wiring |
 | golang-migrate/migrate | 4.19 | SQL migrations (forward-only; legacy up/down when explicitly required) |
-| buf | 1.73 | Proto toolchain (linter, breaking-change detector) |
+| buf | 1.76.0 | Proto toolchain (linter, breaking-change detector) |
 | golangci-lint | 2.15 | Aggregated linter (staticcheck + govet + revive + goimports + dozens more); v2 config schema |
 | moby/moby/client | 0.6 | Docker Engine API client (`ContainerInspect`, `ContainerStats`, `ContainerLogs`, `NetworkList`, `ServerVersion`) |
 | go-git/go-git/v5 | 5.19 | In-process Git trees, commits, and tags without requiring the `git` binary |
@@ -32,5 +32,5 @@
 - **No ORM.** Database access defaults to `sqlc`-generated queries against the real migrated schema; `sqlx` with raw SQL in `.sql` files embedded via `//go:embed` is the alternative for runtime-composed queries sqlc can't express. This is an architectural opinion enforced by `go-architect`.
 - **Dependency injection:** `uber-go/fx` is the default for larger graphs. `google/wire` is acceptable when compile-time-only wiring is preferred.
 
-_Last reviewed: 2026-12-31_
-_Skill version at last review: 1.28.0_
+_Last reviewed: 2027-01-01_
+_Skill version at last review: 1.30.1_

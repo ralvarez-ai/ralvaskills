@@ -31,15 +31,54 @@ def run(cmd: list[str]) -> subprocess.CompletedProcess:
 
 def duration(video: Path) -> float:
     out = run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video)])
-    return float(out.stdout.strip())
+    if out.returncode != 0:
+        detail = out.stderr.strip() or f"exit {out.returncode}"
+        raise RuntimeError(f"ffprobe failed for {video}: {detail}")
+    raw = out.stdout.strip()
+    if not raw or raw.upper() == "N/A":
+        raise RuntimeError(f"ffprobe returned empty duration for {video}")
+    try:
+        value = float(raw)
+    except ValueError as exc:
+        raise RuntimeError(f"ffprobe returned invalid duration {raw!r} for {video}") from exc
+    if not math.isfinite(value) or value <= 0:
+        raise RuntimeError(f"ffprobe returned non-positive duration {raw!r} for {video}")
+    return value
+
+
+def _is_number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
 def moments(video: Path, sections: Path | None, at: float, every: float) -> list[tuple[str, float]]:
+    if not math.isfinite(at) or not (0.0 <= at <= 1.0):
+        raise ValueError(f"--at must be within [0, 1], got {at}")
     if sections:
         rows = json.loads(sections.read_text(encoding="utf-8"))
-        return [(r["id"], r["start"] + at * (r["end"] - r["start"])) for r in rows]
+        if not isinstance(rows, list):
+            raise ValueError(f"sections file must contain a JSON array: {sections}")
+        items: list[tuple[str, float]] = []
+        for idx, r in enumerate(rows):
+            if not isinstance(r, dict) or "id" not in r or "start" not in r or "end" not in r:
+                raise ValueError(f"section {idx} in {sections} must have id, start, and end")
+            start, end = r["start"], r["end"]
+            if not _is_number(start) or not _is_number(end):
+                raise ValueError(f"section {idx} ({r['id']!r}) start/end must be finite numbers")
+            if end < start:
+                raise ValueError(f"section {idx} ({r['id']!r}) has end ({end}) < start ({start})")
+            items.append((str(r["id"]), float(start) + at * (float(end) - float(start))))
+        return items
+    if not math.isfinite(every) or every <= 0:
+        raise ValueError(f"--every must be > 0, got {every}")
     total = duration(video)
     return [(f"{t:g}s", t) for t in (i * every for i in range(math.ceil(total / every))) if t < total]
+
+
+def escape_drawtext(text: str) -> str:
+    safe = text.replace("\r", " ").replace("\n", " ").replace("\\", "").replace("'", "")
+    for ch in (":", ",", ";", "[", "]", '"'):
+        safe = safe.replace(ch, "\\" + ch)
+    return safe
 
 
 def label_args(text: str, width: int) -> list[str]:
@@ -49,7 +88,7 @@ def label_args(text: str, width: int) -> list[str]:
         face = f"fontfile='{font_escaped}':"
     else:
         face = ""  # no file: ffmpeg falls back to fontconfig's default
-    safe = text.replace("\\", "").replace(":", " ").replace("'", "")
+    safe = escape_drawtext(text)
     return [
         "-vf",
         (
@@ -72,7 +111,7 @@ def frame(video: Path, t: float, target: Path, name: str, width: int) -> None:
         sys.exit(plain.stderr.strip() or f"ffmpeg produced no frame at {t:.2f}s for {name!r}")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("video", type=Path)
     p.add_argument("sections", nargs="?", type=Path, help="sections json: [{id,start,end}, ...]")
@@ -81,14 +120,25 @@ def main() -> int:
     p.add_argument("--cols", type=int, default=3)
     p.add_argument("--width", type=int, default=640, help="tile width in pixels")
     p.add_argument("--every", type=float, default=5.0, help="seconds between frames when there is no sections file")
-    a = p.parse_args()
-    if a.sections and a.sections.suffix not in {".json"}:   # `video out.png` form
+    a = p.parse_args(argv)
+    if a.cols <= 0:
+        sys.exit(f"--cols must be > 0, got {a.cols}")
+    if a.width <= 0:
+        sys.exit(f"--width must be > 0, got {a.width}")
+    if not math.isfinite(a.every) or a.every <= 0:
+        sys.exit(f"--every must be > 0, got {a.every}")
+    if not math.isfinite(a.at) or not (0.0 <= a.at <= 1.0):
+        sys.exit(f"--at must be within [0, 1], got {a.at}")
+    if a.sections and a.sections.suffix.lower() != ".json":   # `video out.png` form
         a.out, a.sections = a.sections, None
     out = a.out or a.video.with_suffix(".sheet.png")
-    items = moments(a.video, a.sections, a.at, a.every)
-    if not items:
-        sys.exit("no scenes")
-    total = duration(a.video)
+    try:
+        items = moments(a.video, a.sections, a.at, a.every)
+        if not items:
+            sys.exit("no scenes")
+        total = duration(a.video)
+    except (RuntimeError, ValueError, json.JSONDecodeError) as exc:
+        sys.exit(str(exc))
     max_t = max(0.0, total - 0.05)
     clamped_items: list[tuple[str, float]] = []
     for name, t in items:

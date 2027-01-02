@@ -1,6 +1,6 @@
 ---
 name: ui-ux-architect
-version: 1.14.0
+version: 1.14.1
 description: UI/UX standards for web, mobile and desktop - layout, visual hierarchy, flows, motion, WCAG 2.2 AA, design tokens, four states, adaptive platforms, mobile craft, agentic AI UX and browser IDEs. Use when designing, building or reviewing screens, flows, components or cross-platform design systems. Audit running apps with app-reviewer.
 ---
 

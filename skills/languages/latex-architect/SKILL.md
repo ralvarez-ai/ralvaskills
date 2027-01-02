@@ -1,6 +1,6 @@
 ---
 name: latex-architect
-version: 1.2.0
+version: 1.3.0
 description: LaTeX document standards on TeX Live 2026 - latexmk-only builds, preamble and package-order discipline, biblatex + biber bibliographies, semantic cross-references (zref-clever, siunitx, booktabs), float and math conventions, chktex/latexindent gates. Use when writing, building, structuring, or reviewing LaTeX documents, papers, reports, or theses.
 ---
 
@@ -38,6 +38,7 @@ Rules that make this survive collaborators:
 - **No file extensions in `\includegraphics`** - `\includegraphics{figures/plot}` lets the engine pick `.pdf` over `.png`. Hardcoding `.png` locks you out of vector output.
 - **Forward slashes and relative paths only.** `C:\Users\...` or `\graphicspath` with absolute paths breaks every other machine, including CI.
 - **Vector figures (PDF/EPS) for anything plotted.** Raster only for photographs, at 300 dpi minimum.
+- **Externalize heavy `TikZ`/`pgfplots` figures.** For compile-time speed and deterministic builds, either pre-compile standalone `.tex` sources to `figures/*.pdf` or enable `\usetikzlibrary{external}` with `\tikzexternalize[prefix=build/tikz/]` (requires `-shell-escape`; `memoize` is the modern alternative without shell-escape). Snippet in [RECIPES §6](RECIPES.md#6-table-and-figure-patterns).
 
 Tree and root-file skeleton in [RECIPES §1](RECIPES.md#1-project-tree--root-file).
 
@@ -73,6 +74,8 @@ Additional rules:
 - Don't load `inputenc` under LuaLaTeX/XeLaTeX (UTF-8 is native), and don't load `subfigure` ever - it has been deprecated for two decades in favor of `subcaption`.
 
 Preamble skeleton in [RECIPES §3](RECIPES.md#3-preamble-skeleton).
+
+- **Tagged / accessible PDF (TeX Live 2026):** for documents you control that require screen-reader or PDF/UA-2 compliance, place `\DocumentMetadata{tagging=on, lang=en, pdfversion=2.0, pdfstandard=ua-2}` **before `\documentclass`** (skeleton in [RECIPES §3](RECIPES.md#3-preamble-skeleton)). Provide alt text via `\includegraphics[alt={...}]{...}`, use `lualatex` for full Unicode support, and verify third-party package compatibility with the LaTeX Tagging Project before enabling on venue templates.
 
 ## 5. Semantic markup
 

@@ -1,6 +1,6 @@
 ---
 name: ros2-architect
-version: 1.2.1
+version: 1.3.0
 description: ROS2 standards for Lyrical Luth and Jazzy Jalisco LTS (Kilted Kaiju EOL Nov 2026) - colcon + ament_cmake/ament_python layout, lifecycle and composable nodes, explicit QoS (including TRANSIENT_LOCAL), DDS/Zenoh isolation, sim-time discipline, services/actions, parameters, Python launch DSL. Cross-platform dev env via Pixi + RoboStack. C++ (rclcpp) and Python (rclpy) equal first-class. Use when scaffolding or reviewing a ROS2 workspace.
 ---
 
@@ -124,10 +124,16 @@ Launch files describe how to bring up a system: which nodes to run, with which p
 - **`ros2 bag record --all` / `ros2 bag play --clock`** for capturing real-robot data; integration tests replay against the same bag with `use_sim_time:=true`.
 - **Containerized deploys:** Docker image built FROM a Pixi-installed base, or from headless **`osrf/ros:lyrical-ros-base`** (or `osrf/ros:jazzy-ros-base` for Jazzy fleets). Do **not** deploy bloated multi-GB `-desktop` GUI images (or EOL `kilted` images) onto robots; reserve `-desktop` for dev workstations. Multi-arch (amd64 + arm64) per [docker-architect §5](../../infra/docker-architect/SKILL.md#5-multi-arch-builds) for robot vs dev machine.
 
-## 11. Cross-skill ties
+## 11. Robot description, frames & control
+
+- **`tf2` frames (REP-103 / REP-105):** follow REP-103 (right-handed, `+X` forward, `+Y` left, `+Z` up; SI units: meters, radians, seconds) and REP-105's frame chain `map -> odom -> base_link` (or `base_footprint`). Keep `odom -> base_link` smooth and continuous; localization jumps belong in `map -> odom`. Publish static sensor extrinsics on `/tf_static` (latched `TRANSIENT_LOCAL` QoS) with `StaticTransformBroadcaster`, never on a high-rate timer.
+- **`urdf` / `xacro`:** author robot descriptions as parameterized `xacro` macros (single source of truth for sim and real hardware), validate with `check_urdf`, keep simplified collision geometry separate from high-poly visual meshes, and publish via `robot_state_publisher` (`/robot_description`, `TRANSIENT_LOCAL`).
+- **`ros2_control`:** declare `<ros2_control>` command and state interfaces inside the URDF/xacro and separate `hardware_interface` plugins from controllers managed by `controller_manager`. Run the control update loop separately from non-RT planning/perception nodes so swapping mock, Gazebo/sim, and real hardware is a config change rather than a controller rewrite.
+
+## 12. Cross-skill ties
 
 - [docker-architect](../../infra/docker-architect/SKILL.md) - multi-arch builds for robot hardware (often arm64); the Pixi-in-Docker pattern for deployment.
 - [observability-architect §3](../../infra/observability-architect/SKILL.md#3-logging-structured-leveled-correlated) - structured logging conventions; ROS2 logger forwards to aggregators.
 - [grafana-architect](../../infra/grafana-architect/SKILL.md) - robot telemetry dashboards (CPU per node, topic latency, lifecycle states).
 - [repo-tooling-architect](../../tooling/repo-tooling-architect/SKILL.md) - Pixi here partially overlaps with `mise`/`proto` (env management) and Task (task running). For ROS2 workspaces, Pixi covers both jobs; for polyglot repos with ROS2 + other services, mise + Pixi can coexist (Pixi owns the ROS2 environment).
-- [python-architect](../../languages/python-architect/SKILL.md) / [go-architect](../../languages/go-architect/SKILL.md) - node implementations follow language conventions where they don't conflict with ROS2 patterns (callback structure, lifecycle).
+- [python-architect](../../languages/python-architect/SKILL.md) - `rclpy` node implementations follow Python conventions where they don't conflict with ROS2 patterns (callback structure, lifecycle). C++ (`rclcpp`) is equal first-class alongside Python (not Go; no separate C++ language skill exists yet).

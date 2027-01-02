@@ -24,5 +24,5 @@
 - **Trivy is the default scanner** - fail builds on `HIGH,CRITICAL` severities by default.
 - **`HEALTHCHECK` on every service** - Compose `depends_on` conditions rely on them.
 
-_Last reviewed: 2026-12-25_
-_Skill version at last review: 1.8.0_
+_Last reviewed: 2027-01-01_
+_Skill version at last review: 1.9.0_

@@ -16,7 +16,7 @@
 | vitest | 5.1.2 | Unit + component test runner |
 | @testing-library/react | 16.3 | Component testing - query by role/label/text |
 | @playwright/test | 1.60 | End-to-end browser tests |
-| axe-core | 4.11 | Accessibility violations (a11y) - see [ui-ux-architect](../../frontend/ui-ux-architect/STACK.md) |
+| axe-core | 4.14.1 | Accessibility violations (a11y) - see [ui-ux-architect](../../frontend/ui-ux-architect/STACK.md) |
 | @biomejs/biome | 2.6.9 | Lint + format (replaces ESLint + Prettier) |
 
 ## Notes
@@ -30,5 +30,5 @@
 - **Motion:** CSS/WAAPI first; Motion (`motion/react`) is the React default, GSAP only for timeline-heavy set pieces, anime.js only for vanilla/SVG. See [ui-ux-architect MOTION](../../frontend/ui-ux-architect/MOTION.md#9-motion-libraries).
 - **For Next.js apps**, react + react-dom are pinned by Next; this STACK still applies for client-side patterns.
 
-_Last reviewed: 2026-12-25_
-_Skill version at last review: 1.8.0_
+_Last reviewed: 2027-01-01_
+_Skill version at last review: 1.9.1_

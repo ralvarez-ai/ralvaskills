@@ -6,8 +6,8 @@ This skill pins the **language-agnostic** proto toolchain. Per-language code-gen
 
 | Dependency | Version | Purpose |
 |---|---|---|
-| proto syntax | proto3 | Schema language |
-| buf CLI | 1.69 | Lint, breaking-change detection, code generation, format |
+| proto syntax | proto3 (Editions 2023/2024 supported) | Schema language |
+| buf CLI | 1.76.0 | Lint, breaking-change detection, code generation, format |
 | `buf.yaml` schema | v2 | Module config format |
 | `buf.gen.yaml` schema | v2 | Generation config format |
 | protovalidate spec | 1.2 | CEL-based validation constraints (`buf/validate/validate.proto`) |
@@ -24,5 +24,5 @@ This skill pins the **language-agnostic** proto toolchain. Per-language code-gen
 - **Buf Schema Registry (BSR)** is the upgrade path when you publish schemas to external consumers. Skip until you genuinely need centralized schema distribution.
 - **Per-language runtime libraries** (e.g. `protovalidate-go`, `protovalidate-python`, `protovalidate-java`) are pinned in the language-architect STACK or the consuming project's manifest.
 
-_Last reviewed: 2026-05-21_
-_Skill version at last review: 1.0.0_
+_Last reviewed: 2027-01-01_
+_Skill version at last review: 1.4.0_

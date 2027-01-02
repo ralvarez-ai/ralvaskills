@@ -8,8 +8,8 @@
 | go | 1.27 | Required for Hugo Modules - see [go-architect](../../languages/go-architect/STACK.md) |
 | dart-sass | external (`sass` on `PATH`) | SCSS compilation - NOT bundled in Hugo Extended (install externally and pass `transpiler = "dartsass"` to `css.Sass`) |
 | postcss | 8.5 | Optional - Tailwind / autoprefixer chain invoked via `css.PostCSS` (requires `postcss-cli`) |
-| tailwindcss | 4.1 | Optional - `@tailwindcss/postcss`, automatic source detection (`@source` for extra paths) |
-| node | 22 LTS | Required only when PostCSS / Tailwind are in use |
+| tailwindcss | 4.3.5 | Optional - `@tailwindcss/postcss`, automatic source detection (`@source` for extra paths) |
+| node | 26.15.1 LTS | Required only when PostCSS / Tailwind are in use |
 
 ## Notes
 
@@ -21,5 +21,5 @@
 - **Tailwind v4 changes the build model** - `@tailwindcss/postcss` plugin, no `tailwind.config.js` required; CSS-first configuration via `@theme` directive with automatic source detection (`@source` for extra paths).
 - **Dart Sass must be installed separately.** Hugo Extended shipped LibSass (deprecated/removed), never Dart Sass. Ensure `sass` is on `PATH` locally and in CI.
 
-_Last reviewed: 2026-12-25_
-_Skill version at last review: 1.2.0_
+_Last reviewed: 2027-01-01_
+_Skill version at last review: 1.2.1_

@@ -182,7 +182,7 @@ func newListCmd(v *viper.Viper) *cobra.Command {
 
 ## Python - typer (+ rich)
 
-Canonical per [python-architect §10](../../languages/python-architect/SKILL.md#11-tooling).
+Canonical per [python-architect §11](../../languages/python-architect/SKILL.md#11-tooling).
 
 ```python
 from dataclasses import asdict

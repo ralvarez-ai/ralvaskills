@@ -1,12 +1,12 @@
 ---
 name: protobuf-architect
-version: 1.3.1
+version: 1.4.0
 description: Protocol Buffers (proto3) standards - Buf-style package naming, protovalidate (CEL), buf toolchain for lint/breaking/generation, field-number reservation, well-known types. Language-agnostic schema design. Use when designing or evolving .proto files.
 ---
 
 # Protocol Buffers Architecture
 
-Language-agnostic schema standards. Proto files target **proto3** + `buf` toolchain. Validation uses `protovalidate` (CEL). Code generation is per-language and out of scope here - see the language architect skill for the generated-code idioms (e.g. [go-architect](../../languages/go-architect/SKILL.md) when generating for Go). File-layout, validation, codegen, and breaking-check snippets in [RECIPES.md](RECIPES.md); pinned tool versions in [STACK.md](STACK.md).
+Language-agnostic schema standards. Existing proto files target **proto3** + `buf` toolchain (with **Protobuf Editions 2023/2024** as the successor syntax; see §11). Validation uses `protovalidate` (CEL). Code generation is per-language and out of scope here - see the language architect skill for the generated-code idioms (e.g. [go-architect](../../languages/go-architect/SKILL.md) when generating for Go). File-layout, validation, codegen, and breaking-check snippets in [RECIPES.md](RECIPES.md); pinned tool versions in [STACK.md](STACK.md).
 
 ## 1. File layout & package naming
 
@@ -94,3 +94,13 @@ When two services need the same domain concept (`Money`, `Address`, `CustomerId`
 - **`types/v1/`** is its own versioned package. It evolves on the same major-version contract as anything else.
 - **Avoid premature sharing.** Two services with similar-looking `Address` messages might genuinely have different semantics; force the sharing only when the model is provably the same.
 - **Never put services in the shared package.** Only messages.
+
+## 11. Protobuf Editions (2023/2024)
+
+Editions unify `proto2` and `proto3` behind explicit file/field feature flags so future defaults evolve without splitting the language.
+
+- **`edition = "2024";`** replaces `syntax = "proto3";` for new schemas once all target generators and runtimes support Edition 2024.
+- **`enforce_naming_style`:** Edition 2024 defaults to `STYLE2024` (strict naming enforcement compatible with `buf lint` conventions; override to `STYLE_LEGACY` only when migrating legacy files).
+- **`default_symbol_visibility`:** Edition 2024 defaults to `EXPORT_TOP_LEVEL`; set `option features.default_symbol_visibility = LOCAL_ALL;` on internal files to keep helper messages private by default.
+- **`export` / `local` keywords:** annotate individual top-level messages or enums (`export message User`, `local message InternalState`) to declare public API surface explicitly without separate internal packages.
+- **Migration path from `proto3`:** migrate to `edition = "2023";` first (preserving exact `proto3` wire and presence defaults via explicit feature settings or the edition migrator), run `buf breaking` and `buf lint` to verify zero wire/API drift, then step to `edition = "2024";` adopting `export`/`local` and `enforce_naming_style` deliberately.

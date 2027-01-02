@@ -5,7 +5,7 @@
 | Dependency | Version | Purpose |
 |---|---|---|
 | python | 3.14 | Language (inherits [python-architect](../../languages/python-architect/STACK.md)) |
-| uv | 0.13 | Environment, editable install of `src/<pkg>`, `uv_build` backend |
+| uv | 0.14.0 | Environment, editable install of `src/<pkg>`, `uv_build` backend |
 | scikit-learn | 1.9 | `Pipeline`, `ColumnTransformer`, CV, searches, metrics |
 | pandas | 3.1 | Data frames and results tables |
 | numpy | 2.5 | Arrays |
@@ -14,7 +14,7 @@
 | jupyterlab | 4.6 | Notebook UI |
 | ipykernel | 7.4 | Kernel, `%autoreload` |
 | nbconvert | 7.17 | Headless execution (`--execute`) |
-| pytest | 9.2 | Package tests |
+| pytest | 9.2.0 | Package tests |
 
 ## Notes
 
@@ -22,5 +22,5 @@
 - **Execution:** `nbconvert --execute` into a separate file is the default headless runner; `papermill` is the alternative when a notebook needs injected parameters.
 - **Gradient boosting libraries** (LightGBM, XGBoost) are project choices, not pinned here; pin them in the project's `pyproject.toml`.
 
-_Last reviewed: 2026-11-29_
-_Skill version at last review: 1.0.0_
+_Last reviewed: 2027-01-01_
+_Skill version at last review: 1.1.2_

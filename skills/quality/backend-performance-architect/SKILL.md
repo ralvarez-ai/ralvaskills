@@ -1,6 +1,6 @@
 ---
 name: backend-performance-architect
-version: 1.3.0
+version: 1.3.1
 description: "Backend latency and throughput design ordered by impact: remove work (cache, queues, outbox, precompute), query/index shape, network hops, tail controls (deadlines, retries, backpressure), DB scaling, and Go transport choices. Use when a service is slow, p99 misses, a load test is coming, or considering a faster framework, replica, or shard."
 ---
 
@@ -20,7 +20,7 @@ Order the work by the size of the win, not by how interesting it is.
 | 2 | Query and index shape | 10x-100x on the offending query | migration, write amplification |
 | 3 | Fewer or parallel network hops | 2x-10x | coupling, error handling |
 | 4 | Tail-latency controls | avoids 10x+ collapse under load | tuning, false positives |
-| 5 | Serialization, transport, framework ([§7](#7-rung-5--transport-and-in-process)) | 1.1x-1.5x | rewrite, ecosystem loss |
+| 5 | Serialization, transport, framework ([§7](#7-rung-5---transport-and-in-process)) | 1.1x-1.5x | rewrite, ecosystem loss |
 | 6 | Micro-optimization - allocations, pools | 1.05x-1.1x | readability |
 
 Two rules follow from the table:

@@ -5,7 +5,7 @@
 | Dependency | Version | Purpose |
 |---|---|---|
 | Protobuf | per [protobuf-architect](../../encoding/protobuf-architect/STACK.md) | Event schema language; `buf breaking` in CI |
-| buf CLI | 1.69 | Schema lint + breaking-change detection |
+| buf CLI | 1.76.0 | Schema lint + breaking-change detection |
 | NATS server (JetStream) | 2.14 | **Lightweight default**: single binary, low ops cost, persistence + K/V built in |
 | Kafka | 4.x | **Log-based default**: KRaft-only, GA KIP-848 rebalance, replayable, partitioned (3.x / 3.9.2 Feb 2026 is EOL) |
 | RabbitMQ | 4.3 | **Command-queue default**: flexible routing, work distribution, legacy fit |
@@ -13,7 +13,7 @@
 | nats-py | 2.x | NATS Python client |
 | confluent-kafka-python | 2.14 | Kafka Python client (production-grade) |
 | github.com/twmb/franz-go | 1.22 | Kafka Go client (pure Go, actively maintained, Kafka 4.x and KIP-848 support) |
-| Debezium | latest stable | Postgres CDC for outbox publishing (when CDC pattern is used) |
+| Debezium | 3.6.3 / 3.8.x | Postgres CDC for outbox publishing (when CDC pattern is used) |
 
 ## Notes
 
@@ -25,5 +25,5 @@
 - **DLQ + retry policy** for every consumer. DLQ depth is a monitored, alerted metric per [observability-architect](../../infra/observability-architect/SKILL.md).
 - **Schema Registry (Confluent / BSR)** is the upgrade path for organizations publishing schemas to multiple consumer teams. Out of scope for solo / small-team use.
 
-_Last reviewed: 2026-05-21_
-_Skill version at last review: 1.0.0_
+_Last reviewed: 2027-01-01_
+_Skill version at last review: 1.2.3_

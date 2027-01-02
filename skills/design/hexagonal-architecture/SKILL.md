@@ -1,6 +1,6 @@
 ---
 name: hexagonal-architecture
-version: 2.1.0
+version: 2.1.1
 description: Hexagonal architecture (ports and adapters) - dependencies point inward; the domain declares ports, adapters implement them, no framework or database inside. Use when designing service structure or judging seams.
 ---
 
@@ -43,7 +43,7 @@ If you can't draw an arrow from any file in your codebase inward without crossin
 Idioms differ; the rule is the same.
 
 - **Go** - define the interface in the **consuming** package per [go-architect §4](../../languages/go-architect/SKILL.md#4-interfaces). The domain package declares `UserRepo`; the adapter package (`postgres`) implements it. Adapter imports domain; domain has no idea about adapter. Idiomatic and clean.
-- **Python** - define `typing.Protocol` (structural typing) in the domain module per [python-architect §3](../../languages/python-architect/SKILL.md#4-interfaces--di). Same direction; no inheritance required. Adapters happen to satisfy the Protocol.
+- **Python** - define `typing.Protocol` (structural typing) in the domain module per [python-architect §4](../../languages/python-architect/SKILL.md#4-interfaces--di). Same direction; no inheritance required. Adapters happen to satisfy the Protocol.
 - **Other languages** - same principle: interface declared by the consumer (the domain); implementation lives with the adapter.
 
 This is the inverted direction from what frameworks usually suggest ("define interfaces in their own `interfaces/` package"). The domain owns its contracts.
@@ -103,7 +103,7 @@ Go and Python examples - showing the domain core, port interface, application se
 ## 9. Cross-skill ties
 
 - **[ddd-architect](../ddd-architect/SKILL.md)** - what's in the domain (aggregates, value objects).
-- **[go-architect §4](../../languages/go-architect/SKILL.md#4-interfaces)** / **[python-architect §3](../../languages/python-architect/SKILL.md#4-interfaces--di)** - the language idiom for defining ports.
+- **[go-architect §4](../../languages/go-architect/SKILL.md#4-interfaces)** / **[python-architect §4](../../languages/python-architect/SKILL.md#4-interfaces--di)** - the language idiom for defining ports.
 - **[sql-architect](../../databases/sql-architect/SKILL.md)** - how secondary DB adapters are typically implemented (raw SQL via `psycopg`, or Go `sqlc` default / `sqlx + //go:embed` fallback).
 - **[tdd](../../workflows/tdd/SKILL.md)** - testing benefits compound when adapters are swappable.
 - **[improve-codebase-architecture](../../refactoring/improve-codebase-architecture/SKILL.md)** - uses the same vocabulary (modules, interfaces, seams); the "one adapter = hypothetical, two = real" rule applies to port introduction.

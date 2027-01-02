@@ -1,6 +1,6 @@
 ---
 name: grpc-architect
-version: 1.3.1
+version: 1.4.0
 description: Vanilla gRPC standards - .proto services, status.Error with standard codes, domain→code mapping, interceptor chain (auth/log/recovery/validation/metrics), client deadlines, context propagation, reflection off in prod, bufconn testing. Language-agnostic; Go examples. Use when designing or reviewing a gRPC service.
 ---
 
@@ -136,3 +136,9 @@ The two coexist: gRPC for east-west backend traffic, REST for north-south client
 - **Keepalive:** Configure `keepalive.ServerParameters` (including `MaxConnectionAge`, e.g. 15-30m, and `MaxConnectionAgeGrace`, e.g. 30s-1m, so long-lived HTTP/2 connections rotate across pods behind L4 load balancers after scale-out/deploys) and `keepalive.EnforcementPolicy` on servers (plus `ClientParameters` where needed) so dead TCP sockets are reaped and idle load balancers don't silently drop connections.
 - **Message size bounds:** Set explicit `MaxRecvMsgSize` and `MaxSendMsgSize` on both server and client to guard memory against oversized frames.
 - **Interceptor parity:** Extract bearer tokens via `metadata.FromIncomingContext` in both unary **and** stream interceptors whenever a service exposes streaming RPCs.
+
+## 12. Client-side load balancing, retries & OpenTelemetry
+
+- **Client-side `round_robin` load balancing:** L4 load balancers pin one long-lived HTTP/2 `ClientConn` to a single backend pod. Pair headless DNS (`dns:///orders:50051`) with `loadBalancingConfig: [{"round_robin":{}}]` in `grpc.WithDefaultServiceConfig(...)` (plus server `MaxConnectionAge` in §11) so RPCs spread across backends.
+- **Service config `retryPolicy`:** enable automatic retries only for **idempotent** methods, with bounded `maxAttempts` (e.g. `3`), exponential backoff, and explicit `retryableStatusCodes` (typically `["UNAVAILABLE"]`). Ensure retry timeouts stay within the caller's deadline; never blind-retry non-idempotent mutations. Skeleton in [RECIPES.md](RECIPES.md#client-service-config--otelgrpc).
+- **OpenTelemetry (`otelgrpc`):** register `otelgrpc.NewServerHandler()` / `otelgrpc.NewClientHandler()` via `grpc.StatsHandler(...)` / `grpc.WithStatsHandler(...)` instead of the deprecated `otelgrpc` unary/stream interceptors. It propagates W3C `traceparent` metadata and records RPC spans and metrics consistently across unary and streaming calls.

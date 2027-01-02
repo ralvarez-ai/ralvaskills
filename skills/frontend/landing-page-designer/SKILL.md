@@ -1,6 +1,6 @@
 ---
 name: landing-page-designer
-version: 1.7.0
+version: 1.7.1
 description: Design and ship product and portfolio landing pages grounded in code, real captures and brand - proposal rounds in self-contained HTML and production builds with hero films, interactive proof devices, static JS budgets and an axe/parser/smoke verification bar. Use when proposing, building or improving a public landing page or comparing directions.
 ---
 
@@ -117,7 +117,7 @@ The 12 traps (specificity, hidden-element measuring, opacity contrast, list role
 
 ## 11. Files and tools
 
-The suggested proposals file tree and project-local tool conventions are in [REFERENCE.md](REFERENCE.md#files-and-tools-skillmd-section-11). No `_tools/` scripts ship in this skill; if reusing scripts from an earlier proposal session, replace any hard-coded `sys.path`/output paths and point them at current `axe-core` (4.14.x+) in the project's `node_modules`, serving pages over local HTTP (not `file://`).
+The suggested proposals file tree and project-local tool conventions are in [REFERENCE.md](REFERENCE.md#files-and-tools-skillmd-section-11). No `_tools/` scripts ship in this skill; if reusing scripts from an earlier proposal session, replace any hard-coded `sys.path`/output paths and point them at current `axe-core` (4.14.1) in the project's `node_modules`, serving pages over local HTTP (not `file://`).
 
 ## 12. Checklist before you show a page
 

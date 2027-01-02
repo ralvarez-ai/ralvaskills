@@ -379,7 +379,7 @@ def _audit_page(html, page_rel=None):
                  f"the text reads with spaces (extracted: {text[:60]!r})")
         # A run-on across a sentence junction: missing space after terminal
         # punctuation ("asks.You"). A bare lowercase-to-uppercase junction is
-        # not evidence: camelCase words (RalvaSend, macOS) produce it.
+        # not evidence: camelCase words (AcmeApp, macOS) produce it.
         if re.search(r"[a-z][.,!?;:][A-Z]", text):
             flag("warn", "h1-run-on",
                  f"h1 #{i + 1} runs sentences together with no space after "

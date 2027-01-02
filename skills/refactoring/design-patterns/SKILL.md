@@ -1,6 +1,6 @@
 ---
 name: design-patterns
-version: 1.1.5
+version: 1.1.6
 description: Skeptical design-patterns catalog for Go and Python - which few still earn their place, which are anti-patterns. Consult before introducing a pattern, or when pushing back on a cargo-cult one.
 ---
 
@@ -63,7 +63,7 @@ These are real patterns; this skill names them once and points to their owner:
 | Ports & Adapters | [hexagonal-architecture](../../design/hexagonal-architecture/SKILL.md) |
 | Middleware chain | [nethttp-architect](../../frameworks/nethttp-architect/SKILL.md) §7, [gin-architect](../../frameworks/gin-architect/SKILL.md) §9, [fastapi-architect](../../frameworks/fastapi-architect/SKILL.md) §8 |
 | Functional options (Go) | [go-architect](../../languages/go-architect/SKILL.md) §3 |
-| Dependency injection | [go-architect](../../languages/go-architect/SKILL.md) §11, [python-architect](../../languages/python-architect/SKILL.md) §3 |
+| Dependency injection | [go-architect](../../languages/go-architect/SKILL.md) §11, [python-architect](../../languages/python-architect/SKILL.md) §4 |
 | Iterator / generator | [go-architect](../../languages/go-architect/SKILL.md) §6 |
 
 Don't restate them here - load the owner skill when the topic comes up.

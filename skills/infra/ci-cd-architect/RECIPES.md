@@ -8,12 +8,12 @@ Pinned action / tool versions live in [STACK.md](STACK.md). Action SHAs in examp
 
 1. [Workflow file layout](#1-workflow-file-layout)
 2. [Concurrency and triggers](#2-concurrency-and-triggers)
-3. [Composite action - language setup](#3-composite-action--language-setup)
+3. [Composite action - language setup](#3-composite-action---language-setup)
 4. [Action pinning + Renovate](#4-action-pinning--renovate)
 5. [OIDC cloud auth](#5-oidc-cloud-auth)
 6. [Language caching](#6-language-caching)
 7. [Matrix strategy](#7-matrix-strategy)
-8. [Reusable workflow - CI gate](#8-reusable-workflow--ci-gate)
+8. [Reusable workflow - CI gate](#8-reusable-workflow---ci-gate)
 9. [Build & push image](#9-build--push-image)
 10. [release-please](#10-release-please)
 11. [Deploy with environment approval](#11-deploy-with-environment-approval)
@@ -439,7 +439,7 @@ jobs:
   "release-type": "go",
   "packages": {
     ".": {
-      "package-name": "ralvaskills",
+      "package-name": "my-app",
       "include-component-in-tag": false
     }
   },

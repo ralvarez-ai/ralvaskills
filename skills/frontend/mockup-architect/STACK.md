@@ -5,7 +5,7 @@
 | Dependency | Version | Purpose |
 | --- | --- | --- |
 | `playwright-core` | project-managed | Headless Chromium runner for `verify-mockup.mjs` and `scripts/snapshot.py` |
-| `axe-core` | 4.14.x+ (matching `landing-page-designer`) | Full WCAG 2.2 AA accessibility rule checks over local HTTP |
+| `axe-core` | 4.14.1 | Full WCAG 2.2 AA accessibility rule checks over local HTTP |
 
 ## Notes
 

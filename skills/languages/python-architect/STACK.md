@@ -10,12 +10,12 @@
 | fastapi | 0.136 | Async web framework |
 | uvicorn | 0.47 | ASGI server |
 | httpx | 0.28 | Async HTTP client |
-| pytest | 9.2 | Test runner - replaces `unittest` entirely |
-| pytest-asyncio | 1.5 | Async test support |
+| pytest | 9.2.0 | Test runner - replaces `unittest` entirely |
+| pytest-asyncio | 1.5.0 | Async test support |
 | testcontainers | 4.14 | Docker-backed integration tests (real Postgres/Redis/Kafka/etc.) |
 | mypy | 2.1 | Static type checking - `--strict` baseline |
 | ruff | 0.15 | Lint + format - replaces black / isort / flake8 / pyupgrade |
-| uv | 0.12 | Environment + packaging - replaces pip / virtualenv / pyenv |
+| uv | 0.14.0 | Environment + packaging - replaces pip / virtualenv / pyenv |
 | typer | 0.25 | CLI framework |
 | psycopg | 3.3 | Postgres driver (`psycopg[pool]`, `AsyncConnectionPool`, `psycopg.sql`) - sync + async, used with `importlib.resources` for `.sql` files |
 | alembic | 1.18 | Database migrations - works with raw SQL (no SQLAlchemy ORM required) |
@@ -28,5 +28,5 @@
 - **Free-threaded builds (PEP 703).** Design hot paths to avoid shared mutable state regardless of GIL presence - code should run correctly on both standard and free-threaded interpreters.
 - **No task queue pinned.** Neither `arq` nor `celery` is canonical right now - add when a real use case appears.
 
-_Last reviewed: 2026-07-10_
-_Skill version at last review: 1.4.0_
+_Last reviewed: 2027-01-01_
+_Skill version at last review: 1.10.1_

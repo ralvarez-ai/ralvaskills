@@ -1,6 +1,6 @@
 ---
 name: manim-architect
-version: 1.3.3
+version: 1.3.4
 description: Manim Community 0.22 explainer scenes for formal objects that change shape (graphs, formulas, tables, traces) - LaTeX scaling, narration-timed base class and sections file, ordered cue checks, flow scenes, legibility budgets, teaching helpers, per-scene audio muxing, 1080p review renders, and key traps. Use when writing, structuring, rendering, or reviewing Manim scenes, standalone or inside Remotion.
 ---
 

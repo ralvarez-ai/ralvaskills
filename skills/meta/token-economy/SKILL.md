@@ -1,6 +1,6 @@
 ---
 name: token-economy
-version: 1.3.0
+version: 1.3.1
 description: Token and cost control for coding agents - context and cache hygiene, batching, subagents for mechanical work, escalation, session measurement, guardrails, RTK/CodeGraph audit. Use when saving tokens, cost or context.
 ---
 

@@ -9,7 +9,7 @@
 | sqlite | 3.53 | Secondary - embedded / single-process use |
 | golang-migrate | 4.19 | Migration runner for Go projects - raw `.sql` files, forward-only |
 | alembic | 1.18 | Migration runner for Python projects - raw `.sql` files supported |
-| pgbouncer | 1.24 | Connection pooler in front of Postgres (transaction mode for OLTP) |
+| pgbouncer | 1.26.2 | Connection pooler in front of Postgres (transaction mode for OLTP; Dec 2026 security release) |
 
 ## Notes
 

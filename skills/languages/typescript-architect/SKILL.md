@@ -1,12 +1,12 @@
 ---
 name: typescript-architect
-version: 1.1.0
+version: 1.2.0
 description: TypeScript 7 language standards - strict compiler flags, erasableSyntaxOnly, discriminated unions and satisfies over casts, unknown at boundaries, type-only imports, ESM exports maps, type-level cost measured with --extendedDiagnostics and --generateTrace, tsc as the gate, Biome and Vitest. Use when writing, reviewing or scaffolding TypeScript outside a framework's own rules (React components are react-architect).
 ---
 
 # TypeScript Architect
 
-The language and its toolchain. Framework rules belong to their skill: [react-architect](../../frameworks/react-architect/SKILL.md) for components and state, [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md) for looks, [repo-tooling-architect](../../tooling/repo-tooling-architect/SKILL.md) for the surrounding repo.
+The language and its toolchain. Framework rules belong to their skill: [react-architect](../../frameworks/react-architect/SKILL.md) for components and state, [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md) for looks, [repo-tooling-architect](../../tooling/repo-tooling-architect/SKILL.md) for the surrounding repo. Configuration and idiom snippets live in [RECIPES.md](RECIPES.md); pinned versions in [STACK.md](STACK.md).
 
 ## 1. Compiler configuration
 
@@ -15,13 +15,13 @@ The language and its toolchain. Framework rules belong to their skill: [react-ar
 - `isolatedModules`: every file must transpile alone (Vitest, SWC and Oxc compile one file at a time).
 - The compiler checks, the bundler emits: set `noEmit: true` **only in leaf app configs**. Referenced `composite: true` packages in a `tsc -b` graph cannot set `noEmit: true` (`TS6310: Referenced project may not disable emit`) - use `composite: true`, `declaration: true`, and `emitDeclarationOnly: true` instead.
 - `skipLibCheck` only when a named third-party `.d.ts` is broken, with the dependency in a comment. A blanket override hides real errors in your own declaration files.
-- One `tsconfig.base.json` at the root; each package extends it and sets its own `include`/`outDir`.
+- One `tsconfig.base.json` at the root (skeleton in [RECIPES.md](RECIPES.md#tsconfigbasejson)); each package extends it and sets its own `include`/`outDir`.
 
 ## 2. Types
 
-- **Discriminated unions over optional fields.** A `kind` (or `status`) field makes impossible states unrepresentable; finish every switch with an `assertNever(value)` so a new member fails the build.
+- **Discriminated unions over optional fields.** A `kind` (or `status`) field makes impossible states unrepresentable; finish every switch with an `assertNever(value)` ([RECIPES.md](RECIPES.md#discriminated-union--assertnever)) so a new member fails the build.
 - **`satisfies` for literal objects** when you want the literal type kept and the shape checked (`const ROUTES = {...} satisfies Record<string, Route>`). `as` only after a validated parse, never to silence an error.
-- **`unknown` at every boundary** (JSON, `catch`, `localStorage`, an RPC response), narrowed by a parser (Zod, valibot) or a type guard. `any` spreads silently; `unknown` forces the check.
+- **`unknown` at every boundary** (JSON, `catch`, `localStorage`, an RPC response), narrowed by a parser (Zod, valibot - see [RECIPES.md](RECIPES.md#zod-boundary-parse)) or a type guard. `any` spreads silently; `unknown` forces the check.
 - Prefer type aliases for unions and intersections, interfaces for object shapes that can be extended or declaration-merged.
 - **Branded primitives for ids:** `type ItemID = string & { readonly __brand: unique symbol }`, minted by one constructor.
 - No `enum` (a union of literals or a `const` object is erasable), no `namespace`, no class parameter properties (`constructor(public x: number)` - declare fields explicitly and assign in the constructor body so Node 26 native type stripping works), no non-null `!` except after a check the compiler cannot see, with a comment saying which.
@@ -30,9 +30,10 @@ The language and its toolchain. Framework rules belong to their skill: [react-ar
 ## 3. Modules and runtime
 
 - ESM only. Type-only imports and exports (`import type`, `export type`) so a type never becomes a runtime import.
-- A package's surface is its `exports` map; never deep-import another package's `src/`.
+- A package's surface is its `exports` map with `"types"` listed first ([RECIPES.md](RECIPES.md#package-exports-map-types-first)); never deep-import another package's `src/`. Prefer `#*` subpath imports (`package.json` `imports`) over fragile relative climbs or duplicated TS/bundler path aliases ([RECIPES.md](RECIPES.md#-subpath-imports)).
 - Named exports for libraries; a default export only where a framework requires one.
 - No module that runs code on import. Something that must run is a script under `scripts/`, not an import side effect.
+- **Explicit resource management & cancellation:** use `using` / `await using` (`Symbol.dispose` / `Symbol.asyncDispose`) for deterministic cleanup, compose outbound deadlines with `AbortSignal.any([callerSignal, AbortSignal.timeout(ms)])`, and prefer `Promise.withResolvers<T>()` over hoisted `let resolve` closures ([RECIPES.md](RECIPES.md#explicit-resource-management-using--await-using)).
 
 ## 4. Type-level performance
 

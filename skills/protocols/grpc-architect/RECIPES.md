@@ -135,3 +135,32 @@ func TestGetUser(t *testing.T) {
     require.Equal(t, "test", resp.GetUser().GetId())
 }
 ```
+
+## Client service config & `otelgrpc`
+
+```go
+const serviceConfig = `{
+  "loadBalancingConfig": [{"round_robin": {}}],
+  "methodConfig": [{
+    "name": [{"service": "acme.shop.users.v1.UserService", "method": "GetUser"}],
+    "retryPolicy": {
+      "maxAttempts": 3,
+      "initialBackoff": "0.1s",
+      "maxBackoff": "1s",
+      "backoffMultiplier": 2,
+      "retryableStatusCodes": ["UNAVAILABLE"]
+    }
+  }]
+}`
+
+conn, err := grpc.NewClient("dns:///users:50051",
+    grpc.WithTransportCredentials(creds),
+    grpc.WithDefaultServiceConfig(serviceConfig),
+    grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
+)
+
+srv := grpc.NewServer(
+    grpc.StatsHandler(otelgrpc.NewServerHandler()),
+    // ...interceptors
+)
+```

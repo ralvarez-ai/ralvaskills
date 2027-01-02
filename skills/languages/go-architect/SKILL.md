@@ -1,6 +1,6 @@
 ---
 name: go-architect
-version: 1.30.0
+version: 1.30.1
 description: "Go 1.27 architectural standards: memory-aligned structs, typed enums, small interfaces, goroutine safety, iterators, idiomatic errors, package/adapter naming, co-located gen/ layouts, sqlc/sqlx + pgx pooler rules, go.work workspaces, and Go+SPA repo shapes. Use when writing, reviewing, or scaffolding Go code, naming packages, or organizing modules and generated code."
 ---
 

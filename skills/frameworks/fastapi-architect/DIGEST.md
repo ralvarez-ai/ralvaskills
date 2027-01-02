@@ -6,7 +6,7 @@ FastAPI 0.136 on Python 3.14: feature layout, Pydantic v2 request/response split
 - One folder per bounded context: router.py, service.py, repo.py, schemas.py, SQL files.
 - router.py depends on service.py; never reaches into repo.py.
 - service.py is pure Python with no FastAPI imports.
-- schemas.py holds Pydantic models, never reused as ORM models or DB rows.
+- schemas.py holds Pydantic models, never reused as ORM/DB rows; no ORM by default (psycopg + SQL).
 - URL-prefix versioning: `/v1/...` via `APIRouter(prefix="/v1")`; deprecate by mounting `/v2` alongside.
 - One APIRouter per feature; tags match feature folder names.
 - Typed path params in the signature; `response_model` per route; explicit `status_code`.

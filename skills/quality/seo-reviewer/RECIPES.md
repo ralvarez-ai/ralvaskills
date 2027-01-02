@@ -123,7 +123,7 @@ do not propose them without checking current gallery status first.
  local build without the variable is expected, not a defect - report it as
  "verify the deployed build sets it".
 - **Sibling subdomains**: when a project serves an API or registry on a
- sibling subdomain (e.g. `skills.ralva.dev` vs `rsk.ralva.dev`), check
+ sibling subdomain (e.g. `docs.example.com` vs `app.example.com`), check
  `og:image` origins and `DEFAULT_SITE_URL` constants separately from
  `canonical`.
 - **Intentional `noindex` and redirect stubs**: do not flag missing OG/canonical
