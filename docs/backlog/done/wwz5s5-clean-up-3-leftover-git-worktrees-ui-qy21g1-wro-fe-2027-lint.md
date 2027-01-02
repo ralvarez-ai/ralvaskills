@@ -21,3 +21,7 @@ Done when merged/obsolete worktrees are pruned via `git worktree remove`.
   - `ralvarez-ts/ui-qy21g1` (`feat/landing-primitives` @ `e041a2b`): 2 modified backlog files (`5enjmw`, `86gvgv`)
   - `ralvarez-apps/wro-fe-2027-lint` (`lint/modernise-gate` @ `99101ab`): 1 untracked backlog file (`xrazjx`)
   - `ralvarezdev/ralvarez.dev-lint` (`lint/modernise` @ `10e5def`): 1 untracked backlog file (`k221y0`)
+
+## Resolution (2027-01-01)
+- Rescued backlog updates into primary repos (`ui` `6101d18`, `wro-fe-2027` `579b51a`, `ralvarez.dev` `2bccf49`).
+- Removed all 3 worktrees cleanly (`ui-qy21g1`, `wro-fe-2027-lint`, `ralvarez.dev-lint`); their branches remain intact (`feat/landing-primitives`, `lint/modernise-gate`, `lint/modernise`).
