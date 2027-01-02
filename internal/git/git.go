@@ -5,18 +5,25 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"os"
-	"os/exec"
 	"strconv"
 	"strings"
 )
 
-// Pull runs "git pull" in dir, streaming output to out.
+// Pull runs "git pull" in dir using the hardened runner, streaming stdout to
+// out while capturing, capping, and scrubbing stderr errors.
 func Pull(ctx context.Context, dir string, out io.Writer) error {
-	c := exec.CommandContext(ctx, "git", "-C", dir, "pull")
-	c.Stdout = out
-	c.Stderr = os.Stderr
-	return c.Run()
+	return pull(ctx, dir, out, runner{})
+}
+
+func pull(ctx context.Context, dir string, out io.Writer, r runner) error {
+	return r.stream(ctx, dir, "pull", []string{"pull"}, func(rd io.Reader) error {
+		dst := out
+		if dst == nil {
+			dst = io.Discard
+		}
+		_, err := io.Copy(dst, rd)
+		return err
+	})
 }
 
 // Behind fetches dir's remote and reports how many commits HEAD is behind its
@@ -27,11 +34,15 @@ func Pull(ctx context.Context, dir string, out io.Writer) error {
 // a passive, best-effort drift check: a false "nothing to report" is far
 // preferable to surfacing a spurious error.
 func Behind(ctx context.Context, dir string) (int, error) {
-	if err := exec.CommandContext(ctx, "git", "-C", dir, "fetch", "--quiet").Run(); err != nil {
+	return behind(ctx, dir, runner{})
+}
+
+func behind(ctx context.Context, dir string, r runner) (int, error) {
+	if _, err := r.run(ctx, dir, "fetch", "fetch", "--quiet"); err != nil {
 		return 0, nil //nolint:nilerr // no remote/network — unmeasurable, not an error; see doc comment above
 	}
 
-	out, err := exec.CommandContext(ctx, "git", "-C", dir, "rev-list", "--count", "HEAD..@{u}").Output()
+	out, err := r.run(ctx, dir, "rev-list", "rev-list", "--count", "HEAD..@{u}")
 	if err != nil {
 		return 0, nil //nolint:nilerr // no upstream tracking branch — unmeasurable, not an error; see doc comment above
 	}

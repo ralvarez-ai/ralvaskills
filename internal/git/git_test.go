@@ -1,10 +1,13 @@
 package git
 
 import (
+	"bytes"
 	"context"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -58,7 +61,7 @@ func TestBehind(t *testing.T) {
 	// same .git directories.
 	//nolint:paralleltest // sequential by design, see comment above
 	t.Run("up to date", func(t *testing.T) {
-		n, err := Behind(ctx, cloneA)
+		n, err := behind(ctx, cloneA, runner{allowFile: true})
 		if err != nil {
 			t.Fatalf("Behind: %v", err)
 		}
@@ -73,7 +76,7 @@ func TestBehind(t *testing.T) {
 		commit(ctx, t, cloneB, "two.txt", "two")
 		run(ctx, t, cloneB, "push", "origin", "HEAD")
 
-		n, err := Behind(ctx, cloneA)
+		n, err := behind(ctx, cloneA, runner{allowFile: true})
 		if err != nil {
 			t.Fatalf("Behind: %v", err)
 		}
@@ -88,7 +91,7 @@ func TestBehind(t *testing.T) {
 		run(ctx, t, root, "init", noUpstream)
 		commit(ctx, t, noUpstream, "solo.txt", "solo")
 
-		n, err := Behind(ctx, noUpstream)
+		n, err := behind(ctx, noUpstream, runner{allowFile: true})
 		if err != nil {
 			t.Fatalf("Behind(no upstream): unexpected error: %v", err)
 		}
@@ -96,4 +99,41 @@ func TestBehind(t *testing.T) {
 			t.Errorf("Behind(no upstream) = %d, want 0", n)
 		}
 	})
+}
+
+func TestPullHardenedRunner(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+
+	root := t.TempDir()
+	remote := filepath.Join(root, "remote.git")
+	cloneA := filepath.Join(root, "a")
+	cloneB := filepath.Join(root, "b")
+
+	run(ctx, t, root, "init", "--bare", remote)
+	run(ctx, t, root, "clone", remote, cloneA)
+	commit(ctx, t, cloneA, "seed.txt", "seed")
+	run(ctx, t, cloneA, "push", "origin", "HEAD")
+	run(ctx, t, root, "clone", remote, cloneB)
+	commit(ctx, t, cloneB, "next.txt", "next")
+	run(ctx, t, cloneB, "push", "origin", "HEAD")
+
+	var out bytes.Buffer
+	if err := pull(ctx, cloneA, &out, runner{allowFile: true}); err != nil {
+		t.Fatalf("pull: %v", err)
+	}
+	if !strings.Contains(out.String(), "next.txt") {
+		t.Errorf("pull stdout = %q, want mention of next.txt", out.String())
+	}
+
+	// Production runner (allowFile: false) must reject local file remotes and
+	// return a scrubbed *Error instead of dumping raw stderr.
+	err := Pull(ctx, cloneA, nil)
+	var gitErr *Error
+	if !errors.As(err, &gitErr) {
+		t.Fatalf("Pull error = %T (%v), want *Error", err, err)
+	}
+	if gitErr.Op != "pull" {
+		t.Errorf("Error.Op = %q, want pull", gitErr.Op)
+	}
 }
