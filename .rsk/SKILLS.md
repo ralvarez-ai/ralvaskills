@@ -2,7 +2,7 @@
 
 # Pinned skills
 
-## rsk-guide v0.7.0
+## rsk-guide v0.8.1
 
 Operator summary for the `rsk` CLI: `.rsk/` manifests, sources/trust, tool permissions, bundles, global installs, and `rsk mcp`.
 
@@ -31,7 +31,7 @@ Operator summary for the `rsk` CLI: `.rsk/` manifests, sources/trust, tool permi
 
 Full guide: invoke the rsk-guide skill.
 
-## token-economy v1.2.0
+## token-economy v1.3.1
 
 Spend tokens where they buy accuracy. Cut what persists (context, cache, always-loaded instructions) before what is said.
 
@@ -64,7 +64,7 @@ Spend tokens where they buy accuracy. Cut what persists (context, cache, always-
 
 Full guide: invoke the token-economy skill.
 
-## commit-author v1.13.0
+## commit-author v1.13.1
 
 Write Conventional Commits messages from a staged diff. Activates only when the user explicitly asks to commit or write the message.
 
@@ -91,7 +91,7 @@ Invoke the full skill when: the user wants a commit message or asks to commit, a
 
 Full guide: invoke the commit-author skill.
 
-## repo-tooling-architect v1.18.0
+## repo-tooling-architect v1.19.0
 
 Repo-root tooling: `.editorconfig`, `.gitignore`, agent ignore files, pins, task runner, pre-commit, env files, Renovate, scanners, `AGENTS.md`.
 
@@ -117,33 +117,7 @@ Invoke the full skill when: scaffolding/auditing repo tooling, pins, tasks, hook
 
 Full guide: invoke the repo-tooling-architect skill.
 
-## test-designer v1.9.0
-
-Test suite design: logic tests separated from e2e tests, no time-based waiting, injectable clocks, readiness-gated e2e, redundancy pruning, flake triage.
-
-### Always-on rules
-- Two tiers, one per test file: logic (in-process, fakes for I/O, no network or real clock, whole tier in seconds) and e2e (few, real boundaries, journeys only). Separate directories or tags, commands and CI jobs.
-- Prove rules and edge cases in logic tests; e2e never re-proves them.
-- Never wait on time: no `sleep`, fixed timeouts or elapsed-time asserts. Await the signal, use a fake clock, or poll a condition with one generous deadline. Timeouts are ceilings, not expected durations.
-- Inject clock, randomness and IDs into code that depends on them; test backoff as the sequence of requested delays. In Go 1.25+, use `testing/synctest` (`synctest.Test` / `synctest.Wait`) for virtualized time and goroutine quiescence.
-- E2E: gate on readiness (health endpoint, open port, visible element), own and clean up its data, stay parallel-safe, stub third parties at the network edge.
-- Mock only at system boundaries; prefer in-memory fakes over call-counting mocks.
-- Prove each rule once, at the lowest tier. Delete tautological tests (mock-call asserts, expected values computed by the code under test), merge near-duplicates into table-driven cases, skip logic-free code.
-- Triage a flake before touching it: hidden wait, shared state, ambient time, real race (`go test -race`), environment.
-- Audit by signal before cutting: cases per tier, call-count asserts, mocks of own or framework modules, sleeps, opt-in suites, repeated titles. Delete mirror tests first, then move tiers, then merge.
-- Record the tier-to-task map in the repo's `AGENTS.md` so an agent runs only the tier a change needs, not the whole suite; extra test commands are typed into the map by hand.
-- Several agents share one machine: check the load first (`uptime`, `free -h`, running sessions), then cap - profile is a starting point, lower under load, higher only after measuring. Cap workers per invocation (never `-n auto`), cap memory (`systemd-run --scope -p MemoryMax=`), set per-test timeouts, serialise heavy tests, and measure peak RSS once.
-
-### Hard constraints
-- No retry or raised timeout to hide an undiagnosed flake; a retry needs a tracked owner and deadline.
-- No `sleep` in a test as a synchronization mechanism.
-- Load, stress and soak testing are out of scope.
-
-Invoke the full skill when: designing or splitting a test suite, a test sleeps or flakes, or reviewing a PR that adds tests.
-
-Full guide: invoke the test-designer skill.
-
-## comment-hygiene v0.4.3
+## comment-hygiene v0.4.4
 
 Audit overlong comments and docstrings in Go, Python and TypeScript. Report first, edit after approval.
 
@@ -167,53 +141,7 @@ Invoke the full skill when: auditing comment length, trimming comment essays bef
 
 Full guide: invoke the comment-hygiene skill.
 
-## typescript-architect v1.1.0
-
-TypeScript 7 language and toolchain rules. Framework rules live in the framework's skill (React components are react-architect).
-
-### Always-on rules
-
-- `strict` plus `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `noPropertyAccessFromIndexSignature`, `erasableSyntaxOnly`; `verbatimModuleSyntax` for ESM (`moduleResolution: "bundler"` with `module: "preserve"`/`"esnext"`).
-- Leaf apps set `noEmit: true` (bundler emits); referenced `composite: true` packages set `declaration: true` + `emitDeclarationOnly: true` (never `noEmit: true`, `TS6310`). `isolatedModules` in every app.
-- Discriminated unions over optional fields; finish a switch with `assertNever`.
-- `satisfies` for literals; `as` only after a validated parse.
-- `unknown` at every boundary, narrowed by a parser or a guard; `Error.isError(error)` across realms (not `instanceof Error`).
-- Type-only imports and exports; ESM named exports; a package's `exports` map, no deep imports.
-- Type cost is instantiations: compare totals with `--extendedDiagnostics`, locate hot types with `--generateTrace`, pin with `expectTypeOf` in `*.test-d.ts` via `vitest --typecheck`.
-- No `enum`, `namespace`, class parameter properties, `any`, or `!` without a proven check.
-- Vitest + `jsdom`: prefer `pool: "threads"` or `"forks"` (`vmThreads` creates VM context per file, leaks under `jsdom`, breaks cross-realm `instanceof`; reuse requires `isolate: false` with cleanup).
-
-### Hard constraints
-
-- Never a module that runs code on import.
-- Never `skipLibCheck` without naming the broken dependency.
-
-Invoke the full skill when: writing or reviewing TypeScript outside a framework, tuning `tsconfig`, or measuring type-check cost.
-
-Full guide: invoke the typescript-architect skill.
-
-## seo-reviewer v1.1.1
-
-SEO audit of static and marketing sites on the built dist plus live probes: head metadata, canonical, Open Graph, structured data, robots.txt, sitemap, h1 text and alts; ranked report with sources.
-### Always-on rules
-- Propose, never edit; every finding has evidence (script output, curl, or file:line).
-- Audit the built dist, not the source; never audit a stale build.
-- Character windows are pixel proxies: long title/description are warnings, not defects.
-- Placeholder URLs (example, .test, localhost) in canonical or og tags are defects.
-- The four required Open Graph properties: og:title, og:type, og:image, og:url, once each (duplicate `og:image` tags break unfurlers that pick the first one); flag `og:image` host mismatch vs `canonical`.
-- A 5xx on origin-root robots.txt pauses crawling of the whole site (even for subpath deployments); verify `User-agent:` and `Sitemap:` exist (bare Cloudflare Content Signals omits both); an SPA fallback returning HTML shadows the real file.
-- Check live `X-Robots-Tag` for `noindex` leaks, probe every `og:image` from live HTML through redirects to `content-type: image/*`, and check alias domains `301` to canonical.
-- Sitemaps list unique, canonical, indexable URLs only (exact match incl. trailing slash); 50,000 URLs and 50MB per file.
-- Respect intentional `noindex` subpages (no canonical/OG expected) and flag `<meta http-equiv="refresh">` stubs.
-- Check build scripts before reporting a gap: sitemaps and canonicals are often deploy-time (`SITE_URL`) generated; compare against live HTML.
-- Say what was not checked.
-### Hard constraints
-- Never judge rendering from source alone; rendering claims come from the live host or a browser.
-- Never edit the site during a review.
-Invoke the full skill when: asked to audit a site's SEO, search visibility, or social/link previews.
-Full guide: invoke the seo-reviewer skill.
-
-## docs-architect v1.6.0
+## docs-architect v1.6.1
 
 Purpose: one `docs/` tree where the folder is the doc type, frontmatter is the state, and moving a file is a state change.
 
@@ -241,23 +169,3 @@ Purpose: one `docs/` tree where the folder is the doc type, frontmatter is the s
 
 Invoke the full skill when: setting up `docs/`, writing a plan/design/ADR/review, triaging a backlog, or reorganizing an existing docs folder.
 Full guide: invoke the docs-architect skill.
-
-## aeo-reviewer v1.0.0
-
-AEO and llms.txt audit of static and marketing sites on the built dist plus live probes: llms.txt/llms-full.txt spec checks, AI-crawler robots.txt policies, raw-HTML extractability, entity/provenance signals; ranked report with sources.
-### Always-on rules
-- Propose, never edit; every finding has evidence (script output, curl, or file:line).
-- Audit the built dist, not the source; never audit a stale build.
-- Separate specs from hype: Google Search ignores llms.txt, so absence is a gap (optional), never a defect. Never promise citations or rankings.
-- An SPA fallback serving HTML with 200 for /llms.txt, /llms-full.txt, or /robots.txt is a defect.
-- llms.txt format (llmstxt.org): one H1, blockquote summary, optional context, H2 sections with `- [Title](URL): description` bullets; absolute URLs, no placeholder hosts, no broken local links, keep concise (warn >50 KB).
-- AI-crawler policy is an owner decision: distinguish training (GPTBot, ClaudeBot), control tokens (Google-Extended, Applebot-Extended - do NOT opt out of AI Overviews or Siri/Spotlight), search indexing (OAI-SearchBot, Claude-SearchBot, PerplexityBot), and user fetch (ChatGPT-User, Claude-User, Perplexity-User).
-- Check raw-HTML extractability: many AI retrieval bots skip client JS, so indexable pages need core content in raw HTML plus clean headings and landmarks.
-- Check provenance: JSON-LD matching visible content, sameAs, author, datePublished/dateModified, and visible time[datetime].
-- Check markdown mirrors for text/markdown or text/plain content-type and make sure noindex/private routes stay out of llms.txt.
-- Say what was not checked.
-### Hard constraints
-- Never claim AI visibility gains or citation guarantees from llms.txt or schema alone.
-- Never edit the site during a review.
-Invoke the full skill when: asked to audit AEO, answer-engine readiness, AI-crawler access, or llms.txt.
-Full guide: invoke the aeo-reviewer skill.

@@ -7,62 +7,62 @@ version = 1
 
 [[skills]]
   name = "go-architect"
-  version = "1.29.0"
+  version = "1.30.1"
   source = "registry"
 
 [[skills]]
   name = "cli-tool-architect"
-  version = "1.3.1"
+  version = "1.3.2"
   source = "registry"
 
 [[skills]]
   name = "logic-cleaner"
-  version = "1.1.2"
+  version = "1.1.3"
   source = "registry"
 
 [[skills]]
   name = "repo-tooling-architect"
-  version = "1.18.0"
+  version = "1.19.0"
   source = "registry"
 
 [[skills]]
   name = "docs-architect"
-  version = "1.6.0"
+  version = "1.6.1"
   source = "registry"
 
 [[skills]]
   name = "ci-cd-architect"
-  version = "1.5.0"
+  version = "1.5.2"
   source = "registry"
 
 [[skills]]
   name = "rsk-guide"
-  version = "0.7.0"
+  version = "0.8.1"
   source = "registry"
 
 [[skills]]
   name = "landing-page-designer"
-  version = "1.6.0"
+  version = "1.7.1"
   source = "registry"
 
 [[skills]]
   name = "token-economy"
-  version = "1.2.0"
+  version = "1.3.1"
   source = "registry"
 
 [[skills]]
   name = "commit-author"
-  version = "1.13.0"
+  version = "1.13.1"
   source = "registry"
 
 [[skills]]
   name = "adhd-mode"
-  version = "1.0.3"
+  version = "1.0.4"
   source = "registry"
 
 [[skills]]
   name = "test-designer"
-  version = "1.9.0"
+  version = "1.10.0"
   source = "registry"
 
 [[skills]]
@@ -72,7 +72,7 @@ version = 1
 
 [[skills]]
   name = "guardrail-builder"
-  version = "1.1.0"
+  version = "1.1.1"
   source = "registry"
 
 [[skills]]
@@ -82,50 +82,50 @@ version = 1
 
 [[skills]]
   name = "comment-hygiene"
-  version = "0.4.3"
+  version = "0.4.4"
   source = "registry"
 
 [[skills]]
   name = "app-reviewer"
-  version = "2.1.2"
+  version = "2.3.1"
   source = "registry"
 
 [[skills]]
   name = "app-planner"
-  version = "2.2.0"
+  version = "2.2.1"
   source = "registry"
 
 [[skills]]
   name = "ui-ux-architect"
-  version = "1.13.3"
+  version = "1.15.0"
   source = "registry"
 
 [[skills]]
-  name = "mockup-architect"
-  version = "1.8.0"
+  name = "mockup-kit"
+  version = "2.0.0"
   source = "registry"
 
 [[skills]]
   name = "react-architect"
-  version = "1.8.2"
+  version = "1.9.1"
   source = "registry"
 
 [[skills]]
   name = "nextjs-architect"
-  version = "1.3.1"
+  version = "1.3.2"
   source = "registry"
 
 [[skills]]
   name = "typescript-architect"
-  version = "1.1.0"
+  version = "1.2.0"
   source = "registry"
 
 [[skills]]
   name = "seo-reviewer"
-  version = "1.1.1"
+  version = "1.1.2"
   source = "registry"
 
 [[skills]]
   name = "aeo-reviewer"
-  version = "1.0.0"
+  version = "1.0.2"
   source = "registry"

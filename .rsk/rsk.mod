@@ -1,6 +1,6 @@
 version = 1
 tools = ["claude-code", "opencode", "antigravity"]
-pinned = ["rsk-guide", "token-economy", "commit-author", "repo-tooling-architect", "test-designer", "comment-hygiene", "typescript-architect", "seo-reviewer", "docs-architect", "aeo-reviewer"]
+pinned = ["rsk-guide", "token-economy", "commit-author", "repo-tooling-architect", "comment-hygiene", "docs-architect"]
 
 [skills]
   adhd-mode = "*"
@@ -17,7 +17,7 @@ pinned = ["rsk-guide", "token-economy", "commit-author", "repo-tooling-architect
   guardrail-builder = "*"
   landing-page-designer = "*"
   logic-cleaner = "*"
-  mockup-architect = "*"
+  mockup-kit = "*"
   nextjs-architect = "*"
   react-architect = "*"
   repo-tooling-architect = "*"
