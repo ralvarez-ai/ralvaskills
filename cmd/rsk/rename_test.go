@@ -7,8 +7,10 @@ import (
 	"strings"
 	"testing"
 
+	"go.ralva.dev/ralvaskills/v3/internal/config"
 	"go.ralva.dev/ralvaskills/v3/internal/fsperm"
 	"go.ralva.dev/ralvaskills/v3/internal/manifest"
+	"go.ralva.dev/ralvaskills/v3/internal/source"
 )
 
 const (
@@ -120,5 +122,30 @@ func TestMigrateProjectRenamesNoProject(t *testing.T) {
 	}
 	if len(renamed) != 0 {
 		t.Errorf("renamed = %v, want none outside a project", renamed)
+	}
+}
+
+func TestExcludeNames(t *testing.T) {
+	t.Parallel()
+	skip := renamedOldSet([]manifest.Rename{{Old: "mockup-architect", New: "mockup-kit"}})
+	got := excludeNames([]string{"mockup-architect", "go-architect", "mockup-kit"}, skip)
+	if len(got) != 2 || got[0] != "go-architect" || got[1] != "mockup-kit" {
+		t.Fatalf("excludeNames = %v, want [go-architect mockup-kit]", got)
+	}
+	unchanged := excludeNames([]string{"go-architect"}, nil)
+	if len(unchanged) != 1 || unchanged[0] != "go-architect" {
+		t.Fatalf("excludeNames(nil) = %v, want [go-architect]", unchanged)
+	}
+}
+
+//nolint:paralleltest // t.Chdir forbids parallel tests
+func TestApplyRenamesDryRunReturnsOldNames(t *testing.T) {
+	writeProject(t)
+	index := source.Index{
+		Aliases: map[string]string{"hexagonal-arch": "hexagonal-architecture"},
+	}
+	got := applyRenames(nil, config.Config{}, nil, index, nil, updateOpts{dryRun: true}, io.Discard, io.Discard)
+	if !got["hexagonal-arch"] {
+		t.Fatalf("applyRenames dry-run = %v, want hexagonal-arch in set", got)
 	}
 }

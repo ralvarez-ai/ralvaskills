@@ -240,7 +240,7 @@ func runUpdateRegistry(cmd *cobra.Command, args []string, cfg config.Config, opt
 		return err
 	}
 
-	applyRenames(cmd, cfg, reg, index, targets, opts, out, errOut)
+	renamedOld := applyRenames(cmd, cfg, reg, index, targets, opts, out, errOut)
 
 	// A project's lock is its own record of what is resolved. Read it before
 	// deciding what is outdated: a lock that fell behind the links (a restored
@@ -256,6 +256,7 @@ func runUpdateRegistry(cmd *cobra.Command, args []string, cfg config.Config, opt
 	if len(args) == 0 {
 		namesToCheck = updatecheck.WithLockedNames(namesToCheck, locked)
 	}
+	namesToCheck = excludeNames(namesToCheck, renamedOld)
 
 	toUpdate, warnings := updatecheck.FindOutdated(
 		ctx, reg, index.Skills, namesToCheck, targets, cfg.RegistryCache(), locked,
