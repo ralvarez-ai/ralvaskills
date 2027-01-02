@@ -20,3 +20,12 @@ Follow-ups left intentionally open by the 2027-01-01 skills review (53 skills up
 - **Note:** Pass 2 fixed the `buf`, `uv`, `pytest`, `pytest-asyncio`, `axe-core`, `tailwindcss`, `node`, `PgBouncer`, and `Debezium` version drift (verified 2027-01-01) and all 6 previously untested scripts.
 
 Done when each ADR decision is accepted or rejected and accepted changes land with aliases and updated `gen-data.mjs` counts.
+
+Completed 2027-01-01 (ADR 0006):
+
+- Kept `aeo-reviewer` separate from `seo-reviewer`.
+- Renamed `mockup-architect` -> `mockup-kit` (v2.0.0) with `[aliases]` + `[alias_since]` entries in `registry/aliases.toml`.
+- Moved `storybook-architect` to `skills/frameworks/`.
+- Created `skills/media/` and moved 7 non-UI skills there (`brand-identity-designer`, `demo-deck-designer`, `demo-script-designer`, `explainer-designer`, `narration-writer`, `social-post-designer`, `svg-designer`).
+- Split `ui-ux-architect/{IDE,AI_UX}.md` into `skills/frontend/ide-ui-designer/` (v1.0.0) and `skills/frontend/ai-ux-designer/` (v1.0.0).
+- Updated `internal/config/catalog.toml`, `site/scripts/gen-data.mjs`, `AGENTS.md`, and `rsk-guide/REFERENCE.md` to 23 bundles (removed missing `llm-app` refs; added `backend`, `connectrpc`, `ts-web`, `web-review`, `static-site`, `video`).
