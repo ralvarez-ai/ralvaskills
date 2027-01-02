@@ -1,12 +1,12 @@
 ---
 name: manim-architect
-version: 1.3.4
+version: 1.3.5
 description: Manim Community 0.22 explainer scenes for formal objects that change shape (graphs, formulas, tables, traces) - LaTeX scaling, narration-timed base class and sections file, ordered cue checks, flow scenes, legibility budgets, teaching helpers, per-scene audio muxing, 1080p review renders, and key traps. Use when writing, structuring, rendering, or reviewing Manim scenes, standalone or inside Remotion.
 ---
 
 # Manim Architect
 
-Targets **Manim Community 0.22** on Python 3.13+, run with `uv`. Produces scene code and render scripts. What to teach and in which order is [explainer-designer](../../frontend/explainer-designer/SKILL.md); the words and the speech rate are [narration-writer](../../frontend/narration-writer/SKILL.md); a Remotion frame that embeds a clip or owns the final timing is [remotion-architect](../remotion-architect/SKILL.md). Code patterns, with the flow scenes, are in [RECIPES.md](RECIPES.md); objects kept across scenes, a worked number before a formula, a squared quantity drawn as a square and the draft sweep are in [TRAPS.md](TRAPS.md); pinned versions and system packages in [STACK.md](STACK.md); the library's scene classes, animation families, built-in sections and sound, and CLI flags in [FRAMEWORK.md](FRAMEWORK.md).
+Targets **Manim Community 0.22** on Python 3.13+, run with `uv`. Produces scene code and render scripts. What to teach and in which order is [explainer-designer](../../media/explainer-designer/SKILL.md); the words and the speech rate are [narration-writer](../../media/narration-writer/SKILL.md); a Remotion frame that embeds a clip or owns the final timing is [remotion-architect](../remotion-architect/SKILL.md). Code patterns, with the flow scenes, are in [RECIPES.md](RECIPES.md); objects kept across scenes, a worked number before a formula, a squared quantity drawn as a square and the draft sweep are in [TRAPS.md](TRAPS.md); pinned versions and system packages in [STACK.md](STACK.md); the library's scene classes, animation families, built-in sections and sound, and CLI flags in [FRAMEWORK.md](FRAMEWORK.md).
 
 ## 1. When Manim, when not
 

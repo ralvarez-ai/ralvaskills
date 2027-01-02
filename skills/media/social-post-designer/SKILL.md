@@ -1,6 +1,6 @@
 ---
 name: social-post-designer
-version: 1.2.0
+version: 1.2.1
 description: Spec-driven social media posts, carousels, stories and reels at volume - safe-zone rules, series rhythm, YAML/JSON specs rendered by HTML/CSS tokens, automated checks, critique rubric, captions, alt text and approval queue. Use when designing social templates, planning a feed or rendering posts from catalog data; not for brand identity or Remotion video.
 ---
 
@@ -9,8 +9,8 @@ description: Spec-driven social media posts, carousels, stories and reels at vol
 Posts are build output. The source is a small spec plus versioned templates and tokens; a renderer
 turns them into images or video. Companion skills:
 [brand-identity-designer](../brand-identity-designer/SKILL.md) for the identity,
-[mockup-architect](../mockup-architect/SKILL.md) for comparison galleries,
-[ui-ux-architect](../ui-ux-architect/SKILL.md) for accessibility,
+[mockup-kit](../../frontend/mockup-kit/SKILL.md) for comparison galleries,
+[ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md) for accessibility,
 [remotion-architect](../../frameworks/remotion-architect/SKILL.md) for motion and
 [docs-architect](../../workflows/docs-architect/SKILL.md) for dated review records.
 
@@ -59,9 +59,9 @@ device before committing a layout. Reels are H.264/AAC MP4, yuv420p, `+faststart
    fail on any console or page error. Chromium treats `file://` as an opaque origin, which breaks
    `<canvas>` `getImageData()` (corner-alpha checks: `SecurityError: Tainted canvases`) and
    cross-file `document.styleSheets` reads (axe/contrast), matching
-   [mockup-architect](../mockup-architect/SKILL.md). Emit PNG for review and JPEG for publishing
+   [mockup-kit](../../frontend/mockup-kit/SKILL.md). Emit PNG for review and JPEG for publishing
    from the same spec.
-4. Keep variants side by side in a dated [mockup-architect](../mockup-architect/SKILL.md) gallery
+4. Keep variants side by side in a dated [mockup-kit](../../frontend/mockup-kit/SKILL.md) gallery
    and compare like with like. Never hand-edit a rendered image.
 
 Small spec example (replace with the template's real fields):
@@ -180,8 +180,8 @@ and formulas are in [CHECKS.md](CHECKS.md).
 
 - [brand-identity-designer](../brand-identity-designer/SKILL.md) - palette, type, shape and logo
   tokens consumed by the templates.
-- [mockup-architect](../mockup-architect/SKILL.md) - dated galleries, `pv-bar`, static checks.
-- [ui-ux-architect](../ui-ux-architect/SKILL.md) - contrast, focus, motion and accessibility.
+- [mockup-kit](../../frontend/mockup-kit/SKILL.md) - dated galleries, `pv-bar`, static checks.
+- [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md) - contrast, focus, motion and accessibility.
 - [remotion-architect](../../frameworks/remotion-architect/SKILL.md) - animated reels and
   fitment or product reveals.
 - [docs-architect](../../workflows/docs-architect/SKILL.md) - review and ADR records.

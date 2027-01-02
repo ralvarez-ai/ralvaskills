@@ -4,7 +4,7 @@ Detailed command reference, bundle map, source/trust commands, and MCP server pr
 
 ## Bundle quick map
 
-Snapshot; the live list is `rsk catalog bundles` (17 bundles).
+Snapshot; the live list is `rsk catalog bundles` (23 bundles).
 
 | Bundle | Source | Use for |
 |---|---|---|
@@ -25,6 +25,12 @@ Snapshot; the live list is `rsk catalog bundles` (17 bundles).
 | `code-review` | local | Reviewer set: security, API contracts, performance, blast radius |
 | `android` | mixed | Native Android and Kotlin standards plus core upstream playbooks (`@android/skills`) |
 | `android-audit` | `@android/skills` | Upstream Android performance, security, and Play policy audit skills |
+| `backend` | local | Backend performance, Postgres scaling, and query design |
+| `connectrpc` | local | Go ConnectRPC services (Connect, gRPC, gRPC-Web) |
+| `ts-web` | local | TypeScript, React, Next.js, and Storybook frontend stack |
+| `web-review` | local | End-to-end web/app, SEO, AEO, hygiene, and test-suite audits |
+| `static-site` | local | Static and marketing sites (Astro, Hugo, landing-page specs) |
+| `video` | local | Teaching videos (explainer plans, narration, Remotion, Manim) |
 
 ## Skill sources and trust commands
 

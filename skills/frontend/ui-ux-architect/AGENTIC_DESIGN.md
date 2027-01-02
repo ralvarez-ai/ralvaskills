@@ -1,6 +1,6 @@
 # Agentic design, build, review and improve
 
-Running UI work as a generator and evaluator loop with evidence. Part of [SKILL.md](SKILL.md); companion to [app-planner](../app-planner/SKILL.md), [mockup-architect](../mockup-architect/SKILL.md) and [app-reviewer](../../quality/app-reviewer/SKILL.md). Sources checked 2026-12-18 (links at the end).
+Running UI work as a generator and evaluator loop with evidence. Part of [SKILL.md](SKILL.md); companion to [app-planner](../app-planner/SKILL.md), [mockup-kit](../mockup-kit/SKILL.md) and [app-reviewer](../../quality/app-reviewer/SKILL.md). Sources checked 2026-12-18 (links at the end).
 
 ## 1. Separate generation from evaluation
 
@@ -24,7 +24,7 @@ Nielsen Norman Group's AI-native lifecycle work makes the point directly: UX con
 1. **Research first.** Collect the product's own facts, platform guidelines and two or three real interface references; record sources and what each reference teaches.
 2. **Flows before screens.** Write the top flows and unhappy branches ([FLOW.md](FLOW.md)), derive the screen map, and give each route an archetype ([LAYOUT.md](LAYOUT.md#2-page-archetypes)).
 3. **State the direction and platform matrix.** Choose the visual direction ([VISUAL.md](VISUAL.md)), the target matrix ([PLATFORMS.md](PLATFORMS.md)) and the tokens; avoid unowned generic defaults such as a default system sans alone, timid evenly distributed colour or scattered micro-motion.
-4. **Draw the two or three hardest screens** with real content in a dated mockup round ([mockup-architect](../mockup-architect/SKILL.md)); offer variants through `pv-bar` and recommend one. One question per round.
+4. **Draw the two or three hardest screens** with real content in a dated mockup round ([mockup-kit](../mockup-kit/SKILL.md)); offer variants through `pv-bar` and recommend one. One question per round.
 5. **Define the token mapping** from DTCG or semantic source to CSS, Compose/SwiftUI or platform roles before implementation starts.
 
 ## 4. Build

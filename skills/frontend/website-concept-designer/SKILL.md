@@ -1,6 +1,6 @@
 ---
 name: website-concept-designer
-version: 2.1.1
+version: 2.1.2
 description: Pre-code website concept design - interactively walk six stages (purpose, audience, content, tone, visual direction, synthesis) to output 2-3 distinct concept directions with a URL-level sitemap and an 80-column ASCII homepage wireframe. Use when planning a new personal site, portfolio or landing page before code; apps use app-planner.
 ---
 
@@ -137,7 +137,7 @@ Every indexable URL appears once and is reachable; `[deferred]` sections get pla
 
 ## 9. ASCII homepage wireframe
 
-One per concept. Keep it **80 cols wide**, label regions in `[BRACKETS]`. Show hierarchy with box-drawing or simple dashes. Homepage only: interior pages and multi-breakpoint wireframes belong to [mockup-architect](../mockup-architect/SKILL.md)'s lo-fi wireframe mode once a concept is picked.
+One per concept. Keep it **80 cols wide**, label regions in `[BRACKETS]`. Show hierarchy with box-drawing or simple dashes. Homepage only: interior pages and multi-breakpoint wireframes belong to [mockup-kit](../mockup-kit/SKILL.md)'s lo-fi wireframe mode once a concept is picked.
 
 See the terminal/CLI portfolio example in [REFERENCE.md](REFERENCE.md#ascii-homepage-wireframe-example-9).
 
@@ -156,7 +156,7 @@ Wireframes are about **proportion and hierarchy**, not pixel layout. No colors, 
 
 Once the user picks one of the 2-3 concepts, the concept doc is the brief for:
 - [landing-page-designer](../landing-page-designer/SKILL.md) - for turning a product landing concept into self-contained HTML proposal rounds.
-- [mockup-architect](../mockup-architect/SKILL.md) - lo-fi wireframes for interior pages and multi-breakpoint screens, then high-fidelity rounds.
+- [mockup-kit](../mockup-kit/SKILL.md) - lo-fi wireframes for interior pages and multi-breakpoint screens, then high-fidelity rounds.
 - [ui-ux-architect](../ui-ux-architect/SKILL.md) - for tokens, components, accessibility, the four required states.
 - Official external `frontend-design` skill (where installed) - for the actual code if going production-grade.
 
@@ -166,6 +166,6 @@ The concept doc should be saved to the project repo (e.g. `docs/concept.md`) so 
 
 - [landing-page-designer](../landing-page-designer/SKILL.md) - downstream proposal rounds for product landing pages; this skill defines the upstream concept.
 - [ui-ux-architect](../ui-ux-architect/SKILL.md) - implementation-level standards; this skill feeds it the brief.
-- [demo-deck-designer](../demo-deck-designer/SKILL.md) - similar interactive walk-through structure, different domain.
-- [demo-script-designer](../demo-script-designer/SKILL.md) - narrative principles (audience-first, progressive reveal) apply to homepage copy too.
+- [demo-deck-designer](../../media/demo-deck-designer/SKILL.md) - similar interactive walk-through structure, different domain.
+- [demo-script-designer](../../media/demo-script-designer/SKILL.md) - narrative principles (audience-first, progressive reveal) apply to homepage copy too.
 - [seo-reviewer](../../quality/seo-reviewer/SKILL.md) - audits the shipped `sitemap.xml`, `robots.txt` and metadata post-build; the concept's sitemap is the checklist it measures against.

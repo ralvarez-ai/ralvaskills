@@ -1,16 +1,16 @@
 ---
 name: storybook-architect
-version: 0.6.1
+version: 0.6.2
 description: Storybook 11 standards - CSF3 stories, decorator and toolbar layers, play-function interaction tests, Vitest and a11y addons, MSW fixtures, visual regression, CI, and the agent skill/MCP surface. Use when writing or reviewing stories, configuring .storybook/, or deciding where UI proposals live.
 ---
 
 # Storybook Architecture
 
-Targets **Storybook 11** on **Node 22.12+** with TypeScript 5.9 or 6.x. Type-level rules live in [typescript-architect](../../languages/typescript-architect/SKILL.md), React component rules in [react-architect](../../frameworks/react-architect/SKILL.md), visual and accessibility standards in [ui-ux-architect](../ui-ux-architect/SKILL.md). This skill owns stories, the `.storybook/` configuration and where stories live. See [STACK.md](STACK.md) for pinned dependencies and [RECIPES.md](RECIPES.md) for working configs.
+Targets **Storybook 11** on **Node 22.12+** with TypeScript 5.9 or 6.x. Type-level rules live in [typescript-architect](../../languages/typescript-architect/SKILL.md), React component rules in [react-architect](../../frameworks/react-architect/SKILL.md), visual and accessibility standards in [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md). This skill owns stories, the `.storybook/` configuration and where stories live. See [STACK.md](STACK.md) for pinned dependencies and [RECIPES.md](RECIPES.md) for working configs.
 
 ## 1. Where Storybook belongs
 
-- **Library Storybook for every shared UI kit**, and an **app Storybook** for multi-route apps. The app one unifies kit primitives, domain components, states and live style/shell comparisons instead of proliferating HTML mockups ([mockup-architect](../mockup-architect/SKILL.md)).
+- **Library Storybook for every shared UI kit**, and an **app Storybook** for multi-route apps. The app one unifies kit primitives, domain components, states and live style/shell comparisons instead of proliferating HTML mockups ([mockup-kit](../../frontend/mockup-kit/SKILL.md)).
 - Once an app adopts Storybook, **new UI proposals go there**, not into `mockups/`. Cap temporary redesign lab files (`stories/labs/<round>/`): every lab kit or proposal file carries a backlog item that deletes the folder once the decision lands (prefer small per-proposal files over monoliths). Delete losing proposal stories after the decision lands; Git keeps history.
 - Keep permanent stories for **shipped components and required states** only. A story that exists to show a discarded direction is clutter.
 - Storybook is **dev tooling**: it never enters the production bundle, and its static output is never committed.

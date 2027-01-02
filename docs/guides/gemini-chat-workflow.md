@@ -27,12 +27,12 @@ OpenCode coding sessions keep their context and prompt cache focused on reposito
    clients in `ralvapass` (`ralvapass oauth resource` / `ralvapass oauth client`), paste Client ID +
    Secret under Additional settings, and prefer `/mcp/readonly` for Scheduled Actions and Q&A.
 
-## 2. Gemini Canvas → `mockup-architect` Handoff
+## 2. Gemini Canvas → `mockup-kit` Handoff
 
 1. **Explore in Gemini Canvas:** iterate rapidly on information architecture, flow, and interactive
    HTML/React prototypes from desktop or mobile.
 2. **Freeze/port chosen concepts locally:** once a concept is selected, convert it in the target
-   repository using `mockup-architect`:
+   repository using `mockup-kit`:
    - Place the proposal under a dated `mockups/` folder and register it in the gallery index.
    - Replace ad-hoc CSS with `@ralvarez-ts/tokens` variables and mount `pv-bar` (palette, corners,
      accent, mark variants persisted in `data-*`, `localStorage`, and `?query`).

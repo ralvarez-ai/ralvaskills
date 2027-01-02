@@ -1,6 +1,6 @@
 ---
 name: kotlin-architect
-version: 1.5.0
+version: 1.5.1
 description: Kotlin 2.5 language and toolchain standards - K2 compiler, explicit API and null safety, sealed errors, structured concurrency and Flow, kotlinx.serialization, Gradle Kotlin DSL and version catalogs, KSP, ktlint and detekt, KMP-ready day-one library choices and seams. Use when writing, reviewing or scaffolding Kotlin JVM or multiplatform code.
 ---
 
@@ -109,7 +109,7 @@ Language and toolchain conventions for Kotlin services, CLIs, libraries and mult
 
 Out of scope for the language layer - see:
 - [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md) (and [MOBILE.md](../../frontend/ui-ux-architect/MOBILE.md)) for navigation, reach, gestures, surfaces, keyboard, and mobile accessibility.
-- [mockup-architect](../../frontend/mockup-architect/SKILL.md) for the dated HTML mockup workflow, tokens, `pv-bar` axes, and device frames (360dp Android / 390 iOS / 1440px desktop).
+- [mockup-kit](../../frontend/mockup-kit/SKILL.md) for the dated HTML mockup workflow, tokens, `pv-bar` axes, and device frames (360dp Android / 390 iOS / 1440px desktop).
 - [android-architect](../../frameworks/android-architect/SKILL.md) for Jetpack Compose theme role mapping, `@Preview` + Paparazzi/Roborazzi catalogues, and OS redesign boundaries (system bars, splash, notifications, widgets, system chrome).
 
 ## 12. Out of scope

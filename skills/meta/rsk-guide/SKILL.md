@@ -1,6 +1,6 @@
 ---
 name: rsk-guide
-version: 0.8.0
+version: 0.8.1
 description: "Operator's guide to the rsk CLI: .rsk/ manifests (new, install, pin, update, sync), sources and trust, tool permissions, bundles, global installs, and rsk mcp. Use when mentioning rsk, installing or pinning skills, configuring sources, or starting a project."
 ---
 

@@ -1,12 +1,12 @@
 ---
 name: remotion-architect
-version: 1.3.1
+version: 1.3.2
 description: Remotion 4.0.542 programmatic video - compositions, frame-deterministic animation (interpolate, spring), Sequence/Series/TransitionSeries timing, assets and fonts, Zod props and calculateMetadata, Studio, CLI/SSR/Lambda rendering, licensing. Includes a guide for explainer videos (scene kinds, A/B variants, flow scenes drawn with SVG, a legibility floor, embedding a Manim clip). Use when building, structuring, rendering, or reviewing a Remotion video project.
 ---
 
 # Remotion Architect
 
-Targets **Remotion 4.0.542** (React, TypeScript). Produces real Remotion source - `Root.tsx`, composition components, render scripts - not a storyboard or script document (for that, see [demo-script-designer](../../frontend/demo-script-designer/SKILL.md)). Project skeletons and render recipes in [RECIPES.md](RECIPES.md); explainer videos, scene kinds, variants and embedding Manim clips in [EXPLAINERS.md](EXPLAINERS.md); pinned versions in [STACK.md](STACK.md). General React conventions (hooks, component structure) defer to [react-architect](../react-architect/SKILL.md).
+Targets **Remotion 4.0.542** (React, TypeScript). Produces real Remotion source - `Root.tsx`, composition components, render scripts - not a storyboard or script document (for that, see [demo-script-designer](../../media/demo-script-designer/SKILL.md)). Project skeletons and render recipes in [RECIPES.md](RECIPES.md); explainer videos, scene kinds, variants and embedding Manim clips in [EXPLAINERS.md](EXPLAINERS.md); pinned versions in [STACK.md](STACK.md). General React conventions (hooks, component structure) defer to [react-architect](../react-architect/SKILL.md).
 
 ## 1. Mental model
 
@@ -98,7 +98,7 @@ Remotion is source-available, **not** plain MIT: individuals and eligible small 
 
 ## 11. Explainer and teaching videos
 
-When the video teaches, plan it with [explainer-designer](../../frontend/explainer-designer/SKILL.md) (scene rule, provenance chips, content file, cues, versions, look check), write its words with [narration-writer](../../frontend/narration-writer/SKILL.md), and read [EXPLAINERS.md](EXPLAINERS.md) for the Remotion side: scenes as a union of kinds with optional `a`/`b` variants, a `style` prop whose default is the old look, charts wired through the schema, flow scenes (an arrow that draws itself, a packet that travels, a check list with a bounce), a legibility floor, embedding a Manim clip ([manim-architect](../manim-architect/SKILL.md)), and render pitfalls. How a scene looks and moves is [VISUAL.md](../../frontend/explainer-designer/VISUAL.md).
+When the video teaches, plan it with [explainer-designer](../../media/explainer-designer/SKILL.md) (scene rule, provenance chips, content file, cues, versions, look check), write its words with [narration-writer](../../media/narration-writer/SKILL.md), and read [EXPLAINERS.md](EXPLAINERS.md) for the Remotion side: scenes as a union of kinds with optional `a`/`b` variants, a `style` prop whose default is the old look, charts wired through the schema, flow scenes (an arrow that draws itself, a packet that travels, a check list with a bounce), a legibility floor, embedding a Manim clip ([manim-architect](../manim-architect/SKILL.md)), and render pitfalls. How a scene looks and moves is [VISUAL.md](../../media/explainer-designer/VISUAL.md).
 
 ## 12. Anti-patterns and review checklist
 

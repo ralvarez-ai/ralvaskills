@@ -1,6 +1,6 @@
 ---
 name: svg-designer
-version: 1.1.1
+version: 1.1.2
 description: Pure-vector SVG craft for brand marks, icons and diagrams - integer viewBox geometry, font-to-path outlining, evenodd cutouts, circular-crop avatar math, light/dark/mono variants, sanitized delivery, PNG export and stdlib SVG linting. Use when authoring, auditing, optimizing or exporting SVG logos, icons, badges or technical diagrams.
 ---
 
@@ -9,9 +9,9 @@ description: Pure-vector SVG craft for brand marks, icons and diagrams - integer
 Produces clean, deterministic, pure-vector SVG assets that scale from a 16 px favicon to print,
 survive circular crops and dark grounds, and ship without hidden font or security traps.
 Companion skills: [brand-identity-designer](../brand-identity-designer/SKILL.md) for identity
-strategy and logo rounds, [mockup-architect](../mockup-architect/SKILL.md) for comparison
-galleries, [ui-ux-architect](../ui-ux-architect/SKILL.md) for accessible interface icons,
-[motion-designer](../motion-designer/SKILL.md) for SVG animation choreography, and
+strategy and logo rounds, [mockup-kit](../../frontend/mockup-kit/SKILL.md) for comparison
+galleries, [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md) for accessible interface icons,
+[motion-designer](../../frontend/motion-designer/SKILL.md) for SVG animation choreography, and
 [social-post-designer](../social-post-designer/SKILL.md) for template usage. Code skeletons and
 outlining notes live in [RECIPES.md](RECIPES.md).
 
@@ -116,11 +116,11 @@ python3 scripts/check_svg.py path/to/logos
 
 - [brand-identity-designer](../brand-identity-designer/SKILL.md) - identity audit, token roles,
   four logo roles, contrast checks and ADR handoff.
-- [mockup-architect](../mockup-architect/SKILL.md) - dated comparison pages for mark variants
+- [mockup-kit](../../frontend/mockup-kit/SKILL.md) - dated comparison pages for mark variants
   and real-pixel previews.
-- [ui-ux-architect](../ui-ux-architect/SKILL.md) - icon contrast (3:1 SC 1.4.11) and focus/a11y
+- [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md) - icon contrast (3:1 SC 1.4.11) and focus/a11y
   rules in interactive UI.
-- [motion-designer](../motion-designer/SKILL.md) - stroke-draw (`pathLength="1"`) and
+- [motion-designer](../../frontend/motion-designer/SKILL.md) - stroke-draw (`pathLength="1"`) and
   `transform-box: fill-box` SVG animation discipline.
 - [social-post-designer](../social-post-designer/SKILL.md) - inline/exported logo use inside
   post templates and avatars.

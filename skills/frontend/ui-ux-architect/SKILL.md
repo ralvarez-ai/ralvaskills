@@ -1,6 +1,6 @@
 ---
 name: ui-ux-architect
-version: 1.14.1
+version: 1.15.0
 description: UI/UX standards for web, mobile and desktop - layout, visual hierarchy, flows, motion, WCAG 2.2 AA, design tokens, four states, adaptive platforms, mobile craft, agentic AI UX and browser IDEs. Use when designing, building or reviewing screens, flows, components or cross-platform design systems. Audit running apps with app-reviewer.
 ---
 
@@ -23,8 +23,8 @@ Each ends with review checks. For a whole screen, read every file the work touch
 | Mobile and native app craft: navigation model, thumb reach, gestures, sheets, phone forms, keyboard, offline states, mobile accessibility, device verification | [MOBILE.md](MOBILE.md) |
 | Platform and form factor: web phone/tablet/desktop, Android, iOS/iPadOS, macOS, Windows/Linux, cross-platform; size classes, insets, input, token mapping | [PLATFORMS.md](PLATFORMS.md) |
 | Agentic loop: separate generator and evaluator, criteria, context, build/review/improve | [AGENTIC_DESIGN.md](AGENTIC_DESIGN.md) |
-| Agentic AI product UX: supervision over chat, modes, autonomy dial, HITL checkpoints, steering, rewind, context chips, streaming scroll | [AI_UX.md](AI_UX.md) |
-| Browser IDE and file-editor craft: engine choice, multi-pane shell, safety signaling, Tab focus-trap escape, optimistic merge, inline diffs, forced-colors | [IDE.md](IDE.md) |
+| Agentic AI product UX: supervision over chat, modes, autonomy dial, HITL checkpoints, steering, rewind, context chips, streaming scroll | [ai-ux-designer](../ai-ux-designer/SKILL.md) |
+| Browser IDE and file-editor craft: engine choice, multi-pane shell, safety signaling, Tab focus-trap escape, optimistic merge, inline diffs, forced-colors | [ide-ui-designer](../ide-ui-designer/SKILL.md) |
 
 To audit an existing site or app end to end, use [app-reviewer](../../quality/app-reviewer/SKILL.md); to plan a new one, [app-planner](../app-planner/SKILL.md).
 
@@ -93,7 +93,7 @@ Rules in [LAYOUT §6](LAYOUT.md#6-responsive). Mobile-first; touch targets 44×4
 
 ## 4b. Agentic design loop
 
-Define criteria before generating, keep generation and evaluation in separate roles, give the agent the product's flows, platform matrix, tokens and real content as context, and evaluate the running product with screenshots and flows rather than source claims: [AGENTIC_DESIGN.md](AGENTIC_DESIGN.md). `AGENTIC_DESIGN.md` governs *designing with agents*; for *interfaces inside agentic products*, read [AI_UX.md](AI_UX.md), and for *browser IDEs and file-editor craft*, read [IDE.md](IDE.md).
+Define criteria before generating, keep generation and evaluation in separate roles, give the agent the product's flows, platform matrix, tokens and real content as context, and evaluate the running product with screenshots and flows rather than source claims: [AGENTIC_DESIGN.md](AGENTIC_DESIGN.md). `AGENTIC_DESIGN.md` governs *designing with agents*; for *interfaces inside agentic products*, read [ai-ux-designer](../ai-ux-designer/SKILL.md), and for *browser IDEs and file-editor craft*, read [ide-ui-designer](../ide-ui-designer/SKILL.md).
 
 ## 5. The four required states - loading, error, empty, success
 
@@ -162,13 +162,13 @@ Where a project sits informs how much investment is justified. Five levels from 
 
 - **Start at Level 1** (shared primitives in `components/ui/`) for any non-throwaway project.
 - **Climb to Level 2** (centralized tokens) when more than one developer touches styles.
-- **Level 4 has two tiers:** a **Library Storybook / `:catalog`** for every shared UI kit (web or Compose), and an **App Storybook / `:catalog`** for multi-route apps to unify kit primitives, domain components, states, and live style/shell comparisons instead of proliferating HTML mockups ([mockup-architect](../mockup-architect/SKILL.md)).
+- **Level 4 has two tiers:** a **Library Storybook / `:catalog`** for every shared UI kit (web or Compose), and an **App Storybook / `:catalog`** for multi-route apps to unify kit primitives, domain components, states, and live style/shell comparisons instead of proliferating HTML mockups ([mockup-kit](../mockup-kit/SKILL.md)).
 
 ## 12. Cross-skill ties
 
 - [kotlin-architect](../../languages/kotlin-architect/SKILL.md#11-ui-mockups-and-redesign-limits) - Compose token mapping, Android mockups and redesign limits. Design rules live here ([MOBILE.md](MOBILE.md)); that section keeps the mockup workflow.
 - [android-architect](../../frameworks/android-architect/SKILL.md) - Compose mechanics, theming APIs, TalkBack semantics and the Roborazzi matrix that implement the rules in [MOBILE.md](MOBILE.md) and [PLATFORMS.md](PLATFORMS.md).
-- [mockup-architect](../mockup-architect/SKILL.md) - mockup rounds, native screenshot baselines and verification.
+- [mockup-kit](../mockup-kit/SKILL.md) - mockup rounds, native screenshot baselines and verification.
 - [app-planner](../app-planner/SKILL.md) and [app-reviewer](../../quality/app-reviewer/SKILL.md) - planning and the evaluation/review loop.
 - [react-architect](../../frameworks/react-architect/SKILL.md) - client component patterns, hooks, state. This skill is what they render.
 - [nextjs-architect](../../frameworks/nextjs-architect/SKILL.md) - server-component shells, server actions, image / font / metadata APIs.

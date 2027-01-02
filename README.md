@@ -68,16 +68,22 @@ Skills are grouped by what they shape. Every folder with a `SKILL.md` is a skill
 - **`website-concept-designer`** — Pre-code website concepting: purpose, audience, content inventory, tone, visual archetype, structure; outputs 2-3 concept directions plus an ASCII homepage wireframe. Hands off to `ui-ux-architect` / `frontend-design`.
 - **`app-planner`** — Plan a website, web, desktop or native app before building: requirements, top flows, screen map, platform/form-factor matrix and layouts, static vs SSR vs SPA, framework choice, boundaries, data and state, auth, quality budgets and delivery order.
 - **`landing-page-designer`** — Landing-page proposals as self-contained HTML grounded in the product's code, real captures and brand: one memorable device per page, a choreographed hero film, accessibility.
-- **`mockup-architect`** — Mockups as self-contained HTML in dated folders, with the fixed preview bar (palette, corners, accent, mark) driven by data attributes and `?query` so variants are reproducible.
-- **`storybook-architect`** — Storybook 11 standards: CSF3 stories, decorator and toolbar layers, `play` interaction tests, Vitest and a11y addons, MSW fixtures, frozen-clock and iframe breakpoint previews, visual regression, CI, and the agent skill/MCP surface.
+- **`mockup-kit`** — Mockups as self-contained HTML in dated folders, with the fixed preview bar (palette, corners, accent, mark) driven by data attributes and `?query` so variants are reproducible.
+- **`ide-ui-designer`** — Accessible, responsive browser IDE and code-editor UI craft: CodeMirror 6 vs Monaco, multi-pane topology, mode separation, Tab focus-trap escape, optimistic merge, inline diffs, forced-colors contrast.
+- **`ai-ux-designer`** — Agentic AI product UX: supervision over chat, Ask/Plan/Agent/Debug modes, autonomy dial, risk-tiered HITL approvals, untrusted model-output rendering, live tool traces, steering, rewind, and context chips.
+- **`motion-designer`** — Cross-surface motion systems and web animation: surface-to-tooling matrix, semantic tokens, GPU-only performance, SVG/scroll choreography, pure-CSS motion sandboxes, reduced-motion and frame-0 gates.
+
+### `media/` — Brand, graphics, decks, and video
+
 - **`brand-identity-designer`** — Visual identity and logo systems: evidence audit, palette, type and shape tokens, dated lockup and short-mark rounds at real sizes, contrast and rights checks, vector masters and ADR handoff.
 - **`social-post-designer`** — Spec-driven social posts, carousels, stories and reels at volume: formats and safe zones, series rhythm, HTML/CSS token templates, automated checks, critique rubric, captions, alt text and approval queue.
 - **`svg-designer`** — Pure-vector SVG craft for brand marks, icons and diagrams: integer `viewBox`, programmatic font-to-path outlining, `evenodd` cutouts, circular-crop avatar math, accessible/sanitized delivery, deterministic PNG export and `check_svg.py`.
-- **`motion-designer`** — Cross-surface motion systems and web animation: surface-to-tooling matrix, semantic tokens, GPU-only performance, SVG/scroll choreography, pure-CSS motion sandboxes, reduced-motion and frame-0 gates.
 - **`demo-deck-designer`** — Slide-deck specifications in markdown: content distribution across slides, within-slide organization, layout from a fixed catalog. Outputs `.md` only.
 - **`demo-script-designer`** — Presenter-centric demo scripts with narrative flow, visual-cue mapping, progressive capability reveals.
 - **`explainer-designer`** — Engine-independent design of teaching videos: one idea per scene, drawings cued to narration phrases, sourced facts, maturity tags, A/B versions and a contact-sheet look check.
 - **`narration-writer`** — Narration and on-screen text for explainer videos in controlled STE-style English: short active sentences, glossary, word budgets, audio-length gates and a lint script.
+
+_Note: `storybook-architect` now lives under `frameworks/`._
 
 ### `design/` — architectural patterns
 

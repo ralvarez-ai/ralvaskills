@@ -1,6 +1,6 @@
 ---
 name: brand-identity-designer
-version: 1.1.0
+version: 1.1.1
 description: Visual identity and logo system design in dated proposal rounds - audit legacy assets, define palette, type and shape tokens, iterate lockups and short marks at small sizes, test contrast, clear space and rights, export vector masters and record ADRs. Use when auditing a brand, creating or refining a logo, choosing tokens or writing usage rules.
 ---
 
@@ -8,9 +8,9 @@ description: Visual identity and logo system design in dated proposal rounds - a
 
 Produces an identity system a human can compare and approve: evidence from existing assets,
 tokens, vector masters, usage rules and an ADR for decisions that are hard to reverse. Works
-with [mockup-architect](../mockup-architect/SKILL.md) for dated galleries. Companion skills:
+with [mockup-kit](../../frontend/mockup-kit/SKILL.md) for dated galleries. Companion skills:
 `frontend-design` (an official external skill, where installed) for distinctive visual direction, [svg-designer](../svg-designer/SKILL.md)
-for vector master hygiene, outlining and linting, [ui-ux-architect](../ui-ux-architect/SKILL.md)
+for vector master hygiene, outlining and linting, [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md)
 for accessibility and token implementation, [docs-architect](../../workflows/docs-architect/SKILL.md)
 for ADRs, and [social-post-designer](../social-post-designer/SKILL.md) for templates that use
 the tokens.
@@ -67,7 +67,7 @@ the tokens.
 
 - Cover four roles, not many variations of one: vertical lockup, horizontal lockup, short
   mark and one-colour mark. Each role has one use and one minimum size.
-- Work in rounds with [mockup-architect](../mockup-architect/SKILL.md): dated folder, one
+- Work in rounds with [mockup-kit](../../frontend/mockup-kit/SKILL.md): dated folder, one
   `index.html` gallery, `pv-bar` axes for ground or context, one recommendation with a reason
   and a short round README. Show at most three directions per round unless the owner asks for
   more.
@@ -123,9 +123,9 @@ with no 0 on distinctiveness, small-size legibility, rights or vector quality.
 
 - [svg-designer](../svg-designer/SKILL.md) - pure-vector master rules, font outlining,
   avatar crop math, `check_svg.py` security/quality gate and deterministic PNG exports.
-- [mockup-architect](../mockup-architect/SKILL.md) - dated comparison pages, preview bar and
+- [mockup-kit](../../frontend/mockup-kit/SKILL.md) - dated comparison pages, preview bar and
   static verification.
-- [ui-ux-architect](../ui-ux-architect/SKILL.md) - accessible tokens, roles and component
+- [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md) - accessible tokens, roles and component
   states.
 - [social-post-designer](../social-post-designer/SKILL.md) - templates and specs that consume
   the identity.

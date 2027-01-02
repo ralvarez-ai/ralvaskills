@@ -164,7 +164,7 @@ Every async surface needs **loading / error / empty / success**. Concrete shapes
 - **Level 4 splits into two tiers:**
   - **Library Storybook / `:catalog`:** standard for every shared UI library (all primitives, variants, states and a11y). On web: `apps/storybook/` or `demo/.storybook/`; on Android/Compose: a non-published `:catalog` module + `@Preview` multipreviews + Roborazzi.
   - **App Storybook / `:catalog`:** recommended for any multi-route product app to unify kit primitives, domain components, required states and live layout/shell/style comparisons via toolbar globals (theme, style layer, palette, density, viewport) instead of parallel HTML mockups. On Vite apps with `vite-plugin-pwa`, strip the PWA plugin in `viteFinal`; keep experimental style layers in `.storybook/preview.css` so app styles stay untouched until decided. On Compose (especially AGP 9 / Kotlin 2.5), prefer a plain debug-only `:catalog` module + `@Preview` + Roborazzi over KSP-based browsers that lag behind new toolchains.
-- **Anti-clutter rule:** keep permanent stories/catalog screens for real components and states; delete losing proposal stories/screens once a decision lands (Git keeps history). See `mockup-architect`.
+- **Anti-clutter rule:** keep permanent stories/catalog screens for real components and states; delete losing proposal stories/screens once a decision lands (Git keeps history). See `mockup-kit`.
 
 ## 5. Accessibility testing setup
 

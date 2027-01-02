@@ -1,6 +1,12 @@
-# Browser IDE and file-editor craft
+---
+name: ide-ui-designer
+version: 1.0.0
+description: "Accessible, responsive browser IDE and code-editor UI craft: CodeMirror 6 vs Monaco, multi-pane shell, mode separation, Tab focus-trap escape, optimistic merge, inline diffs, forced-colors contrast. Use when designing or reviewing web IDEs, editors, or developer workspaces."
+---
 
-How to structure accessible, responsive, high-density browser IDEs and code editors. Part of [SKILL.md](SKILL.md); complements [LAYOUT.md](LAYOUT.md), [FLOW.md](FLOW.md) and [AI_UX.md](AI_UX.md).
+# Browser IDE and File-Editor UI Craft
+
+How to structure accessible, responsive, high-density browser IDEs and code editors. Complements [ui-ux-architect](../ui-ux-architect/SKILL.md) (layout, flow, visual floor) and [ai-ux-designer](../ai-ux-designer/SKILL.md) (agentic interfaces inside editors).
 
 ## 1. Engine selection and lazy loading
 

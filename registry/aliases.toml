@@ -23,6 +23,7 @@ demo-script-architect          = "demo-script-designer"
 ml-conference-paper-architect  = "ml-paper-format"
 web-app-planner               = "app-planner"
 web-app-reviewer              = "app-reviewer"
+mockup-architect              = "mockup-kit"
 
 # Window refreshed at v3.11.0 (see docs/backlog/done/96x2s8-*); warns at
 # v3.13.0 and fails task registry:check at v3.14.0.
@@ -36,5 +37,6 @@ demo-script-architect          = "3.11.0"
 ml-conference-paper-architect  = "3.11.0"
 web-app-planner               = "3.11.0"
 web-app-reviewer              = "3.11.0"
+mockup-architect              = "3.11.0"
 
 [retired]

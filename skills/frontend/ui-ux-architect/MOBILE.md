@@ -78,7 +78,7 @@ Platform guidance checked 2026-12-20 against Material 3, Apple HIG and WCAG 2.2 
 ## 9. Verification on a device
 
 - Walk the top flow with the keyboard open, in landscape, one-handed, at 200% font scale, with TalkBack or VoiceOver on, on airplane mode, and in split-screen or a foldable posture.
-- Screenshot baselines: Roborazzi for Compose (`android-architect` §8), the native baseline workflow in [mockup-architect](../mockup-architect/SKILL.md), `toHaveScreenshot` for mobile web.
+- Screenshot baselines: Roborazzi for Compose (`android-architect` §8), the native baseline workflow in [mockup-kit](../mockup-kit/SKILL.md), `toHaveScreenshot` for mobile web.
 - **A real device before sign-off** for gestures, back stack, keyboard, haptics and notifications; an emulator is not evidence for those.
 
 ## Review checks

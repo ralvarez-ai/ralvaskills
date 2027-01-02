@@ -1,6 +1,6 @@
 ---
-name: mockup-architect
-version: 1.9.2
+name: mockup-kit
+version: 2.0.0
 description: Standards for self-contained HTML UI mockups - dated folders, shared asset library, CSS tokens, pv-bar variant switcher, lifecycle rules, lo-fi wireframes, native screenshot baselines and static verification (check_mockups.py, snapshot.py). Use when wireframing, drawing, comparing, retrofitting or cleaning up UI mockups and proposals.
 ---
 

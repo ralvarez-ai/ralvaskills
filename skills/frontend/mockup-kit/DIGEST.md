@@ -1,4 +1,4 @@
-# mockup-architect (digest)
+# mockup-kit (digest)
 
 Self-contained HTML UI mockups: dated folders, shared assets, CSS tokens, `pv-bar`, lo-fi wireframes, lifecycle, verification.
 
@@ -13,4 +13,4 @@ Self-contained HTML UI mockups: dated folders, shared assets, CSS tokens, `pv-ba
 ## Hard constraints
 - Never import app code or edit app source from mockups; never edit completed rounds; never click in verification scripts (use `?query` URLs).
 
-Full guide: invoke the mockup-architect skill.
+Full guide: invoke the mockup-kit skill.

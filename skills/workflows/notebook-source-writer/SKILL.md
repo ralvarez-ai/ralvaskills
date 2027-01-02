@@ -1,6 +1,6 @@
 ---
 name: notebook-source-writer
-version: 1.4.0
+version: 1.4.1
 description: Turn a repository into grounded Markdown sources for Gemini Notebook (NotebookLM) video and audio overviews - one idea per doc, pipelines, code and design ideas with path:line citations, provenance labels, glossary, narrative arc, prompt pack and a stdlib validator. Use when asked to build NotebookLM or Gemini Notebook source docs, explain a repo's pipelines or code for learning, or create a repo-to-video source pack.
 ---
 
@@ -10,7 +10,7 @@ Turns a repository into a small corpus of Markdown source documents that teach i
 
 NotebookLM answers and cites only from the uploaded sources: a vague source produces a generic video, a grounded corpus a specific one. Source design comes first, prose second.
 
-Related skills: [explainer-designer](../../frontend/explainer-designer/SKILL.md) designs a video scene plan, [narration-writer](../../frontend/narration-writer/SKILL.md) writes controlled narration, [docs-architect](../docs-architect/SKILL.md) owns project docs, [study-artifact-builder](../../academic/study-artifact-builder/SKILL.md) builds an interactive HTML study file. Templates, prompt pack and validator reference are in [RECIPES.md](RECIPES.md); the checker is `scripts/check_corpus.py`.
+Related skills: [explainer-designer](../../media/explainer-designer/SKILL.md) designs a video scene plan, [narration-writer](../../media/narration-writer/SKILL.md) writes controlled narration, [docs-architect](../docs-architect/SKILL.md) owns project docs, [study-artifact-builder](../../academic/study-artifact-builder/SKILL.md) builds an interactive HTML study file. Templates, prompt pack and validator reference are in [RECIPES.md](RECIPES.md); the checker is `scripts/check_corpus.py`.
 
 ## 1. Mental model
 
@@ -63,7 +63,7 @@ Every source doc uses the same skeleton (template in [RECIPES.md](RECIPES.md#3-s
 Rules for the prose:
 
 - **Define a term before using it.** First use names it, the glossary repeats it.
-- **Concrete nouns, active verbs, short sentences.** Prefer the controlled register of [narration-writer](../../frontend/narration-writer/SKILL.md).
+- **Concrete nouns, active verbs, short sentences.** Prefer the controlled register of [narration-writer](../../media/narration-writer/SKILL.md).
 - **Explain why before how.** A step list without a reason is a transcript, not a lesson.
 - **Show only decisive code.** Short excerpts, never whole files or functions; say what to notice before the excerpt and what it means after it.
 - **Numbers carry a unit, a base and a source.** No unsourced benchmarks or counts.
@@ -93,7 +93,7 @@ Every non-obvious claim carries one of these labels in prose or in a short tag:
 - **Give each doc an arc:** hook, mechanism, twist, consequence, recap. The twist is the non-obvious detail that makes the video worth watching.
 - **Write quotable definitions and a recap sentence.** A synthesizer lifts clean sentences; give it good ones.
 - **Explain each abstraction with one concrete example** from the repository (a real request, file, record or test).
-- **Do not write the video script or scene plan here.** Prose stays narration-ready; the prompt pack steers NotebookLM, and [explainer-designer](../../frontend/explainer-designer/SKILL.md) takes over if the video is later built by hand.
+- **Do not write the video script or scene plan here.** Prose stays narration-ready; the prompt pack steers NotebookLM, and [explainer-designer](../../media/explainer-designer/SKILL.md) takes over if the video is later built by hand.
 - **Pick the format for the kind of video, then the look.** Use `Cinematic` for a story-driven overview; use `Explainer` with a fixed 2D Visual Style (`Whiteboard`, `Classic` or `Custom`) when the video is mostly pipelines, mechanisms and numbers and you want a repeatable diagram-led look. Whichever format runs, put the look and the visual-form mapping in the steering prompt (section 7).
 
 ## 7. Formats, styles and visual steering
@@ -152,7 +152,7 @@ Do not upload the repository, README dumps or code files as sources; the corpus 
 ## 11. Out of scope
 
 - Project docs, ADRs, plans and backlog -> [docs-architect](../docs-architect/SKILL.md)
-- Video scene plan and visual design -> [explainer-designer](../../frontend/explainer-designer/SKILL.md)
-- Narration script and voiceover wording -> [narration-writer](../../frontend/narration-writer/SKILL.md)
+- Video scene plan and visual design -> [explainer-designer](../../media/explainer-designer/SKILL.md)
+- Narration script and voiceover wording -> [narration-writer](../../media/narration-writer/SKILL.md)
 - Interactive HTML study artifact -> [study-artifact-builder](../../academic/study-artifact-builder/SKILL.md)
-- Slide decks -> [demo-deck-designer](../../frontend/demo-deck-designer/SKILL.md)
+- Slide decks -> [demo-deck-designer](../../media/demo-deck-designer/SKILL.md)

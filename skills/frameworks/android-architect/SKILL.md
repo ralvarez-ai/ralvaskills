@@ -1,6 +1,6 @@
 ---
 name: android-architect
-version: 1.9.0
+version: 1.9.1
 description: Native Android and Jetpack Compose standards - AGP 9 built-in Kotlin, Compose BOM and SDK pairing, core library desugaring, KMP-ready day-one library choices and platform boundaries, Room with SQLCipher and schema export, Keystore AES-GCM and Tink (no EncryptedSharedPreferences), OIDC PKCE and Credential Manager passkeys, WorkManager, Glance widgets, Play Vitals and GlitchTip, Roborazzi matrix and TalkBack accessibility. Use when scaffolding, writing, or reviewing native Android Kotlin apps.
 ---
 
@@ -97,6 +97,6 @@ Design rules for a mobile screen live in [ui-ux-architect MOBILE.md](../../front
 
 - **Kotlin language rules, K2, coroutines, serialization, KSP, ktlint/detekt, OpenAPI codegen** -> [kotlin-architect](../../languages/kotlin-architect/SKILL.md).
 - **Wails v3 WebView Android shells** -> [wails-architect](../wails-architect/SKILL.md).
-- **Cross-platform shapes, mockups, and visual audits** -> [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md) and [mockup-architect](../../frontend/mockup-architect/SKILL.md).
+- **Cross-platform shapes, mockups, and visual audits** -> [ui-ux-architect](../../frontend/ui-ux-architect/SKILL.md) and [mockup-kit](../../frontend/mockup-kit/SKILL.md).
 - **HTTP API contracts and backend auth endpoints** -> [rest-api-architect](../../protocols/rest-api-architect/SKILL.md).
 - **Deep diagnostic, migration, and security playbooks** (`r8-analyzer`, `anr-audit-and-fix`, `bitmap-memory-analyzer`, `edge-to-edge`, `android-intent-security`, `android-jni-security`, `android-permissions-security`, `play-policy-insights`, `testing-setup`, `android-profiler`) -> upstream `@android/skills` (`rsk source add @android/skills`, then `rsk source trust @android/skills`; install unpinned).

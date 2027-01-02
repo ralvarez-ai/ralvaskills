@@ -108,12 +108,10 @@ skills = [
 name        = "llm-app"
 description = "Python-based LLM application or RAG pipeline"
 skills = [
-  { name = "python-architect",  source = "local" },
-  { name = "fastapi-architect", source = "local" },
-  { name = "llm-app-architect", source = "local" },
-  { name = "agent-architect",   source = "local" },
+  { name = "python-architect",       source = "local" },
+  { name = "fastapi-architect",      source = "local" },
   { name = "hexagonal-architecture", source = "local" },
-  { name = "docker-architect",  source = "local" },
+  { name = "docker-architect",       source = "local" },
 ]
 
 [[bundle]]
@@ -194,4 +192,67 @@ skills = [
   { name = "android-jni-security",         source = "@android/skills" },
   { name = "android-permissions-security", source = "@android/skills" },
   { name = "play-policy-insights",         source = "@android/skills" },
+]
+
+[[bundle]]
+name        = "backend"
+description = "Backend performance, Postgres scaling, and query design"
+skills = [
+  { name = "go-architect",                  source = "local" },
+  { name = "sql-architect",                 source = "local" },
+  { name = "postgres-scaling-architect",    source = "local" },
+  { name = "backend-performance-architect", source = "local" },
+  { name = "performance-reviewer",          source = "local" },
+]
+
+[[bundle]]
+name        = "connectrpc"
+description = "Go service exposing a ConnectRPC API (Connect, gRPC, gRPC-Web)"
+skills = [
+  { name = "go-architect",         source = "local" },
+  { name = "connectrpc-architect", source = "local" },
+  { name = "protobuf-architect",   source = "local" },
+  { name = "docker-architect",     source = "local" },
+  { name = "sql-architect",        source = "local" },
+]
+
+[[bundle]]
+name        = "ts-web"
+description = "TypeScript, React, Next.js, and Storybook frontend stack"
+skills = [
+  { name = "typescript-architect", source = "local" },
+  { name = "react-architect",      source = "local" },
+  { name = "nextjs-architect",     source = "local" },
+  { name = "storybook-architect",  source = "local" },
+]
+
+[[bundle]]
+name        = "web-review"
+description = "End-to-end web/app, SEO, AEO, hygiene, and test-suite audits"
+skills = [
+  { name = "app-reviewer",              source = "local" },
+  { name = "seo-reviewer",              source = "local" },
+  { name = "aeo-reviewer",              source = "local" },
+  { name = "codebase-hygiene-reviewer", source = "local" },
+  { name = "test-designer",             source = "local" },
+]
+
+[[bundle]]
+name        = "static-site"
+description = "Static and marketing sites with Astro, Hugo, and landing-page specs"
+skills = [
+  { name = "astro-architect",          source = "local" },
+  { name = "hugo-architect",           source = "local" },
+  { name = "landing-page-designer",    source = "local" },
+  { name = "website-concept-designer", source = "local" },
+]
+
+[[bundle]]
+name        = "video"
+description = "Teaching videos: explainer plans, narration, Remotion, and Manim"
+skills = [
+  { name = "explainer-designer", source = "local" },
+  { name = "narration-writer",   source = "local" },
+  { name = "remotion-architect", source = "local" },
+  { name = "manim-architect",    source = "local" },
 ]

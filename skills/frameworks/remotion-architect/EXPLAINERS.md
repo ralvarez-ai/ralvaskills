@@ -1,6 +1,6 @@
 # Explainer videos in Remotion
 
-The Remotion-specific half of a teaching video. What to teach, the scene rule, provenance chips, content files, cues and versions are engine-independent: read [explainer-designer](../../frontend/explainer-designer/SKILL.md) first. Words and speech rate: [narration-writer](../../frontend/narration-writer/SKILL.md). Scenes where a formal object changes shape can be drawn with [manim-architect](../manim-architect/SKILL.md) and embedded here.
+The Remotion-specific half of a teaching video. What to teach, the scene rule, provenance chips, content files, cues and versions are engine-independent: read [explainer-designer](../../media/explainer-designer/SKILL.md) first. Words and speech rate: [narration-writer](../../media/narration-writer/SKILL.md). Scenes where a formal object changes shape can be drawn with [manim-architect](../manim-architect/SKILL.md) and embedded here.
 
 ## 1. Scene kinds as data
 
@@ -35,7 +35,7 @@ Render the clip silent, copy it to `public/clips/`, play it with `<Video>` from 
 
 ## 6. Flow scenes
 
-A request, a check that can fail or a message between two parties is drawn as something that travels ([VISUAL.md](../../frontend/explainer-designer/VISUAL.md)). In Remotion that is SVG driven by `interpolate`, with no extra package. Make each of these a scene kind of its own (`sequence`, `checklist`, `columns`) with its schema, not a special case of `cards`. Typechecked against Remotion 4.
+A request, a check that can fail or a message between two parties is drawn as something that travels ([VISUAL.md](../../media/explainer-designer/VISUAL.md)). In Remotion that is SVG driven by `interpolate`, with no extra package. Make each of these a scene kind of its own (`sequence`, `checklist`, `columns`) with its schema, not a special case of `cards`. Typechecked against Remotion 4.
 
 ```tsx
 import {useId} from 'react';

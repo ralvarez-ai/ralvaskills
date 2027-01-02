@@ -1,6 +1,6 @@
 ---
 name: motion-designer
-version: 1.4.0
+version: 1.4.1
 description: Cross-surface motion systems and web animation design - surface-to-tooling matrix (CSS/WAAPI, Canvas 2D, motion/react, anime.js, GSAP, Remotion, Manim), motion tokens, compositor budgets, SVG/scroll choreography, View Transitions and WCAG 2.2 reduced-motion gates. Use when choosing a motion stack, designing tokens or sandboxes, or reviewing motion accessibility.
 ---
 
@@ -11,8 +11,8 @@ enforces compositor-first performance and reduced-motion accessibility before an
 repo. Defers UI interaction budgets to [ui-ux-architect](../ui-ux-architect/MOTION.md),
 frame-deterministic video rendering to [remotion-architect](../../frameworks/remotion-architect/SKILL.md),
 and math/diagram clips to [manim-architect](../../frameworks/manim-architect/SKILL.md). Companion skills:
-[explainer-designer](../explainer-designer/SKILL.md), [svg-designer](../svg-designer/SKILL.md),
-[mockup-architect](../mockup-architect/SKILL.md) and [docs-architect](../../workflows/docs-architect/SKILL.md).
+[explainer-designer](../../media/explainer-designer/SKILL.md), [svg-designer](../../media/svg-designer/SKILL.md),
+[mockup-kit](../mockup-kit/SKILL.md) and [docs-architect](../../workflows/docs-architect/SKILL.md).
 CSS and ADR skeletons live in [RECIPES.md](RECIPES.md), detailed web/SVG/Canvas patterns in [PATTERNS.md](PATTERNS.md), and library baselines/licenses in [STACK.md](STACK.md).
 
 ## 1. Scope motion tooling by surface
@@ -80,7 +80,7 @@ Keep final states in HTML, never scroll-jack, and progressively enhance only whe
 ## 5. Pure-CSS motion sandboxes before dependencies
 
 - **Prototype before installing packages.** Before pulling a JS animation library into a viewer
-  or app, build a zero-dependency CSS sandbox inside `mockup-architect` or the review hub.
+  or app, build a zero-dependency CSS sandbox inside `mockup-kit` or the review hub.
 - **Required sandbox controls.** Include selectable preset tabs, a replay button (re-trigger
   via key/class reset), an explicit reduced-motion toggle, and live readout of the active
   duration and easing tokens.
@@ -127,10 +127,10 @@ Keep final states in HTML, never scroll-jack, and progressively enhance only whe
 - [remotion-architect](../../frameworks/remotion-architect/SKILL.md) - frame-deterministic
   video compositions and MP4 rendering.
 - [manim-architect](../../frameworks/manim-architect/SKILL.md) - offline math/diagram clips for explainers.
-- [explainer-designer](../explainer-designer/SKILL.md) - teaching-video structure and cues.
-- [svg-designer](../svg-designer/SKILL.md) - clean SVG geometry and `viewBox` prep before
+- [explainer-designer](../../media/explainer-designer/SKILL.md) - teaching-video structure and cues.
+- [svg-designer](../../media/svg-designer/SKILL.md) - clean SVG geometry and `viewBox` prep before
   animating vectors.
-- [mockup-architect](../mockup-architect/SKILL.md) - preview pages for motion sandboxes.
+- [mockup-kit](../mockup-kit/SKILL.md) - preview pages for motion sandboxes.
 - [docs-architect](../../workflows/docs-architect/SKILL.md) - surface-scoping ADR records.
 
 ## Out of scope

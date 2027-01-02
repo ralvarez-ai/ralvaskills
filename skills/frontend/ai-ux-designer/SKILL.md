@@ -1,6 +1,12 @@
-# Agentic AI interface craft
+---
+name: ai-ux-designer
+version: 1.0.0
+description: "Agentic AI product UX: supervision over chat, Ask/Plan/Agent/Debug modes, autonomy dial, risk-tiered HITL approvals, untrusted model-output rendering, live tool traces, streaming scroll, mid-stream steering, turn rewind, and context chips. Use when designing AI agent interfaces."
+---
 
-How to design user interfaces that supervise, steer and reverse AI agents safely inside real products. Part of [SKILL.md](SKILL.md). This file governs *interfaces for agentic products*; for using AI agents to design and grade UI, see [AGENTIC_DESIGN.md](AGENTIC_DESIGN.md).
+# Agentic AI Interface Craft
+
+How to design user interfaces that supervise, steer and reverse AI agents safely inside real products. Complements [ui-ux-architect](../ui-ux-architect/SKILL.md) (accessibility/visual floor, plus `AGENTIC_DESIGN.md` for *designing with agents*) and [ide-ui-designer](../ide-ui-designer/SKILL.md) (editor shells and explorer badges).
 
 ## 1. Supervision over raw chat
 
@@ -60,7 +66,7 @@ Users should never have to guess what the model can currently see.
 - **Removable pinned chips:** render `@`-mentioned files, records and attachments as removable (`x`) chips in or above the composer.
 - **Separate implicit from explicit context:** visually distinguish automatically attached context (active file, cursor line, selected runtime/environment) from items the user explicitly pinned.
 - **Scope and budget cue:** on long sessions, display a compact context-usage or compaction indicator so users know when older turns are being summarized.
-- **Explorer synchronization:** highlight files referenced, created, modified or actively written by the agent inside the file tree using the badge vocabulary in [IDE.md §3](IDE.md#3-explorer-trees-tabs-and-safety-signaling), with reduced-motion-safe status cues.
+- **Explorer synchronization:** highlight files referenced, created, modified or actively written by the agent inside the file tree using the badge vocabulary in [ide-ui-designer §3](../ide-ui-designer/SKILL.md#3-explorer-trees-tabs-and-safety-signaling), with reduced-motion-safe status cues.
 
 ## 7. Review checks
 

@@ -24,7 +24,7 @@ ROUND1 = HERE.parent / "2026-11-04"
 SPEC = importlib.util.spec_from_file_location("round1", ROUND1 / "_tools" / "palettes.py")
 r1 = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(r1)
-ASSETS = HERE.parent.parent.parent / "skills" / "frontend" / "mockup-architect" / "assets"
+ASSETS = HERE.parent.parent.parent / "skills" / "frontend" / "mockup-kit" / "assets"
 
 PALETTES = {"ember": dict(r1.PALETTES["ember"], title="Ember (today)",
     idea="What the site ships now: warm paper, vermilion. The baseline the rest are judged against.")}
