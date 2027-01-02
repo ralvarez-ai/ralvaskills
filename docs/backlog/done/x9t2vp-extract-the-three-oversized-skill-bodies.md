@@ -15,3 +15,10 @@ The 2026-11-11 split audit found no skill that should become a second skill: med
 Rejected and not to be revisited without new information: splitting any stack skill into `-standards` (26 of them; no reader gain, every bundle breaks), `go-modules` (duplicates `LAYOUTS.md`), merging `performance-reviewer` + `backend-performance-architect` (deliberate report/design pair), and merging `demo-script-*` + `demo-deck-*` (different artifacts).
 
 Done when each body is at its target size, the moved files are `UPPER_SNAKE_CASE` inside the skill folder, `task tokens` is regenerated, and the three minor releases are published.
+
+Completed 2027-01-01 in the catalogue-wide skills review (v1.30.0 / v2.12.0 / v1.19.0, ready to publish on next push to `main`):
+
+- `go-architect` (39.0 KB -> 18.5 KB / 147 L; `TOOLING.md`, `DB_AND_HTTP.md`, `LAYOUTS.md`; 5 internal contradictions resolved; `DIGEST.md` 3199 B -> 2696 B).
+- `mcp-architect` (41.2 KB / 327 L -> 12.7 KB / 123 L; `MCP_APPS.md`, `TRANSPORT.md`, `AUTH.md`, `SECURITY.md`, `MIGRATION_2026_07_28.md`, `TESTING.md`, `RECIPES_PY.md`, `RECIPES_GO.md`, `SURFACES.md`; `description` 946c -> 399c).
+- `repo-tooling-architect` (21.5 KB / 323 L -> 8.7 KB / 92 L; `LINTERS.md`, `RECIPES.md`; `act` pointed to `ci-cd-architect` §12; `description` 543c -> 318c).
+- `docs/TOKEN_COUNTS.md` regenerated (`global`: ~1500 -> ~1370 / 1500; zero bundles `OVER`).
