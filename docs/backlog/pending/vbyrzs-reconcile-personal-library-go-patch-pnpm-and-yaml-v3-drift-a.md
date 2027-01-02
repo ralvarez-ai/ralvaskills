@@ -20,3 +20,7 @@ Cross-repo audit 2027-01-01 across 41 personal code repos found version drift:
 - Both `gopkg.in/yaml.v3` and `go.yaml.in/yaml/v3` in the same `go.mod`: `autoreports`, `ralvabacklog`, `ralvadocket`, `ralvaskills`, `uns-platform/internal/{controlplane,unsrest}`
 
 Done when active repos are brought onto aligned minor/patch ranges and dual YAML v3 entries are audited.
+
+## Progress (2027-01-01)
+- `vefx` moved to `go.ralva.dev/vefx` (`v0.2.0`) and `go 1.27.4`.
+- `ralvafi` upgraded `go.ralva.dev/lib/obs` to `v0.3.0`.
