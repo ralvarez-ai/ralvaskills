@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated_at": "2027-01-01T19:06:21Z",
+  "generated_at": "2027-01-02T01:44:07Z",
   "aliases": {
     "demo-presentation-architect": "demo-deck-designer",
     "demo-script-architect": "demo-script-designer",
@@ -16,7 +16,7 @@
     "adhd-mode": {
       "name": "adhd-mode",
       "description": "Output shaped for a reader with ADHD - next action first, numbered steps, restated state, time estimates, no tangents. Use when the user says \"adhd mode\" or \"I have ADHD\", or invokes /adhd-mode; stays until \"stop adhd mode\".",
-      "latest": "1.0.3",
+      "latest": "1.0.4",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -37,13 +37,18 @@
           "version": "1.0.3",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/adhd-mode@v1.0.3/adhd-mode-v1.0.3.tar.gz"
+        },
+        "1.0.4": {
+          "version": "1.0.4",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/adhd-mode@v1.0.4/adhd-mode-v1.0.4.tar.gz"
         }
       }
     },
     "aeo-reviewer": {
       "name": "aeo-reviewer",
       "description": "AEO and llms.txt audit of static and marketing sites on the built dist plus live probes - llms.txt and llms-full.txt spec checks, AI-crawler robots.txt policies (training vs search vs user fetch), raw-HTML extractability, entity and provenance signals, ranked report with sources. Propose-only. Use when asked to audit answer-engine optimization, AI visibility, AI-crawler access, or llms.txt readiness; not for classic SEO or copywriting.",
-      "latest": "1.0.1",
+      "latest": "1.0.2",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -54,13 +59,18 @@
           "version": "1.0.1",
           "published_at": "2026-12-31T21:24:15Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/aeo-reviewer@v1.0.1/aeo-reviewer-v1.0.1.tar.gz"
+        },
+        "1.0.2": {
+          "version": "1.0.2",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/aeo-reviewer@v1.0.2/aeo-reviewer-v1.0.2.tar.gz"
         }
       }
     },
     "android-architect": {
       "name": "android-architect",
       "description": "Native Android and Jetpack Compose standards - AGP 9 built-in Kotlin, Compose BOM and SDK pairing, core library desugaring, KMP-ready day-one library choices and platform boundaries, Room with SQLCipher and schema export, Keystore AES-GCM and Tink (no EncryptedSharedPreferences), OIDC PKCE and Credential Manager passkeys, WorkManager, Glance widgets, Play Vitals and GlitchTip, Roborazzi matrix and TalkBack accessibility. Use when scaffolding, writing, or reviewing native Android Kotlin apps.",
-      "latest": "1.8.0",
+      "latest": "1.9.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -116,13 +126,18 @@
           "version": "1.8.0",
           "published_at": "2026-12-31T21:24:15Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/android-architect@v1.8.0/android-architect-v1.8.0.tar.gz"
+        },
+        "1.9.0": {
+          "version": "1.9.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/android-architect@v1.9.0/android-architect-v1.9.0.tar.gz"
         }
       }
     },
     "api-contract-reviewer": {
       "name": "api-contract-reviewer",
       "description": "Reviews REST + gRPC contracts for stability, versioning, completeness, backwards compatibility. References rest-api-architect / protobuf-architect / grpc-architect for rules; runs `buf breaking` / `oasdiff breaking`. Severity-keyed findings. Use when reviewing a new endpoint, proto change, or before a breaking-change release.",
-      "latest": "1.3.1",
+      "latest": "1.4.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -158,6 +173,11 @@
           "version": "1.3.1",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/api-contract-reviewer@v1.3.1/api-contract-reviewer-v1.3.1.tar.gz"
+        },
+        "1.4.0": {
+          "version": "1.4.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/api-contract-reviewer@v1.4.0/api-contract-reviewer-v1.4.0.tar.gz"
         }
       }
     },
@@ -191,7 +211,7 @@
     "app-reviewer": {
       "name": "app-reviewer",
       "description": "End-to-end live and source-first audit of websites, web apps, and native mobile apps (Android Compose and iOS SwiftUI) - screen/view consolidation and nested patterns, captures, flows, layout, edge-to-edge/IME, accessibility, performance, SEO, security surface, and design-system/contrast parity. Proposes ranked findings, never edits. Use when asked to review, audit, or critique a site, web app, or mobile app's screens, UX, navigation, layout, or styling.",
-      "latest": "2.2.0",
+      "latest": "2.3.1",
       "versions": {
         "2.0.0": {
           "version": "2.0.0",
@@ -222,13 +242,18 @@
           "version": "2.2.0",
           "published_at": "2027-01-01T19:06:21Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/app-reviewer@v2.2.0/app-reviewer-v2.2.0.tar.gz"
+        },
+        "2.3.1": {
+          "version": "2.3.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/app-reviewer@v2.3.1/app-reviewer-v2.3.1.tar.gz"
         }
       }
     },
     "astro-architect": {
       "name": "astro-architect",
       "description": "Astro 6/7+ standards - islands architecture with zero JS by default, Content Layer collections with loader + Zod schema validation, processed `\u003cscript\u003e` interactive stages, native MPA cross-document View Transitions, `getStaticPaths`, Actions and Sessions for forms, Server Islands for dynamic islands, per-adapter deployment. Use when scaffolding or reviewing an Astro site, wiring content collections, or auditing where client JS leaked into a static page.",
-      "latest": "1.4.1",
+      "latest": "1.4.3",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -274,13 +299,18 @@
           "version": "1.4.1",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/astro-architect@v1.4.1/astro-architect-v1.4.1.tar.gz"
+        },
+        "1.4.3": {
+          "version": "1.4.3",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/astro-architect@v1.4.3/astro-architect-v1.4.3.tar.gz"
         }
       }
     },
     "backend-performance-architect": {
       "name": "backend-performance-architect",
-      "description": "Backend latency and throughput design - an impact-ordered playbook: query and index shape, cache layers and invalidation, moving work off the hot path (queues, outbox, 202 async writes, precompute), fewer and parallel network hops, tail-latency controls (deadlines, retries, backpressure, load shedding, single-flight), then serialization and lock contention. Covers database read/write scaling - replicas, partitioning, workload isolation, sharding - and Go transport choices (unary RPC vs streaming/bidi gRPC, when a fasthttp server is worth it). Use whenever a service feels slow, an endpoint misses its p99, a load test is coming, or someone asks whether a faster transport, framework, replica or shard would help.",
-      "latest": "1.2.0",
+      "description": "Backend latency and throughput design ordered by impact: remove work (cache, queues, outbox, precompute), query/index shape, network hops, tail controls (deadlines, retries, backpressure), DB scaling, and Go transport choices. Use when a service is slow, p99 misses, a load test is coming, or considering a faster framework, replica, or shard.",
+      "latest": "1.3.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -311,6 +341,11 @@
           "version": "1.2.0",
           "published_at": "2026-12-31T19:36:31Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/backend-performance-architect@v1.2.0/backend-performance-architect-v1.2.0.tar.gz"
+        },
+        "1.3.1": {
+          "version": "1.3.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/backend-performance-architect@v1.3.1/backend-performance-architect-v1.3.1.tar.gz"
         }
       }
     },
@@ -333,8 +368,8 @@
     },
     "brand-identity-designer": {
       "name": "brand-identity-designer",
-      "description": "Visual identity and logo system design in dated proposal rounds - audit legacy assets, define palette, type and shape tokens, iterate lockups and short marks at real small sizes, test contrast, clear space and rights, export vector masters and record ADRs. Use when auditing a brand, creating or refining a logo, lockup or short mark, choosing a brand palette or type system, or writing identity usage rules; not for app or site UI (ui-ux-architect) or landing pages (landing-page-designer).",
-      "latest": "1.0.2",
+      "description": "Visual identity and logo system design in dated proposal rounds - audit legacy assets, define palette, type and shape tokens, iterate lockups and short marks at small sizes, test contrast, clear space and rights, export vector masters and record ADRs. Use when auditing a brand, creating or refining a logo, choosing tokens or writing usage rules.",
+      "latest": "1.1.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -350,6 +385,11 @@
           "version": "1.0.2",
           "published_at": "2026-12-29T20:14:25Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/brand-identity-designer@v1.0.2/brand-identity-designer-v1.0.2.tar.gz"
+        },
+        "1.1.0": {
+          "version": "1.1.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/brand-identity-designer@v1.1.0/brand-identity-designer-v1.1.0.tar.gz"
         }
       }
     },
@@ -388,7 +428,7 @@
     "ci-cd-architect": {
       "name": "ci-cd-architect",
       "description": "CI/CD principles - pipeline taxonomy, trigger design, supply-chain hygiene (SHA-pinned actions), OIDC cloud auth, caching (and the setup-* cache-key pitfalls that silently disable it), matrix strategy, test gates, release automation, deployment strategies, and running CI locally with act. Suggestion-mode (trade-offs over mandates). GitHub Actions recipes in RECIPES.md. Use when designing, reviewing, or scaffolding CI/CD workflows.",
-      "latest": "1.5.0",
+      "latest": "1.5.2",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -424,13 +464,18 @@
           "version": "1.5.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ci-cd-architect@v1.5.0/ci-cd-architect-v1.5.0.tar.gz"
+        },
+        "1.5.2": {
+          "version": "1.5.2",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ci-cd-architect@v1.5.2/ci-cd-architect-v1.5.2.tar.gz"
         }
       }
     },
     "cli-tool-architect": {
       "name": "cli-tool-architect",
       "description": "Cross-language CLI standards - subcommand structure, flag/env/config/default precedence, TOML in XDG, stdout-data/stderr-logs split, --output json|yaml, exit codes, NO_COLOR, completions. Go (cobra+pflag+viper) and Python (typer) recipes. Use when designing or reviewing a CLI.",
-      "latest": "1.3.1",
+      "latest": "1.3.2",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -466,6 +511,11 @@
           "version": "1.3.1",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/cli-tool-architect@v1.3.1/cli-tool-architect-v1.3.1.tar.gz"
+        },
+        "1.3.2": {
+          "version": "1.3.2",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/cli-tool-architect@v1.3.2/cli-tool-architect-v1.3.2.tar.gz"
         }
       }
     },
@@ -519,7 +569,7 @@
     "codebase-hygiene-reviewer": {
       "name": "codebase-hygiene-reviewer",
       "description": "Evidence-based declutter audit - dead code, unused exports, duplication, oversized files/functions, modularization candidates; shared libraries with several consumers. Proposes, never edits. Use when cleaning up a repo or library, hunting dead code, or sizing a split.",
-      "latest": "1.2.3",
+      "latest": "1.2.4",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -550,13 +600,18 @@
           "version": "1.2.3",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/codebase-hygiene-reviewer@v1.2.3/codebase-hygiene-reviewer-v1.2.3.tar.gz"
+        },
+        "1.2.4": {
+          "version": "1.2.4",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/codebase-hygiene-reviewer@v1.2.4/codebase-hygiene-reviewer-v1.2.4.tar.gz"
         }
       }
     },
     "comment-hygiene": {
       "name": "comment-hygiene",
       "description": "Audit and trim overlong comments and docstrings in Go, Python and TypeScript - single-line walls, long runs, block comments, decorative separator runs, and docstrings that became design docs. Use when comments grew into essays, before a review, or when asked to audit comment length, remove separator comments or clean up noisy documentation.",
-      "latest": "0.4.3",
+      "latest": "0.4.4",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -617,13 +672,18 @@
           "version": "0.4.3",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/comment-hygiene@v0.4.3/comment-hygiene-v0.4.3.tar.gz"
+        },
+        "0.4.4": {
+          "version": "0.4.4",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/comment-hygiene@v0.4.4/comment-hygiene-v0.4.4.tar.gz"
         }
       }
     },
     "commit-author": {
       "name": "commit-author",
       "description": "Generate concise Conventional Commits messages from a staged diff. Enforces full type set, imperative subject lines, no AI co-author attribution. Use when user wants to commit, asks for a commit message, mentions \"commit\", or invokes /commit.",
-      "latest": "1.13.0",
+      "latest": "1.13.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -654,13 +714,18 @@
           "version": "1.13.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/commit-author@v1.13.0/commit-author-v1.13.0.tar.gz"
+        },
+        "1.13.1": {
+          "version": "1.13.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/commit-author@v1.13.1/commit-author-v1.13.1.tar.gz"
         }
       }
     },
     "connectrpc-architect": {
       "name": "connectrpc-architect",
       "description": "ConnectRPC standards - one .proto serving Connect, gRPC and gRPC-Web from a single http.Handler via protoc-gen-connect-go, connect.Code error mapping, the mandatory interceptor chain, streaming caveats (HTTP/2 for client/bidi, gRPC-Web server-stream only), browser callers with no proxy, generic typed clients and conformance testing. Use when designing or reviewing a Connect handler, choosing Connect over vanilla gRPC, or serving proto to browser callers.",
-      "latest": "1.2.1",
+      "latest": "1.3.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -691,13 +756,18 @@
           "version": "1.2.1",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/connectrpc-architect@v1.2.1/connectrpc-architect-v1.2.1.tar.gz"
+        },
+        "1.3.1": {
+          "version": "1.3.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/connectrpc-architect@v1.3.1/connectrpc-architect-v1.3.1.tar.gz"
         }
       }
     },
     "d2-architect": {
       "name": "d2-architect",
       "description": "Diagrams-as-code standards: D2 0.12 .d2 sources rendered to committed SVG or PNG (ELK/dagre layout, frames, classes) for standalone or complex diagrams; inline Mermaid fences for Markdown, where GitHub renders fences in place and .mmd file views natively. Use when creating, rendering, or reviewing .d2, .mmd or Mermaid diagrams or diagram render tasks.",
-      "latest": "1.2.0",
+      "latest": "1.2.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -708,6 +778,11 @@
           "version": "1.2.0",
           "published_at": "2026-12-28T19:28:50Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/d2-architect@v1.2.0/d2-architect-v1.2.0.tar.gz"
+        },
+        "1.2.1": {
+          "version": "1.2.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/d2-architect@v1.2.1/d2-architect-v1.2.1.tar.gz"
         }
       }
     },
@@ -746,7 +821,7 @@
     "demo-deck-designer": {
       "name": "demo-deck-designer",
       "description": "Design slide-deck specifications - slide budget, narrative arc, splitting rule, takeaway-led titles, body word budgets, per-slide layout from a fixed catalog. Outputs one `.md` slide-by-slide; never HTML/PDF/PPTX. Always interviews for language + core info first. Use when authoring presentation specs.",
-      "latest": "2.0.3",
+      "latest": "2.0.4",
       "versions": {
         "2.0.0": {
           "version": "2.0.0",
@@ -767,6 +842,11 @@
           "version": "2.0.3",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/demo-deck-designer@v2.0.3/demo-deck-designer-v2.0.3.tar.gz"
+        },
+        "2.0.4": {
+          "version": "2.0.4",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/demo-deck-designer@v2.0.4/demo-deck-designer-v2.0.4.tar.gz"
         }
       }
     },
@@ -838,7 +918,7 @@
     "design-patterns": {
       "name": "design-patterns",
       "description": "Skeptical design-patterns catalog for Go and Python - which few still earn their place, which are anti-patterns. Consult before introducing a pattern, or when pushing back on a cargo-cult one.",
-      "latest": "1.1.5",
+      "latest": "1.1.6",
       "versions": {
         "1.0.1": {
           "version": "1.0.1",
@@ -874,13 +954,18 @@
           "version": "1.1.5",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/design-patterns@v1.1.5/design-patterns-v1.1.5.tar.gz"
+        },
+        "1.1.6": {
+          "version": "1.1.6",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/design-patterns@v1.1.6/design-patterns-v1.1.6.tar.gz"
         }
       }
     },
     "docker-architect": {
       "name": "docker-architect",
       "description": "Docker standards - multi-stage builds, per-language base defaults (distroless Go, slim Python/Node), BuildKit cache mounts, non-root, multi-arch amd64+arm64, digest-pinned bases, Trivy scanning, Compose v2, port publishing (loopback, dynamic, ephemeral range), Docker Sandboxes (sbx) for isolated coding agents. Use when writing or reviewing Dockerfiles or Compose files, or running an agent in a sandbox.",
-      "latest": "1.8.0",
+      "latest": "1.9.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -931,13 +1016,18 @@
           "version": "1.8.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/docker-architect@v1.8.0/docker-architect-v1.8.0.tar.gz"
+        },
+        "1.9.0": {
+          "version": "1.9.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/docker-architect@v1.9.0/docker-architect-v1.9.0.tar.gz"
         }
       }
     },
     "docs-architect": {
       "name": "docs-architect",
       "description": "Project documentation system - a folder-per-doc-type docs/ tree (ADRs, backlog, ideas, plans, designs, reviews, changes, guides), mandatory frontmatter, lifecycle by moving files, backlog as a queue or as one file per item, weekly/monthly routine, comments that become docs, and a stdlib linter. Scaffold, write-doc and migrate modes. Use when setting up docs/, writing a plan/design/ADR/review, triaging a backlog, or reorganizing an existing docs folder.",
-      "latest": "1.6.0",
+      "latest": "1.6.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -998,13 +1088,18 @@
           "version": "1.6.0",
           "published_at": "2026-12-28T19:28:50Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/docs-architect@v1.6.0/docs-architect-v1.6.0.tar.gz"
+        },
+        "1.6.1": {
+          "version": "1.6.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/docs-architect@v1.6.1/docs-architect-v1.6.1.tar.gz"
         }
       }
     },
     "event-driven-architect": {
       "name": "event-driven-architect",
       "description": "Event-driven architecture - event/command taxonomy, Protobuf schemas, topic naming, mandatory outbox, partitioning, idempotency, DLQs, schema evolution. Broker-agnostic (NATS/Kafka/RabbitMQ). Use when designing event flows or auditing consistency.",
-      "latest": "1.2.1",
+      "latest": "1.2.3",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1035,6 +1130,11 @@
           "version": "1.2.1",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/event-driven-architect@v1.2.1/event-driven-architect-v1.2.1.tar.gz"
+        },
+        "1.2.3": {
+          "version": "1.2.3",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/event-driven-architect@v1.2.3/event-driven-architect-v1.2.3.tar.gz"
         }
       }
     },
@@ -1063,8 +1163,8 @@
     },
     "explainer-designer": {
       "name": "explainer-designer",
-      "description": "Engine-independent design of teaching videos (explainers for a mechanism, formula, protocol or data structure) - the drawing teaches and the formula sits beside it, one idea per scene, drawings cued to narration phrases, every scene marked as source, textbook, derived, real run or illustration, facts held in a content file with sources, words defined before they are used, a scene shaped to its idea (a flow is drawn moving, a list is a table), maturity tags for parts that are built, untested or only designed, v1/v2 and A/B versions that never overwrite a render, and a contact-sheet look check before handoff. Use when planning, storyboarding or reviewing an explainer video, whatever draws it (Remotion, Manim or another tool).",
-      "latest": "2.2.1",
+      "description": "Engine-independent design of teaching videos (explainers for mechanisms, formulas, protocols or data structures) - visual-first scenes, phrase-cued drawings, provenance chips, maturity tags, source-backed content files, non-destructive v1/v2 versions and contact-sheet checks. Use when planning, storyboarding or reviewing an explainer video in Remotion, Manim or similar.",
+      "latest": "2.3.0",
       "versions": {
         "2.0.0": {
           "version": "2.0.0",
@@ -1090,13 +1190,18 @@
           "version": "2.2.1",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/explainer-designer@v2.2.1/explainer-designer-v2.2.1.tar.gz"
+        },
+        "2.3.0": {
+          "version": "2.3.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/explainer-designer@v2.3.0/explainer-designer-v2.3.0.tar.gz"
         }
       }
     },
     "fastapi-architect": {
       "name": "fastapi-architect",
       "description": "Framework-specific delta on rest-api-architect - FastAPI 0.136 on Python 3.14. Feature layout, Pydantic v2 request/response separation, async DI with lifespan, URL-prefix versioning, RFC 9457 errors, in-house OAuth2+JWT or external IdP. Read rest-api-architect first for the cross-cutting REST conventions. Use when scaffolding or reviewing a FastAPI service.",
-      "latest": "1.2.1",
+      "latest": "1.3.0",
       "versions": {
         "1.0.1": {
           "version": "1.0.1",
@@ -1132,6 +1237,11 @@
           "version": "1.2.1",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/fastapi-architect@v1.2.1/fastapi-architect-v1.2.1.tar.gz"
+        },
+        "1.3.0": {
+          "version": "1.3.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/fastapi-architect@v1.3.0/fastapi-architect-v1.3.0.tar.gz"
         }
       }
     },
@@ -1170,7 +1280,7 @@
     "gin-architect": {
       "name": "gin-architect",
       "description": "Framework-specific delta on rest-api-architect - Gin 1.12 on Go 1.27. Feature layout, struct-tag validation, RFC 9457 errors, in-house JWT or external IdP, route groups for URL-prefix versioning, OpenAPI. Read rest-api-architect first for the cross-cutting REST conventions. Use when scaffolding or reviewing a Gin service.",
-      "latest": "1.3.1",
+      "latest": "1.3.2",
       "versions": {
         "1.0.1": {
           "version": "1.0.1",
@@ -1211,13 +1321,18 @@
           "version": "1.3.1",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/gin-architect@v1.3.1/gin-architect-v1.3.1.tar.gz"
+        },
+        "1.3.2": {
+          "version": "1.3.2",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/gin-architect@v1.3.2/gin-architect-v1.3.2.tar.gz"
         }
       }
     },
     "go-architect": {
       "name": "go-architect",
-      "description": "Go 1.27 architectural standards - memory-aligned structs, typed enums, interface design, goroutine safety, iterators, idiomatic errors, package and adapter naming (client/\u003cprotocol\u003e, postgres/, inbound \u003cprotocol\u003e packages) with the shared cross-context vocabulary package, co-located gen/ layout for generated contract code, sqlc (default) and sqlx + //go:embed SQL patterns, pgx batching and pooler rules, go.work multi-module layout, and the two app-repo shapes for a Go module with a SPA (module at the root + web/, or backend/ + frontend/, module path, cmd/internal pairing). Use when writing, reviewing, or scaffolding Go code, naming or placing a shared package, or deciding where a Go module, its generated code and its frontend live in a repo.",
-      "latest": "1.29.0",
+      "description": "Go 1.27 architectural standards: memory-aligned structs, typed enums, small interfaces, goroutine safety, iterators, idiomatic errors, package/adapter naming, co-located gen/ layouts, sqlc/sqlx + pgx pooler rules, go.work workspaces, and Go+SPA repo shapes. Use when writing, reviewing, or scaffolding Go code, naming packages, or organizing modules and generated code.",
+      "latest": "1.30.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1389,6 +1504,11 @@
           "published_at": "2026-07-07T00:34:55Z",
           "archive_url": "https://github.com/ralvarezdev/ralvaskills/releases/download/go-architect@v1.3.0/go-architect-v1.3.0.tar.gz"
         },
+        "1.30.1": {
+          "version": "1.30.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/go-architect@v1.30.1/go-architect-v1.30.1.tar.gz"
+        },
         "1.4.0": {
           "version": "1.4.0",
           "published_at": "2026-07-07T01:49:23Z",
@@ -1434,7 +1554,7 @@
     "grafana-architect": {
       "name": "grafana-architect",
       "description": "Grafana dashboards + alerts - dashboards-as-code (gcx, native provisioning, Terraform, Foundation SDK, Git Sync), per-service folders, one-question-per-panel, PromQL rate/histogram rules, unified alerting with routing/inhibition and runbooks, low-cardinality discipline. Use when designing dashboards, writing alert rules, or auditing.",
-      "latest": "1.2.1",
+      "latest": "1.2.2",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1465,6 +1585,11 @@
           "version": "1.2.1",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/grafana-architect@v1.2.1/grafana-architect-v1.2.1.tar.gz"
+        },
+        "1.2.2": {
+          "version": "1.2.2",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/grafana-architect@v1.2.2/grafana-architect-v1.2.2.tar.gz"
         }
       }
     },
@@ -1508,7 +1633,7 @@
     "grpc-architect": {
       "name": "grpc-architect",
       "description": "Vanilla gRPC standards - .proto services, status.Error with standard codes, domain→code mapping, interceptor chain (auth/log/recovery/validation/metrics), client deadlines, context propagation, reflection off in prod, bufconn testing. Language-agnostic; Go examples. Use when designing or reviewing a gRPC service.",
-      "latest": "1.3.1",
+      "latest": "1.4.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1544,13 +1669,18 @@
           "version": "1.3.1",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/grpc-architect@v1.3.1/grpc-architect-v1.3.1.tar.gz"
+        },
+        "1.4.0": {
+          "version": "1.4.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/grpc-architect@v1.4.0/grpc-architect-v1.4.0.tar.gz"
         }
       }
     },
     "guardrail-builder": {
       "name": "guardrail-builder",
-      "description": "Find the mistakes agents keep repeating in a repo and make each one impossible, in order - architecture, types, a lint whose error names the fix, a test, docs last - and keep a rule-to-enforcer table in AGENTS.md. Use when the operator corrects you for the same thing twice, or asks to harden a repo against agent mistakes.",
-      "latest": "1.1.0",
+      "description": "Turn repeated agent mistakes into repo guardrails in order: architecture, types, lint naming the fix, tests, docs last, plus a rule-to-enforcer table in AGENTS.md. Use after correcting the same mistake twice or hardening a repo.",
+      "latest": "1.1.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1561,6 +1691,11 @@
           "version": "1.1.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/guardrail-builder@v1.1.0/guardrail-builder-v1.1.0.tar.gz"
+        },
+        "1.1.1": {
+          "version": "1.1.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/guardrail-builder@v1.1.1/guardrail-builder-v1.1.1.tar.gz"
         }
       }
     },
@@ -1595,7 +1730,7 @@
     "hexagonal-architecture": {
       "name": "hexagonal-architecture",
       "description": "Hexagonal architecture (ports and adapters) - dependencies point inward; the domain declares ports, adapters implement them, no framework or database inside. Use when designing service structure or judging seams.",
-      "latest": "2.1.0",
+      "latest": "2.1.1",
       "versions": {
         "2.0.0": {
           "version": "2.0.0",
@@ -1616,13 +1751,18 @@
           "version": "2.1.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/hexagonal-architecture@v2.1.0/hexagonal-architecture-v2.1.0.tar.gz"
+        },
+        "2.1.1": {
+          "version": "2.1.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/hexagonal-architecture@v2.1.1/hexagonal-architecture-v2.1.1.tar.gz"
         }
       }
     },
     "hugo-architect": {
       "name": "hugo-architect",
       "description": "Hugo 0.161 static-site architectural standards - project layout, front matter conventions, template hierarchy, Hugo Modules over submodules, Page Bundles, asset pipeline via Hugo Pipes, i18n, render hooks, deployment targets. Extended edition required. Use when scaffolding, reviewing, or auditing a Hugo site or theme.",
-      "latest": "1.2.0",
+      "latest": "1.2.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1648,13 +1788,18 @@
           "version": "1.2.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/hugo-architect@v1.2.0/hugo-architect-v1.2.0.tar.gz"
+        },
+        "1.2.1": {
+          "version": "1.2.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/hugo-architect@v1.2.1/hugo-architect-v1.2.1.tar.gz"
         }
       }
     },
     "improve-codebase-architecture": {
       "name": "improve-codebase-architecture",
       "description": "Find deepening and consolidation opportunities in a codebase, informed by CONTEXT.md and docs/adr/. Use when asked to improve architecture, make code more testable or AI-navigable.",
-      "latest": "1.2.4",
+      "latest": "1.2.5",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1690,13 +1835,18 @@
           "version": "1.2.4",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/improve-codebase-architecture@v1.2.4/improve-codebase-architecture-v1.2.4.tar.gz"
+        },
+        "1.2.5": {
+          "version": "1.2.5",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/improve-codebase-architecture@v1.2.5/improve-codebase-architecture-v1.2.5.tar.gz"
         }
       }
     },
     "jupyter-architect": {
       "name": "jupyter-architect",
       "description": "Jupyter ML notebook standards: thin numbered notebook driven by a src/\u003cpkg\u003e package (constants, StrEnum variants, frozen dataclasses, model factories), joblib disk caches for fits and searches, run-all from an empty kernel, headless nbconvert, ranked results tables; scikit-learn 1.9, JupyterLab 4.6. Use when creating, refactoring, speeding up or reviewing a Jupyter notebook for ML coursework or experiments.",
-      "latest": "1.1.0",
+      "latest": "1.1.2",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1712,13 +1862,18 @@
           "version": "1.1.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/jupyter-architect@v1.1.0/jupyter-architect-v1.1.0.tar.gz"
+        },
+        "1.1.2": {
+          "version": "1.1.2",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/jupyter-architect@v1.1.2/jupyter-architect-v1.1.2.tar.gz"
         }
       }
     },
     "kotlin-architect": {
       "name": "kotlin-architect",
       "description": "Kotlin 2.5 language and toolchain standards - K2 compiler, explicit API and null safety, sealed errors, structured concurrency and Flow, kotlinx.serialization, Gradle Kotlin DSL and version catalogs, KSP, ktlint and detekt, KMP-ready day-one library choices and seams. Use when writing, reviewing or scaffolding Kotlin JVM or multiplatform code.",
-      "latest": "1.4.0",
+      "latest": "1.5.0",
       "versions": {
         "1.1.0": {
           "version": "1.1.0",
@@ -1749,13 +1904,18 @@
           "version": "1.4.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/kotlin-architect@v1.4.0/kotlin-architect-v1.4.0.tar.gz"
+        },
+        "1.5.0": {
+          "version": "1.5.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/kotlin-architect@v1.5.0/kotlin-architect-v1.5.0.tar.gz"
         }
       }
     },
     "landing-page-designer": {
       "name": "landing-page-designer",
-      "description": "Design and ship product and multi-project/portfolio landing pages grounded in code, real captures and brand - proposal rounds in self-contained HTML and production builds with interactive proof devices, tech-to-work provenance matrices, hero films, command-center catalogues, zero-runtime static budgets, and an accessibility verification bar (axe x8/x12, parser check, smoke test). Use when asked to draw, propose, build or improve a public/landing page, compare directions, or \"make it more attractive / more dynamic\". Upstream concept work is website-concept-designer; app screens are ui-ux-architect.",
-      "latest": "1.6.0",
+      "description": "Design and ship product and portfolio landing pages grounded in code, real captures and brand - proposal rounds in self-contained HTML and production builds with hero films, interactive proof devices, static JS budgets and an axe/parser/smoke verification bar. Use when proposing, building or improving a public landing page or comparing directions.",
+      "latest": "1.7.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1801,13 +1961,18 @@
           "version": "1.6.0",
           "published_at": "2026-12-31T06:19:45Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/landing-page-designer@v1.6.0/landing-page-designer-v1.6.0.tar.gz"
+        },
+        "1.7.1": {
+          "version": "1.7.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/landing-page-designer@v1.7.1/landing-page-designer-v1.7.1.tar.gz"
         }
       }
     },
     "latex-architect": {
       "name": "latex-architect",
       "description": "LaTeX document standards on TeX Live 2026 - latexmk-only builds, preamble and package-order discipline, biblatex + biber bibliographies, semantic cross-references (zref-clever, siunitx, booktabs), float and math conventions, chktex/latexindent gates. Use when writing, building, structuring, or reviewing LaTeX documents, papers, reports, or theses.",
-      "latest": "1.2.0",
+      "latest": "1.3.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1838,13 +2003,18 @@
           "version": "1.2.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/latex-architect@v1.2.0/latex-architect-v1.2.0.tar.gz"
+        },
+        "1.3.0": {
+          "version": "1.3.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/latex-architect@v1.3.0/latex-architect-v1.3.0.tar.gz"
         }
       }
     },
     "logic-cleaner": {
       "name": "logic-cleaner",
       "description": "Expression-level code cleanup - guard clauses, naming, magic values, conditional simplification, duplication. Language-agnostic. Out of scope: architecture, module decomposition. Use when user asks to clean code, simplify expressions, flatten nesting, or invokes /logic-cleaner.",
-      "latest": "1.1.2",
+      "latest": "1.1.3",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1865,13 +2035,18 @@
           "version": "1.1.2",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/logic-cleaner@v1.1.2/logic-cleaner-v1.1.2.tar.gz"
+        },
+        "1.1.3": {
+          "version": "1.1.3",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/logic-cleaner@v1.1.3/logic-cleaner-v1.1.3.tar.gz"
         }
       }
     },
     "manim-architect": {
       "name": "manim-architect",
-      "description": "Manim Community 0.22 explainer scenes for formal objects that change shape - graphs explored, formulas built piece by piece, tables filled in, traces unrolled - with LaTeX formulas fitted to the frame, a base class that times scenes from the narration and writes a sections file, a cue helper (checked for order in hand-drawn scenes too), flow scenes (sequence diagrams, check lists with a bounce, layers, bars, maturity columns), a legibility budget, a teaching-helper package, audio muxed per scene, 1080p review renders and the traps that waste hours (morphing text, a highlight that fills a shape, a failing formula failing the whole render, unredirected output). Use when writing, structuring, rendering or reviewing Manim scenes, alone or as a companion to a Remotion video.",
-      "latest": "1.3.2",
+      "description": "Manim Community 0.22 explainer scenes for formal objects that change shape (graphs, formulas, tables, traces) - LaTeX scaling, narration-timed base class and sections file, ordered cue checks, flow scenes, legibility budgets, teaching helpers, per-scene audio muxing, 1080p review renders, and key traps. Use when writing, structuring, rendering, or reviewing Manim scenes, standalone or inside Remotion.",
+      "latest": "1.3.4",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1907,13 +2082,18 @@
           "version": "1.3.2",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/manim-architect@v1.3.2/manim-architect-v1.3.2.tar.gz"
+        },
+        "1.3.4": {
+          "version": "1.3.4",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/manim-architect@v1.3.4/manim-architect-v1.3.4.tar.gz"
         }
       }
     },
     "mcp-architect": {
       "name": "mcp-architect",
-      "description": "MCP (Model Context Protocol) 2026-07-28 server standards - tools, resources, prompts, stateless core (no initialize handshake, no Mcp-Session-Id), Mcp-Method/Mcp-Name routing, MRTR for elicitation/sampling, cacheable lists (ttlMs/cacheScope), OAuth 2.1 (RFC 8707 resources, RFC 9207 issuer), annotations, structured output, JSON-RPC errors, injection/SSRF defenses, Inspector testing. Tool-surface economy: the token budget of the tool list, merging reads, endpoint splits, resources for read-mostly data, Code Mode (search + execute behind a sandbox). Python (FastMCP) and Go (official SDK) recipes. Use when designing, reviewing or scaffolding an MCP server, or when its tool list has grown too large. Go schema-driven contracts - JSON Schemas as the source of truth, types via atombender/go-jsonschema, enums in $defs, and the traps (SDK OutputSchema with no loader; generator ignores $ref). MCP Apps panels only add to a complete text result.",
-      "latest": "2.11.1",
+      "description": "MCP (Model Context Protocol) 2026-07-28 server standards: tools, resources, prompts, stateless Streamable HTTP core (no initialize/Mcp-Session-Id, Mcp-Method/Mcp-Name, MRTR), OAuth 2.1 (RFC 8707/9207), tool-surface economy and Code Mode, Go schema-driven contracts, MCP Apps, security, and Inspector testing. Use when designing, reviewing, or scaffolding an MCP server or trimming a large tool list.",
+      "latest": "2.12.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -1959,6 +2139,11 @@
           "version": "2.11.1",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/mcp-architect@v2.11.1/mcp-architect-v2.11.1.tar.gz"
+        },
+        "2.12.0": {
+          "version": "2.12.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/mcp-architect@v2.12.0/mcp-architect-v2.12.0.tar.gz"
         },
         "2.2.0": {
           "version": "2.2.0",
@@ -2048,7 +2233,7 @@
     "ml-paper-format": {
       "name": "ml-paper-format",
       "description": "ML conference paper formatting for NeurIPS, ICML, ICLR, and AAAI - official style-file usage, anonymization and camera-ready toggles, page-limit accounting, natbib citations, standard paper skeleton, reproducibility checklists, appendix and supplementary rules, desk-reject checks. Use when writing, formatting, or submitting a machine-learning conference paper.",
-      "latest": "2.1.0",
+      "latest": "2.1.1",
       "versions": {
         "2.0.0": {
           "version": "2.0.0",
@@ -2069,13 +2254,18 @@
           "version": "2.1.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ml-paper-format@v2.1.0/ml-paper-format-v2.1.0.tar.gz"
+        },
+        "2.1.1": {
+          "version": "2.1.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ml-paper-format@v2.1.1/ml-paper-format-v2.1.1.tar.gz"
         }
       }
     },
     "mockup-architect": {
       "name": "mockup-architect",
-      "description": "Standards for UI mockups as self-contained HTML - dated folders, a gallery index, tokens as CSS variables, a fixed preview bar that flips palette, corners, accent and mark variants, versioned shared assets, lifecycle and verification, native/desktop screenshot baselines, and a lo-fi wireframe mode (boxes, breakpoints, states, no tokens) that comes before high fidelity. Ships pv-bar, a snapshot script that freezes a live screen so a proposal is a CSS diff, and a static checker for links, galleries, duplicates and size. Use when wireframing, drawing, comparing, retrofitting or cleaning up mockups or UI proposals. Landing-page content is landing-page-designer.",
-      "latest": "1.8.0",
+      "description": "Standards for self-contained HTML UI mockups - dated folders, shared asset library, CSS tokens, pv-bar variant switcher, lifecycle rules, lo-fi wireframes, native screenshot baselines and static verification (check_mockups.py, snapshot.py). Use when wireframing, drawing, comparing, retrofitting or cleaning up UI mockups and proposals.",
+      "latest": "1.9.2",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2146,13 +2336,18 @@
           "version": "1.8.0",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/mockup-architect@v1.8.0/mockup-architect-v1.8.0.tar.gz"
+        },
+        "1.9.2": {
+          "version": "1.9.2",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/mockup-architect@v1.9.2/mockup-architect-v1.9.2.tar.gz"
         }
       }
     },
     "motion-designer": {
       "name": "motion-designer",
-      "description": "Cross-surface motion systems and web animation design - surface-to-tooling decision matrix (static vs CSS/WAAPI vs Canvas 2D vs motion/react, anime.js, GSAP vs Remotion/Manim), motion tokens, compositor vs paint-only property budgets, SVG and scroll-driven choreography, tactile press detents, specular/magnetic/odometer craft, scoped and MPA View Transitions, pure-CSS motion sandboxes and WCAG 2.2 reduced-motion and pause gates. Use when choosing a motion stack, designing motion tokens or sandboxes, choreographing web/SVG/Canvas animation or reviewing motion accessibility; defer UI smoothness budgets to ui-ux-architect and video rendering to remotion-architect or manim-architect.",
-      "latest": "1.3.0",
+      "description": "Cross-surface motion systems and web animation design - surface-to-tooling matrix (CSS/WAAPI, Canvas 2D, motion/react, anime.js, GSAP, Remotion, Manim), motion tokens, compositor budgets, SVG/scroll choreography, View Transitions and WCAG 2.2 reduced-motion gates. Use when choosing a motion stack, designing tokens or sandboxes, or reviewing motion accessibility.",
+      "latest": "1.4.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2173,6 +2368,11 @@
           "version": "1.3.0",
           "published_at": "2026-12-26T13:57:10Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/motion-designer@v1.3.0/motion-designer-v1.3.0.tar.gz"
+        },
+        "1.4.0": {
+          "version": "1.4.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/motion-designer@v1.4.0/motion-designer-v1.4.0.tar.gz"
         }
       }
     },
@@ -2201,8 +2401,8 @@
     },
     "narration-writer": {
       "name": "narration-writer",
-      "description": "Narration and on-screen text for explainer videos in a controlled, STE-style English (about 80% of ASD-STE100) - short active sentences, one word per meaning, a glossary, spoken-form rules, per-scene word budgets, audio-length gates and a stdlib lint script. Also for voiceovers in another language, where English terms need a spoken form the voice can read. Use when writing voiceover or captions for Remotion or Manim videos, simplifying dense technical prose, or fitting narration to scene timing.",
-      "latest": "2.2.1",
+      "description": "Narration and on-screen text for explainer videos in controlled STE-style English (~80% of ASD-STE100) - short active sentences, glossary, spoken-form rules, per-scene word budgets, audio-length gates and a stdlib lint script. Also handles non-English loanword respelling. Use when writing voiceover or captions for Remotion or Manim videos or fitting narration to timing.",
+      "latest": "2.3.0",
       "versions": {
         "2.0.0": {
           "version": "2.0.0",
@@ -2228,13 +2428,18 @@
           "version": "2.2.1",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/narration-writer@v2.2.1/narration-writer-v2.2.1.tar.gz"
+        },
+        "2.3.0": {
+          "version": "2.3.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/narration-writer@v2.3.0/narration-writer-v2.3.0.tar.gz"
         }
       }
     },
     "nethttp-architect": {
       "name": "nethttp-architect",
       "description": "Framework-specific delta on rest-api-architect - Go stdlib net/http (Go 1.22+ ServeMux, no router) on Go 1.27. Feature layout, struct-tag validation, RFC 9457 errors, JWT or IdP auth, graceful shutdown, OpenAPI via kin-openapi. Read rest-api-architect first for the cross-cutting REST conventions. Use when scaffolding or reviewing a stdlib net/http service.",
-      "latest": "1.2.1",
+      "latest": "1.3.0",
       "versions": {
         "1.0.1": {
           "version": "1.0.1",
@@ -2275,13 +2480,18 @@
           "version": "1.2.1",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/nethttp-architect@v1.2.1/nethttp-architect-v1.2.1.tar.gz"
+        },
+        "1.3.0": {
+          "version": "1.3.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/nethttp-architect@v1.3.0/nethttp-architect-v1.3.0.tar.gz"
         }
       }
     },
     "nextjs-architect": {
       "name": "nextjs-architect",
       "description": "Next.js 16 standards - App Router only, server components by default with explicit `\"use client\"` boundaries, server actions for mutations, streaming Suspense, edge vs node runtime, Image/Font/Metadata APIs. Pairs with react-architect. Use when scaffolding or reviewing a Next.js app or auditing server/client boundaries.",
-      "latest": "1.3.1",
+      "latest": "1.3.2",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2327,13 +2537,18 @@
           "version": "1.3.1",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/nextjs-architect@v1.3.1/nextjs-architect-v1.3.1.tar.gz"
+        },
+        "1.3.2": {
+          "version": "1.3.2",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/nextjs-architect@v1.3.2/nextjs-architect-v1.3.2.tar.gz"
         }
       }
     },
     "notebook-source-writer": {
       "name": "notebook-source-writer",
       "description": "Turn a repository into grounded Markdown sources for Gemini Notebook (NotebookLM) video and audio overviews - one idea per doc, pipelines, code and design ideas with path:line citations, provenance labels, glossary, narrative arc, prompt pack and a stdlib validator. Use when asked to build NotebookLM or Gemini Notebook source docs, explain a repo's pipelines or code for learning, or create a repo-to-video source pack.",
-      "latest": "1.3.2",
+      "latest": "1.4.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2364,13 +2579,18 @@
           "version": "1.3.2",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/notebook-source-writer@v1.3.2/notebook-source-writer-v1.3.2.tar.gz"
+        },
+        "1.4.0": {
+          "version": "1.4.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/notebook-source-writer@v1.4.0/notebook-source-writer-v1.4.0.tar.gz"
         }
       }
     },
     "notify-on-finish": {
       "name": "notify-on-finish",
       "description": "Native desktop notifications for long-running work - runs a command detached, captures exit code and duration, then plays a sound and fires a notification (notify-send/D-Bus, osascript, log-only fallback). Use when a command will take more than a minute, when asked to leave something in the background and tell me when it finishes, or when waiting on a build, test suite, migration, benchmark or download.",
-      "latest": "0.1.2",
+      "latest": "0.1.4",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -2386,13 +2606,18 @@
           "version": "0.1.2",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/notify-on-finish@v0.1.2/notify-on-finish-v0.1.2.tar.gz"
+        },
+        "0.1.4": {
+          "version": "0.1.4",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/notify-on-finish@v0.1.4/notify-on-finish-v0.1.4.tar.gz"
         }
       }
     },
     "observability-architect": {
       "name": "observability-architect",
       "description": "Application-side observability - structured logs, Prometheus metrics, OTel traces, signal correlation, sampling (head vs Collector tail sampling), PII discipline, RED+USE. Use when instrumenting code, naming metrics, or auditing what a service emits.",
-      "latest": "1.2.1",
+      "latest": "1.2.2",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2418,13 +2643,18 @@
           "version": "1.2.1",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/observability-architect@v1.2.1/observability-architect-v1.2.1.tar.gz"
+        },
+        "1.2.2": {
+          "version": "1.2.2",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/observability-architect@v1.2.2/observability-architect-v1.2.2.tar.gz"
         }
       }
     },
     "openui-architect": {
       "name": "openui-architect",
       "description": "OpenUI 1.x Generative UI - Zod component libraries, generated system prompts, streamed OpenUI Lang rendering, agent-side vs UI-side tools, typed actions, and trust boundaries. Use when adding an agentic chat that renders generated UI to an app, designing an OpenUI component library, or reviewing an OpenUI integration.",
-      "latest": "0.2.0",
+      "latest": "0.2.1",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -2435,13 +2665,18 @@
           "version": "0.2.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/openui-architect@v0.2.0/openui-architect-v0.2.0.tar.gz"
+        },
+        "0.2.1": {
+          "version": "0.2.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/openui-architect@v0.2.1/openui-architect-v0.2.1.tar.gz"
         }
       }
     },
     "performance-reviewer": {
       "name": "performance-reviewer",
       "description": "Cross-language perf review - N+1, missing indexes, blocking I/O in async, allocation hot paths, unbounded memory, slow algorithms. Findings grounded in EXPLAIN / pprof / py-spy / metrics. Use when reviewing for perf or investigating a slow endpoint.",
-      "latest": "1.3.1",
+      "latest": "1.3.2",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2467,25 +2702,35 @@
           "version": "1.3.1",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/performance-reviewer@v1.3.1/performance-reviewer-v1.3.1.tar.gz"
+        },
+        "1.3.2": {
+          "version": "1.3.2",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/performance-reviewer@v1.3.2/performance-reviewer-v1.3.2.tar.gz"
         }
       }
     },
     "postgres-scaling-architect": {
       "name": "postgres-scaling-architect",
-      "description": "PostgreSQL and Go scaling playbook from thousands to millions of TPS - write-path tuning (batching, PgBouncer, write amplification, NVMe), Tier 2 decoupling (caches, read replicas, 202 async writes, analytics offload, partitioning) and Tier 3 horizontal sharding (app-level hashing, Citus/PgDog, workload isolation, load shedding). Use when a single primary nears its write ceiling, a workload needs replicas or sharding, or before adding a pooler, cache, queue or shard.",
-      "latest": "1.0.0",
+      "description": "PostgreSQL scaling playbook from thousands to millions of TPS (Go/pgx examples): tier decision matrix, PgBouncer transaction-mode pooling, Tier 2 decoupling (caches, read replicas, 202 async writes, CDC analytics offload, partitioning), and Tier 3 horizontal sharding (app hashing, Citus/PgDog, workload isolation, load shedding). Use when a single primary nears its write ceiling or before adding replicas, queues or shards.",
+      "latest": "1.1.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
           "published_at": "2026-12-31T19:36:31Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/postgres-scaling-architect@v1.0.0/postgres-scaling-architect-v1.0.0.tar.gz"
+        },
+        "1.1.1": {
+          "version": "1.1.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/postgres-scaling-architect@v1.1.1/postgres-scaling-architect-v1.1.1.tar.gz"
         }
       }
     },
     "protobuf-architect": {
       "name": "protobuf-architect",
       "description": "Protocol Buffers (proto3) standards - Buf-style package naming, protovalidate (CEL), buf toolchain for lint/breaking/generation, field-number reservation, well-known types. Language-agnostic schema design. Use when designing or evolving .proto files.",
-      "latest": "1.3.1",
+      "latest": "1.4.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2516,18 +2761,28 @@
           "version": "1.3.1",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/protobuf-architect@v1.3.1/protobuf-architect-v1.3.1.tar.gz"
+        },
+        "1.4.0": {
+          "version": "1.4.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/protobuf-architect@v1.4.0/protobuf-architect-v1.4.0.tar.gz"
         }
       }
     },
     "python-architect": {
       "name": "python-architect",
       "description": "Python 3.14 enterprise standards - modern typing (PEP 649), immutable dataclasses, Protocol-based DI, asyncio discipline, pytest 9, psycopg + .sql files via importlib.resources. Use when writing, reviewing, or scaffolding Python code.",
-      "latest": "1.9.0",
+      "latest": "1.10.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
           "published_at": "2026-05-23T03:34:08Z",
           "archive_url": "https://github.com/ralvarezdev/ralvaskills/releases/download/python-architect@v1.0.0/python-architect-v1.0.0.tar.gz"
+        },
+        "1.10.1": {
+          "version": "1.10.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/python-architect@v1.10.1/python-architect-v1.10.1.tar.gz"
         },
         "1.3.0": {
           "version": "1.3.0",
@@ -2584,7 +2839,7 @@
     "react-architect": {
       "name": "react-architect",
       "description": "React 19 standards - TypeScript strict, feature-based components, hooks-first composition, TanStack Query for server state, zustand for cross-tree client state, Suspense + ErrorBoundary at every async boundary, Radix for a11y. Use when writing or reviewing React components, hooks, or client-side state.",
-      "latest": "1.8.2",
+      "latest": "1.9.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2650,6 +2905,11 @@
           "version": "1.8.2",
           "published_at": "2026-12-31T06:19:45Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/react-architect@v1.8.2/react-architect-v1.8.2.tar.gz"
+        },
+        "1.9.1": {
+          "version": "1.9.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/react-architect@v1.9.1/react-architect-v1.9.1.tar.gz"
         }
       }
     },
@@ -2692,8 +2952,8 @@
     },
     "repo-tooling-architect": {
       "name": "repo-tooling-architect",
-      "description": "Repo-root developer tooling - .editorconfig, .gitignore, agent ignore files (.geminiignore/.antigravityignore/.ignore), version pinning (mise), task runner (Task), CI (GitHub Actions, act), pre-commit, env vars, Renovate, dependency vulnerability scanning (osv-scanner, govulncheck, pip-audit, pnpm audit), AGENTS.md, and one modernise linter per language (Go, Python, TS/JS). Use when scaffolding or auditing a repo's tooling layer, naming tasks, wiring dependency scanners, or checking that its lint gate runs the language's modernise rules.",
-      "latest": "1.18.0",
+      "description": "Repo-root developer tooling standards - .editorconfig, .gitignore, agent ignore files, mise/proto pinning, Task/just runner, pre-commit, env vars, Renovate, dependency scanning (osv-scanner, govulncheck, pip-audit, pnpm audit), AGENTS.md, and modernise linters. Use when scaffolding or auditing a repo's tooling layer.",
+      "latest": "1.19.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2759,6 +3019,11 @@
           "version": "1.18.0",
           "published_at": "2026-12-26T13:57:10Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/repo-tooling-architect@v1.18.0/repo-tooling-architect-v1.18.0.tar.gz"
+        },
+        "1.19.0": {
+          "version": "1.19.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/repo-tooling-architect@v1.19.0/repo-tooling-architect-v1.19.0.tar.gz"
         },
         "1.2.0": {
           "version": "1.2.0",
@@ -2835,7 +3100,7 @@
     "rest-api-architect": {
       "name": "rest-api-architect",
       "description": "Cross-language REST conventions - resource URLs, method semantics, status codes, URL-prefix versioning, cursor pagination, snake_case JSON, ISO 8601 timestamps, RFC 9457 errors, Idempotency-Key, ETag/If-Match, OpenAPI as source of truth, and serving a web app from the API process versus a reverse proxy. Framework-agnostic. Use when designing or auditing REST endpoints or choosing how a web app is served.",
-      "latest": "1.5.0",
+      "latest": "1.6.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2896,6 +3161,11 @@
           "version": "1.5.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/rest-api-architect@v1.5.0/rest-api-architect-v1.5.0.tar.gz"
+        },
+        "1.6.0": {
+          "version": "1.6.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/rest-api-architect@v1.6.0/rest-api-architect-v1.6.0.tar.gz"
         }
       }
     },
@@ -2939,7 +3209,7 @@
     "ros2-architect": {
       "name": "ros2-architect",
       "description": "ROS2 standards for Lyrical Luth and Jazzy Jalisco LTS (Kilted Kaiju EOL Nov 2026) - colcon + ament_cmake/ament_python layout, lifecycle and composable nodes, explicit QoS (including TRANSIENT_LOCAL), DDS/Zenoh isolation, sim-time discipline, services/actions, parameters, Python launch DSL. Cross-platform dev env via Pixi + RoboStack. C++ (rclcpp) and Python (rclpy) equal first-class. Use when scaffolding or reviewing a ROS2 workspace.",
-      "latest": "1.2.1",
+      "latest": "1.3.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -2965,13 +3235,18 @@
           "version": "1.2.1",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ros2-architect@v1.2.1/ros2-architect-v1.2.1.tar.gz"
+        },
+        "1.3.0": {
+          "version": "1.3.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ros2-architect@v1.3.0/ros2-architect-v1.3.0.tar.gz"
         }
       }
     },
     "rsk-guide": {
       "name": "rsk-guide",
-      "description": "Operator's guide to the rsk CLI - the .rsk/ manifest (new, install, pin, update, sync), skill sources and trust (source, resolve, private local layers), tool permissions (tools), bundles, global installs, and the rsk mcp server. Use when the user mentions rsk, installs or pins skills, configures skill sources, or starts a project.",
-      "latest": "0.7.0",
+      "description": "Operator's guide to the rsk CLI: .rsk/ manifests (new, install, pin, update, sync), sources and trust, tool permissions, bundles, global installs, and rsk mcp. Use when mentioning rsk, installing or pinning skills, configuring sources, or starting a project.",
+      "latest": "0.8.0",
       "versions": {
         "0.3.0": {
           "version": "0.3.0",
@@ -3042,13 +3317,18 @@
           "version": "0.7.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/rsk-guide@v0.7.0/rsk-guide-v0.7.0.tar.gz"
+        },
+        "0.8.0": {
+          "version": "0.8.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/rsk-guide@v0.8.0/rsk-guide-v0.8.0.tar.gz"
         }
       }
     },
     "secrets-architect": {
       "name": "secrets-architect",
       "description": "Secret-handling standards for one external store consumed by reference - consumer decision matrix (Compose secrets, *_FILE, systemd LoadCredential, plain bind mount, CI), permission/uid rules, at-rest encryption and rotation, trailing-newline safety, naming, migration workflow, live verification, pitfalls. Use when wiring a credential into a repo, container, systemd unit or CI job, migrating secrets out of .env or git, or auditing a secrets store.",
-      "latest": "1.3.0",
+      "latest": "1.4.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -3079,13 +3359,18 @@
           "version": "1.3.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/secrets-architect@v1.3.0/secrets-architect-v1.3.0.tar.gz"
+        },
+        "1.4.0": {
+          "version": "1.4.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/secrets-architect@v1.4.0/secrets-architect-v1.4.0.tar.gz"
         }
       }
     },
     "security-reviewer": {
       "name": "security-reviewer",
       "description": "Cross-language security review - injection, auth/authz, secrets, insecure defaults, deserialization, CSRF/SSRF/IDOR, dep vulns. Emits a Critical/High/Medium/Low report with file:line + fixes. Use when auditing a PR or pre-release.",
-      "latest": "1.4.1",
+      "latest": "1.5.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -3121,13 +3406,18 @@
           "version": "1.4.1",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/security-reviewer@v1.4.1/security-reviewer-v1.4.1.tar.gz"
+        },
+        "1.5.0": {
+          "version": "1.5.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/security-reviewer@v1.5.0/security-reviewer-v1.5.0.tar.gz"
         }
       }
     },
     "seo-reviewer": {
       "name": "seo-reviewer",
       "description": "SEO audit of static and marketing sites on the built dist - title and description, canonical, Open Graph and Twitter cards, structured data, robots.txt, sitemap, h1 text and image alts, live probes, ranked report with sources. Propose-only. Use when asked to audit a site's SEO, search visibility or social preview; not for copywriting or off-page work.",
-      "latest": "1.1.1",
+      "latest": "1.1.2",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -3153,6 +3443,11 @@
           "version": "1.1.1",
           "published_at": "2026-12-31T20:28:20Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/seo-reviewer@v1.1.1/seo-reviewer-v1.1.1.tar.gz"
+        },
+        "1.1.2": {
+          "version": "1.1.2",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/seo-reviewer@v1.1.2/seo-reviewer-v1.1.2.tar.gz"
         }
       }
     },
@@ -3205,8 +3500,8 @@
     },
     "social-post-designer": {
       "name": "social-post-designer",
-      "description": "Spec-driven social media posts (Instagram and similar), carousels, stories and reels at volume - format and safe-zone rules, series rhythm, YAML or JSON specs rendered by HTML and CSS tokens, automated checks, critique rubric, captions, alt text and an approval queue. Use when designing social templates or a content system, planning or reviewing a feed, rendering posts, carousels, stories or reels, or turning catalog data into posts; not for brand identity (brand-identity-designer) or frame-accurate motion design (remotion-architect).",
-      "latest": "1.1.0",
+      "description": "Spec-driven social media posts, carousels, stories and reels at volume - safe-zone rules, series rhythm, YAML/JSON specs rendered by HTML/CSS tokens, automated checks, critique rubric, captions, alt text and approval queue. Use when designing social templates, planning a feed or rendering posts from catalog data; not for brand identity or Remotion video.",
+      "latest": "1.2.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -3217,13 +3512,18 @@
           "version": "1.1.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/social-post-designer@v1.1.0/social-post-designer-v1.1.0.tar.gz"
+        },
+        "1.2.0": {
+          "version": "1.2.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/social-post-designer@v1.2.0/social-post-designer-v1.2.0.tar.gz"
         }
       }
     },
     "sql-architect": {
       "name": "sql-architect",
       "description": "SQL standards - UUID v7 PKs, snake_case, soft delete, forward-only migrations, parameter binding, N+1 prevention, EXPLAIN-driven indexing, write amplification (fillfactor/HOT, WAL) and server guardrails. PostgreSQL 18 primary; MySQL 9 and SQLite 3.53 noted. Use when designing schemas, writing queries, or auditing a database layer.",
-      "latest": "1.4.0",
+      "latest": "1.4.2",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -3259,13 +3559,18 @@
           "version": "1.4.0",
           "published_at": "2026-12-31T19:36:31Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/sql-architect@v1.4.0/sql-architect-v1.4.0.tar.gz"
+        },
+        "1.4.2": {
+          "version": "1.4.2",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/sql-architect@v1.4.2/sql-architect-v1.4.2.tar.gz"
         }
       }
     },
     "storybook-architect": {
       "name": "storybook-architect",
       "description": "Storybook 11 standards - CSF3 stories, decorator and toolbar layers, play-function interaction tests, Vitest and a11y addons, MSW fixtures, visual regression, CI, and the agent skill/MCP surface. Use when writing or reviewing stories, configuring .storybook/, or deciding where UI proposals live.",
-      "latest": "0.6.0",
+      "latest": "0.6.1",
       "versions": {
         "0.1.0": {
           "version": "0.1.0",
@@ -3301,6 +3606,11 @@
           "version": "0.6.0",
           "published_at": "2026-12-31T06:19:45Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/storybook-architect@v0.6.0/storybook-architect-v0.6.0.tar.gz"
+        },
+        "0.6.1": {
+          "version": "0.6.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/storybook-architect@v0.6.1/storybook-architect-v0.6.1.tar.gz"
         }
       }
     },
@@ -3343,8 +3653,8 @@
     },
     "svg-designer": {
       "name": "svg-designer",
-      "description": "Pure-vector SVG craft for brand marks, icons and diagrams - integer viewBox geometry, font-to-path outlining, fill-rule evenodd cutouts, circular-crop avatar math, light/dark/mono variants, accessible and sanitized delivery, PNG raster export and stdlib SVG linting. Use when authoring, auditing, optimizing or exporting SVG logos, icons, badges or technical diagrams; not for full brand strategy (brand-identity-designer) or animation choreography (motion-designer).",
-      "latest": "1.1.0",
+      "description": "Pure-vector SVG craft for brand marks, icons and diagrams - integer viewBox geometry, font-to-path outlining, evenodd cutouts, circular-crop avatar math, light/dark/mono variants, sanitized delivery, PNG export and stdlib SVG linting. Use when authoring, auditing, optimizing or exporting SVG logos, icons, badges or technical diagrams.",
+      "latest": "1.1.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -3355,13 +3665,18 @@
           "version": "1.1.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/svg-designer@v1.1.0/svg-designer-v1.1.0.tar.gz"
+        },
+        "1.1.1": {
+          "version": "1.1.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/svg-designer@v1.1.1/svg-designer-v1.1.1.tar.gz"
         }
       }
     },
     "tdd": {
       "name": "tdd",
       "description": "Test-driven development with red-green-refactor loop. Use when user wants to build features or fix bugs using TDD, mentions \"red-green-refactor\", wants integration tests, or asks for test-first development.",
-      "latest": "1.2.0",
+      "latest": "1.2.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -3387,13 +3702,18 @@
           "version": "1.2.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/tdd@v1.2.0/tdd-v1.2.0.tar.gz"
+        },
+        "1.2.1": {
+          "version": "1.2.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/tdd@v1.2.1/tdd-v1.2.1.tar.gz"
         }
       }
     },
     "test-designer": {
       "name": "test-designer",
       "description": "Test suite design - separate logic tests (fast, in-process, deterministic) from e2e tests (few, real boundaries), ban sleep-based waits, injectable clocks, readiness polling, redundancy pruning, CPU-cost control, resource caps for parallel agents, flake triage. Use when designing, splitting, reviewing or fixing a test suite, or when tests sleep, wait fixed times, flake, eat the CPU or freeze the machine when several agents run them.",
-      "latest": "1.9.0",
+      "latest": "1.10.0",
       "versions": {
         "1.1.0": {
           "version": "1.1.0",
@@ -3404,6 +3724,11 @@
           "version": "1.1.1",
           "published_at": "2026-11-20T18:13:58Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/test-designer@v1.1.1/test-designer-v1.1.1.tar.gz"
+        },
+        "1.10.0": {
+          "version": "1.10.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/test-designer@v1.10.0/test-designer-v1.10.0.tar.gz"
         },
         "1.3.0": {
           "version": "1.3.0",
@@ -3460,7 +3785,7 @@
     "token-economy": {
       "name": "token-economy",
       "description": "Token and cost control for coding agents - context and cache hygiene, batching, subagents for mechanical work, escalation, session measurement, guardrails, RTK/CodeGraph audit. Use when saving tokens, cost or context.",
-      "latest": "1.2.0",
+      "latest": "1.3.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -3491,13 +3816,18 @@
           "version": "1.2.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/token-economy@v1.2.0/token-economy-v1.2.0.tar.gz"
+        },
+        "1.3.1": {
+          "version": "1.3.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/token-economy@v1.3.1/token-economy-v1.3.1.tar.gz"
         }
       }
     },
     "traefik-architect": {
       "name": "traefik-architect",
       "description": "Traefik v3 standards - host-based routing from Docker labels, one proxy per machine on a shared network, BASE_DOMAIN per machine, *.localhost / sslip.io / wildcard DNS naming, DNS-challenge HTTPS, private-interface binding, socket proxy, and the fixed-port convention for the TCP/UDP services a proxy cannot cover. Use when publishing web services behind a proxy, fixing host port collisions, or setting up local, lab and homelab stacks.",
-      "latest": "1.2.0",
+      "latest": "1.3.0",
       "versions": {
         "1.1.0": {
           "version": "1.1.0",
@@ -3508,13 +3838,18 @@
           "version": "1.2.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/traefik-architect@v1.2.0/traefik-architect-v1.2.0.tar.gz"
+        },
+        "1.3.0": {
+          "version": "1.3.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/traefik-architect@v1.3.0/traefik-architect-v1.3.0.tar.gz"
         }
       }
     },
     "typescript-architect": {
       "name": "typescript-architect",
       "description": "TypeScript 7 language standards - strict compiler flags, erasableSyntaxOnly, discriminated unions and satisfies over casts, unknown at boundaries, type-only imports, ESM exports maps, type-level cost measured with --extendedDiagnostics and --generateTrace, tsc as the gate, Biome and Vitest. Use when writing, reviewing or scaffolding TypeScript outside a framework's own rules (React components are react-architect).",
-      "latest": "1.1.0",
+      "latest": "1.2.0",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -3525,13 +3860,18 @@
           "version": "1.1.0",
           "published_at": "2026-12-25T23:21:29Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/typescript-architect@v1.1.0/typescript-architect-v1.1.0.tar.gz"
+        },
+        "1.2.0": {
+          "version": "1.2.0",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/typescript-architect@v1.2.0/typescript-architect-v1.2.0.tar.gz"
         }
       }
     },
     "ui-ux-architect": {
       "name": "ui-ux-architect",
-      "description": "UI/UX standards for web, mobile and desktop - layout, visual hierarchy, user flows, motion, WCAG 2.2 AA, design tokens, loading/error/empty/success states, adaptive platforms and size classes, mobile app craft (navigation, gestures, reach, keyboards, offline), cross-platform token mapping, agentic AI interfaces, browser IDEs, generator/evaluator design loops. Use when designing, building or reviewing screens, flows or components, or a design system across form factors. To audit a running app use app-reviewer.",
-      "latest": "1.13.3",
+      "description": "UI/UX standards for web, mobile and desktop - layout, visual hierarchy, flows, motion, WCAG 2.2 AA, design tokens, four states, adaptive platforms, mobile craft, agentic AI UX and browser IDEs. Use when designing, building or reviewing screens, flows, components or cross-platform design systems. Audit running apps with app-reviewer.",
+      "latest": "1.14.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -3592,6 +3932,11 @@
           "version": "1.13.3",
           "published_at": "2026-12-31T06:19:45Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.13.3/ui-ux-architect-v1.13.3.tar.gz"
+        },
+        "1.14.1": {
+          "version": "1.14.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/ui-ux-architect@v1.14.1/ui-ux-architect-v1.14.1.tar.gz"
         },
         "1.2.0": {
           "version": "1.2.0",
@@ -3655,7 +4000,7 @@
     "wails-architect": {
       "name": "wails-architect",
       "description": "Wails v3.1 shell around an existing web app - embedded SPA build, same-origin API proxy with server-held session cookies (WebKit drops Set-Cookie on custom schemes), per-OS window chrome, Android fetch shim and insets, packaging and Play signing. Use when scaffolding or reviewing a Wails desktop/mobile shell, or when sign-in fails inside the webview.",
-      "latest": "1.2.0",
+      "latest": "1.2.1",
       "versions": {
         "1.0.0": {
           "version": "1.0.0",
@@ -3686,6 +4031,11 @@
           "version": "1.2.0",
           "published_at": "2026-12-31T06:19:45Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/wails-architect@v1.2.0/wails-architect-v1.2.0.tar.gz"
+        },
+        "1.2.1": {
+          "version": "1.2.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/wails-architect@v1.2.1/wails-architect-v1.2.1.tar.gz"
         }
       }
     },
@@ -3750,8 +4100,8 @@
     },
     "website-concept-designer": {
       "name": "website-concept-designer",
-      "description": "Walk the user through designing a website concept before any code - purpose, audience, content inventory, tone, visual archetype, structure - and output 2-3 distinct concept directions with a URL-level sitemap and an ASCII homepage wireframe. Use when planning a new personal site, portfolio, or landing/marketing page (upstream of landing-page-designer for product landing HTML proposals); an app is app-planner. Hands off to landing-page-designer / mockup-architect / ui-ux-architect / frontend-design.",
-      "latest": "2.1.0",
+      "description": "Pre-code website concept design - interactively walk six stages (purpose, audience, content, tone, visual direction, synthesis) to output 2-3 distinct concept directions with a URL-level sitemap and an 80-column ASCII homepage wireframe. Use when planning a new personal site, portfolio or landing page before code; apps use app-planner.",
+      "latest": "2.1.1",
       "versions": {
         "2.0.0": {
           "version": "2.0.0",
@@ -3777,6 +4127,11 @@
           "version": "2.1.0",
           "published_at": "2026-12-28T21:54:59Z",
           "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/website-concept-designer@v2.1.0/website-concept-designer-v2.1.0.tar.gz"
+        },
+        "2.1.1": {
+          "version": "2.1.1",
+          "published_at": "2027-01-02T01:44:07Z",
+          "archive_url": "https://github.com/ralvarez-ai/ralvaskills/releases/download/website-concept-designer@v2.1.1/website-concept-designer-v2.1.1.tar.gz"
         }
       }
     }
